@@ -1,7 +1,7 @@
 "use client";
 
 import * as React from "react";
-import { format, parse, isValid } from "date-fns";
+import { format, parse, isValid, startOfDay } from "date-fns";
 import CalendarTodayOutlinedIcon from "@mui/icons-material/CalendarTodayOutlined";
 import ChevronLeftOutlinedIcon from "@mui/icons-material/ChevronLeftOutlined";
 import ChevronRightOutlinedIcon from "@mui/icons-material/ChevronRightOutlined";
@@ -69,8 +69,14 @@ export function DatePicker({
         setOpen(false);
     };
 
-    const todayKey = format(new Date(), "yyyy-MM-dd");
-    const defaultMonth = selectedDate || minDate || new Date();
+    const todayDate = startOfDay(new Date());
+    const todayKey = format(todayDate, "yyyy-MM-dd");
+    const todayBlocked = Boolean(
+        (minDate && todayDate < startOfDay(minDate)) ||
+            (maxDate && todayDate > startOfDay(maxDate)) ||
+            disabledDays?.(todayDate)
+    );
+    const defaultMonth = selectedDate || minDate || todayDate;
 
     return (
         <Popover open={open} onOpenChange={setOpen}>
@@ -116,16 +122,18 @@ export function DatePicker({
                             <CalendarTodayOutlinedIcon className="size-3.5 text-teal-600" />
                             <span className="font-semibold">{headerLabel}</span>
                         </div>
-                        <button
-                            type="button"
-                            onClick={() => {
-                                onChange(todayKey);
-                                setOpen(false);
-                            }}
-                            className="text-[11px] font-semibold text-teal-700 hover:text-teal-800 px-2 py-0.5 rounded-md hover:bg-teal-50 transition-colors cursor-pointer"
-                        >
-                            Today
-                        </button>
+                        {!todayBlocked && (
+                            <button
+                                type="button"
+                                onClick={() => {
+                                    onChange(todayKey);
+                                    setOpen(false);
+                                }}
+                                className="text-[11px] font-semibold text-teal-700 hover:text-teal-800 px-2 py-0.5 rounded-md hover:bg-teal-50 transition-colors cursor-pointer"
+                            >
+                                Today
+                            </button>
+                        )}
                     </div>
 
                     <Calendar
@@ -141,8 +149,8 @@ export function DatePicker({
                         className="p-3 w-full"
                         classNames={{
                             root: "w-full",
-                            months: "flex flex-col w-full",
-                            month: "relative space-y-2.5 w-full",
+                            months: "relative flex flex-col w-full",
+                            month: "space-y-2.5 w-full",
                             month_caption: "flex justify-center items-center h-8 relative px-8",
                             caption_label: "text-xs font-bold text-slate-900 tracking-tight flex items-center gap-1",
                             dropdowns: "flex items-center justify-center gap-1.5 text-xs font-semibold",
@@ -155,8 +163,8 @@ export function DatePicker({
                             week: "grid grid-cols-7 mt-0.5",
                             day: "relative p-0.5 text-center focus-within:z-20",
                             today: "",
-                            outside: "text-slate-300",
-                            disabled: "text-slate-300 opacity-50 cursor-not-allowed line-through",
+                            outside: "text-slate-400",
+                            disabled: "text-slate-400 cursor-not-allowed",
                             hidden: "invisible",
                         }}
                         components={{
@@ -176,16 +184,16 @@ export function DatePicker({
                                         type="button"
                                         disabled={isDisabled}
                                         className={cn(
-                                            "size-8 rounded-lg text-xs font-semibold transition-all duration-150 cursor-pointer flex items-center justify-center mx-auto focus:outline-none focus:ring-2 focus:ring-teal-500/40",
+                                            "size-8 rounded-lg text-xs font-semibold transition-all duration-150 flex items-center justify-center mx-auto focus:outline-none focus:ring-2 focus:ring-teal-500/40",
                                             isSelected
-                                                ? "bg-teal-600 text-white shadow-sm shadow-teal-600/30 font-bold"
-                                                : isToday
-                                                  ? "bg-teal-50 text-teal-800 border border-teal-200 font-bold"
-                                                  : isOutside
-                                                    ? "text-slate-300 hover:text-slate-500 hover:bg-slate-50"
-                                                    : isDisabled
-                                                      ? "text-slate-300 cursor-not-allowed opacity-40"
-                                                      : "text-slate-700 hover:bg-teal-50 hover:text-teal-800"
+                                                ? "bg-teal-600 text-white shadow-sm shadow-teal-600/30 font-bold cursor-pointer"
+                                                : isDisabled
+                                                  ? "text-slate-400/80 line-through cursor-not-allowed bg-slate-50/50"
+                                                  : isToday
+                                                    ? "bg-teal-50 text-teal-800 border border-teal-300 font-bold cursor-pointer"
+                                                    : isOutside
+                                                      ? "text-slate-400 hover:text-slate-600 hover:bg-slate-50 cursor-pointer"
+                                                      : "text-slate-800 hover:bg-teal-50 hover:text-teal-800 cursor-pointer"
                                         )}
                                         {...props}
                                     />

@@ -445,7 +445,7 @@ export default function PatientHistoryDialog({
                                             className="bg-teal-600 hover:bg-teal-700 text-white font-bold text-xs h-7 px-2.5 rounded-lg shadow-2xs transition-all active:scale-[0.98] flex items-center gap-1 cursor-pointer"
                                         >
                                             <CalendarMonthOutlinedIcon sx={{ fontSize: 13 }} />
-                                            <span>Book Visit</span>
+                                            <span>  Book Visit</span>
                                         </Button>
                                     </div>
                                     {history.appointments.length === 0 ? (
