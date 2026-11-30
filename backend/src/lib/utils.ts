@@ -100,7 +100,7 @@ export const statusConfig: Record<string, StatusConfig> = {
   SCHEDULED: { label: "Scheduled", color: "text-blue-700", bg: "badge-scheduled" },
   COMPLETED: { label: "Checked Out", color: "text-emerald-700", bg: "badge-completed" },
   CANCELLED: { label: "Cancelled", color: "text-red-700", bg: "badge-cancelled" },
-  Not_Visited: { label: "Missed (Not Visited)", color: "text-amber-800", bg: "badge-Not Visited" },
+  Not_Visited: { label: "Missed", color: "text-amber-800", bg: "badge-Not Visited" },
   RESCHEDULED: { label: "Rescheduled", color: "text-teal-700", bg: "badge-rescheduled" },
 };
 

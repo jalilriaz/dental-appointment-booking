@@ -5,6 +5,7 @@ import { toast } from "sonner";
 import { Dialog, DialogContent, DialogHeader, DialogTitle, DialogFooter } from "@/components/ui/dialog";
 import { Input } from "@/components/ui/input";
 import { Label } from "@/components/ui/label";
+import { DatePicker } from "@/components/ui/date-picker";
 import type { LabOrderRow } from "./types";
 
 interface Props {
@@ -98,7 +99,7 @@ export default function LabOrderDialog({ open, onOpenChange, patients, onCreated
                         <div><Label>Tooth #</Label><Input value={toothNumbers} onChange={(e) => setToothNumbers(e.target.value)} placeholder="e.g. #16, #17" /></div>
                         <div><Label>Shade</Label><Input value={shade} onChange={(e) => setShade(e.target.value)} placeholder="e.g. A2" /></div>
                         <div><Label>Lab cost (PKR)</Label><Input type="number" min={0} value={cost} onChange={(e) => setCost(e.target.value)} /></div>
-                        <div><Label>Expected return date</Label><Input type="date" value={expectedDate} onChange={(e) => setExpectedDate(e.target.value)} /></div>
+                        <div className="space-y-1"><Label>Expected return date</Label><DatePicker value={expectedDate} onChange={setExpectedDate} compact placeholder="Optional date" headerLabel="Expected return date" className="w-full" /></div>
                     </div>
                     <div><Label>Instructions / notes</Label><Input value={notes} onChange={(e) => setNotes(e.target.value)} placeholder="Margin notes or bite details" /></div>
                     <DialogFooter>

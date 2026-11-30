@@ -5,6 +5,7 @@ import { toast } from "sonner";
 import DownloadOutlined from "@mui/icons-material/DownloadOutlined";
 import PrintOutlined from "@mui/icons-material/PrintOutlined";
 import { PageHeader } from "@/components/admin/shared";
+import { DatePicker } from "@/components/ui/date-picker";
 import ProfitOverviewTab from "./ProfitOverviewTab";
 import AgingReportTab from "./AgingReportTab";
 import { AppointmentReportTab, RetentionReportTab } from "./ClinicalReportsTab";
@@ -77,10 +78,10 @@ export default function ReportsView({ initialData }: { initialData: ReportsBundl
                     ))}
                 </div>
                 <div className="flex flex-wrap items-center gap-2 text-xs">
-                    <input type="date" aria-label="Start date" value={start} onChange={(e) => setStart(e.target.value)} className="px-2.5 py-1.5 rounded-lg border border-slate-200 bg-slate-50" />
+                    <DatePicker value={start} onChange={(v) => v && setStart(v)} compact allowClear={false} headerLabel="Start date" />
                     <span className="text-slate-400">to</span>
-                    <input type="date" aria-label="End date" value={end} onChange={(e) => setEnd(e.target.value)} className="px-2.5 py-1.5 rounded-lg border border-slate-200 bg-slate-50" />
-                    <button type="button" disabled={loading} onClick={() => refreshReports(start, end)} className="px-3 py-1.5 rounded-lg bg-slate-900 text-white font-semibold cursor-pointer disabled:opacity-50">
+                    <DatePicker value={end} onChange={(v) => v && setEnd(v)} compact allowClear={false} align="end" headerLabel="End date" />
+                    <button type="button" disabled={loading} onClick={() => refreshReports(start, end)} className="h-9 px-3.5 rounded-xl bg-teal-600 hover:bg-teal-700 text-white font-semibold cursor-pointer disabled:opacity-50">
                         {loading ? "Loading..." : "Apply"}
                     </button>
                 </div>

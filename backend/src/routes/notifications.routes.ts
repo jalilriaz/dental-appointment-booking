@@ -60,7 +60,7 @@ router.get('/', requireAuth, requireRole('ADMIN', 'STAFF'), async (_req: Request
                 title = 'Appointment Cancelled';
                 description = `${patientName}'s ${treatmentName} slot (${timeStr}) was cancelled.`;
             } else if (apt.status === 'Not_Visited') {
-                title = 'Marked Not Visited';
+                title = 'Marked Missed';
                 description = `${patientName} missed ${treatmentName} (${timeStr}).`;
             }
 

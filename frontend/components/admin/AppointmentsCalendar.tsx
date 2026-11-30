@@ -61,7 +61,7 @@ export default function AppointmentsCalendar({ appointments, onEventClick }: App
     });
 
     return (
-        <div className="bg-white border border-slate-200 rounded-xl p-4 calendar-container overflow-hidden shadow-xs">
+        <div className="bg-white border border-slate-200/90 rounded-2xl p-3 sm:p-5 calendar-container overflow-hidden shadow-xs">
             <style jsx global>{`
                 .calendar-container .fc {
                     --fc-page-bg-color: #ffffff;
@@ -69,12 +69,13 @@ export default function AppointmentsCalendar({ appointments, onEventClick }: App
                     --fc-neutral-text-color: #475569;
                     --fc-border-color: #e2e8f0;
                     --fc-button-text-color: #334155;
-                    --fc-button-bg-color: #f8fafc;
-                    --fc-button-border-color: #cbd5e1;
-                    --fc-button-hover-bg-color: #f1f5f9;
-                    --fc-button-hover-border-color: #94a3b8;
+                    --fc-button-bg-color: #ffffff;
+                    --fc-button-border-color: #e2e8f0;
+                    --fc-button-hover-bg-color: #f0fdfa;
+                    --fc-button-hover-border-color: #99f6e4;
                     --fc-button-active-bg-color: #0d9488;
                     --fc-button-active-border-color: #0d9488;
+                    --fc-button-active-text-color: #ffffff;
                     --fc-event-bg-color: #f8fafc;
                     --fc-event-border-color: #cbd5e1;
                     --fc-today-bg-color: #f0fdfa;
@@ -83,9 +84,22 @@ export default function AppointmentsCalendar({ appointments, onEventClick }: App
                 }
                 .calendar-container .fc-header-toolbar {
                     margin-bottom: 1rem !important;
+                    flex-wrap: wrap;
+                    gap: 0.75rem;
+                }
+                .calendar-container .fc-button {
+                    border-radius: 0.75rem !important;
+                    font-size: 0.75rem !important;
+                    font-weight: 600 !important;
+                    padding: 0.45rem 0.85rem !important;
+                    text-transform: capitalize;
+                    box-shadow: none !important;
+                }
+                .calendar-container .fc-button-active {
+                    color: #ffffff !important;
                 }
                 .calendar-container .fc-toolbar-title {
-                    font-size: 1.25rem;
+                    font-size: 1.05rem;
                     font-weight: 700;
                     color: #0f172a;
                 }

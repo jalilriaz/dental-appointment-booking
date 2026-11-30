@@ -39,6 +39,7 @@ import { Button } from "@/components/ui/button";
 import { Input } from "@/components/ui/input";
 import { Label } from "@/components/ui/label";
 import { Switch } from "@/components/ui/switch";
+import { DatePicker } from "@/components/ui/date-picker";
 import {
     Dialog,
     DialogContent,
@@ -1366,19 +1367,18 @@ export default function SettingsForm({
                             />
                         </div>
 
-                        <div className="grid grid-cols-2 gap-3">
+                        <div className="grid grid-cols-1 sm:grid-cols-2 gap-3">
                             <div className="space-y-1.5">
                                 <Label className="text-xs font-bold text-slate-700">
                                     Start Date <span className="text-rose-500">*</span>
                                 </Label>
-                                <Input
-                                    type="date"
+                                <DatePicker
                                     value={holidayFormData.startDate}
-                                    onChange={(e) =>
-                                        setHolidayFormData({ ...holidayFormData, startDate: e.target.value })
-                                    }
-                                    required
-                                    className="rounded-xl border-slate-200 text-xs h-10"
+                                    onChange={(val) => val && setHolidayFormData({ ...holidayFormData, startDate: val })}
+                                    compact
+                                    allowClear={false}
+                                    headerLabel="Holiday start date"
+                                    className="w-full h-10"
                                 />
                             </div>
 
@@ -1386,14 +1386,14 @@ export default function SettingsForm({
                                 <Label className="text-xs font-bold text-slate-700">
                                     End Date <span className="text-rose-500">*</span>
                                 </Label>
-                                <Input
-                                    type="date"
+                                <DatePicker
                                     value={holidayFormData.endDate}
-                                    onChange={(e) =>
-                                        setHolidayFormData({ ...holidayFormData, endDate: e.target.value })
-                                    }
-                                    required
-                                    className="rounded-xl border-slate-200 text-xs h-10"
+                                    onChange={(val) => val && setHolidayFormData({ ...holidayFormData, endDate: val })}
+                                    compact
+                                    allowClear={false}
+                                    align="end"
+                                    headerLabel="Holiday end date"
+                                    className="w-full h-10"
                                 />
                             </div>
                         </div>

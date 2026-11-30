@@ -83,17 +83,17 @@ export default function DailyClosingForm({ role, preview, onUpdated }: DailyClos
             </div>
 
             <div className="grid grid-cols-1 sm:grid-cols-3 gap-3 text-xs">
-                <div><Label>Opening cash (prev close: {formatPKR(preview.defaultOpeningCash)})</Label><Input type="number" min={0} disabled={isLocked} value={openingCash} onChange={(e) => setOpeningCash(e.target.value)} /></div>
-                <div><Label>Counted cash in drawer (PKR)</Label><Input type="number" min={0} disabled={isLocked} value={actualCash} onChange={(e) => setActualCash(e.target.value)} /></div>
-                <div className={`p-2.5 rounded-xl border flex flex-col justify-center ${diff === 0 ? "bg-emerald-50 border-emerald-200 text-emerald-800" : "bg-amber-50 border-amber-200 text-amber-900"}`}>
+                <div className="space-y-1.5"><Label>Opening cash (prev close: {formatPKR(preview.defaultOpeningCash)})</Label><Input type="number" min={0} disabled={isLocked} value={openingCash} onChange={(e) => setOpeningCash(e.target.value)} /></div>
+                <div className="space-y-1.5"><Label>Counted cash in drawer (PKR)</Label><Input type="number" min={0} disabled={isLocked} value={actualCash} onChange={(e) => setActualCash(e.target.value)} /></div>
+                <div className={`p-3 rounded-xl border flex flex-col justify-center ${diff === 0 ? "bg-emerald-50 border-emerald-200 text-emerald-800" : "bg-amber-50 border-amber-200 text-amber-900"}`}>
                     <span className="text-[11px]">Difference (Counted − Expected)</span>
-                    <span className="text-sm font-bold">{diff > 0 ? `+${formatPKR(diff)}` : formatPKR(diff)}</span>
+                    <span className="text-sm font-bold tabular-nums">{diff > 0 ? `+${formatPKR(diff)}` : formatPKR(diff)}</span>
                 </div>
             </div>
 
             <div className="grid grid-cols-1 sm:grid-cols-2 gap-3 text-xs">
-                <div><Label>Opening cash adjustment note</Label><Input disabled={isLocked} value={openingNote} onChange={(e) => setOpeningNote(e.target.value)} placeholder="Optional if opening cash adjusted" /></div>
-                <div><Label>Closing note</Label><Input disabled={isLocked} value={notes} onChange={(e) => setNotes(e.target.value)} placeholder="Drawer notes, discrepancies, handover..." /></div>
+                <div className="space-y-1.5"><Label>Opening cash adjustment note</Label><Input disabled={isLocked} value={openingNote} onChange={(e) => setOpeningNote(e.target.value)} placeholder="Optional if opening cash adjusted" /></div>
+                <div className="space-y-1.5"><Label>Closing note</Label><Input disabled={isLocked} value={notes} onChange={(e) => setNotes(e.target.value)} placeholder="Drawer notes, discrepancies, handover..." /></div>
             </div>
 
             {isAdmin && reopenMode && isLocked && (

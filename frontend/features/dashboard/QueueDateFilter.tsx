@@ -1,5 +1,7 @@
 "use client";
 
+import { DatePicker } from "@/components/ui/date-picker";
+
 interface QueueDateFilterProps {
     dateFilter: string;
     todayKey: string;
@@ -12,19 +14,20 @@ export default function QueueDateFilter({
     onChange,
 }: QueueDateFilterProps) {
     return (
-        <div className="flex items-center gap-1.5">
-            <input
-                type="date"
-                aria-label="Filter appointments by date"
+        <div className="flex flex-wrap items-center gap-1.5">
+            <DatePicker
                 value={dateFilter === "ALL" ? "" : dateFilter}
-                onChange={(e) => onChange(e.target.value || "ALL")}
-                className="px-2.5 py-1 rounded-lg border border-slate-200 bg-slate-50 text-xs text-slate-700"
+                onChange={(val) => onChange(val || "ALL")}
+                placeholder="All dates"
+                headerLabel="Filter queue date"
+                compact
+                className="h-8 min-w-[145px]"
             />
             {dateFilter !== todayKey && (
                 <button
                     type="button"
                     onClick={() => onChange(todayKey)}
-                    className="px-2 py-1 rounded-lg border border-teal-200 bg-teal-50 text-teal-800 text-xs font-semibold cursor-pointer"
+                    className="px-2.5 py-1.5 rounded-lg border border-teal-200 bg-teal-50 text-teal-800 text-xs font-semibold cursor-pointer"
                 >
                     Today
                 </button>
@@ -33,7 +36,7 @@ export default function QueueDateFilter({
                 <button
                     type="button"
                     onClick={() => onChange("ALL")}
-                    className="px-2 py-1 rounded-lg border border-slate-200 text-slate-600 text-xs font-semibold cursor-pointer"
+                    className="px-2.5 py-1.5 rounded-lg border border-slate-200 text-slate-600 text-xs font-semibold cursor-pointer hover:bg-slate-50"
                 >
                     All dates
                 </button>

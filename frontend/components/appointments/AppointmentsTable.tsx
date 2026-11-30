@@ -778,7 +778,7 @@ export default function AppointmentsTable({
                                                         {(apt.patient?.noShowCount ?? 0) > 0 && (
                                                             <span className="inline-flex items-center gap-1 rounded bg-red-50 px-1.5 py-0.5 text-[10px] font-bold text-red-700 border border-red-200">
                                                                 <WarningAmberOutlinedIcon sx={{ fontSize: 12 }} />
-                                                                {apt.patient?.noShowCount} Not Visited
+                                                                {apt.patient?.noShowCount} Missed
                                                             </span>
                                                         )}
                                                     </div>
@@ -883,7 +883,7 @@ export default function AppointmentsTable({
                                                             <button
                                                                 onClick={() => handleStatusChange(apt.id, "Not_Visited")}
                                                                 className="p-1.5 rounded-xl hover:bg-amber-50 text-amber-600 border border-amber-200 transition-colors cursor-pointer"
-                                                                title="Mark as Not Visited"
+                                                                title="Mark as Missed"
                                                             >
                                                                 <PersonOffOutlinedIcon sx={{ fontSize: 15 }} />
                                                             </button>
@@ -989,7 +989,7 @@ export default function AppointmentsTable({
                                                                 {apt.guestName || apt.patient?.name || "Unknown"}
                                                             </span>
                                                             {(apt.patient?.noShowCount ?? 0) > 0 && (
-                                                                <span className="inline-flex items-center gap-0.5 rounded bg-red-50 px-1 py-0.5 text-[9px] font-bold text-red-700 border border-red-200 shrink-0" title={`${apt.patient?.noShowCount} previous Not Visiteds`}>
+                                                                <span className="inline-flex items-center gap-0.5 rounded bg-red-50 px-1 py-0.5 text-[9px] font-bold text-red-700 border border-red-200 shrink-0" title={`${apt.patient?.noShowCount} previous missed appointments`}>
                                                                     <WarningAmberOutlinedIcon className="size-2.5" />
                                                                     {apt.patient?.noShowCount}
                                                                 </span>
@@ -1116,7 +1116,7 @@ export default function AppointmentsTable({
                                                                 <button
                                                                     onClick={() => handleStatusChange(apt.id, "Not_Visited")}
                                                                     className="p-1 rounded-lg hover:bg-amber-50 text-amber-600 transition-colors cursor-pointer"
-                                                                    title="Mark as Not Visited"
+                                                                    title="Mark as Missed"
                                                                 >
                                                                     <PersonOffOutlinedIcon sx={{ fontSize: 15 }} />
                                                                 </button>
@@ -1283,7 +1283,7 @@ export default function AppointmentsTable({
                         <AlertDialogTitle className="text-center text-slate-900">Retroactive Check Out Warning</AlertDialogTitle>
                         <AlertDialogDescription className="text-center text-slate-600">
                             This appointment was scheduled for a past date (<strong className="text-slate-900">{adminConfirmPastApt && formatDate(adminConfirmPastApt.startTime)}</strong>).
-                            Are you absolutely sure this patient visited on that date but was not checked out in the system? Unattended appointments should be marked as "Not Visited" instead.
+                            Are you absolutely sure this patient visited on that date but was not checked out in the system? Unattended appointments should be marked as "Missed" instead.
                         </AlertDialogDescription>
                     </AlertDialogHeader>
                     <AlertDialogFooter className="sm:justify-center gap-3">

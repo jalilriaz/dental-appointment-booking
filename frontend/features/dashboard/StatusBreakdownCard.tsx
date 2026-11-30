@@ -13,7 +13,7 @@ export default function StatusBreakdownCard({
         { name: "Completed", value: distribution.completed, color: "#10b981" },
         { name: "Upcoming", value: distribution.upcoming, color: "#0d9488" },
         { name: "Cancelled", value: distribution.cancelled, color: "#f43f5e" },
-        { name: "No-show", value: distribution.noShow, color: "#f59e0b" },
+        { name: "Missed", value: distribution.noShow, color: "#f59e0b" },
     ];
     const nonZero = slices.filter((s) => s.value > 0);
 

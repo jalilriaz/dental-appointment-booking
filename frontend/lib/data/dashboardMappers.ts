@@ -92,7 +92,7 @@ export function buildNeedsAttentionItems(
             id: `noshow-${a.id}`,
             type: "noshow" as const,
             title: `${a.patient?.name || "Patient"} · ${a.treatment.name}`,
-            subtitle: `No-show on ${formatKarachiDate(a.startTime, "short")}`,
+            subtitle: `Missed on ${formatKarachiDate(a.startTime, "short")}`,
             href: a.patient?.id
                 ? `/${basePrefix}/patients/${a.patient.id}`
                 : `/${basePrefix}/appointments`,

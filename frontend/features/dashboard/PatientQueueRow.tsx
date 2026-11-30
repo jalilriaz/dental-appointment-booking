@@ -118,7 +118,7 @@ export default function PatientQueueRow({
                                 <DropdownMenuContent align="end" className="bg-white border-slate-200">
                                     <DropdownMenuItem onClick={() => onCheckout(apt)}>Check out &amp; collect payment</DropdownMenuItem>
                                     <DropdownMenuItem onClick={() => onReschedule(apt)}>Reschedule</DropdownMenuItem>
-                                    <DropdownMenuItem onClick={() => onStatusChange(apt.id, "Not_Visited")}>Mark no-show</DropdownMenuItem>
+                                    <DropdownMenuItem onClick={() => onStatusChange(apt.id, "Not_Visited")}>Mark missed</DropdownMenuItem>
                                     <DropdownMenuItem onClick={() => onRequestCancel(apt)} className="text-rose-600 focus:text-rose-600">Cancel appointment</DropdownMenuItem>
                                 </DropdownMenuContent>
                             </DropdownMenu>

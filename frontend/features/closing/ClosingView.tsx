@@ -2,6 +2,7 @@
 
 import { useState } from "react";
 import { PageHeader } from "@/components/admin/shared";
+import { DatePicker } from "@/components/ui/date-picker";
 import DailyClosingForm from "./DailyClosingForm";
 import ClosingHistoryPanel from "./ClosingHistoryPanel";
 import type { ClosingAggregateRow, ClosingDailyRow, ClosingPreviewData, DaysNotClosedItem } from "./types";
@@ -58,12 +59,14 @@ export default function ClosingView({
                 title="Daily cash closing"
                 subtitle={isAdmin ? "Reconcile cash drawer, approve closings, and review closing history" : "Submit end-of-shift counted cash for doctor approval"}
                 actions={
-                    <input
-                        type="date"
-                        aria-label="Closing date"
+                    <DatePicker
                         value={dateKey}
-                        onChange={(e) => e.target.value && loadDatePreview(e.target.value)}
-                        className="px-3 py-1.5 rounded-xl border border-slate-200 bg-white text-xs text-slate-800"
+                        onChange={(val) => val && loadDatePreview(val)}
+                        compact
+                        align="end"
+                        allowClear={false}
+                        headerLabel="Select closing date"
+                        className="min-w-[165px]"
                     />
                 }
             />

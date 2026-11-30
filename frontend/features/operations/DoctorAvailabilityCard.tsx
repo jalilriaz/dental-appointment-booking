@@ -8,6 +8,7 @@ import { ConfirmDialog } from "@/components/admin/shared";
 import { Input } from "@/components/ui/input";
 import { Label } from "@/components/ui/label";
 import { Switch } from "@/components/ui/switch";
+import { DatePicker } from "@/components/ui/date-picker";
 import { formatKarachiDate, formatKarachiTime } from "@/lib/format";
 import type { AffectedAppointmentRow, DoctorAvailabilityState } from "./types";
 
@@ -88,13 +89,13 @@ export default function DoctorAvailabilityCard({
             </div>
 
             <form onSubmit={handleSave} className="grid grid-cols-1 sm:grid-cols-12 gap-3 items-end text-xs">
-                <div className="sm:col-span-3">
+                <div className="sm:col-span-3 space-y-1">
                     <Label>Unavailable from</Label>
-                    <Input type="date" value={fromDate} onChange={(e) => setFromDate(e.target.value)} />
+                    <DatePicker value={fromDate} onChange={setFromDate} compact placeholder="Start date" headerLabel="Leave start date" className="w-full" />
                 </div>
-                <div className="sm:col-span-3">
+                <div className="sm:col-span-3 space-y-1">
                     <Label>Unavailable to</Label>
-                    <Input type="date" value={toDate} onChange={(e) => setToDate(e.target.value)} />
+                    <DatePicker value={toDate} onChange={setToDate} compact placeholder="End date" headerLabel="Leave end date" className="w-full" />
                 </div>
                 <div className="sm:col-span-4">
                     <Label>Reason shown internally / leave note</Label>

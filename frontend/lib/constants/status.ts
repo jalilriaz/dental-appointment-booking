@@ -60,7 +60,7 @@ export const APPT_STATUS_META: Record<string, AppointmentStatusMeta> = {
     },
     Not_Visited: {
         value: "Not_Visited",
-        label: "No-show",
+        label: "Missed",
         badgeClass: "bg-orange-50 text-orange-800 border border-orange-200",
         dotColor: "bg-orange-500",
         legacyBg: "badge-no-show",

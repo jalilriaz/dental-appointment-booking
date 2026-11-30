@@ -5,6 +5,7 @@ import { toast } from "sonner";
 import { Dialog, DialogContent, DialogHeader, DialogTitle, DialogFooter } from "@/components/ui/dialog";
 import { Input } from "@/components/ui/input";
 import { Label } from "@/components/ui/label";
+import { DatePicker } from "@/components/ui/date-picker";
 import { getKarachiDateKey } from "@/lib/format";
 import { EXPENSE_CATEGORIES, type PaymentMethodValue } from "@/lib/constants/payment-methods";
 import PaymentMethodSelector from "@/components/shared/PaymentMethodSelector";
@@ -84,9 +85,9 @@ export default function ExpenseFormDialog({ open, editing, onOpenChange, onSaved
                             <Label>Amount (PKR)</Label>
                             <Input required type="number" min={1} value={amount} onChange={(e) => setAmount(e.target.value)} />
                         </div>
-                        <div>
+                        <div className="space-y-1">
                             <Label>Date</Label>
-                            <Input required type="date" value={expenseDate} onChange={(e) => setExpenseDate(e.target.value)} />
+                            <DatePicker value={expenseDate} onChange={(v) => v && setExpenseDate(v)} compact allowClear={false} headerLabel="Expense date" className="w-full" />
                         </div>
                         <div>
                             <Label>Vendor (optional)</Label>

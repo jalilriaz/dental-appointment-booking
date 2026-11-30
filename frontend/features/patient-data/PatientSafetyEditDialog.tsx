@@ -8,6 +8,7 @@ import { ConfirmDialog } from "@/components/admin/shared";
 import { Dialog, DialogContent, DialogHeader, DialogTitle, DialogFooter } from "@/components/ui/dialog";
 import { Input } from "@/components/ui/input";
 import { Label } from "@/components/ui/label";
+import { DatePicker } from "@/components/ui/date-picker";
 import type { PatientEditableFields } from "./types";
 
 interface Props {
@@ -90,7 +91,7 @@ export default function PatientSafetyEditDialog({ open, onOpenChange, patient, i
                             <div><Label>Phone</Label><Input required value={phone} onChange={(e) => setPhone(e.target.value)} /></div>
                             <div><Label>Email</Label><Input type="email" value={email} onChange={(e) => setEmail(e.target.value)} /></div>
                             <div><Label>Gender</Label><Input value={gender} onChange={(e) => setGender(e.target.value)} placeholder="Male / Female" /></div>
-                            <div><Label>Date of birth</Label><Input type="date" value={dob} onChange={(e) => setDob(e.target.value)} /></div>
+                            <div className="space-y-1"><Label>Date of birth</Label><DatePicker value={dob} onChange={setDob} compact captionLayout="dropdown" placeholder="Select birth date" headerLabel="Date of birth" className="w-full" /></div>
                             <div><Label>Address</Label><Input value={address} onChange={(e) => setAddress(e.target.value)} /></div>
                         </div>
 

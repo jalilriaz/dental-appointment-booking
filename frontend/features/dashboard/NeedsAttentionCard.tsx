@@ -14,7 +14,7 @@ export default function NeedsAttentionCard({ items }: { items: NeedsAttentionIte
                 <div>
                     <h2 className="text-base font-bold text-slate-900">Needs attention</h2>
                     <p className="text-xs text-slate-500">
-                        Unconfirmed tomorrow visits, no-shows, and pending items
+                        Unconfirmed tomorrow visits, missed appointments, and pending items
                     </p>
                 </div>
                 <span className="px-2 py-0.5 rounded-full text-xs font-semibold bg-amber-50 text-amber-800 border border-amber-200">

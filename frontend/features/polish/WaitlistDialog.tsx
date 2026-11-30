@@ -5,6 +5,7 @@ import { toast } from "sonner";
 import { Dialog, DialogContent, DialogHeader, DialogTitle, DialogFooter } from "@/components/ui/dialog";
 import { Input } from "@/components/ui/input";
 import { Label } from "@/components/ui/label";
+import { DatePicker } from "@/components/ui/date-picker";
 import { getKarachiDateKey } from "@/lib/format";
 import type { WaitlistRow } from "./types";
 
@@ -76,7 +77,7 @@ export default function WaitlistDialog({ open, onOpenChange, treatments, onCreat
                     <div><Label>Patient name</Label><Input required value={patientName} onChange={(e) => setPatientName(e.target.value)} placeholder="e.g. Usman Tariq" /></div>
                     <div><Label>Phone / WhatsApp</Label><Input required value={patientPhone} onChange={(e) => setPatientPhone(e.target.value)} placeholder="0300 1234567" /></div>
                     <div className="grid grid-cols-1 sm:grid-cols-2 gap-3">
-                        <div><Label>Preferred date</Label><Input type="date" required value={preferredDate} onChange={(e) => setPreferredDate(e.target.value)} /></div>
+                        <div className="space-y-1"><Label>Preferred date</Label><DatePicker value={preferredDate} onChange={(v) => v && setPreferredDate(v)} compact allowClear={false} headerLabel="Preferred date" className="w-full" /></div>
                         <div><Label>Preferred window</Label><Input value={preferredTimeSlot} onChange={(e) => setPreferredTimeSlot(e.target.value)} /></div>
                     </div>
                     <div>

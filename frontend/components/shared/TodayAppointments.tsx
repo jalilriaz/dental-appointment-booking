@@ -308,10 +308,10 @@ export default function TodayAppointments({
                         {(apt.patient as any)?.noShowCount > 0 && (
                           <span
                             className="inline-flex items-center gap-1 rounded bg-rose-50 px-1.5 py-0.5 text-[10px] font-bold text-rose-700 border border-rose-200"
-                            title={`${(apt.patient as any)?.noShowCount} previous Not Visiteds`}
+                            title={`${(apt.patient as any)?.noShowCount} previous missed appointments`}
                           >
                             <WarningAmberOutlined sx={{ fontSize: 12 }} />
-                            {(apt.patient as any)?.noShowCount} Not Visited
+                            {(apt.patient as any)?.noShowCount} Missed
                           </span>
                         )}
                       </p>
@@ -372,11 +372,11 @@ export default function TodayAppointments({
                         <Button
                           size="sm"
                           variant="outline"
-                          onClick={() => setConfirmAction({ id: apt.id, status: "Not_Visited", label: "Not Visited" })}
+                          onClick={() => setConfirmAction({ id: apt.id, status: "Not_Visited", label: "Missed" })}
                           className="h-8 text-xs gap-1 text-amber-700 border-amber-200 bg-amber-50/50 hover:bg-amber-100 active:scale-95 transition-all cursor-pointer"
                         >
                           <PersonOffOutlined sx={{ fontSize: 15 }} />
-                          Not Visited
+                          Missed
                         </Button>
                         <Button
                           size="sm"
@@ -432,12 +432,12 @@ export default function TodayAppointments({
               <WarningAmberOutlined sx={{ fontSize: 24, color: "#e11d48" }} />
             </div>
             <AlertDialogTitle className="text-center font-extrabold text-[#0B1528]">
-              {confirmAction?.status === "CANCELLED" ? "Cancel Appointment" : "Mark as Not Visited"}
+              {confirmAction?.status === "CANCELLED" ? "Cancel Appointment" : "Mark as Missed"}
             </AlertDialogTitle>
             <AlertDialogDescription className="text-center text-slate-600">
               {confirmAction?.status === "CANCELLED"
                 ? "Are you sure you want to cancel this appointment? The patient will need to book again."
-                : "Mark this patient as a Not Visited? This helps track attendance patterns."}
+                : "Mark this appointment as Missed? This helps track attendance patterns."}
             </AlertDialogDescription>
           </AlertDialogHeader>
           <AlertDialogFooter className="sm:justify-center gap-3">
@@ -455,7 +455,7 @@ export default function TodayAppointments({
                   : "bg-amber-600 hover:bg-amber-700 text-white border-0 cursor-pointer"
               }
             >
-              {confirmAction?.status === "CANCELLED" ? "Yes, Cancel It" : "Confirm Not Visited"}
+              {confirmAction?.status === "CANCELLED" ? "Yes, Cancel It" : "Confirm Missed"}
             </AlertDialogAction>
           </AlertDialogFooter>
         </AlertDialogContent>
