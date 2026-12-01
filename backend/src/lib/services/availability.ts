@@ -1,7 +1,8 @@
 import prisma from "../prisma";
 import { Prisma } from "../../generated/client";
 import { getKarachiDayBoundaries, parseKarachiDateTime } from "../timezone";
-import { exceedsMaxBookingHorizon, hasBufferCollision, isOverlappingBreak, violatesAdvanceNotice } from "../bookingRules";
+import { exceedsMaxBookingHorizon, isOverlappingBreak, violatesAdvanceNotice } from "../bookingRules";
+import { classifySlot, isPackedCandidate, toKarachiMin } from "./slotReasons";
 
 const DAY_NAMES = ["sunday", "monday", "tuesday", "wednesday", "thursday", "friday", "saturday"];
 const DEFAULT_DAYS = ["monday", "tuesday", "wednesday", "thursday", "friday", "saturday"];
@@ -74,6 +75,7 @@ async function validateDayAndDoctor(date: string, doctorId: string, treatmentId?
             breakStart: doc.breakStart ?? settings?.breakStart ?? null,
             breakEnd: doc.breakEnd ?? settings?.breakEnd ?? null,
             slotDurationMin: doc.slotDurationMin || settings?.slotDurationMin || 30,
+            slotPackingEnabled: settings?.slotPackingEnabled ?? true,
             bufferMin: doc.bufferMin ?? settings?.bufferMin ?? 0,
             advanceNoticeMin: settings?.advanceNoticeMin ?? 60,
         },
@@ -99,16 +101,31 @@ export async function getAvailableSlots(input: { date: string; treatmentDuration
 
     const workStartMin = toMinutes(schedule.workDayStart), workEndMin = toMinutes(schedule.workDayEnd);
     const now = new Date(), slots = [];
+    const existingEndMins = new Set(existing.map((e) => toKarachiMin(e.endTime)));
+    const lastPossibleMin = workEndMin - input.treatmentDuration - schedule.bufferMin;
+
     for (let min = workStartMin; min < workEndMin; min += schedule.slotDurationMin) {
         const endMin = min + input.treatmentDuration;
-        if (endMin > workEndMin || isOverlappingBreak(min, endMin, schedule.breakStart, schedule.breakEnd)) continue;
         const h = Math.floor(min / 60), m = min % 60;
         const value = `${String(h).padStart(2, "0")}:${String(m).padStart(2, "0")}`;
         const slotStart = parseKarachiDateTime(input.date, value);
         const slotEnd = new Date(slotStart.getTime() + input.treatmentDuration * 60000);
-        const occupied = hasBufferCollision(slotStart, slotEnd, existing, schedule.bufferMin);
-        const available = !occupied && slotStart.getTime() > now.getTime() && (input.isInternal || !violatesAdvanceNotice(slotStart, now, schedule.advanceNoticeMin));
-        slots.push({ value, label: fmtTime(h, m), endLabel: fmtTime(Math.floor(endMin / 60), endMin % 60), available });
+        const base = { value, label: fmtTime(h, m), endLabel: fmtTime(Math.floor(endMin / 60), endMin % 60) };
+
+        if (endMin + schedule.bufferMin > workEndMin) {
+            if (input.isInternal) slots.push({ ...base, available: false, reasonCode: "ENDS_AFTER_CLOSING", reasonLabel: "Ends after closing" });
+            continue;
+        }
+        if (isOverlappingBreak(min, endMin, schedule.breakStart, schedule.breakEnd)) {
+            if (input.isInternal) slots.push({ ...base, available: false, reasonCode: "BREAK", reasonLabel: "Break" });
+            continue;
+        }
+        if (!input.isInternal && schedule.slotPackingEnabled) {
+            const isLast = min + schedule.slotDurationMin > lastPossibleMin;
+            if (!isPackedCandidate(min, workStartMin, schedule.breakEnd, existingEndMins, isLast)) continue;
+        }
+        const status = classifySlot({ slotStart, slotEnd, now, isInternal: input.isInternal, advanceNoticeMin: schedule.advanceNoticeMin, bufferMin: schedule.bufferMin, existing });
+        slots.push(status.available ? { ...base, available: true } : { ...base, available: false, reasonCode: status.reasonCode, reasonLabel: status.reasonLabel });
     }
     return { slots, dayOff: false, doctorId: targetDoctorId };
 }
@@ -126,7 +143,7 @@ export async function checkSlot(input: {
         return { ok: false, status: 400, code: "OUTSIDE_HOURS", reason: `Clinic working hours are ${schedule.workDayStart} to ${schedule.workDayEnd}.` };
     }
     let closingWarning: string | undefined;
-    if (endMin > closeMin) {
+    if (endMin + (input.allowEndPastClosing ? 0 : schedule.bufferMin) > closeMin) {
         if (!input.allowEndPastClosing) return { ok: false, status: 400, code: "OUTSIDE_HOURS", reason: `Clinic working hours are ${schedule.workDayStart} to ${schedule.workDayEnd}.` };
         closingWarning = `Walk-in appointment ends after closing time (${schedule.workDayEnd}).`;
     }

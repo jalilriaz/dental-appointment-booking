@@ -86,6 +86,7 @@ interface SettingsFormProps {
         workingHoursStart?: string;
         workingHoursEnd?: string;
         slotDurationMin?: number;
+        slotPackingEnabled?: boolean;
         weeklyWorkingDays?: string;
         allowStaffCompleteFallback?: boolean;
         waitlistEnabled?: boolean;
@@ -151,6 +152,7 @@ export default function SettingsForm({
         workingHoursStart: initialSettings?.workingHoursStart || "12:00",
         workingHoursEnd: initialSettings?.workingHoursEnd || "20:00",
         slotDurationMin: initialSettings?.slotDurationMin || 30,
+        slotPackingEnabled: initialSettings?.slotPackingEnabled ?? true,
         weeklyWorkingDays:
             initialSettings?.weeklyWorkingDays ||
             "Monday,Tuesday,Wednesday,Thursday,Friday,Saturday",
@@ -349,6 +351,7 @@ export default function SettingsForm({
                     workDayStart: formData.workingHoursStart,
                     workDayEnd: formData.workingHoursEnd,
                     slotDurationMin: Number(formData.slotDurationMin) || 30,
+                    slotPackingEnabled: Boolean(formData.slotPackingEnabled),
                     weeklyWorkingDays: formData.weeklyWorkingDays,
                     allowStaffCompleteFallback: formData.allowStaffCompleteFallback,
                     waitlistEnabled: formData.waitlistEnabled,
@@ -1038,7 +1041,7 @@ export default function SettingsForm({
                             {/* Slot Duration */}
                             <div className="space-y-1.5">
                                 <Label className="text-xs font-bold text-slate-700">
-                                    Appointment Slot Duration
+                                    Start Time Interval (slotDurationMin)
                                 </Label>
                                 <select
                                     name="slotDurationMin"
@@ -1046,13 +1049,31 @@ export default function SettingsForm({
                                     onChange={handleChange}
                                     className="w-full h-10 px-3 rounded-xl border border-slate-200 text-xs font-bold text-slate-800 bg-white focus:border-teal-500 outline-none"
                                 >
-                                    <option value="15">15 minutes (Quick triage / Consult)</option>
+                                    <option value="5">5 minutes</option>
+                                    <option value="10">10 minutes</option>
+                                    <option value="15">15 minutes</option>
                                     <option value="20">20 minutes</option>
-                                    <option value="30">30 minutes (Standard clinic slot)</option>
-                                    <option value="45">45 minutes (Comprehensive visit)</option>
-                                    <option value="60">60 minutes (Surgical / Procedure block)</option>
+                                    <option value="30">30 minutes</option>
+                                    <option value="60">60 minutes</option>
                                 </select>
+                                <p className="text-[11px] text-slate-500">
+                                    Start times are offered every {formData.slotDurationMin} minutes.
+                                </p>
                             </div>
+
+                            {/* Public Smart Packing */}
+                            <label className="flex items-center justify-between gap-3 p-3 rounded-xl border border-slate-200 bg-slate-50/70 cursor-pointer">
+                                <div>
+                                    <span className="text-xs font-bold text-slate-700 block">Smart Slot Packing (Website &amp; Bot)</span>
+                                    <span className="text-[11px] text-slate-500">Show opening, half-hour, and back-to-back times on public channels.</span>
+                                </div>
+                                <input
+                                    type="checkbox"
+                                    checked={Boolean(formData.slotPackingEnabled)}
+                                    onChange={(e) => setFormData((p) => ({ ...p, slotPackingEnabled: e.target.checked }))}
+                                    className="size-4 accent-teal-600 rounded"
+                                />
+                            </label>
 
                             {/* Weekly Working Days */}
                             <div className="space-y-2 pt-1">

@@ -35,6 +35,7 @@ function pickPublicSettings(settings: any) {
         workDayStart: settings.workDayStart,
         workDayEnd: settings.workDayEnd,
         slotDurationMin: settings.slotDurationMin,
+        slotPackingEnabled: settings.slotPackingEnabled ?? true,
         weeklyWorkingDays: settings.weeklyWorkingDays,
         breakStart: settings.breakStart ?? null,
         breakEnd: settings.breakEnd ?? null,
@@ -66,7 +67,8 @@ const settingsSchema = z.object({
     receiptFooter: z.string().max(500).optional(),
     workDayStart: z.string().regex(/^\d{2}:\d{2}$/, 'Invalid time format').optional(),
     workDayEnd: z.string().regex(/^\d{2}:\d{2}$/, 'Invalid time format').optional(),
-    slotDurationMin: z.number().int().min(5).max(120).optional().or(z.string().regex(/^\d+$/).transform(Number).optional()),
+    slotDurationMin: z.coerce.number().int().refine((v) => [5, 10, 15, 20, 30, 60].includes(v), 'Allowed intervals: 5, 10, 15, 20, 30, 60').optional(),
+    slotPackingEnabled: z.boolean().optional(),
     weeklyWorkingDays: z.string().optional(),
     breakStart: z.string().regex(/^\d{2}:\d{2}$/).optional().or(z.literal('')).nullable(),
     breakEnd: z.string().regex(/^\d{2}:\d{2}$/).optional().or(z.literal('')).nullable(),
@@ -217,6 +219,7 @@ router.put('/', requireAuth, requireRole('ADMIN'), async (req: Request, res: Res
                 weeklyWorkingDays: data.weeklyWorkingDays || 'Monday,Tuesday,Wednesday,Thursday,Friday,Saturday',
                 allowStaffCompleteFallback: data.allowStaffCompleteFallback ?? true,
                 waitlistEnabled: data.waitlistEnabled ?? false,
+                slotPackingEnabled: data.slotPackingEnabled ?? true,
             },
         });
 

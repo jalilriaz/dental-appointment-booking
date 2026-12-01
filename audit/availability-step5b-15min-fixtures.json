@@ -1,0 +1,130 @@
+{
+  "1_normal_day": {
+    "date": "2026-12-08",
+    "time": "15:00",
+    "websiteAvailableCount": 15,
+    "staffAvailableCount": 15,
+    "botCheck": true,
+    "walkInStatus": 201,
+    "botBookStatus": 201,
+    "staffReschedStatus": 200,
+    "botReschedStatus": 200
+  },
+  "2_non_working_weekday_wed": {
+    "date": "2026-12-09",
+    "time": "15:00",
+    "websiteAvailableCount": 0,
+    "staffAvailableCount": 0,
+    "botCheck": false,
+    "walkInStatus": 400,
+    "botBookStatus": 400,
+    "staffReschedStatus": 400,
+    "botReschedStatus": 400
+  },
+  "3_sunday": {
+    "date": "2026-12-06",
+    "time": "15:00",
+    "websiteAvailableCount": 0,
+    "staffAvailableCount": 0,
+    "botCheck": false,
+    "walkInStatus": 400,
+    "botBookStatus": 400,
+    "staffReschedStatus": 400,
+    "botReschedStatus": 400
+  },
+  "4_clinic_holiday": {
+    "date": "2026-12-10",
+    "time": "15:00",
+    "websiteAvailableCount": 0,
+    "staffAvailableCount": 0,
+    "botCheck": false,
+    "walkInStatus": 400,
+    "botBookStatus": 400,
+    "staffReschedStatus": 400,
+    "botReschedStatus": 400
+  },
+  "5_doctor_leave": {
+    "date": "2026-12-04",
+    "time": "15:00",
+    "websiteAvailableCount": 0,
+    "staffAvailableCount": 0,
+    "botCheck": false,
+    "walkInStatus": 400,
+    "botBookStatus": 400,
+    "staffReschedStatus": 400,
+    "botReschedStatus": 400
+  },
+  "6_today_past_excluded": {
+    "date": "2026-12-01",
+    "time": "12:00",
+    "websiteAvailableCount": 0,
+    "staffAvailableCount": 1,
+    "botCheck": false,
+    "walkInStatus": 201,
+    "botBookStatus": 400,
+    "staffReschedStatus": 200,
+    "botReschedStatus": 404
+  },
+  "7_beyond_max_horizon": {
+    "date": "2027-03-01",
+    "time": "15:00",
+    "websiteAvailableCount": 0,
+    "staffAvailableCount": 0,
+    "botCheck": false,
+    "walkInStatus": 400,
+    "botBookStatus": 400,
+    "staffReschedStatus": 400,
+    "botReschedStatus": 400
+  },
+  "8_occupied_slot_15_00": {
+    "date": "2026-12-08",
+    "time": "15:00",
+    "websiteAvailableCount": 12,
+    "staffAvailableCount": 12,
+    "botCheck": false,
+    "walkInStatus": 409,
+    "botBookStatus": 409,
+    "staffReschedStatus": 409,
+    "botReschedStatus": 409
+  },
+  "9_freed_by_cancelled_15_00": {
+    "date": "2026-12-08",
+    "time": "15:00",
+    "websiteAvailableCount": 15,
+    "staffAvailableCount": 15,
+    "botCheck": true,
+    "walkInStatus": 201,
+    "botBookStatus": 201,
+    "staffReschedStatus": 200,
+    "botReschedStatus": 200
+  },
+  "10_longer_treatment": {
+    "date": "2026-12-08",
+    "time": "19:30",
+    "websiteAvailableCount": 14,
+    "staffAvailableCount": 14,
+    "botCheck": false,
+    "walkInStatus": 201,
+    "botBookStatus": 400,
+    "staffReschedStatus": 400,
+    "botReschedStatus": 400
+  },
+  "11_near_midnight_karachi": {
+    "date": "2026-12-08",
+    "time": "23:30",
+    "websiteAvailableCount": 15,
+    "staffAvailableCount": 15,
+    "botCheck": false,
+    "walkInStatus": 400,
+    "botBookStatus": 400,
+    "staffReschedStatus": 400,
+    "botReschedStatus": 400
+  },
+  "12_concurrency_same_slot": {
+    "statuses": [
+      201,
+      409
+    ],
+    "pass": true
+  }
+}

@@ -25,6 +25,7 @@ export interface ClinicProfileData {
     workDayStart: string;
     workDayEnd: string;
     slotDurationMin: number;
+    slotPackingEnabled?: boolean;
     weeklyWorkingDays: string;
     doctor: ClinicDoctorInfo;
 }
@@ -49,6 +50,7 @@ export async function getClinicProfile(): Promise<ClinicProfileData> {
         workDayStart: settings?.workDayStart || "12:00",
         workDayEnd: settings?.workDayEnd || "20:00",
         slotDurationMin: settings?.slotDurationMin || 30,
+        slotPackingEnabled: (settings as any)?.slotPackingEnabled ?? true,
         weeklyWorkingDays:
             settings?.weeklyWorkingDays || "Monday,Tuesday,Wednesday,Thursday,Friday,Saturday",
         doctor: {

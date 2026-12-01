@@ -226,6 +226,7 @@ model SystemSettings {
   breakStart              String?
   breakEnd                String?
   slotDurationMin         Int      @default(30)
+  slotPackingEnabled      Boolean  @default(true)
   bufferMin               Int      @default(0)
   advanceNoticeMin        Int      @default(60)
   maxBookingDaysAhead     Int      @default(60)
