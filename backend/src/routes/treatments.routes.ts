@@ -66,6 +66,16 @@ router.post('/', requireAuth, requireRole('ADMIN'), async (req: Request, res: Re
             data: buildTreatmentUpdateData({ isActive: true, showOnWeb: true, ...req.body }) as Parameters<typeof prisma.treatment.create>[0]['data'],
             include: { _count: { select: { appointments: true, patientTreatments: true } } },
         });
+        const bookableDoctors = await prisma.doctor.findMany({
+            where: { isActive: true, acceptingBookings: true },
+            select: { id: true },
+        });
+        if (bookableDoctors.length > 0) {
+            await prisma.doctorTreatment.createMany({
+                data: bookableDoctors.map((d) => ({ doctorId: d.id, treatmentId: treatment.id })),
+                skipDuplicates: true,
+            });
+        }
         if (req.user) {
             await logAudit({ userId: req.user.id, action: 'CREATE_TREATMENT', entity: 'Treatment', entityId: treatment.id, ipAddress: ipFromReq(req) });
         }

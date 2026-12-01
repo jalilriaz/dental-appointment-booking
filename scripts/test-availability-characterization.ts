@@ -10,7 +10,8 @@ const PHASE = process.argv[2] || "before";
 const backEnv = dotenv.parse(fs.readFileSync(path.join(ROOT, "backend/.env"), "utf8"));
 const JWT_SECRET = backEnv.JWT_SECRET_KEY || backEnv.JWT_SECRET || "";
 const BOT_SECRET = backEnv.N8N_SECRET_KEY || "";
-const TEST_DB_URL = (backEnv.DATABASE_URL || "").replace(/\/elitedental(\?|$)/, "/elitedental_phase6_test$1");
+const DB_NAME = process.env.TEST_DB_NAME || "elitedental_phase6_test";
+const TEST_DB_URL = (backEnv.DATABASE_URL || "").replace(/\/elitedental(\?|$)/, `/${DB_NAME}$1`);
 const prisma = new PrismaClient({ datasources: { db: { url: TEST_DB_URL } } });
 
 function fmtDate(d: Date): string {

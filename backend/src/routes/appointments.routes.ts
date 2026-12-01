@@ -9,7 +9,7 @@ import { sendAppointmentConfirmationEmail, sendAppointmentRescheduleEmail } from
 import { normalizePhone } from '../lib/phone';
 import { getKarachiDayBoundaries, getKarachiTodayStr } from '../lib/timezone';
 import { createAppointment } from '../lib/bookingService';
-import { getAvailableSlots, checkSlot } from '../lib/services/availability';
+import { getAvailableSlots, checkSlot, resolveDoctorId } from '../lib/services/availability';
 import { transitionAppointmentStatusBackend } from '../lib/appointmentStatus';
 import { authorizeRoles, prismaUsersWithRole } from '../lib/permissions';
 import { violatesCancellationCutoff } from '../lib/bookingRules';
@@ -104,10 +104,11 @@ const bookingSchema = z.object({
 // GET /api/appointments/availability
 router.get('/availability', optionalAuth, async (req: Request, res: Response) => {
     try {
-        const { date, treatmentId, excludeAppointmentId } = req.query as {
+        const { date, treatmentId, excludeAppointmentId, doctorId } = req.query as {
             date?: string;
             treatmentId?: string;
             excludeAppointmentId?: string;
+            doctorId?: string;
         };
 
         if (!date) {
@@ -116,15 +117,17 @@ router.get('/availability', optionalAuth, async (req: Request, res: Response) =>
 
         const isInternal = authorizeRoles(req.user, ['ADMIN', 'DOCTOR', 'STAFF']).allowed;
         let treatmentDuration = 30;
+        let resolvedTreatmentId: string | undefined;
         if (treatmentId) {
             const treatment = await resolveTreatment(treatmentId, !isInternal);
             if (!treatment) {
                 return res.status(404).json({ error: 'Selected treatment is not available' });
             }
+            resolvedTreatmentId = treatment.id;
             if (treatment.durationMin) treatmentDuration = treatment.durationMin;
         }
 
-        const result = await getAvailableSlots({ date, treatmentDuration, isInternal, excludeAppointmentId });
+        const result = await getAvailableSlots({ date, treatmentDuration, treatmentId: resolvedTreatmentId, doctorId, isInternal, excludeAppointmentId });
         return res.json(result);
     } catch (error) {
         console.error('Availability check error:', error);
@@ -435,6 +438,8 @@ router.post('/', optionalAuth, async (req: Request, res: Response) => {
             bookedBy,
             notes,
             isEmergency: (bookerRole === 'STAFF' || bookerRole === 'ADMIN') ? Boolean(body.isEmergency) : false,
+            actorId: session?.id,
+            firstAvailable: Boolean(body.firstAvailable),
         });
 
         if (!bookingResult.success) {
@@ -647,11 +652,28 @@ router.patch('/:id/reschedule', requireAuth, requireRole('ADMIN', 'DOCTOR', 'STA
             return res.status(400).json({ error: 'Cannot reschedule a cancelled appointment' });
         }
 
+        let targetDoctorId: string;
+        try {
+            targetDoctorId = await resolveDoctorId(req.body?.doctorId || existingApt.doctorId, {
+                firstAvailable: Boolean(req.body?.firstAvailable),
+                date,
+                time,
+                durationMin: existingApt.treatment.durationMin,
+                treatmentId: existingApt.treatmentId,
+            });
+        } catch (err: any) {
+            const msg = err?.message === 'DOCTOR_SELECTION_REQUIRED'
+                ? 'Please select a doctor or choose first available.'
+                : 'The attending doctor is currently unavailable for appointments.';
+            return res.status(400).json({ error: msg });
+        }
+
         const slot = await checkSlot({
             date,
             time,
             durationMin: existingApt.treatment.durationMin,
-            doctorId: existingApt.doctorId,
+            doctorId: targetDoctorId,
+            treatmentId: existingApt.treatmentId,
             isPublicChannel: false,
             excludeAppointmentId: id,
         });
@@ -665,6 +687,7 @@ router.patch('/:id/reschedule', requireAuth, requireRole('ADMIN', 'DOCTOR', 'STA
             data: {
                 startTime: newStartTime,
                 endTime: newEndTime,
+                doctorId: slot.doctorId,
                 status: 'RESCHEDULED',
             },
             include: {

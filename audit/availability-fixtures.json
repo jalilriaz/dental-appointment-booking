@@ -1,0 +1,188 @@
+{
+  "1_normal_day": {
+    "date": "2026-12-08",
+    "time": "15:00",
+    "website": {
+      "dayOff": false,
+      "availableCount": 15
+    },
+    "staff": {
+      "dayOff": false,
+      "availableCount": 15
+    },
+    "bot": {
+      "isAvailable": true,
+      "message": "Time slot is available for Basic Scaling (45 min)!"
+    }
+  },
+  "2_non_working_weekday_wed": {
+    "date": "2026-12-09",
+    "time": "15:00",
+    "website": {
+      "dayOff": true,
+      "reason": "Wednesday is a weekly clinic off-day",
+      "availableCount": 0
+    },
+    "staff": {
+      "dayOff": true,
+      "reason": "Wednesday is a weekly clinic off-day",
+      "availableCount": 0
+    },
+    "bot": {
+      "isAvailable": false,
+      "message": "The clinic is closed on Wednesdays. Please select a working day."
+    }
+  },
+  "3_sunday": {
+    "date": "2026-12-06",
+    "time": "15:00",
+    "website": {
+      "dayOff": true,
+      "reason": "Sunday is a weekly clinic off-day",
+      "availableCount": 0
+    },
+    "staff": {
+      "dayOff": true,
+      "reason": "Sunday is a weekly clinic off-day",
+      "availableCount": 0
+    },
+    "bot": {
+      "isAvailable": false,
+      "message": "The clinic is closed on Sundays. Please select a working day."
+    }
+  },
+  "4_clinic_holiday": {
+    "date": "2026-12-10",
+    "time": "15:00",
+    "website": {
+      "dayOff": true,
+      "reason": "The clinic is closed for Char Holiday",
+      "availableCount": 0
+    },
+    "staff": {
+      "dayOff": true,
+      "reason": "The clinic is closed for Char Holiday",
+      "availableCount": 0
+    },
+    "bot": {
+      "isAvailable": false,
+      "message": "The clinic will remain closed for Char Holiday. Please select a date after the holiday closure."
+    }
+  },
+  "5_doctor_leave": {
+    "date": "2026-12-04",
+    "time": "15:00",
+    "website": {
+      "dayOff": true,
+      "reason": "Char Leave",
+      "availableCount": 0
+    },
+    "staff": {
+      "dayOff": true,
+      "reason": "Char Leave",
+      "availableCount": 0
+    },
+    "bot": {
+      "isAvailable": false,
+      "message": "Char Leave"
+    }
+  },
+  "6_today_past_excluded": {
+    "date": "2026-12-01",
+    "time": "12:00",
+    "website": {
+      "dayOff": false,
+      "availableCount": 10
+    },
+    "staff": {
+      "dayOff": false,
+      "availableCount": 12
+    },
+    "bot": {
+      "isAvailable": false,
+      "message": "Bookings require at least 60 minutes advance notice."
+    }
+  },
+  "7_beyond_max_horizon": {
+    "date": "2027-03-01",
+    "time": "15:00",
+    "website": {
+      "dayOff": true,
+      "reason": "Advance booking window is 60 days.",
+      "availableCount": 0
+    },
+    "staff": {
+      "dayOff": true,
+      "reason": "Advance booking window is 60 days.",
+      "availableCount": 0
+    },
+    "bot": {
+      "isAvailable": false,
+      "message": "Appointments can only be booked up to 60 days ahead."
+    }
+  },
+  "8_occupied_slot_15_00": {
+    "date": "2026-12-08",
+    "time": "15:00",
+    "website": {
+      "dayOff": false,
+      "availableCount": 12
+    },
+    "staff": {
+      "dayOff": false,
+      "availableCount": 12
+    },
+    "bot": {
+      "isAvailable": false,
+      "message": "This time slot is already booked or overlaps with an existing appointment."
+    }
+  },
+  "9_freed_by_cancelled_15_00": {
+    "date": "2026-12-08",
+    "time": "15:00",
+    "website": {
+      "dayOff": false,
+      "availableCount": 15
+    },
+    "staff": {
+      "dayOff": false,
+      "availableCount": 15
+    },
+    "bot": {
+      "isAvailable": true,
+      "message": "Time slot is available for Basic Scaling (45 min)!"
+    }
+  },
+  "10_longer_treatment": {
+    "date": "2026-12-08",
+    "time": "19:30",
+    "website": {
+      "dayOff": false,
+      "availableCount": 14
+    },
+    "staff": {
+      "dayOff": false,
+      "availableCount": 14
+    },
+    "bot": {
+      "isAvailable": false,
+      "message": "The clinic closes at 20:00. A 75-minute treatment starting at 19:30 cannot be accommodated."
+    }
+  },
+  "11_near_midnight_karachi": {
+    "date": "2026-12-08",
+    "time": "23:30",
+    "website": {
+      "dayOff": false,
+      "availableCount": 15
+    },
+    "staff": {
+      "dayOff": false,
+      "availableCount": 15
+    },
+    "bot": {
+      "isAvailable": false,
+      "message": "The clinic closes at 20:00. A 45-minute treatment starting at 23:30 cannot be accommodated."
+    }
+  }
+}

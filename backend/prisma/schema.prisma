@@ -123,8 +123,8 @@ model Appointment {
   treatmentId String
   treatment   Treatment @relation(fields: [treatmentId], references: [id])
 
-  doctorId    String?
-  doctor      Doctor?   @relation(fields: [doctorId], references: [id])
+  doctorId    String
+  doctor      Doctor    @relation(fields: [doctorId], references: [id])
 
   googleEventId String?       @unique
   bookedBy      BookingSource @default(WEBSITE)

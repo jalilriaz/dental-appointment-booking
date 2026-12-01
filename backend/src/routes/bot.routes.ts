@@ -2,7 +2,7 @@ import { Router, Request, Response } from 'express';
 import prisma from '../lib/prisma';
 import { botAuthMiddleware } from '../lib/auth-bot';
 import { createAppointment } from '../lib/bookingService';
-import { checkSlot } from '../lib/services/availability';
+import { checkSlot, resolveDoctorId } from '../lib/services/availability';
 import { violatesCancellationCutoff } from '../lib/bookingRules';
 import { deleteCalendarEvent, updateCalendarEvent } from '../lib/googleCalendar';
 import { normalizePhone } from '../lib/phone';
@@ -106,7 +106,7 @@ export async function resolveCanonicalTreatment(serviceType?: string, treatmentI
 // POST /api/bot/check-availability
 router.post('/check-availability', async (req: Request, res: Response) => {
     try {
-        const { date, time, serviceType, treatmentId } = req.body;
+        const { date, time, serviceType, treatmentId, doctorId, firstAvailable } = req.body;
         if (!date || !time) {
             return res.status(400).json({ message: 'Missing date or time' });
         }
@@ -115,7 +115,31 @@ router.post('/check-availability', async (req: Request, res: Response) => {
         const treatmentDuration = treatment?.durationMin || 30;
         const treatmentName = treatment?.name || 'General Consultation & Dental Checkup';
 
-        const slot = await checkSlot({ date, time, durationMin: treatmentDuration, isPublicChannel: true });
+        let resolvedDoctorId: string;
+        try {
+            resolvedDoctorId = await resolveDoctorId(doctorId, {
+                date,
+                time,
+                durationMin: treatmentDuration,
+                treatmentId: treatment?.id,
+                isPublicChannel: true,
+                firstAvailable: Boolean(firstAvailable),
+            });
+        } catch (err: any) {
+            const msg = err?.message === 'DOCTOR_SELECTION_REQUIRED'
+                ? 'Please select a doctor or choose first available.'
+                : 'The attending doctor is currently unavailable for appointments.';
+            return res.json({ isAvailable: false, message: msg });
+        }
+
+        const slot = await checkSlot({
+            date,
+            time,
+            durationMin: treatmentDuration,
+            doctorId: resolvedDoctorId,
+            treatmentId: treatment?.id,
+            isPublicChannel: true,
+        });
         if (!slot.ok) {
             return res.json({ isAvailable: false, message: slot.reason });
         }
@@ -135,7 +159,7 @@ router.post('/check-availability', async (req: Request, res: Response) => {
 // POST /api/bot/book-appointment
 router.post('/book-appointment', async (req: Request, res: Response) => {
     try {
-        const { patientName, phone, age, date, time, serviceType, patientTreatmentId } = req.body;
+        const { patientName, phone, age, date, time, serviceType, patientTreatmentId, doctorId, firstAvailable } = req.body;
 
         if (!patientName || !phone || !date || !time) {
             return res.status(400).json({
@@ -153,6 +177,8 @@ router.post('/book-appointment', async (req: Request, res: Response) => {
             date,
             time,
             treatmentId: treatmentId as string,
+            doctorId,
+            firstAvailable: Boolean(firstAvailable),
             bookedBy: 'WHATSAPP_BOT',
             patientTreatmentId: patientTreatmentId || undefined,
             notes: `Booked via WhatsApp for ${patientName}. Age: ${age || 'N/A'}. Service: ${treatment?.name || serviceType || 'General Consultation & Dental Checkup'}`,
@@ -328,11 +354,18 @@ router.patch('/reschedule', async (req: Request, res: Response) => {
         }
 
         const durationMin = targetAppointment.treatment?.durationMin || 30;
+        let targetDoctorId: string;
+        try {
+            targetDoctorId = await resolveDoctorId(targetAppointment.doctorId);
+        } catch {
+            return res.status(400).json({ message: 'The attending doctor is currently unavailable for appointments.' });
+        }
         const slot = await checkSlot({
             date: newDate,
             time: newTime,
             durationMin,
-            doctorId: targetAppointment.doctorId,
+            doctorId: targetDoctorId,
+            treatmentId: targetAppointment.treatmentId,
             isPublicChannel: true,
             excludeAppointmentId: targetAppointment.id,
         });
@@ -346,6 +379,7 @@ router.patch('/reschedule', async (req: Request, res: Response) => {
             data: {
                 startTime: newStartTime,
                 endTime: newEndTime,
+                doctorId: slot.doctorId,
                 status: 'RESCHEDULED',
             },
             include: { treatment: true, patient: true },

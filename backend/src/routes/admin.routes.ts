@@ -311,6 +311,8 @@ router.post('/walk-in', requireAuth, requireRole('ADMIN', 'DOCTOR', 'STAFF'), as
             skipActivePlan,
             notes,
             isEmergency: Boolean(isEmergency),
+            actorId: req.user?.id,
+            firstAvailable: Boolean(body?.firstAvailable),
         });
 
         if (!bookingResult.success) {
@@ -328,6 +330,7 @@ router.post('/walk-in', requireAuth, requireRole('ADMIN', 'DOCTOR', 'STAFF'), as
             sessionNumber: bookingResult.sessionNumber,
             sessionLabel: bookingResult.sessionLabel,
             whatsappConfirmation: bookingResult.whatsappConfirmation,
+            warning: bookingResult.warning || undefined,
             message: 'Walk-in appointment booked successfully!',
         });
     } catch (error) {

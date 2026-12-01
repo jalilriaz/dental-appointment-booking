@@ -43,11 +43,14 @@ export interface CreateAppointmentInput {
     sessionNumber?: number;
     sessionLabel?: string;
     plannedFee?: number;
+    actorId?: string;
+    firstAvailable?: boolean;
 }
 
 export interface BookingResponse {
     success: boolean;
     message?: string;
+    warning?: string;
     appointment?: any;
     patientCode?: number | null;
     isMultiSession?: boolean;
@@ -91,6 +94,8 @@ export async function createAppointment(input: CreateAppointmentInput): Promise<
             sessionNumber: explicitSessionNumber,
             sessionLabel: explicitSessionLabel,
             plannedFee,
+            actorId,
+            firstAvailable,
         } = input;
 
         // 1. Validate required fields
@@ -105,53 +110,58 @@ export async function createAppointment(input: CreateAppointmentInput): Promise<
             return { success: false, error: "Patient name and phone number are required.", status: 400 };
         }
 
-        const resolvedDoctorId = await resolveDoctorId(doctorId);
         const isPublicChannel = bookedBy === "WEBSITE" || bookedBy === "WHATSAPP_BOT";
+        const visFilter = isPublicChannel
+            ? { isActive: true, showOnWeb: true, deletedAt: null }
+            : { isActive: true, deletedAt: null };
+        let treatment = null;
+        if (treatmentId) {
+            treatment = await prisma.treatment.findFirst({ where: { id: treatmentId, ...visFilter } });
+            if (!treatment) {
+                const mock = ALL_TREATMENTS.find((t) => t.id === treatmentId);
+                if (mock) {
+                    treatment = await prisma.treatment.findFirst({
+                        where: { name: { equals: mock.name, mode: "insensitive" }, ...visFilter },
+                    });
+                }
+            }
+        } else {
+            treatment = await prisma.treatment.findFirst({
+                where: { name: { contains: "Consultation", mode: "insensitive" }, ...visFilter },
+            });
+            if (!treatment) {
+                treatment = await prisma.treatment.findFirst({ where: visFilter });
+            }
+        }
+        if (!treatment) {
+            throw new Error("TREATMENT_NOT_FOUND");
+        }
+
+        const duration = customDuration || treatment.durationMin || 30;
+        const resolvedDoctorId = await resolveDoctorId(doctorId, {
+            date,
+            time,
+            durationMin: duration,
+            treatmentId: treatment.id,
+            isPublicChannel,
+            firstAvailable,
+        });
 
         // 3. Execute atomic serialized transaction
         const txResult = await prisma.$transaction(async (tx) => {
-            // Serialize concurrent slot booking requests with a PostgreSQL Transaction Advisory Lock
-            // Guarantees zero double-booking even if Website, Chatbot, and Walk-in hit the exact same millisecond.
-            const lockKey = `slot_${date}_${time}`;
+            // Serialize concurrent slot booking requests per doctor + slot
+            const lockKey = `slot_${resolvedDoctorId}_${date}_${time}`;
             await tx.$executeRaw`SELECT pg_advisory_xact_lock(hashtext(${lockKey}));`;
 
-            // A. Resolve treatment (enforce showOnWeb for website/WhatsApp channels; deletedAt: null everywhere)
-            const visFilter = isPublicChannel
-                ? { isActive: true, showOnWeb: true, deletedAt: null }
-                : { isActive: true, deletedAt: null };
-            let treatment = null;
-            if (treatmentId) {
-                treatment = await tx.treatment.findFirst({
-                    where: { id: treatmentId, ...visFilter },
-                });
-                if (!treatment) {
-                    const mock = ALL_TREATMENTS.find((t) => t.id === treatmentId);
-                    if (mock) {
-                        treatment = await tx.treatment.findFirst({
-                            where: { name: { equals: mock.name, mode: "insensitive" }, ...visFilter },
-                        });
-                    }
-                }
-            } else {
-                treatment = await tx.treatment.findFirst({
-                    where: { name: { contains: "Consultation", mode: "insensitive" }, ...visFilter },
-                });
-                if (!treatment) {
-                    treatment = await tx.treatment.findFirst({ where: visFilter });
-                }
-            }
-            if (!treatment) {
-                throw new Error("TREATMENT_NOT_FOUND");
-            }
-
             // B. Validate slot against single availability engine & acquire atomic start/end times
-            const duration = customDuration || treatment.durationMin || 30;
             const slot = await checkSlot({
                 date,
                 time,
                 durationMin: duration,
                 doctorId: resolvedDoctorId,
+                treatmentId: treatment.id,
                 isPublicChannel,
+                allowEndPastClosing: bookedBy === "WALK_IN" && !isPublicChannel,
                 tx,
             });
             if (!slot.ok) {
@@ -160,7 +170,7 @@ export async function createAppointment(input: CreateAppointmentInput): Promise<
                 err.reason = slot.reason;
                 throw err;
             }
-            const { startTime, endTime } = slot;
+            const { startTime, endTime, closingWarning } = slot;
 
             // D. Resolve patient (existing ID or canonical phone lookup)
             let user = null;
@@ -295,17 +305,28 @@ export async function createAppointment(input: CreateAppointmentInput): Promise<
                 },
             });
 
+            if (closingWarning) {
+                await tx.auditLog.create({
+                    data: {
+                        userId: actorId || null,
+                        action: "WALK_IN_PAST_CLOSING",
+                        entity: "Appointment",
+                        entityId: appointment.id,
+                        details: { warning: closingWarning, date, time, endTime: appointment.endTime.toISOString() },
+                    },
+                });
+            }
+
             return {
                 appointment,
+                closingWarning,
                 patientCode,
                 targetPtId,
                 assignedSessionNumber,
                 assignedSessionLabel,
-                treatment,
                 user,
                 startTime,
                 endTime,
-                duration,
                 canonicalPhone,
             };
         });
@@ -317,11 +338,9 @@ export async function createAppointment(input: CreateAppointmentInput): Promise<
             targetPtId,
             assignedSessionNumber,
             assignedSessionLabel,
-            treatment,
             user,
             startTime,
             endTime,
-            duration,
             canonicalPhone,
         } = txResult;
 
@@ -451,6 +470,7 @@ export async function createAppointment(input: CreateAppointmentInput): Promise<
         return {
             success: true,
             message: "Appointment booked successfully.",
+            warning: txResult.closingWarning,
             appointment,
             patientCode,
             isMultiSession: Boolean(targetPtId),
@@ -463,7 +483,7 @@ export async function createAppointment(input: CreateAppointmentInput): Promise<
             error?.message === "DOUBLE_BOOKING" ||
             error?.code === "23P01" ||
             error?.meta?.code === "23P01" ||
-            String(error?.message || "").includes("Appointment_no_overlap_active");
+            String(error?.message || "").includes("Appointment_no_overlap_");
         if (isOverlapExclusion) {
             return {
                 success: false,
@@ -496,6 +516,13 @@ export async function createAppointment(input: CreateAppointmentInput): Promise<
             return {
                 success: false,
                 error: error.reason || "Selected slot is unavailable.",
+                status: 400,
+            };
+        }
+        if (error.message === "DOCTOR_SELECTION_REQUIRED") {
+            return {
+                success: false,
+                error: "Please select a doctor or choose first available.",
                 status: 400,
             };
         }

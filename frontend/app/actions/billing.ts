@@ -350,6 +350,7 @@ export async function checkoutAppointment(
                     body: JSON.stringify({
                         patientId: appointment.patientId,
                         treatmentId: appointment.treatmentId,
+                        doctorId: appointment.doctorId || undefined,
                         date: validData.nextSessionDate,
                         time: validData.nextSessionTime,
                         patientTreatmentId: patientTreatmentId || undefined,

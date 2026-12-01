@@ -9,129 +9,141 @@ const DEFAULT_DAYS = ["monday", "tuesday", "wednesday", "thursday", "friday", "s
 const toMinutes = (hhmm: string) => { const [h, m] = hhmm.split(":").map(Number); return h * 60 + m; };
 const getKarachiWeekday = (dateStr: string) => DAY_NAMES[new Date(`${dateStr}T12:00:00+05:00`).getUTCDay()];
 const fmtTime = (hh: number, mm: number) => `${hh === 0 ? 12 : hh > 12 ? hh - 12 : hh}:${String(mm).padStart(2, "0")} ${hh >= 12 ? "PM" : "AM"}`;
+const isAnySentinel = (id?: string | null) => id === "any" || id === "first-available";
 
-export async function resolveDoctorId(requestedId?: string | null): Promise<string> {
-    if (requestedId) {
+export async function resolveDoctorId(
+    requestedId?: string | null,
+    ctx?: { date?: string; time?: string; durationMin?: number; treatmentId?: string; isPublicChannel?: boolean; firstAvailable?: boolean }
+): Promise<string> {
+    if (requestedId && !isAnySentinel(requestedId)) {
         const doc = await prisma.doctor.findUnique({ where: { id: requestedId }, select: { id: true, isActive: true, acceptingBookings: true } });
         if (!doc || !doc.isActive || !doc.acceptingBookings) throw new Error("DOCTOR_UNAVAILABLE");
         return doc.id;
     }
-    const doc = await prisma.doctor.findFirst({ where: { isActive: true, acceptingBookings: true }, orderBy: [{ isLead: "desc" }, { createdAt: "asc" }], select: { id: true } });
-    if (!doc) throw new Error("NO_BOOKABLE_DOCTOR");
-    return doc.id;
+    const bookable = await prisma.doctor.findMany({
+        where: { isActive: true, acceptingBookings: true },
+        orderBy: [{ isLead: "desc" }, { displayOrder: "asc" }, { createdAt: "asc" }],
+        select: { id: true },
+    });
+    if (bookable.length === 0) throw new Error("NO_BOOKABLE_DOCTOR");
+    if (bookable.length === 1) return bookable[0].id;
+    if (!ctx?.firstAvailable && !isAnySentinel(requestedId)) throw new Error("DOCTOR_SELECTION_REQUIRED");
+    if (ctx?.date && ctx?.time && ctx?.durationMin) {
+        for (const d of bookable) {
+            const probe = await checkSlot({ date: ctx.date, time: ctx.time, durationMin: ctx.durationMin, doctorId: d.id, treatmentId: ctx.treatmentId, isPublicChannel: Boolean(ctx.isPublicChannel) });
+            if (probe.ok) return d.id;
+        }
+    }
+    return bookable[0].id;
 }
 
-async function validateDayAndDoctor(date: string, doctorId?: string | null) {
+async function validateDayAndDoctor(date: string, doctorId: string, treatmentId?: string) {
     const { startOfDay, endOfDay } = getKarachiDayBoundaries(date);
-    const [settings, holiday] = await Promise.all([
+    const [settings, holiday, doc] = await Promise.all([
         prisma.systemSettings.findUnique({ where: { id: "settings" } }),
         prisma.clinicHoliday.findFirst({ where: { isActive: true, startDate: { lte: endOfDay }, endDate: { gte: startOfDay } } }),
+        prisma.doctor.findUnique({ where: { id: doctorId } }),
     ]);
 
-    const workDays = settings?.weeklyWorkingDays
-        ? settings.weeklyWorkingDays.split(",").map((d) => d.trim().toLowerCase()).filter(Boolean)
+    if (!doc || !doc.isActive || !doc.acceptingBookings) {
+        return { ok: false as const, reason: "The attending doctor is currently unavailable for appointments." };
+    }
+    if (treatmentId) {
+        const performs = await prisma.doctorTreatment.findUnique({ where: { doctorId_treatmentId: { doctorId: doc.id, treatmentId } }, select: { id: true } });
+        if (!performs) return { ok: false as const, reason: `${doc.name} does not perform the selected treatment.` };
+    }
+    const workDays = (doc.weeklyWorkingDays || settings?.weeklyWorkingDays)
+        ? (doc.weeklyWorkingDays || settings!.weeklyWorkingDays!).split(",").map((d) => d.trim().toLowerCase()).filter(Boolean)
         : DEFAULT_DAYS;
     const dayName = getKarachiWeekday(date);
     if (!workDays.includes(dayName)) {
-        return { ok: false as const, reason: `${dayName.charAt(0).toUpperCase() + dayName.slice(1)} is a weekly clinic off-day.`, settings };
+        return { ok: false as const, reason: `${dayName.charAt(0).toUpperCase() + dayName.slice(1)} is a weekly off-day.` };
     }
-    if (holiday) {
-        return { ok: false as const, reason: `The clinic is closed for ${holiday.title}.`, isHoliday: true, holidayTitle: holiday.title, settings };
-    }
+    if (holiday) return { ok: false as const, reason: `The clinic is closed for ${holiday.title}.`, isHoliday: true, holidayTitle: holiday.title };
     const maxHorizon = settings?.maxBookingDaysAhead ?? 60;
-    if (exceedsMaxBookingHorizon(date, maxHorizon)) {
-        return { ok: false as const, reason: `Advance booking window is ${maxHorizon} days.`, settings };
-    }
-
-    const doc = doctorId
-        ? await prisma.doctor.findUnique({ where: { id: doctorId } })
-        : await prisma.doctor.findFirst({ where: { isActive: true, acceptingBookings: true }, orderBy: [{ isLead: "desc" }, { createdAt: "asc" }] });
-
-    if (!doc || !doc.isActive || !doc.acceptingBookings) {
-        return { ok: false as const, reason: "The attending doctor is currently unavailable for appointments.", settings };
-    }
+    if (exceedsMaxBookingHorizon(date, maxHorizon)) return { ok: false as const, reason: `Advance booking window is ${maxHorizon} days.` };
     if (doc.unavailableFrom && doc.unavailableTo && doc.unavailableFrom <= endOfDay && doc.unavailableTo >= startOfDay) {
-        return { ok: false as const, reason: doc.unavailableReason || "Doctor is on scheduled leave on this date.", settings };
+        return { ok: false as const, reason: doc.unavailableReason || "Doctor is on scheduled leave on this date." };
     }
-    return { ok: true as const, doctorId: doc.id, settings };
+    return {
+        ok: true as const,
+        doctorId: doc.id,
+        schedule: {
+            workDayStart: doc.workDayStart || settings?.workDayStart || "12:00",
+            workDayEnd: doc.workDayEnd || settings?.workDayEnd || "20:00",
+            breakStart: doc.breakStart ?? settings?.breakStart ?? null,
+            breakEnd: doc.breakEnd ?? settings?.breakEnd ?? null,
+            slotDurationMin: doc.slotDurationMin || settings?.slotDurationMin || 30,
+            bufferMin: doc.bufferMin ?? settings?.bufferMin ?? 0,
+            advanceNoticeMin: settings?.advanceNoticeMin ?? 60,
+        },
+    };
 }
 
-export async function getAvailableSlots(input: { date: string; treatmentDuration: number; doctorId?: string | null; isInternal: boolean; excludeAppointmentId?: string }) {
-    const dayCheck = await validateDayAndDoctor(input.date, input.doctorId);
-    if (!dayCheck.ok) {
-        return { slots: [], dayOff: true, reason: dayCheck.reason, isHoliday: (dayCheck as any).isHoliday, holidayTitle: (dayCheck as any).holidayTitle };
+export async function getAvailableSlots(input: { date: string; treatmentDuration: number; treatmentId?: string; doctorId?: string | null; isInternal: boolean; excludeAppointmentId?: string }) {
+    let targetDoctorId: string;
+    try {
+        targetDoctorId = await resolveDoctorId(input.doctorId || "any", { firstAvailable: true });
+    } catch {
+        return { slots: [], dayOff: true, reason: "The attending doctor is currently unavailable for appointments." };
     }
+    const dayCheck = await validateDayAndDoctor(input.date, targetDoctorId, input.treatmentId);
+    if (!dayCheck.ok) return { slots: [], dayOff: true, reason: dayCheck.reason, isHoliday: (dayCheck as any).isHoliday, holidayTitle: (dayCheck as any).holidayTitle };
 
-    const { settings, doctorId } = dayCheck;
+    const { schedule } = dayCheck;
     const { startOfDay, endOfDay } = getKarachiDayBoundaries(input.date);
     const existing = await prisma.appointment.findMany({
-        where: {
-            startTime: { gte: startOfDay, lte: endOfDay },
-            status: { notIn: ["CANCELLED"] },
-            ...(input.excludeAppointmentId ? { id: { not: input.excludeAppointmentId } } : {}),
-        },
+        where: { doctorId: targetDoctorId, startTime: { gte: startOfDay, lte: endOfDay }, status: { notIn: ["CANCELLED"] }, ...(input.excludeAppointmentId ? { id: { not: input.excludeAppointmentId } } : {}) },
         select: { startTime: true, endTime: true },
     });
 
-    const workStartMin = toMinutes(settings?.workDayStart || "12:00");
-    const workEndMin = toMinutes(settings?.workDayEnd || "20:00");
-    const step = settings?.slotDurationMin || 30;
-    const bufferMin = settings?.bufferMin ?? 0;
-    const noticeMin = settings?.advanceNoticeMin ?? 60;
-    const now = new Date();
-    const slots = [];
-
-    for (let min = workStartMin; min < workEndMin; min += step) {
+    const workStartMin = toMinutes(schedule.workDayStart), workEndMin = toMinutes(schedule.workDayEnd);
+    const now = new Date(), slots = [];
+    for (let min = workStartMin; min < workEndMin; min += schedule.slotDurationMin) {
         const endMin = min + input.treatmentDuration;
-        if (endMin > workEndMin || isOverlappingBreak(min, endMin, settings?.breakStart, settings?.breakEnd)) continue;
-
+        if (endMin > workEndMin || isOverlappingBreak(min, endMin, schedule.breakStart, schedule.breakEnd)) continue;
         const h = Math.floor(min / 60), m = min % 60;
         const value = `${String(h).padStart(2, "0")}:${String(m).padStart(2, "0")}`;
         const slotStart = parseKarachiDateTime(input.date, value);
         const slotEnd = new Date(slotStart.getTime() + input.treatmentDuration * 60000);
-        const occupied = hasBufferCollision(slotStart, slotEnd, existing, bufferMin);
-        const isPast = slotStart.getTime() <= now.getTime();
-        const tooSoon = !input.isInternal && violatesAdvanceNotice(slotStart, now, noticeMin);
-
-        slots.push({ value, label: fmtTime(h, m), endLabel: fmtTime(Math.floor(endMin / 60), endMin % 60), available: !occupied && !isPast && !tooSoon });
+        const occupied = hasBufferCollision(slotStart, slotEnd, existing, schedule.bufferMin);
+        const available = !occupied && slotStart.getTime() > now.getTime() && (input.isInternal || !violatesAdvanceNotice(slotStart, now, schedule.advanceNoticeMin));
+        slots.push({ value, label: fmtTime(h, m), endLabel: fmtTime(Math.floor(endMin / 60), endMin % 60), available });
     }
-    return { slots, dayOff: false, doctorId };
+    return { slots, dayOff: false, doctorId: targetDoctorId };
 }
 
 export async function checkSlot(input: {
-    date: string; time: string; durationMin: number; doctorId?: string | null; isPublicChannel: boolean; excludeAppointmentId?: string; tx?: Prisma.TransactionClient;
-}): Promise<{ ok: true; doctorId: string; startTime: Date; endTime: Date } | { ok: false; status: 400 | 409; code: string; reason: string }> {
-    const dayCheck = await validateDayAndDoctor(input.date, input.doctorId);
+    date: string; time: string; durationMin: number; doctorId: string; treatmentId?: string; isPublicChannel: boolean; allowEndPastClosing?: boolean; excludeAppointmentId?: string; tx?: Prisma.TransactionClient;
+}): Promise<{ ok: true; doctorId: string; startTime: Date; endTime: Date; closingWarning?: string } | { ok: false; status: 400 | 409; code: string; reason: string }> {
+    const dayCheck = await validateDayAndDoctor(input.date, input.doctorId, input.treatmentId);
     if (!dayCheck.ok) return { ok: false, status: 400, code: "DAY_UNAVAILABLE", reason: dayCheck.reason };
 
-    const { settings, doctorId } = dayCheck;
-    const workStart = settings?.workDayStart || "12:00";
-    const workEnd = settings?.workDayEnd || "20:00";
-    const reqMin = toMinutes(input.time);
-    const endMin = reqMin + input.durationMin;
-    if (reqMin < toMinutes(workStart) || endMin > toMinutes(workEnd)) {
-        return { ok: false, status: 400, code: "OUTSIDE_HOURS", reason: `Clinic working hours are ${workStart} to ${workEnd}.` };
+    const { schedule } = dayCheck;
+    const reqMin = toMinutes(input.time), endMin = reqMin + input.durationMin;
+    const startMin = toMinutes(schedule.workDayStart), closeMin = toMinutes(schedule.workDayEnd);
+    if (reqMin < startMin || reqMin >= closeMin) {
+        return { ok: false, status: 400, code: "OUTSIDE_HOURS", reason: `Clinic working hours are ${schedule.workDayStart} to ${schedule.workDayEnd}.` };
     }
-    if (isOverlappingBreak(reqMin, endMin, settings?.breakStart, settings?.breakEnd)) {
+    let closingWarning: string | undefined;
+    if (endMin > closeMin) {
+        if (!input.allowEndPastClosing) return { ok: false, status: 400, code: "OUTSIDE_HOURS", reason: `Clinic working hours are ${schedule.workDayStart} to ${schedule.workDayEnd}.` };
+        closingWarning = `Walk-in appointment ends after closing time (${schedule.workDayEnd}).`;
+    }
+    if (isOverlappingBreak(reqMin, endMin, schedule.breakStart, schedule.breakEnd)) {
         return { ok: false, status: 400, code: "BREAK_WINDOW", reason: "That slot overlaps the clinic break window." };
     }
-
     const startTime = parseKarachiDateTime(input.date, input.time);
     const endTime = new Date(startTime.getTime() + input.durationMin * 60000);
-    if (input.isPublicChannel && violatesAdvanceNotice(startTime, new Date(), settings?.advanceNoticeMin ?? 60)) {
-        return { ok: false, status: 400, code: "ADVANCE_NOTICE", reason: `Bookings require at least ${settings?.advanceNoticeMin ?? 60} minutes advance notice.` };
+    if (input.isPublicChannel && violatesAdvanceNotice(startTime, new Date(), schedule.advanceNoticeMin)) {
+        return { ok: false, status: 400, code: "ADVANCE_NOTICE", reason: `Bookings require at least ${schedule.advanceNoticeMin} minutes advance notice.` };
     }
-
     const db = input.tx || prisma;
-    const padMs = (settings?.bufferMin ?? 0) * 60_000;
+    const padMs = schedule.bufferMin * 60_000;
     const conflict = await db.appointment.findFirst({
-        where: {
-            ...(input.excludeAppointmentId ? { id: { not: input.excludeAppointmentId } } : {}),
-            status: { notIn: ["CANCELLED"] },
-            AND: [{ startTime: { lt: new Date(endTime.getTime() + padMs) } }, { endTime: { gt: new Date(startTime.getTime() - padMs) } }],
-        },
+        where: { doctorId: input.doctorId, ...(input.excludeAppointmentId ? { id: { not: input.excludeAppointmentId } } : {}), status: { notIn: ["CANCELLED"] }, AND: [{ startTime: { lt: new Date(endTime.getTime() + padMs) } }, { endTime: { gt: new Date(startTime.getTime() - padMs) } }] },
         select: { id: true },
     });
     if (conflict) return { ok: false, status: 409, code: "DOUBLE_BOOKING", reason: "This time slot is already booked or overlaps with an existing appointment." };
-    return { ok: true, doctorId, startTime, endTime };
+    return { ok: true, doctorId: input.doctorId, startTime, endTime, closingWarning };
 }
