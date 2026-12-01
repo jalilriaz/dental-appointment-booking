@@ -21,7 +21,8 @@ ls -lh "$DUMP"   # expect ~114K+
 ## 3. Scratch Restore Check (~1 min)
 ```bash
 REH_DB_URL=$(echo "$LIVE_DB_URL" | sed "s/\/elitedental\([?\"']\|$\)/\/elitedental_rehearsal\1/")
-psql "$LIVE_DB_URL" -c "DROP DATABASE IF EXISTS elitedental_rehearsal; CREATE DATABASE elitedental_rehearsal;" </dev/null
+psql "$LIVE_DB_URL" -c "DROP DATABASE IF EXISTS elitedental_rehearsal;" </dev/null
+psql "$LIVE_DB_URL" -c "CREATE DATABASE elitedental_rehearsal;" </dev/null
 pg_restore --no-owner --no-acl -d "$REH_DB_URL" "$DUMP" </dev/null
 ```
 
