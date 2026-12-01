@@ -3,6 +3,7 @@
 import React, { useState } from "react";
 import { useRouter } from "next/navigation";
 import { toast } from "sonner";
+import { isAdminWorkspaceRole, isStaffWorkspaceRole } from "@/lib/auth/role-permissions";
 import {
   AddOutlined,
   EditOutlined,
@@ -168,8 +169,8 @@ export default function StaffManager({ initialStaff }: { initialStaff: any[] }) 
   // 3. DELETE ACCOUNT
   // ──────────────────────────────────────────────────────────────────
   const confirmDelete = (staff: StaffMember) => {
-    const adminCount = staffList.filter((s) => s.role === "ADMIN").length;
-    if (staff.role === "ADMIN" && adminCount <= 1) {
+    const adminCount = staffList.filter((s) => isAdminWorkspaceRole(s.role)).length;
+    if (isAdminWorkspaceRole(staff.role) && adminCount <= 1) {
       toast.error("Cannot delete the only remaining Administrator account.");
       return;
     }
@@ -205,8 +206,8 @@ export default function StaffManager({ initialStaff }: { initialStaff: any[] }) 
   // 4. METRICS
   // ──────────────────────────────────────────────────────────────────
   const totalStaff = staffList.length;
-  const receptionists = staffList.filter((s) => s.role === "STAFF").length;
-  const admins = staffList.filter((s) => s.role === "ADMIN").length;
+  const receptionists = staffList.filter((s) => isStaffWorkspaceRole(s.role)).length;
+  const admins = staffList.filter((s) => isAdminWorkspaceRole(s.role)).length;
 
   return (
     <div className="space-y-8">
@@ -331,7 +332,7 @@ export default function StaffManager({ initialStaff }: { initialStaff: any[] }) 
 
         <div className="divide-y divide-slate-100">
           {staffList.map((member) => {
-            const isAdmin = member.role === "ADMIN";
+            const isAdmin = isAdminWorkspaceRole(member.role);
             return (
               <div
                 key={member.id}

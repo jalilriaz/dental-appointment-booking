@@ -1,13 +1,13 @@
 import { Router, Request, Response } from 'express';
 import prisma from '../lib/prisma';
 import { requireAuth, requireRole } from '../middleware/auth.middleware';
-import { logAudit } from '../lib/audit';
+import { authorizeRoles } from '../lib/permissions';
+import { logAudit, logClinicalViewDedup } from '../lib/audit';
 
 const router = Router();
 
-// POST /api/patient-treatments - Create new patient treatment plan
-// GET /api/patient-treatments/:id - Fetch treatment plan with all payments and appointments
-router.post('/', requireAuth, requireRole('ADMIN', 'STAFF'), async (req: Request, res: Response) => {
+// POST /api/patient-treatments - Create new patient treatment plan (DOCTOR only)
+router.post('/', requireAuth, requireRole('DOCTOR'), async (req: Request, res: Response) => {
     try {
         const { patientId, treatmentId, totalCost, initialPayment, method, notes, totalSessions } = req.body;
 
@@ -48,10 +48,20 @@ router.post('/', requireAuth, requireRole('ADMIN', 'STAFF'), async (req: Request
     }
 });
 
-// GET /api/patient-treatments/:id - Get complete plan details with payment history
-router.get('/:id', requireAuth, requireRole('ADMIN', 'STAFF'), async (req: Request, res: Response) => {
+// GET /api/patient-treatments/:id - Get complete plan details (DOCTOR & audited ADMIN)
+router.get('/:id', requireAuth, requireRole('DOCTOR', 'ADMIN'), async (req: Request, res: Response) => {
     try {
         const { id } = req.params;
+        const isAdminAudit = authorizeRoles(req.user, ['ADMIN']).allowed && !authorizeRoles(req.user, ['DOCTOR']).allowed;
+        if (isAdminAudit && req.user) {
+            await logClinicalViewDedup({
+                userId: req.user.id,
+                entity: 'PatientTreatment',
+                entityId: id,
+                details: { actingRole: req.user.activeRole, endpoint: 'GET /api/patient-treatments/:id' },
+                ipAddress: (req.headers['x-forwarded-for'] as string | undefined)?.split(',')[0]?.trim() || req.ip,
+            });
+        }
         const plan = await prisma.patientTreatment.findUnique({
             where: { id },
             include: {
@@ -106,7 +116,7 @@ router.get('/:id', requireAuth, requireRole('ADMIN', 'STAFF'), async (req: Reque
 });
 
 // POST /api/patient-treatments/:id/payments - Record installment payment
-router.post('/:id/payments', requireAuth, requireRole('ADMIN', 'STAFF'), async (req: Request, res: Response) => {
+router.post('/:id/payments', requireAuth, requireRole('ADMIN', 'DOCTOR', 'STAFF'), async (req: Request, res: Response) => {
     try {
         const { id } = req.params;
         const { amount, method, notes, appointmentId } = req.body;

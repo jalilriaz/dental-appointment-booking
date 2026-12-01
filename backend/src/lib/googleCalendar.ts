@@ -1,5 +1,6 @@
 import { google } from "googleapis";
 import prisma from "@/lib/prisma";
+import { prismaUsersWithRole } from "@/lib/permissions";
 
 /**
  * Get an authenticated Google Calendar client using the Admin's stored tokens.
@@ -9,7 +10,7 @@ async function getCalendarClient() {
     // Find admin user with Google Calendar connected
     const admin = await prisma.user.findFirst({
         where: {
-            role: "ADMIN",
+            ...prismaUsersWithRole("ADMIN"),
             googleCalendarConnected: true,
             googleCalendarToken: { not: null },
         },
@@ -53,7 +54,7 @@ async function handleGoogleCalendarError(error: any, context: string) {
     if (error?.message === "invalid_grant" || error?.response?.data?.error === "invalid_grant" || (error?.code && error.code.toString() === "400" && error?.message?.includes("invalid_grant"))) {
         try {
             await prisma.user.updateMany({
-                where: { role: "ADMIN", googleCalendarConnected: true },
+                where: { ...prismaUsersWithRole("ADMIN"), googleCalendarConnected: true },
                 data: {
                     googleCalendarConnected: false,
                     googleCalendarToken: null,

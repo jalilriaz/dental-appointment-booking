@@ -27,7 +27,10 @@ export default function AdminNotifications() {
 
     const fetchNotifications = async () => {
         try {
-            const res = await fetchApi("/api/notifications", { credentials: "include" });
+            const res = await fetchApi("/api/notifications", {
+                credentials: "include",
+                headers: { "x-background-poll": "1" },
+            });
             if (res.ok) {
                 const data = await res.json();
                 setNotifications(data.notifications || []);

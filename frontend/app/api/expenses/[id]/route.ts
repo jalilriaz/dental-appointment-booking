@@ -38,7 +38,7 @@ export async function DELETE(_req: Request, { params }: { params: Promise<{ id: 
         return NextResponse.json({ success: true });
     } catch (err) {
         const msg = err instanceof Error ? err.message : "Failed to delete expense";
-        const status = msg.includes("not found") ? 404 : msg.includes("closed and locked") ? 409 : 500;
+        const status = msg.includes("not found") ? 404 : msg.includes("closed and locked") || msg.includes("linked to a lab order") ? 409 : 500;
         return NextResponse.json({ error: msg }, { status });
     }
 }

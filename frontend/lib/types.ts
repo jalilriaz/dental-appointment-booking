@@ -87,6 +87,8 @@ export interface Appointment {
         isLead?: boolean;
     } | null;
     clinicalNotes?: ClinicalNote[];
+    followUpInstruction?: string | null;
+    completedByStaffReason?: string;
     patientTreatmentId?: string | null;
     sessionNumber?: number | null;
     sessionLabel?: string | null;

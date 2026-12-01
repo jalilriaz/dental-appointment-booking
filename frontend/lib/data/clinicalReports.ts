@@ -1,4 +1,5 @@
 import prisma from "@/lib/prisma";
+import { prismaUsersWithRole } from "@/lib/auth/permissions";
 import { diffDaysInKarachi, getKarachiBoundsForDateKey, shiftDateKey } from "@/lib/karachi-date";
 
 export async function getAppointmentReport(startDateKey: string, endDateKey: string) {
@@ -74,7 +75,7 @@ export async function getRetentionReport(startDateKey: string, endDateKey: strin
             distinct: ["patientId"],
         }),
         prisma.user.findMany({
-            where: { role: "PATIENT", deletedAt: null },
+            where: { ...prismaUsersWithRole("PATIENT"), deletedAt: null },
             select: {
                 id: true,
                 name: true,

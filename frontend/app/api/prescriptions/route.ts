@@ -1,12 +1,13 @@
 import { NextResponse } from "next/server";
 import prisma from "@/lib/prisma";
-import { requireActionRole } from "@/lib/auth/permissions";
+import { isAdminWorkspaceRole, requireActionRole } from "@/lib/auth/permissions";
+import { logClinicalViewDedup, logFrontendAudit } from "@/lib/audit";
 import { prescriptionSchema } from "@/lib/validations/clinical-records";
 import { createPrescription } from "@/lib/services/prescriptions";
 
-// Required role: ADMIN or STAFF (view & print)
+// Required role: DOCTOR or ADMIN (audited; STAFF receives 403)
 export async function GET(req: Request) {
-    const auth = await requireActionRole(["ADMIN", "STAFF"]);
+    const auth = await requireActionRole(["DOCTOR", "ADMIN"]);
     if (!auth.ok) return NextResponse.json({ error: auth.error }, { status: auth.status });
 
     const patientId = new URL(req.url).searchParams.get("patientId");
@@ -16,12 +17,20 @@ export async function GET(req: Request) {
         orderBy: { createdAt: "desc" },
         take: 100,
     });
+    if (isAdminWorkspaceRole(auth.user)) {
+        await logClinicalViewDedup({
+            userId: auth.user.id,
+            entity: "Prescription",
+            entityId: patientId || "list",
+            details: { actingRole: auth.user.activeRole, endpoint: "GET /api/prescriptions" },
+        });
+    }
     return NextResponse.json({ prescriptions });
 }
 
-// Required role: ADMIN only (STAFF receives 403)
+// Required role: DOCTOR only
 export async function POST(req: Request) {
-    const auth = await requireActionRole(["ADMIN"]);
+    const auth = await requireActionRole(["DOCTOR"]);
     if (!auth.ok) return NextResponse.json({ error: auth.error }, { status: auth.status });
 
     try {

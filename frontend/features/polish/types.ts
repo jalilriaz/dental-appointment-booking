@@ -3,11 +3,12 @@ export interface LabOrderRow {
     patientId: string;
     patientName: string;
     patientPhone: string | null;
+    doctorName: string | null;
     labName: string;
     workType: string;
     toothNumbers: string | null;
     shade: string | null;
-    cost: number;
+    cost: number | null;
     status: string;
     sentDate: string;
     expectedDate: string | null;

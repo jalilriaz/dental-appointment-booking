@@ -1,4 +1,5 @@
 import prisma from "@/lib/prisma";
+import { prismaUsersWithRole } from "@/lib/auth/permissions";
 import { logFrontendAudit } from "@/lib/audit";
 
 export async function buildClinicBackupSnapshot(actorUserId: string) {
@@ -16,7 +17,7 @@ export async function buildClinicBackupSnapshot(actorUserId: string) {
         settings,
     ] = await Promise.all([
         prisma.user.findMany({
-            where: { role: "PATIENT" },
+            where: prismaUsersWithRole("PATIENT"),
             select: {
                 id: true,
                 patientCode: true,

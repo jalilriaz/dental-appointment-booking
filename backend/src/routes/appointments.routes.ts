@@ -2,14 +2,16 @@ import { Router, Request, Response } from 'express';
 import prisma from '../lib/prisma';
 import { z } from 'zod';
 import { logger } from '../lib/logger';
-import { logAudit } from '../lib/audit';
-import { requireAuth, requireRole, optionalAuth } from '../middleware/auth.middleware';
+import { logAudit, logClinicalViewDedup } from '../lib/audit';
+import { requireAuth, requireRole, requireRoleNoExtend, optionalAuth } from '../middleware/auth.middleware';
 import { createCalendarEvent, updateCalendarEvent, deleteCalendarEvent } from '../lib/googleCalendar';
 import { sendAppointmentConfirmationEmail, sendAppointmentRescheduleEmail } from '../lib/email';
 import { normalizePhone } from '../lib/phone';
 import { isSundayInKarachi, parseKarachiDateTime, getKarachiDayBoundaries } from '../lib/timezone';
 import { createAppointment } from '../lib/bookingService';
 import { checkDoctorAvailability } from '../lib/doctorAvailability';
+import { transitionAppointmentStatusBackend } from '../lib/appointmentStatus';
+import { authorizeRoles, prismaUsersWithRole } from '../lib/permissions';
 import {
     exceedsMaxBookingHorizon,
     hasBufferCollision,
@@ -175,7 +177,7 @@ router.get('/availability', optionalAuth, async (req: Request, res: Response) =>
 
         let treatmentDuration = 30;
         if (treatmentId) {
-            const publicOnly = !req.user || (req.user.role !== 'ADMIN' && req.user.role !== 'STAFF');
+            const publicOnly = !authorizeRoles(req.user, ['ADMIN', 'DOCTOR', 'STAFF']).allowed;
             const treatment = await resolveTreatment(treatmentId, publicOnly);
             if (!treatment) {
                 return res.status(404).json({ error: 'Selected treatment is not available' });
@@ -208,7 +210,7 @@ router.get('/availability', optionalAuth, async (req: Request, res: Response) =>
         const workEndMin = endH * 60 + endM;
 
         const now = new Date();
-        const isInternal = Boolean(req.user && ['ADMIN', 'STAFF'].includes(req.user.role));
+        const isInternal = authorizeRoles(req.user, ['ADMIN', 'DOCTOR', 'STAFF']).allowed;
         const bufferMin = settings?.bufferMin ?? 0;
         const advanceNoticeMin = settings?.advanceNoticeMin ?? 60;
 
@@ -257,11 +259,12 @@ router.get('/availability', optionalAuth, async (req: Request, res: Response) =>
 });
 
 // GET /api/appointments/today
-router.get('/today', requireAuth, requireRole('ADMIN', 'STAFF'), async (_req: Request, res: Response) => {
+router.get('/today', requireAuth, requireRoleNoExtend('ADMIN', 'DOCTOR', 'STAFF'), async (req: Request, res: Response) => {
     try {
         const now = new Date();
         const todayStart = new Date(now.getFullYear(), now.getMonth(), now.getDate(), 0, 0, 0, 0);
         const todayEnd = new Date(now.getFullYear(), now.getMonth(), now.getDate(), 23, 59, 59, 999);
+        const canSeeStaffCompletion = authorizeRoles(req.user, ['DOCTOR', 'ADMIN']).allowed;
 
         const appointments = await prisma.appointment.findMany({
             where: {
@@ -278,6 +281,8 @@ router.get('/today', requireAuth, requireRole('ADMIN', 'STAFF'), async (_req: Re
                         gender: true,
                         dateOfBirth: true,
                         medicalAlerts: true,
+                        allergies: true,
+                        medications: true,
                         appointments: {
                             where: { status: 'Not_Visited' },
                             select: { id: true },
@@ -306,11 +311,35 @@ router.get('/today', requireAuth, requireRole('ADMIN', 'STAFF'), async (_req: Re
             orderBy: { startTime: 'asc' },
         });
 
+        const staffCompletions = canSeeStaffCompletion && appointments.length > 0
+            ? await prisma.auditLog.findMany({
+                  where: {
+                      entity: 'Appointment',
+                      entityId: { in: appointments.map((a) => a.id) },
+                      action: 'APPOINTMENT_COMPLETED',
+                  },
+                  orderBy: { createdAt: 'desc' },
+                  select: { entityId: true, details: true },
+              })
+            : [];
+        const completionMap = new Map<string, { actorName: string; reason: string }>();
+        for (const log of staffCompletions) {
+            const det = (log.details || {}) as Record<string, unknown>;
+            if (log.entityId && det.completedByStaff === true && !completionMap.has(log.entityId)) {
+                completionMap.set(log.entityId, {
+                    actorName: String(det.actorName || 'Reception'),
+                    reason: String(det.reason || ''),
+                });
+            }
+        }
+
         const serialized = appointments.map((a) => ({
             id: a.id,
             startTime: a.startTime.toISOString(),
             endTime: a.endTime.toISOString(),
             status: a.status,
+            followUpInstruction: a.followUpInstruction ?? null,
+            completedByStaffInfo: canSeeStaffCompletion ? (completionMap.get(a.id) ?? null) : null,
             amountPaid: a.amountPaid,
             price: a.price,
             discount: a.discount,
@@ -353,7 +382,7 @@ router.get('/today', requireAuth, requireRole('ADMIN', 'STAFF'), async (_req: Re
 });
 
 // GET /api/appointments/search - Unified DB search for both Staff and Admin top search bar
-router.get('/search', requireAuth, requireRole('ADMIN', 'STAFF'), async (req: Request, res: Response) => {
+router.get('/search', requireAuth, requireRole('ADMIN', 'DOCTOR', 'STAFF'), async (req: Request, res: Response) => {
     try {
         const query = ((req.query.q as string) || '').trim();
         if (query.length < 2) {
@@ -385,7 +414,7 @@ router.get('/search', requireAuth, requireRole('ADMIN', 'STAFF'), async (req: Re
         const [patients, appointments] = await Promise.all([
             prisma.user.findMany({
                 where: {
-                    role: 'PATIENT',
+                    ...prismaUsersWithRole('PATIENT'),
                     OR: patientOr,
                 },
                 select: {
@@ -432,7 +461,7 @@ router.get('/search', requireAuth, requireRole('ADMIN', 'STAFF'), async (req: Re
 });
 
 // GET /api/appointments
-router.get('/', requireAuth, requireRole('ADMIN', 'STAFF'), async (req: Request, res: Response) => {
+router.get('/', requireAuth, requireRole('ADMIN', 'DOCTOR', 'STAFF'), async (req: Request, res: Response) => {
     try {
         const { status, dateFrom, dateTo, search } = req.query as {
             status?: string;
@@ -473,7 +502,8 @@ router.post('/', optionalAuth, async (req: Request, res: Response) => {
     let body = req.body;
     try {
         const session = req.user;
-        const bookerRole = session?.role;
+        const canBookForOthers = authorizeRoles(session, ['ADMIN', 'DOCTOR', 'STAFF']).allowed;
+        const bookerRole = session?.activeRole;
         let patientId = session?.id;
 
         const validationResult = bookingSchema.safeParse(body);
@@ -488,8 +518,7 @@ router.post('/', optionalAuth, async (req: Request, res: Response) => {
             validationResult.data;
 
         if (
-            bookerRole !== 'ADMIN' &&
-            bookerRole !== 'STAFF' &&
+            !canBookForOthers &&
             (validationResult.data.patientId || body?.patientId !== undefined || newPatient)
         ) {
             return res.status(403).json({
@@ -556,8 +585,9 @@ router.post('/', optionalAuth, async (req: Request, res: Response) => {
 // GET /api/appointments/:id
 router.get('/:id', requireAuth, async (req: Request, res: Response) => {
     try {
-        const userRole = req.user?.role;
-        const isClinicStaff = userRole === 'ADMIN' || userRole === 'STAFF';
+        const isClinicStaff = authorizeRoles(req.user, ['ADMIN', 'DOCTOR', 'STAFF']).allowed;
+        const canReadClinical = authorizeRoles(req.user, ['DOCTOR', 'ADMIN']).allowed;
+        const isAdminAudit = authorizeRoles(req.user, ['ADMIN']).allowed && !authorizeRoles(req.user, ['DOCTOR']).allowed;
 
         const appointment = await prisma.appointment.findUnique({
             where: { id: req.params.id },
@@ -572,10 +602,10 @@ router.get('/:id', requireAuth, async (req: Request, res: Response) => {
                         patientCode: true,
                         gender: true,
                         dateOfBirth: true,
-                        ...(isClinicStaff ? { medicalAlerts: true } : {}),
+                        ...(isClinicStaff ? { medicalAlerts: true, allergies: true, medications: true } : {}),
                     },
                 },
-                ...(isClinicStaff ? { clinicalNotes: { orderBy: { createdAt: 'desc' } } } : {}),
+                ...(canReadClinical ? { clinicalNotes: { orderBy: { createdAt: 'desc' } } } : {}),
             },
         });
         if (!appointment) {
@@ -586,131 +616,92 @@ router.get('/:id', requireAuth, async (req: Request, res: Response) => {
             return res.status(403).json({ error: 'Forbidden: You may only view your own appointments' });
         }
 
-        return res.json({ appointment });
+        if (isAdminAudit && req.user) {
+            await logClinicalViewDedup({
+                userId: req.user.id,
+                entity: 'Appointment',
+                entityId: appointment.id,
+                details: { actingRole: req.user.activeRole, endpoint: 'GET /api/appointments/:id' },
+                ipAddress: (req.headers['x-forwarded-for'] as string | undefined)?.split(',')[0]?.trim() || req.ip,
+            });
+        }
+
+        const safeAppointment = isClinicStaff
+            ? appointment
+            : (() => {
+                  const { followUpInstruction: _omitted, ...rest } = appointment;
+                  return rest;
+              })();
+
+        return res.json({ appointment: safeAppointment });
     } catch (error) {
         return res.status(500).json({ error: 'Failed to fetch appointment' });
     }
 });
 
-// PATCH /api/appointments/:id/status
-router.patch('/:id/status', requireAuth, requireRole('ADMIN', 'STAFF'), async (req: Request, res: Response) => {
+// PATCH /api/appointments/:id/follow-up (Doctor only; reception-safe <=200 chars)
+router.patch('/:id/follow-up', requireAuth, requireRole('DOCTOR'), async (req: Request, res: Response) => {
     try {
-        const { id } = req.params;
-        const { status, amountPaid, price, discount } = req.body;
-
-        const validStatuses = ['SCHEDULED', 'ARRIVED', 'IN_PROGRESS', 'COMPLETED', 'CANCELLED', 'Not_Visited', 'RESCHEDULED'];
-        if (!status || !validStatuses.includes(status)) {
-            return res.status(400).json({
-                error: `Invalid status. Must be one of: ${validStatuses.join(', ')}`,
-            });
+        const parsed = z.object({
+            followUpInstruction: z.string().trim().max(200, 'Follow-up instruction must be 200 characters or fewer').nullable().optional(),
+        }).safeParse(req.body);
+        if (!parsed.success) {
+            return res.status(400).json({ error: parsed.error.issues[0]?.message || 'Invalid follow-up instruction' });
         }
 
-        const existingAppointment = await prisma.appointment.findUnique({
-            where: { id },
-            select: { status: true, patientId: true, startTime: true, endTime: true },
+        const existing = await prisma.appointment.findUnique({
+            where: { id: req.params.id },
+            select: { id: true, followUpInstruction: true },
+        });
+        if (!existing) return res.status(404).json({ error: 'Appointment not found' });
+
+        const nextVal = parsed.data.followUpInstruction?.trim() || null;
+        const updated = await prisma.appointment.update({
+            where: { id: req.params.id },
+            data: { followUpInstruction: nextVal },
+            select: { id: true, followUpInstruction: true },
         });
 
-        if (!existingAppointment) {
-            return res.status(404).json({ error: 'Appointment not found' });
-        }
-
-        const allowedTransitions: Record<string, string[]> = {
-            SCHEDULED: ['ARRIVED', 'IN_PROGRESS', 'COMPLETED', 'CANCELLED', 'Not_Visited', 'RESCHEDULED'],
-            RESCHEDULED: ['ARRIVED', 'IN_PROGRESS', 'COMPLETED', 'CANCELLED', 'Not_Visited', 'RESCHEDULED'],
-            ARRIVED: ['IN_PROGRESS', 'COMPLETED', 'CANCELLED', 'Not_Visited', 'SCHEDULED'],
-            IN_PROGRESS: ['COMPLETED', 'CANCELLED', 'Not_Visited'],
-            COMPLETED: ['COMPLETED'],
-            CANCELLED: ['SCHEDULED'],
-            Not_Visited: ['SCHEDULED', 'RESCHEDULED'],
-        };
-        const allowed = allowedTransitions[existingAppointment.status] || [];
-        if (status !== existingAppointment.status && !allowed.includes(status)) {
-            return res.status(400).json({
-                error: `Cannot transition appointment from ${existingAppointment.status} to ${status}`,
-            });
-        }
-
-        let updateData: any = {
-            status,
-            amountPaid: status === 'COMPLETED' ? (amountPaid ?? 0) : 0,
-            price: price !== undefined ? price : undefined,
-            discount: discount !== undefined ? discount : undefined,
-        };
-
-        if (status === 'COMPLETED') {
-            const todayEnd = new Date();
-            todayEnd.setHours(23, 59, 59, 999);
-            if (existingAppointment.startTime > todayEnd) {
-                return res.status(400).json({
-                    error: 'Cannot check out a future appointment. Please book a new appointment for today instead.',
-                });
-            }
-        }
-
-        const appointment = await prisma.appointment.update({
-            where: { id },
-            data: updateData,
-            include: {
-                treatment: { select: { name: true, price: true } },
-                patient: { select: { name: true } },
+        await logAudit({
+            userId: req.user!.id,
+            action: 'APPOINTMENT_FOLLOWUP_UPDATED',
+            entity: 'Appointment',
+            entityId: updated.id,
+            details: {
+                actingRole: req.user!.activeRole,
+                previousValue: existing.followUpInstruction ?? null,
+                newValue: updated.followUpInstruction ?? null,
             },
+            ipAddress: (req.headers['x-forwarded-for'] as string | undefined)?.split(',')[0]?.trim() || req.ip,
         });
 
-        if (status === 'Not_Visited' && existingAppointment.status !== 'Not_Visited') {
-            await prisma.user.update({
-                where: { id: existingAppointment.patientId },
-                data: { noShowCount: { increment: 1 } } as any,
-            });
-        } else if (existingAppointment.status === 'Not_Visited' && status !== 'Not_Visited') {
-            await prisma.user.update({
-                where: { id: existingAppointment.patientId },
-                data: { noShowCount: { decrement: 1 } } as any,
-            });
-        }
+        return res.json({ success: true, appointment: updated });
+    } catch (error) {
+        return res.status(500).json({ error: 'Failed to save follow-up instruction' });
+    }
+});
 
-        if (appointment.googleEventId) {
-            (async () => {
-                try {
-                    if (status === 'CANCELLED' || status === 'Not_Visited') {
-                        await deleteCalendarEvent(appointment.googleEventId!);
-                    } else if (status === 'COMPLETED') {
-                        await updateCalendarEvent({
-                            eventId: appointment.googleEventId!,
-                            summary: `✅ ${appointment.treatment.name} — ${appointment.patient?.name || 'Patient'} (Completed)`,
-                            description: `Treatment: ${appointment.treatment.name}\nStatus: COMPLETED\nAmount Paid Today: Rs. ${(appointment.amountPaid ?? 0).toLocaleString('en-PK')}`,
-                            startTime: appointment.startTime,
-                            endTime: appointment.endTime,
-                            patientName: appointment.patient?.name || 'Patient',
-                        });
-                    }
-                } catch (syncError) {
-                    console.error('Google Calendar sync error:', syncError);
-                }
-            })();
+// PATCH /api/appointments/:id/status
+router.patch('/:id/status', requireAuth, requireRole('ADMIN', 'DOCTOR', 'STAFF'), async (req: Request, res: Response) => {
+    try {
+        const { status, reason, amountPaid, price, discount } = req.body;
+        const result = await transitionAppointmentStatusBackend({
+            appointmentId: req.params.id,
+            status,
+            actor: req.user!,
+            reason,
+            amountPaid,
+            price,
+            discount,
+            ipAddress: (req.headers['x-forwarded-for'] as string | undefined)?.split(',')[0]?.trim() || req.ip,
+        });
+        if (!result.ok) {
+            return res.status(result.status).json({ error: result.error });
         }
-
-        if (req.user) {
-            await logAudit({
-                userId: req.user.id,
-                action: status === 'CANCELLED' ? 'CANCEL_APPOINTMENT' : `APPOINTMENT_${status}`,
-                entity: 'Appointment',
-                entityId: id,
-                details: {
-                    previousStatus: existingAppointment.status,
-                    newStatus: status,
-                    amountPaid: appointment.amountPaid,
-                    discount: appointment.discount,
-                },
-                ipAddress: (req.headers['x-forwarded-for'] as string | undefined)?.split(',')[0]?.trim() || req.ip,
-            });
-        }
-
         return res.json({
             success: true,
-            appointment,
-            message: status === 'COMPLETED'
-                ? `Patient checked out — Rs. ${(appointment.amountPaid ?? 0).toLocaleString('en-PK')} recorded`
-                : `Appointment marked as ${status}`,
+            appointment: result.appointment,
+            message: result.message,
         });
     } catch (error) {
         console.error('Update appointment status error:', error);
@@ -719,7 +710,7 @@ router.patch('/:id/status', requireAuth, requireRole('ADMIN', 'STAFF'), async (r
 });
 
 // PATCH /api/appointments/:id/reschedule
-router.patch('/:id/reschedule', requireAuth, requireRole('ADMIN', 'STAFF'), async (req: Request, res: Response) => {
+router.patch('/:id/reschedule', requireAuth, requireRole('ADMIN', 'DOCTOR', 'STAFF'), async (req: Request, res: Response) => {
     try {
         const { id } = req.params;
         const { date, time, cancel } = req.body;
@@ -925,21 +916,31 @@ router.patch('/:id/reschedule', requireAuth, requireRole('ADMIN', 'STAFF'), asyn
     }
 });
 
-// GET /api/appointments/:id/notes
-router.get('/:id/notes', requireAuth, requireRole('ADMIN', 'STAFF'), async (req: Request, res: Response) => {
+// GET /api/appointments/:id/notes (DOCTOR and audited ADMIN only; STAFF gets 403)
+router.get('/:id/notes', requireAuth, requireRole('DOCTOR', 'ADMIN'), async (req: Request, res: Response) => {
     try {
         const notes = await prisma.clinicalNote.findMany({
             where: { appointmentId: req.params.id },
             orderBy: { createdAt: 'desc' },
         });
+        const isAdminAudit = authorizeRoles(req.user, ['ADMIN']).allowed && !authorizeRoles(req.user, ['DOCTOR']).allowed;
+        if (isAdminAudit && req.user) {
+            await logClinicalViewDedup({
+                userId: req.user.id,
+                entity: 'Appointment',
+                entityId: req.params.id,
+                details: { actingRole: req.user.activeRole, endpoint: 'GET /api/appointments/:id/notes' },
+                ipAddress: (req.headers['x-forwarded-for'] as string | undefined)?.split(',')[0]?.trim() || req.ip,
+            });
+        }
         return res.json({ notes });
     } catch (error) {
         return res.status(500).json({ error: 'Failed to fetch notes' });
     }
 });
 
-// POST /api/appointments/:id/notes
-router.post('/:id/notes', requireAuth, requireRole('ADMIN'), async (req: Request, res: Response) => {
+// POST /api/appointments/:id/notes (DOCTOR only)
+router.post('/:id/notes', requireAuth, requireRole('DOCTOR'), async (req: Request, res: Response) => {
     try {
         const { id } = req.params;
         const { diagnosis, treatmentDone, prescription, remarks, odontogramData } = req.body;
@@ -976,7 +977,7 @@ router.post('/:id/notes', requireAuth, requireRole('ADMIN'), async (req: Request
 });
 
 // GET /api/appointments/:id/send-precautions
-router.get('/:id/send-precautions', requireAuth, requireRole('ADMIN', 'STAFF'), async (req: Request, res: Response) => {
+router.get('/:id/send-precautions', requireAuth, requireRole('ADMIN', 'DOCTOR', 'STAFF'), async (req: Request, res: Response) => {
     try {
         const appointment = await prisma.appointment.findUnique({
             where: { id: req.params.id },
@@ -1028,7 +1029,7 @@ router.get('/:id/send-precautions', requireAuth, requireRole('ADMIN', 'STAFF'), 
 });
 
 // POST /api/appointments/:id/send-precautions
-router.post('/:id/send-precautions', requireAuth, requireRole('ADMIN', 'STAFF'), async (req: Request, res: Response) => {
+router.post('/:id/send-precautions', requireAuth, requireRole('ADMIN', 'DOCTOR', 'STAFF'), async (req: Request, res: Response) => {
     try {
         const appointment = await prisma.appointment.findUnique({
             where: { id: req.params.id },

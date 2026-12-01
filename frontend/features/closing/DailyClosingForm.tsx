@@ -8,6 +8,7 @@ import CheckCircleOutlineOutlined from "@mui/icons-material/CheckCircleOutlineOu
 import { Input } from "@/components/ui/input";
 import { Label } from "@/components/ui/label";
 import { formatPKR } from "@/lib/format";
+import { isAdminWorkspaceRole } from "@/lib/auth/role-permissions";
 import type { ClosingPreviewData } from "./types";
 
 interface DailyClosingFormProps {
@@ -17,7 +18,7 @@ interface DailyClosingFormProps {
 }
 
 export default function DailyClosingForm({ role, preview, onUpdated }: DailyClosingFormProps) {
-    const isAdmin = role === "ADMIN";
+    const isAdmin = isAdminWorkspaceRole(role);
     const isLocked = preview.closing?.status === "APPROVED";
     const [openingCash, setOpeningCash] = useState(String(preview.openingCash));
     const [openingNote, setOpeningNote] = useState(preview.closing?.openingNote || "");

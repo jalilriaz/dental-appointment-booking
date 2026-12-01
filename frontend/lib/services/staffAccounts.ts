@@ -2,16 +2,24 @@ import crypto from "node:crypto";
 import bcrypt from "bcryptjs";
 import prisma from "@/lib/prisma";
 import { logFrontendAudit } from "@/lib/audit";
+import {
+    buildInitialRoles,
+    hasEffectiveRole,
+    prismaUsersWithAnyRole,
+    prismaUsersWithRole,
+    syncRolesOnRoleChange,
+} from "@/lib/auth/role-permissions";
 
 export async function listStaffAccounts() {
     return prisma.user.findMany({
-        where: { role: { in: ["ADMIN", "STAFF"] } },
+        where: prismaUsersWithAnyRole(["ADMIN", "DOCTOR", "STAFF"]),
         select: {
             id: true,
             name: true,
             email: true,
             phone: true,
             role: true,
+            roles: true,
             isActive: true,
             deletedAt: true,
             mustChangePassword: true,
@@ -36,11 +44,12 @@ export async function createStaffAccount(
             email,
             phone: input.phone?.trim() || null,
             role: input.role,
+            roles: buildInitialRoles(input.role),
             password: passwordHash,
             isActive: true,
         },
         select: {
-            id: true, name: true, email: true, phone: true, role: true,
+            id: true, name: true, email: true, phone: true, role: true, roles: true,
             isActive: true, deletedAt: true, mustChangePassword: true, createdAt: true,
         },
     });
@@ -50,7 +59,7 @@ export async function createStaffAccount(
         action: "CREATE_STAFF",
         entity: "User",
         entityId: created.id,
-        details: { role: created.role },
+        details: { role: created.role, roles: created.roles },
     });
     return created;
 }
@@ -62,17 +71,21 @@ export async function updateStaffAccount(
 ) {
     const target = await prisma.user.findUnique({
         where: { id: targetId },
-        select: { id: true, role: true, isActive: true, name: true, email: true },
+        select: { id: true, role: true, roles: true, isActive: true, name: true, email: true },
     });
     if (!target) return { ok: false as const, status: 404, error: "Staff account not found." };
 
     const nextRole = input.role ?? (target.role as "ADMIN" | "STAFF");
+    const nextRoles = input.role !== undefined ? syncRolesOnRoleChange(target.roles, input.role) : target.roles;
     const nextActive = input.isActive !== undefined ? input.isActive : target.isActive;
-    const losingAdminCapacity = target.role === "ADMIN" && target.isActive && (!nextActive || nextRole !== "ADMIN");
+    const losingAdminCapacity =
+        hasEffectiveRole(target, "ADMIN") &&
+        target.isActive &&
+        (!nextActive || !hasEffectiveRole({ role: nextRole, roles: nextRoles }, "ADMIN"));
 
     if (losingAdminCapacity) {
         const activeAdmins = await prisma.user.count({
-            where: { role: "ADMIN", isActive: true, deletedAt: null },
+            where: { ...prismaUsersWithRole("ADMIN"), isActive: true, deletedAt: null },
         });
         if (activeAdmins <= 1) {
             return {
@@ -92,12 +105,12 @@ export async function updateStaffAccount(
             ...(input.name !== undefined ? { name: input.name.trim() } : {}),
             ...(input.email !== undefined ? { email: input.email.toLowerCase().trim() } : {}),
             ...(input.phone !== undefined ? { phone: input.phone?.trim() || null } : {}),
-            ...(input.role !== undefined ? { role: input.role } : {}),
-            ...(deactivating ? { isActive: false, deletedAt: new Date(), tokenVersion: { increment: 1 } } : {}),
+            ...(input.role !== undefined ? { role: input.role, roles: nextRoles } : {}),
+            ...(deactivating ? { isActive: false, deletedAt: new Date(), adminElevatedUntil: null, tokenVersion: { increment: 1 } } : {}),
             ...(reactivating ? { isActive: true, deletedAt: null } : {}),
         },
         select: {
-            id: true, name: true, email: true, phone: true, role: true,
+            id: true, name: true, email: true, phone: true, role: true, roles: true,
             isActive: true, deletedAt: true, mustChangePassword: true, createdAt: true,
         },
     });
@@ -121,7 +134,7 @@ function generateTempPassword(): string {
 
 export async function resetStaffPasswordByAdmin(targetId: string, actorUserId: string) {
     const target = await prisma.user.findFirst({
-        where: { id: targetId, role: { in: ["ADMIN", "STAFF"] } },
+        where: { id: targetId, ...prismaUsersWithAnyRole(["ADMIN", "DOCTOR", "STAFF"]) },
         select: { id: true, name: true },
     });
     if (!target) throw new Error("Staff account not found.");
@@ -134,6 +147,7 @@ export async function resetStaffPasswordByAdmin(targetId: string, actorUserId: s
         data: {
             password: hash,
             mustChangePassword: true,
+            adminElevatedUntil: null,
             tokenVersion: { increment: 1 },
         },
     });

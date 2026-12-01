@@ -12,18 +12,22 @@ interface Props {
     open: boolean;
     onOpenChange: (open: boolean) => void;
     patients: Array<{ id: string; name: string; phone: string | null }>;
+    isAdmin: boolean;
     onCreated: (order: LabOrderRow) => void;
 }
 
-export default function LabOrderDialog({ open, onOpenChange, patients, onCreated }: Props) {
+const CASE_TYPES = ["Crown", "Denture", "Aligner", "Other"] as const;
+
+export default function LabOrderDialog({ open, onOpenChange, patients, isAdmin, onCreated }: Props) {
+    const today = new Date().toISOString().slice(0, 10);
     const [patientId, setPatientId] = useState(patients[0]?.id || "");
     const [labName, setLabName] = useState("");
-    const [workType, setWorkType] = useState("");
+    const [workType, setWorkType] = useState<string>("Crown");
     const [toothNumbers, setToothNumbers] = useState("");
-    const [shade, setShade] = useState("");
-    const [cost, setCost] = useState("0");
+    const [sentDate, setSentDate] = useState(today);
     const [expectedDate, setExpectedDate] = useState("");
-    const [notes, setNotes] = useState("");
+    const [status, setStatus] = useState("SENT");
+    const [cost, setCost] = useState("0");
     const [saving, setSaving] = useState(false);
 
     const handleSubmit = async (e: React.FormEvent) => {
@@ -37,11 +41,11 @@ export default function LabOrderDialog({ open, onOpenChange, patients, onCreated
                     patientId,
                     labName,
                     workType,
-                    toothNumbers: toothNumbers || null,
-                    shade: shade || null,
-                    cost: Number(cost) || 0,
+                    toothNumbers,
+                    sentDate,
                     expectedDate: expectedDate || null,
-                    notes: notes || null,
+                    status,
+                    ...(isAdmin ? { cost: Number(cost) || 0 } : {}),
                 }),
             });
             const data = await res.json();
@@ -52,25 +56,23 @@ export default function LabOrderDialog({ open, onOpenChange, patients, onCreated
                 patientId: o.patientId,
                 patientName: o.patient?.name || "Patient",
                 patientPhone: o.patient?.phone || null,
+                doctorName: o.doctor?.name || null,
                 labName: o.labName,
                 workType: o.workType,
                 toothNumbers: o.toothNumbers,
-                shade: o.shade,
-                cost: o.cost,
+                shade: null,
+                cost: o.cost ?? null,
                 status: o.status,
                 sentDate: o.sentDate,
                 expectedDate: o.expectedDate,
                 receivedDate: o.receivedDate,
                 deliveredDate: o.deliveredDate,
-                notes: o.notes,
+                notes: null,
             });
             setLabName("");
-            setWorkType("");
             setToothNumbers("");
-            setShade("");
-            setCost("0");
             setExpectedDate("");
-            setNotes("");
+            setCost("0");
             onOpenChange(false);
             toast.success("Lab order recorded");
         } catch (err) {
@@ -94,17 +96,30 @@ export default function LabOrderDialog({ open, onOpenChange, patients, onCreated
                         </select>
                     </div>
                     <div className="grid grid-cols-1 sm:grid-cols-2 gap-3">
+                        <div>
+                            <Label>Case type</Label>
+                            <select value={workType} onChange={(e) => setWorkType(e.target.value)} className="w-full h-9 px-2.5 rounded-md border border-slate-200 bg-white">
+                                {CASE_TYPES.map((ct) => <option key={ct} value={ct}>{ct}</option>)}
+                            </select>
+                        </div>
+                        <div><Label>Tooth numbers</Label><Input required value={toothNumbers} onChange={(e) => setToothNumbers(e.target.value)} placeholder="e.g. #16, #17" /></div>
                         <div><Label>Dental lab name</Label><Input required value={labName} onChange={(e) => setLabName(e.target.value)} placeholder="e.g. Precision Ceramics Lab" /></div>
-                        <div><Label>Work type</Label><Input required value={workType} onChange={(e) => setWorkType(e.target.value)} placeholder="e.g. Zirconia Crown" /></div>
-                        <div><Label>Tooth #</Label><Input value={toothNumbers} onChange={(e) => setToothNumbers(e.target.value)} placeholder="e.g. #16, #17" /></div>
-                        <div><Label>Shade</Label><Input value={shade} onChange={(e) => setShade(e.target.value)} placeholder="e.g. A2" /></div>
-                        <div><Label>Lab cost (PKR)</Label><Input type="number" min={0} value={cost} onChange={(e) => setCost(e.target.value)} /></div>
-                        <div className="space-y-1"><Label>Expected return date</Label><DatePicker value={expectedDate} onChange={setExpectedDate} compact placeholder="Optional date" headerLabel="Expected return date" className="w-full" /></div>
+                        <div>
+                            <Label>Status</Label>
+                            <select value={status} onChange={(e) => setStatus(e.target.value)} className="w-full h-9 px-2.5 rounded-md border border-slate-200 bg-white">
+                                <option value="SENT">Sent</option>
+                                <option value="IN_PROGRESS">In progress</option>
+                                <option value="RECEIVED">Received</option>
+                                <option value="DELIVERED">Delivered</option>
+                            </select>
+                        </div>
+                        <div className="space-y-1"><Label>Sent date</Label><DatePicker value={sentDate} onChange={setSentDate} compact placeholder="Sent date" headerLabel="Sent date" className="w-full" /></div>
+                        <div className="space-y-1"><Label>Expected date</Label><DatePicker value={expectedDate} onChange={setExpectedDate} compact placeholder="Expected return date" headerLabel="Expected return date" className="w-full" /></div>
+                        {isAdmin && <div><Label>Lab fee (PKR)</Label><Input type="number" min={0} value={cost} onChange={(e) => setCost(e.target.value)} /></div>}
                     </div>
-                    <div><Label>Instructions / notes</Label><Input value={notes} onChange={(e) => setNotes(e.target.value)} placeholder="Margin notes or bite details" /></div>
                     <DialogFooter>
-                        <button type="button" onClick={() => onOpenChange(false)} className="px-3 py-1.5 rounded-lg border border-slate-200 text-slate-600 font-semibold cursor-pointer">Cancel</button>
-                        <button type="submit" disabled={saving} className="px-4 py-1.5 rounded-lg bg-teal-600 hover:bg-teal-700 text-white font-semibold cursor-pointer disabled:opacity-50">{saving ? "Saving..." : "Create lab order"}</button>
+                        <button type="button" onClick={() => onOpenChange(false)} className="px-3 py-1.5 rounded-lg border border-slate-200 text-slate-700 cursor-pointer">Cancel</button>
+                        <button type="submit" disabled={saving || !patientId} className="px-4 py-1.5 rounded-lg bg-teal-600 text-white font-semibold cursor-pointer disabled:opacity-50">{saving ? "Saving..." : "Save order"}</button>
                     </DialogFooter>
                 </form>
             </DialogContent>

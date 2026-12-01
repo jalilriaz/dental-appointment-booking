@@ -4,6 +4,7 @@ import { requireAuth, requireRole, optionalAuth } from '../middleware/auth.middl
 import { logAudit } from '../lib/audit';
 import { z } from 'zod';
 import { logger } from '../lib/logger';
+import { hasAnyEffectiveRole } from '../lib/permissions';
 
 const router = Router();
 
@@ -73,6 +74,8 @@ const settingsSchema = z.object({
     advanceNoticeMin: z.coerce.number().int().min(0).max(10080).optional(),
     maxBookingDaysAhead: z.coerce.number().int().min(1).max(365).optional(),
     cancellationCutoffHours: z.coerce.number().int().min(0).max(168).optional(),
+    allowStaffCompleteFallback: z.boolean().optional(),
+    waitlistEnabled: z.boolean().optional(),
     publicContent: z.record(z.string(), z.unknown()).optional().nullable(),
 });
 
@@ -126,7 +129,7 @@ router.get('/public', async (_req: Request, res: Response) => {
 // GET /api/settings - Full settings for ADMIN/STAFF; public-safe fields only for unauthenticated/PATIENT callers
 router.get('/', optionalAuth, async (req: Request, res: Response) => {
     try {
-        const isClinicStaff = req.user && ['ADMIN', 'STAFF'].includes(req.user.role);
+        const isClinicStaff = hasAnyEffectiveRole(req.user, ['ADMIN', 'DOCTOR', 'STAFF']);
 
         let settings = await prisma.systemSettings.findUnique({
             where: { id: 'settings' },
@@ -186,6 +189,10 @@ router.put('/', requireAuth, requireRole('ADMIN'), async (req: Request, res: Res
 
         const data = parseResult.data;
 
+        const prev = await prisma.systemSettings.findUnique({
+            where: { id: 'settings' },
+            select: { allowStaffCompleteFallback: true, waitlistEnabled: true },
+        });
         const { publicContent, ...scalarSettings } = data;
         const settings = await prisma.systemSettings.upsert({
             where: { id: 'settings' },
@@ -208,6 +215,8 @@ router.put('/', requireAuth, requireRole('ADMIN'), async (req: Request, res: Res
                 workDayEnd: data.workDayEnd || '20:00',
                 slotDurationMin: data.slotDurationMin ? Number(data.slotDurationMin) : 30,
                 weeklyWorkingDays: data.weeklyWorkingDays || 'Monday,Tuesday,Wednesday,Thursday,Friday,Saturday',
+                allowStaffCompleteFallback: data.allowStaffCompleteFallback ?? true,
+                waitlistEnabled: data.waitlistEnabled ?? false,
             },
         });
 
@@ -218,7 +227,25 @@ router.put('/', requireAuth, requireRole('ADMIN'), async (req: Request, res: Res
                 action: 'UPDATE_SETTINGS',
                 entity: 'SystemSettings',
                 entityId: 'settings',
-                details: { updatedFields: Object.keys(data) },
+                details: {
+                    updatedFields: Object.keys(data),
+                    ...(data.allowStaffCompleteFallback !== undefined
+                        ? {
+                              allowStaffCompleteFallback: {
+                                  oldValue: prev?.allowStaffCompleteFallback ?? true,
+                                  newValue: data.allowStaffCompleteFallback,
+                              },
+                          }
+                        : {}),
+                    ...(data.waitlistEnabled !== undefined
+                        ? {
+                              waitlistEnabled: {
+                                  oldValue: prev?.waitlistEnabled ?? false,
+                                  newValue: data.waitlistEnabled,
+                              },
+                          }
+                        : {}),
+                },
                 ipAddress: (req.headers['x-forwarded-for'] as string | undefined)?.split(',')[0]?.trim() || req.ip,
             });
         }

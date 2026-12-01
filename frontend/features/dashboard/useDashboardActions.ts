@@ -17,10 +17,10 @@ export function useDashboardActions() {
     const [rescheduleApt, setRescheduleApt] = useState<Appointment | null>(null);
     const [cancelTarget, setCancelTarget] = useState<DashboardQueueAppointment | null>(null);
 
-    const handleStatusChange = async (aptId: string, nextStatus: string) => {
+    const handleStatusChange = async (aptId: string, nextStatus: string, reason?: string) => {
         try {
             setBusyId(aptId);
-            const res = await changeAppointmentStatusAction(aptId, nextStatus);
+            const res = await changeAppointmentStatusAction(aptId, nextStatus, reason);
             if (!res.success) {
                 toast.error("Status update failed", { description: res.error });
                 return;

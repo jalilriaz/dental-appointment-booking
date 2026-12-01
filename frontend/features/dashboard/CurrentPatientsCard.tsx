@@ -6,6 +6,7 @@ import PersonAddAlt1Outlined from "@mui/icons-material/PersonAddAlt1Outlined";
 import { FilterBar, Pagination, SearchInput } from "@/components/admin/shared";
 import { APPOINTMENT_STATUS_LIST } from "@/lib/constants/status";
 import { getKarachiDateKey } from "@/lib/format";
+import { getWorkspaceBasePath } from "@/lib/auth/role-permissions";
 import PatientQueueTable from "./PatientQueueTable";
 import QueueDateFilter from "./QueueDateFilter";
 import type { DashboardQueueAppointment } from "./types";
@@ -87,7 +88,7 @@ export default function CurrentPatientsCard({
                             </button>
                         ) : (
                             <Link
-                                href={`/${role === "ADMIN" ? "admin" : "staff"}/walk-in`}
+                                href={`${getWorkspaceBasePath(role)}/walk-in`}
                                 className="inline-flex items-center gap-1.5 px-3 py-1.5 rounded-xl bg-teal-600 hover:bg-teal-700 text-white text-xs font-semibold"
                             >
                                 <PersonAddAlt1Outlined sx={{ fontSize: 15 }} />

@@ -1,5 +1,6 @@
 import prisma from "@/lib/prisma";
 import { requireRole } from "@/lib/auth/permissions";
+import { can } from "@/lib/auth/role-permissions";
 import { AppointmentsSkeleton } from "@/components/LoadingSpinner";
 import AppointmentsTable from "@/components/appointments/AppointmentsTable";
 import { Suspense } from "react";
@@ -14,7 +15,7 @@ export default async function StaffAppointmentsPage({
 }: {
     searchParams: Promise<{ status?: string; filter?: string }>;
 }) {
-    const session = await requireRole(["ADMIN", "STAFF"], { callbackUrl: "/staff/appointments" });
+    const session = await requireRole(["ADMIN", "DOCTOR", "STAFF"], { callbackUrl: "/staff/appointments" });
 
     const { status, filter } = await searchParams;
     const where: any = {};
@@ -44,53 +45,88 @@ export default async function StaffAppointmentsPage({
         };
     }
 
-    const appointments = await prisma.appointment.findMany({
-        where,
-        include: {
-            patient: { select: { id: true, name: true, email: true, phone: true, patientCode: true, medicalAlerts: true } },
-            treatment: { select: { id: true, name: true, price: true, durationMin: true } },
-            doctor: { select: { id: true, name: true, role: true, operatory: true, isLead: true } },
-            patientTreatment: {
-                select: {
-                    id: true,
-                    totalCost: true,
-                    totalSessions: true,
-                    clinicalStatus: true,
-                    financialStatus: true,
-                    payments: {
-                        select: { id: true, amount: true, method: true, date: true },
-                        orderBy: { date: "asc" },
+    const canReadClinical = can(session, "appointments:notes:read");
+
+    const [appointments, settingsRow] = await Promise.all([
+        prisma.appointment.findMany({
+            where,
+            include: {
+                patient: { select: { id: true, name: true, email: true, phone: true, patientCode: true, medicalAlerts: true } },
+                treatment: { select: { id: true, name: true, price: true, durationMin: true } },
+                doctor: { select: { id: true, name: true, role: true, operatory: true, isLead: true } },
+                patientTreatment: {
+                    select: {
+                        id: true,
+                        totalCost: true,
+                        totalSessions: true,
+                        clinicalStatus: true,
+                        financialStatus: true,
+                        payments: {
+                            select: { id: true, amount: true, method: true, date: true },
+                            orderBy: { date: "asc" },
+                        },
                     },
                 },
+                ...(canReadClinical ? { clinicalNotes: { orderBy: { createdAt: "desc" } } } : {}),
             },
-            clinicalNotes: { orderBy: { createdAt: "desc" } },
-        },
-        orderBy: { startTime: "asc" },
-    });
+            orderBy: { startTime: "asc" },
+        }),
+        prisma.systemSettings.findUnique({
+            where: { id: "settings" },
+            select: { allowStaffCompleteFallback: true },
+        }),
+    ]);
+
+    const staffCompleteLogs = canReadClinical && appointments.length > 0
+        ? await prisma.auditLog.findMany({
+              where: {
+                  entity: "Appointment",
+                  action: "APPOINTMENT_COMPLETED",
+                  entityId: { in: appointments.map((a) => a.id) },
+              },
+              orderBy: { createdAt: "desc" },
+              select: { entityId: true, details: true },
+          })
+        : [];
+    const staffReasonByAppt = new Map<string, string>();
+    for (const log of staffCompleteLogs) {
+        if (!log.entityId || staffReasonByAppt.has(log.entityId)) continue;
+        const d = log.details as Record<string, unknown> | null;
+        if (d?.completedByStaff && typeof d.reason === "string") {
+            staffReasonByAppt.set(log.entityId, d.reason);
+        }
+    }
 
     // Serialize dates for client component
-    const serialized = appointments.map((a) => ({
-        ...a,
-        startTime: a.startTime.toISOString(),
-        endTime: a.endTime.toISOString(),
-        createdAt: a.createdAt.toISOString(),
-        amountPaid: a.amountPaid ?? undefined,
-        discount: a.discount ?? undefined,
-        bookedBy: a.bookedBy ?? undefined,
-        patientTreatment: a.patientTreatment ? {
-            ...a.patientTreatment,
-            payments: (a.patientTreatment.payments || []).map((p) => ({
-                ...p,
-                date: p.date.toISOString(),
+    const serialized = appointments.map((a) => {
+        const rawNotes = canReadClinical && "clinicalNotes" in a && Array.isArray((a as any).clinicalNotes)
+            ? (a as any).clinicalNotes
+            : [];
+        return {
+            ...a,
+            startTime: a.startTime.toISOString(),
+            endTime: a.endTime.toISOString(),
+            createdAt: a.createdAt.toISOString(),
+            amountPaid: a.amountPaid ?? undefined,
+            discount: a.discount ?? undefined,
+            bookedBy: a.bookedBy ?? undefined,
+            followUpInstruction: a.followUpInstruction ?? undefined,
+            completedByStaffReason: staffReasonByAppt.get(a.id),
+            patientTreatment: a.patientTreatment ? {
+                ...a.patientTreatment,
+                payments: (a.patientTreatment.payments || []).map((p) => ({
+                    ...p,
+                    date: p.date.toISOString(),
+                })),
+            } : undefined,
+            clinicalNotes: rawNotes.map((n: any) => ({
+                ...n,
+                odontogramData: n.odontogramData ?? undefined,
+                createdAt: n.createdAt.toISOString(),
+                updatedAt: n.updatedAt.toISOString(),
             })),
-        } : undefined,
-        clinicalNotes: a.clinicalNotes.map((n) => ({
-            ...n,
-            odontogramData: n.odontogramData ?? undefined,
-            createdAt: n.createdAt.toISOString(),
-            updatedAt: n.updatedAt.toISOString(),
-        })),
-    }));
+        };
+    });
 
     return (
         <div className="w-full space-y-6">
@@ -108,7 +144,8 @@ export default async function StaffAppointmentsPage({
             <Suspense fallback={<AppointmentsSkeleton />}>
                 <AppointmentsTable
                     appointments={serialized}
-                    userRole={session.role}
+                    userRole={session.activeRole}
+                    allowStaffCompleteFallback={settingsRow?.allowStaffCompleteFallback ?? true}
                 />
             </Suspense>
         </div>

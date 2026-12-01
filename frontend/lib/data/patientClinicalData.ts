@@ -1,5 +1,7 @@
 import prisma from "@/lib/prisma";
-import type { AppRole } from "@/lib/auth/permissions";
+import { type AppRole } from "@/lib/auth/permissions";
+import { can } from "@/lib/auth/role-permissions";
+import { logClinicalViewDedup } from "@/lib/audit";
 import { getClinicProfile } from "@/lib/data/clinic";
 import { normalizeStringList } from "@/lib/services/prescriptions";
 import type {
@@ -19,8 +21,9 @@ export interface PatientClinicalBundle {
     clinicInfo: ClinicHeaderInfo;
 }
 
-export async function loadPatientProfileBundle(patientId: string, role: AppRole) {
-    const isAdmin = role === "ADMIN";
+export async function loadPatientProfileBundle(patientId: string, role: AppRole, actorUserId?: string) {
+    const canReadClinical = can(role, "appointments:notes:read");
+    const isAdminReader = can(role, "revenue:read");
     const [patient, treatments, clinic, filesRaw, consentsRaw, photosRaw, rxRaw] = await Promise.all([
         prisma.user.findUnique({
             where: { id: patientId },
@@ -29,7 +32,7 @@ export async function loadPatientProfileBundle(patientId: string, role: AppRole)
                     include: {
                         treatment: { select: { id: true, name: true, price: true, durationMin: true } },
                         doctor: { select: { id: true, name: true } },
-                        clinicalNotes: { orderBy: { createdAt: "desc" } },
+                        ...(canReadClinical ? { clinicalNotes: { orderBy: { createdAt: "desc" } } } : {}),
                         payments: { orderBy: { date: "desc" } },
                     },
                     orderBy: { startTime: "desc" },
@@ -50,7 +53,7 @@ export async function loadPatientProfileBundle(patientId: string, role: AppRole)
             orderBy: { name: "asc" },
         }),
         getClinicProfile(),
-        isAdmin
+        canReadClinical
             ? prisma.patientFile.findMany({
                   where: { patientId, deletedAt: null },
                   include: { uploadedBy: { select: { name: true } } },
@@ -64,7 +67,7 @@ export async function loadPatientProfileBundle(patientId: string, role: AppRole)
             orderBy: { signedAt: "desc" },
             take: 100,
         }),
-        isAdmin
+        canReadClinical
             ? prisma.beforeAfterPhoto.findMany({
                   where: { patientId },
                   include: { treatment: { select: { name: true } } },
@@ -72,14 +75,25 @@ export async function loadPatientProfileBundle(patientId: string, role: AppRole)
                   take: 50,
               })
             : Promise.resolve([]),
-        prisma.prescription.findMany({
-            where: { patientId },
-            orderBy: { createdAt: "desc" },
-            take: 100,
-        }),
+        canReadClinical
+            ? prisma.prescription.findMany({
+                  where: { patientId },
+                  orderBy: { createdAt: "desc" },
+                  take: 100,
+              })
+            : Promise.resolve([]),
     ]);
 
     if (!patient) return null;
+
+    if (isAdminReader && actorUserId) {
+        await logClinicalViewDedup({
+            userId: actorUserId,
+            entity: "Patient",
+            entityId: patientId,
+            details: { source: "PatientProfileBundle" },
+        });
+    }
 
     const clinicalBundle: PatientClinicalBundle = {
         files: filesRaw.map((f) => ({

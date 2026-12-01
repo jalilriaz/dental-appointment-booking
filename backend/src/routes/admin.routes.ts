@@ -10,6 +10,7 @@ import { normalizePhone } from '../lib/phone';
 import { isSundayInKarachi, parseKarachiDateTime, getKarachiDayBoundaries } from '../lib/timezone';
 import { generateRandomPatientPasswordHash } from '../lib/security';
 import { createAppointment } from '../lib/bookingService';
+import { isPatientOnly, prismaUsersWithRole } from '../lib/permissions';
 
 const router = Router();
 
@@ -56,7 +57,7 @@ router.get('/dashboard', requireAuth, requireRole('ADMIN'), async (_req: Request
             todayAppts,
             recentAppointments,
         ] = await Promise.all([
-            prisma.user.count({ where: { role: 'PATIENT' } }),
+            prisma.user.count({ where: prismaUsersWithRole('PATIENT') }),
             prisma.appointment.count(),
             prisma.appointment.count({
                 where: {
@@ -121,8 +122,8 @@ router.get('/dashboard', requireAuth, requireRole('ADMIN'), async (_req: Request
     }
 });
 
-// GET /api/admin/search - Global admin search
-router.get('/search', requireAuth, requireRole('ADMIN'), async (req: Request, res: Response) => {
+// GET /api/admin/search - Global clinic search
+router.get('/search', requireAuth, requireRole('ADMIN', 'DOCTOR', 'STAFF'), async (req: Request, res: Response) => {
     try {
         const query = (req.query.q as string)?.trim();
         if (!query || query.length < 2) {
@@ -138,7 +139,7 @@ router.get('/search', requireAuth, requireRole('ADMIN'), async (req: Request, re
                         { email: { contains: query, mode: 'insensitive' } },
                     ],
                 },
-                select: { id: true, name: true, email: true, role: true },
+                select: { id: true, name: true, email: true, role: true, roles: true },
                 take: 5,
             }),
             prisma.appointment.findMany({
@@ -163,7 +164,7 @@ router.get('/search', requireAuth, requireRole('ADMIN'), async (req: Request, re
                 title: u.name || u.email,
                 subtitle: `${u.role} • ${u.email}`,
                 type: 'user',
-                url: `/admin/${u.role === 'PATIENT' ? 'patients' : 'staff'}`,
+                url: `/admin/${isPatientOnly(u) ? 'patients' : 'staff'}`,
             })),
             ...appointments.map((a) => ({
                 id: a.id,
@@ -182,7 +183,7 @@ router.get('/search', requireAuth, requireRole('ADMIN'), async (req: Request, re
 });
 
 // GET /api/admin/walk-in/search - Walk-in patient search
-router.get('/walk-in/search', requireAuth, requireRole('ADMIN', 'STAFF'), async (req: Request, res: Response) => {
+router.get('/walk-in/search', requireAuth, requireRole('ADMIN', 'DOCTOR', 'STAFF'), async (req: Request, res: Response) => {
     try {
         const query = (req.query.q as string)?.trim() || '';
         const channel = (req.query.channel as string)?.trim() || '';
@@ -190,7 +191,7 @@ router.get('/walk-in/search', requireAuth, requireRole('ADMIN', 'STAFF'), async 
         const limit = 8;
         const skip = (page - 1) * limit;
 
-        const where: any = { role: 'PATIENT', deletedAt: null };
+        const where: any = { ...prismaUsersWithRole('PATIENT'), deletedAt: null };
 
         if (channel && channel !== 'ALL') {
             where.appointments = {
@@ -283,7 +284,7 @@ router.get('/walk-in/search', requireAuth, requireRole('ADMIN', 'STAFF'), async 
 });
 
 // POST /api/admin/walk-in - Book walk-in appointment
-router.post('/walk-in', requireAuth, requireRole('ADMIN', 'STAFF'), async (req: Request, res: Response) => {
+router.post('/walk-in', requireAuth, requireRole('ADMIN', 'DOCTOR', 'STAFF'), async (req: Request, res: Response) => {
     let body = req.body;
     try {
         const validationResult = walkInSchema.safeParse(body);
@@ -336,7 +337,7 @@ router.post('/walk-in', requireAuth, requireRole('ADMIN', 'STAFF'), async (req: 
 });
 
 // POST /api/admin/sync-calendar - Force sync upcoming appointments to Google Calendar
-router.post('/sync-calendar', requireAuth, requireRole('ADMIN', 'STAFF'), async (_req: Request, res: Response) => {
+router.post('/sync-calendar', requireAuth, requireRole('ADMIN', 'DOCTOR', 'STAFF'), async (_req: Request, res: Response) => {
     try {
         const result = await syncUpcomingAppointmentsToGoogleCalendar();
         return res.json({

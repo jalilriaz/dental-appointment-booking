@@ -7,6 +7,7 @@ import AccountBalanceWalletOutlined from "@mui/icons-material/AccountBalanceWall
 import CalendarMonthOutlined from "@mui/icons-material/CalendarMonthOutlined";
 import { StatCard } from "@/components/admin/shared";
 import { formatPKR } from "@/lib/format";
+import { isStaffWorkspaceRole } from "@/lib/auth/role-permissions";
 import type { DashboardKPIs } from "./types";
 
 interface DashboardKpiStripProps {
@@ -20,7 +21,7 @@ export default function DashboardKpiStrip({ role, kpis }: DashboardKpiStripProps
             ? Math.round((kpis.appointmentsTodayDone / kpis.appointmentsTodayTotal) * 100)
             : 0;
 
-    if (role === "STAFF") {
+    if (isStaffWorkspaceRole(role)) {
         return (
             <div className="grid grid-cols-1 sm:grid-cols-3 gap-4">
                 <StatCard

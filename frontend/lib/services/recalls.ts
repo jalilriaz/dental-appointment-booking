@@ -1,4 +1,5 @@
 import prisma from "@/lib/prisma";
+import { prismaUsersWithRole } from "@/lib/auth/permissions";
 import { logFrontendAudit } from "@/lib/audit";
 import { formatKarachiDate } from "@/lib/format";
 import { dispatchClinicNotification } from "@/lib/services/notifications";
@@ -7,7 +8,7 @@ import { isKarachiNightHours, isRecallEligible } from "@/lib/services/recallMath
 export async function getRecallDashboardData() {
     const now = new Date();
     const patients = await prisma.user.findMany({
-        where: { role: "PATIENT", deletedAt: null, isActive: true },
+        where: { ...prismaUsersWithRole("PATIENT"), deletedAt: null, isActive: true },
         select: {
             id: true, name: true, phone: true, email: true, deletedAt: true, isActive: true, recallOptOut: true,
             appointments: {

@@ -14,6 +14,7 @@ import {
     violatesAdvanceNotice,
 } from "@/lib/bookingRules";
 import { formatTime, formatDate } from "@/lib/utils";
+import { buildInitialRoles } from "@/lib/permissions";
 
 const revalidatePath = (..._args: any[]) => {};
 
@@ -248,6 +249,7 @@ export async function createAppointment(input: CreateAppointmentInput): Promise<
                             phone: canonicalPhone,
                             email: emailToUse,
                             role: "PATIENT",
+                            roles: buildInitialRoles("PATIENT"),
                             password: initialPasswordHash,
                             patientCode,
                             dateOfBirth: dobToUse,

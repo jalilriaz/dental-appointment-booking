@@ -75,6 +75,7 @@ import {
 import EmptyState from "@/components/shared/EmptyState";
 import { formatPKR, formatDate, formatTime, statusColors } from "@/lib/utils";
 import { consumePendingAppointmentSearch, subscribeAppointmentSearch } from "@/lib/search-handoff";
+import { can } from "@/lib/auth/role-permissions";
 import type { Appointment, TimeSlot, DoctorOption } from "@/lib/types";
 
 
@@ -82,6 +83,7 @@ import type { Appointment, TimeSlot, DoctorOption } from "@/lib/types";
 
 
 import RescheduleDialog from "./RescheduleDialog";
+import FollowUpInstructionBox from "./FollowUpInstructionBox";
 
 // ─── Main Table ─────────────────────────────────────────────
 
@@ -89,10 +91,12 @@ export default function AppointmentsTable({
     appointments: initialAppointments,
     userRole = "ADMIN",
     initialSearch = "",
+    allowStaffCompleteFallback = true,
 }: {
     appointments: Appointment[],
     userRole?: string,
     initialSearch?: string,
+    allowStaffCompleteFallback?: boolean,
 }) {
     const router = useRouter();
     const [appointments, setAppointments] = useState(initialAppointments);
@@ -827,9 +831,9 @@ export default function AppointmentsTable({
                                             >
                                                 <div className="flex items-center gap-1.5">
 
-                                                    {(apt.status === "SCHEDULED" || apt.status === "RESCHEDULED") && (
+                                                    {["SCHEDULED", "RESCHEDULED", "ARRIVED", "IN_PROGRESS"].includes(apt.status) && (
                                                         <>
-                                                            {(!isPastDate || userRole === "ADMIN") && (
+                                                            {(!isPastDate || can(userRole, "appointments:notes:write")) && (
                                                                 <button
                                                                     onClick={() => {
                                                                         if (isPastDate) {
@@ -871,7 +875,7 @@ export default function AppointmentsTable({
                                                 </div>
 
                                                 <div className="flex items-center gap-1">
-                                                    {(apt.status === "SCHEDULED" || apt.status === "RESCHEDULED") && (
+                                                    {["SCHEDULED", "RESCHEDULED", "ARRIVED", "IN_PROGRESS"].includes(apt.status) && (
                                                         <>
                                                             <button
                                                                 onClick={() => setRescheduleApt(apt)}
@@ -1061,9 +1065,9 @@ export default function AppointmentsTable({
                                                         className="inline-flex items-center justify-end gap-1.5"
                                                     >
 
-                                                        {(apt.status === "SCHEDULED" || apt.status === "RESCHEDULED") && (
+                                                        {["SCHEDULED", "RESCHEDULED", "ARRIVED", "IN_PROGRESS"].includes(apt.status) && (
                                                             <>
-                                                                {(!isPastDate || userRole === "ADMIN") && (
+                                                                {(!isPastDate || can(userRole, "appointments:notes:write")) && (
                                                                     <button
                                                                         onClick={() => {
                                                                             if (isPastDate) {
@@ -1104,7 +1108,7 @@ export default function AppointmentsTable({
                                                             </>
                                                         )}
 
-                                                        {(apt.status === "SCHEDULED" || apt.status === "RESCHEDULED") && (
+                                                        {["SCHEDULED", "RESCHEDULED", "ARRIVED", "IN_PROGRESS"].includes(apt.status) && (
                                                             <>
                                                                 <button
                                                                     onClick={() => setRescheduleApt(apt)}
@@ -1234,6 +1238,23 @@ export default function AppointmentsTable({
                                 <div><p className="text-slate-500 text-xs font-semibold uppercase">Status</p><StatusBadge status={selectedApt.status} /></div>
                                 <div><p className="text-slate-500 text-xs font-semibold uppercase">Booked By</p><p className="font-semibold text-slate-900">{selectedApt.bookedBy?.replace("_", " ") || "WEBSITE"}</p></div>
                             </div>
+                            {selectedApt.completedByStaffReason && (
+                                <div className="rounded-xl border border-amber-200 bg-amber-50/70 px-3 py-2 text-xs text-amber-900 font-medium">
+                                    Completed by reception: {selectedApt.completedByStaffReason}
+                                </div>
+                            )}
+                            <FollowUpInstructionBox
+                                appointmentId={selectedApt.id}
+                                initialValue={selectedApt.followUpInstruction}
+                                canEdit={can(userRole, "appointments:followup:write")}
+                                onSaved={(nextVal) =>
+                                    setAppointments((prev) =>
+                                        prev.map((item) =>
+                                            item.id === selectedApt.id ? { ...item, followUpInstruction: nextVal } : item
+                                        )
+                                    )
+                                }
+                            />
                         </div>
                     )}
                 </DialogContent>

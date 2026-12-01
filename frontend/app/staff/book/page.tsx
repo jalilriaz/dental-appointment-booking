@@ -3,7 +3,7 @@ import { requireRole } from "@/lib/auth/permissions";
 import WalkInRegistration from "@/components/admin/WalkInRegistration";
 
 export default async function StaffBookingPage() {
-    await requireRole(["ADMIN", "STAFF"], { callbackUrl: "/staff/book" });
+    await requireRole(["ADMIN", "DOCTOR", "STAFF"], { callbackUrl: "/staff/book" });
 
     // Fetch active non-archived treatments from DB (same as admin walk-in)
     const treatments = await prisma.treatment.findMany({

@@ -5,9 +5,9 @@ import { requireActionRole } from "@/lib/auth/permissions";
 import { templateUpdateSchema } from "@/lib/validations/operations";
 import { findInvalidPlaceholders, mergeSavedTemplates } from "@/lib/services/messageTemplates";
 
-// Required role: ADMIN or STAFF (read templates)
+// Required role: ADMIN, DOCTOR, or STAFF (read templates)
 export async function GET() {
-    const auth = await requireActionRole(["ADMIN", "STAFF"]);
+    const auth = await requireActionRole(["ADMIN", "DOCTOR", "STAFF"]);
     if (!auth.ok) return NextResponse.json({ error: auth.error }, { status: auth.status });
 
     const settings = await prisma.systemSettings.findUnique({

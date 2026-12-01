@@ -87,6 +87,8 @@ interface SettingsFormProps {
         workingHoursEnd?: string;
         slotDurationMin?: number;
         weeklyWorkingDays?: string;
+        allowStaffCompleteFallback?: boolean;
+        waitlistEnabled?: boolean;
     } | null;
     initialDoctor?: DoctorSettingsData | null;
     initialHolidays?: ClinicHolidayItem[];
@@ -152,6 +154,8 @@ export default function SettingsForm({
         weeklyWorkingDays:
             initialSettings?.weeklyWorkingDays ||
             "Monday,Tuesday,Wednesday,Thursday,Friday,Saturday",
+        allowStaffCompleteFallback: initialSettings?.allowStaffCompleteFallback ?? true,
+        waitlistEnabled: initialSettings?.waitlistEnabled ?? false,
     });
 
     // Holidays State
@@ -346,6 +350,8 @@ export default function SettingsForm({
                     workDayEnd: formData.workingHoursEnd,
                     slotDurationMin: Number(formData.slotDurationMin) || 30,
                     weeklyWorkingDays: formData.weeklyWorkingDays,
+                    allowStaffCompleteFallback: formData.allowStaffCompleteFallback,
+                    waitlistEnabled: formData.waitlistEnabled,
                 }),
             });
 
@@ -1075,6 +1081,47 @@ export default function SettingsForm({
                                 <p className="text-[11px] text-slate-500 font-medium">
                                     Click any day to enable or disable it. Days unselected are automatically closed on the booking calendar.
                                 </p>
+                            </div>
+
+                            {/* Reception Complete Fallback */}
+                            <div className="flex items-start justify-between gap-4 rounded-xl border border-slate-200 bg-slate-50/70 p-3.5">
+                                <div className="space-y-0.5">
+                                    <Label className="text-xs font-bold text-slate-800 block">
+                                        Allow reception to mark visits completed (fallback)
+                                    </Label>
+                                    <p className="text-[11px] text-slate-500 leading-relaxed">
+                                        When enabled, receptionists can mark an appointment completed if the doctor forgot to close it, with a mandatory written reason logged in the audit trail. Turn off to restrict completion to the doctor only.
+                                    </p>
+                                </div>
+                                <Switch
+                                    checked={formData.allowStaffCompleteFallback}
+                                    onCheckedChange={(checked) =>
+                                        setFormData((prev) => ({ ...prev, allowStaffCompleteFallback: checked }))
+                                    }
+                                />
+                            </div>
+
+                            {/* Optional features */}
+                            <div className="rounded-xl border border-slate-200 bg-slate-50/70 p-3.5 space-y-2.5">
+                                <p className="text-xs font-extrabold uppercase tracking-wider text-slate-500">
+                                    Optional features
+                                </p>
+                                <div className="flex items-start justify-between gap-4">
+                                    <div className="space-y-0.5">
+                                        <Label className="text-xs font-bold text-slate-800 block">
+                                            Waitlist (currently unused)
+                                        </Label>
+                                        <p className="text-[11px] text-slate-500 leading-relaxed">
+                                            Show waitlist pages and cancellation backfill prompts for reception and admin. Leave off unless your clinic actively manages a waiting list.
+                                        </p>
+                                    </div>
+                                    <Switch
+                                        checked={formData.waitlistEnabled}
+                                        onCheckedChange={(checked) =>
+                                            setFormData((prev) => ({ ...prev, waitlistEnabled: checked }))
+                                        }
+                                    />
+                                </div>
                             </div>
 
                             {/* Shift Summary Cards */}

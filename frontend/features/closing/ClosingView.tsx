@@ -2,6 +2,7 @@
 
 import { useState } from "react";
 import { PageHeader } from "@/components/admin/shared";
+import { isAdminWorkspaceRole } from "@/lib/auth/role-permissions";
 import { DatePicker } from "@/components/ui/date-picker";
 import DailyClosingForm from "./DailyClosingForm";
 import ClosingHistoryPanel from "./ClosingHistoryPanel";
@@ -22,7 +23,7 @@ export default function ClosingView({
     initialAggregated = [],
     initialDaysNotClosed = [],
 }: ClosingViewProps) {
-    const isAdmin = role === "ADMIN";
+    const isAdmin = isAdminWorkspaceRole(role);
     const [dateKey, setDateKey] = useState(initialPreview.dateKey);
     const [preview, setPreview] = useState<ClosingPreviewData>(initialPreview);
     const [view, setView] = useState<"daily" | "monthly" | "yearly">("daily");

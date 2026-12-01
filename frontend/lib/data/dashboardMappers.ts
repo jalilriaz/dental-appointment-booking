@@ -1,4 +1,4 @@
-import type { AppRole } from "@/lib/auth/permissions";
+import { getWorkspaceBasePath, type AppRole } from "@/lib/auth/permissions";
 import {
     formatKarachiDate,
     formatKarachiTime,
@@ -78,7 +78,7 @@ export function buildNeedsAttentionItems(
     unconfirmedTomorrow: RawData["unconfirmedTomorrow"],
     recentNoShows: RawData["recentNoShows"]
 ): NeedsAttentionItem[] {
-    const basePrefix = role === "ADMIN" ? "admin" : "staff";
+    const basePrefix = getWorkspaceBasePath(role).slice(1);
     return [
         ...unpaidItems,
         ...unconfirmedTomorrow.map((a) => ({

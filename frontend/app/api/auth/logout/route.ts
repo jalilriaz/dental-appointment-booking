@@ -1,6 +1,23 @@
 import { NextResponse, NextRequest } from "next/server";
+import { decrypt } from "@/lib/auth";
+import { clearAdminElevation } from "@/lib/auth/permissions";
 
-function clearCookiesAndRedirect(request: NextRequest, isRedirect: boolean) {
+async function clearSessionElevation(request: NextRequest) {
+  const token = request.cookies.get("session")?.value;
+  if (!token) return;
+  try {
+    const session = await decrypt(token);
+    if (session?.id && typeof session.id === "string") {
+      await clearAdminElevation(session.id);
+    }
+  } catch {
+    // Expired or invalid cookie still gets cleared below
+  }
+}
+
+async function clearCookiesAndRedirect(request: NextRequest, isRedirect: boolean) {
+  await clearSessionElevation(request).catch(() => {});
+
   const response = isRedirect
     ? NextResponse.redirect(new URL("/", request.url))
     : NextResponse.json({ success: true, redirect: "/" });
@@ -33,4 +50,3 @@ export async function GET(request: NextRequest) {
 export async function POST(request: NextRequest) {
   return clearCookiesAndRedirect(request, false);
 }
-

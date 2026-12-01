@@ -3,6 +3,14 @@ import prisma from '../lib/prisma';
 import bcrypt from 'bcryptjs';
 import { requireAuth, requireRole } from '../middleware/auth.middleware';
 import { logAudit } from '../lib/audit';
+import {
+    buildInitialRoles,
+    hasEffectiveRole,
+    prismaUsersWithAnyRole,
+    prismaUsersWithRole,
+    syncRolesOnRoleChange,
+    type AppRole,
+} from '../lib/permissions';
 import { z } from 'zod';
 
 const router = Router();
@@ -90,7 +98,7 @@ router.get('/dashboard', requireAuth, requireRole('ADMIN', 'STAFF'), async (_req
             prisma.appointment.count({
                 where: { startTime: { gte: todayStart, lt: todayEnd }, status: 'COMPLETED' },
             }),
-            prisma.user.count({ where: { role: 'PATIENT' } }),
+            prisma.user.count({ where: prismaUsersWithRole('PATIENT') }),
             prisma.appointment.findMany({
                 where: { startTime: { gte: sevenDaysAgo, lte: todayEnd } },
                 select: { startTime: true, status: true },
@@ -175,15 +183,14 @@ router.get('/dashboard', requireAuth, requireRole('ADMIN', 'STAFF'), async (_req
 router.get('/', requireAuth, requireRole('ADMIN'), async (_req: Request, res: Response) => {
     try {
         const staff = await prisma.user.findMany({
-            where: {
-                role: { in: ['ADMIN', 'STAFF'] },
-            },
+            where: prismaUsersWithAnyRole(['ADMIN', 'DOCTOR', 'STAFF']),
             select: {
                 id: true,
                 name: true,
                 email: true,
                 phone: true,
                 role: true,
+                roles: true,
                 createdAt: true,
             },
             orderBy: { createdAt: 'desc' },
@@ -211,12 +218,14 @@ router.post('/', requireAuth, requireRole('ADMIN'), async (req: Request, res: Re
 
         const hashedPassword = await bcrypt.hash(password || 'Staff123!', 10);
 
+        const targetRole = (role as AppRole) || 'STAFF';
         const staff = await prisma.user.create({
             data: {
                 name,
                 email,
                 password: hashedPassword,
-                role: (role as any) || 'STAFF',
+                role: targetRole as any,
+                roles: buildInitialRoles(targetRole),
                 phone: phone || null,
             },
         });
@@ -249,30 +258,34 @@ router.put('/:id', requireAuth, requireRole('ADMIN'), async (req: Request, res: 
             return res.status(400).json({ error: 'Validation Error', details: parseResult.error.issues });
         }
 
+        const existingStaff = await prisma.user.findUnique({
+            where: { id },
+            select: { role: true, roles: true },
+        });
+
         const { name, email, phone, password, role } = parseResult.data;
         const updateData: any = {};
         if (name !== undefined) updateData.name = name;
         if (email !== undefined) updateData.email = email;
         if (phone !== undefined) updateData.phone = phone;
-        if (role !== undefined) updateData.role = role;
+        if (role !== undefined) {
+            updateData.role = role;
+            updateData.roles = syncRolesOnRoleChange(existingStaff?.roles, role as AppRole);
+        }
 
         if (password && password.trim() !== '') {
             updateData.password = await bcrypt.hash(password, 10);
+            updateData.adminElevatedUntil = null;
         }
-
-        const existingStaff = await prisma.user.findUnique({
-            where: { id },
-            select: { role: true },
-        });
 
         const staff = await prisma.user.update({
             where: { id },
             data: updateData,
-            select: { id: true, name: true, email: true, phone: true, role: true },
+            select: { id: true, name: true, email: true, phone: true, role: true, roles: true },
         });
 
         if (req.user) {
-            const roleChanged = existingStaff && role !== undefined && existingStaff.role !== role;
+            const roleChanged = existingStaff && role !== undefined && !hasEffectiveRole(existingStaff, role as AppRole);
             await logAudit({
                 userId: req.user.id,
                 action: roleChanged ? 'ROLE_CHANGE' : 'UPDATE_STAFF',
@@ -298,19 +311,19 @@ router.put('/:id', requireAuth, requireRole('ADMIN'), async (req: Request, res: 
 router.delete('/:id', requireAuth, requireRole('ADMIN'), async (req: Request, res: Response) => {
     try {
         const { id } = req.params;
-        const target = await prisma.user.findUnique({ where: { id }, select: { id: true, role: true, isActive: true, name: true } });
+        const target = await prisma.user.findUnique({ where: { id }, select: { id: true, role: true, roles: true, isActive: true, name: true } });
         if (!target) {
             return res.status(404).json({ error: 'Staff member not found' });
         }
-        if (target.role === 'ADMIN' && target.isActive) {
-            const activeAdmins = await prisma.user.count({ where: { role: 'ADMIN', isActive: true, deletedAt: null } });
+        if (hasEffectiveRole(target, 'ADMIN') && target.isActive) {
+            const activeAdmins = await prisma.user.count({ where: { ...prismaUsersWithRole('ADMIN'), isActive: true, deletedAt: null } });
             if (activeAdmins <= 1) {
                 return res.status(409).json({ error: 'Cannot deactivate the last active clinic administrator.' });
             }
         }
         await prisma.user.update({
             where: { id },
-            data: { isActive: false, deletedAt: new Date(), tokenVersion: { increment: 1 } },
+            data: { isActive: false, deletedAt: new Date(), adminElevatedUntil: null, tokenVersion: { increment: 1 } },
         });
 
         if (req.user) {

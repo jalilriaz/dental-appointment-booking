@@ -1,10 +1,16 @@
 import { NextResponse } from "next/server";
 import type { NextRequest } from "next/server";
 import { decrypt } from "@/lib/auth";
+import {
+    computeEffectiveRoles,
+    getLandingPathForRoles,
+    hasAnyEffectiveRole,
+    hasEffectiveRole,
+} from "@/lib/auth/role-permissions";
 import { checkRateLimit, rateLimitExceededResponse } from "@/lib/rateLimit";
 
 // UI Routes
-const protectedUIRoutes = ["/admin", "/staff", "/reception", "/change-password"];
+const protectedUIRoutes = ["/doctor", "/admin", "/staff", "/reception", "/change-password"];
 
 // API Routes
 // Exclude public auth routes, webhooks, or open endpoints from this list
@@ -142,12 +148,11 @@ export default async function middleware(request: NextRequest) {
     if (isAuthPage && cookie) {
         try {
             const session = await decrypt(cookie);
-            if (session.role === "ADMIN") {
-                return applySecurityHeaders(NextResponse.redirect(new URL("/admin", request.url)));
-            } else if (session.role === "STAFF") {
-                return applySecurityHeaders(NextResponse.redirect(new URL("/reception", request.url)));
-            } else {
-                return applySecurityHeaders(NextResponse.redirect(new URL("/", request.url)));
+            if (Array.isArray(session.roles)) {
+                const effective = computeEffectiveRoles(String(session.role || ""), session.roles as string[]);
+                return applySecurityHeaders(
+                    NextResponse.redirect(new URL(getLandingPathForRoles(effective), request.url))
+                );
             }
         } catch {
             // Bad cookie - ignore and let them access the login page
@@ -180,7 +185,20 @@ export default async function middleware(request: NextRequest) {
 
     try {
         const session = await decrypt(cookie);
-        const role = session.role as string;
+        if (!Array.isArray(session.roles)) {
+            if (isApiRoute) return applySecurityHeaders(NextResponse.json({ error: "Unauthorized" }, { status: 401 }));
+            const loginUrl = new URL("/login", request.url);
+            loginUrl.searchParams.set("callbackUrl", pathname);
+            return applySecurityHeaders(NextResponse.redirect(loginUrl));
+        }
+
+        const roleSource = { role: String(session.role || ""), roles: session.roles as string[] };
+        const effectiveRoles = computeEffectiveRoles(roleSource.role, roleSource.roles);
+        const defaultLanding = getLandingPathForRoles(effectiveRoles);
+
+        if (pathname.startsWith("/doctor") && !hasEffectiveRole(roleSource, "DOCTOR")) {
+            return applySecurityHeaders(NextResponse.redirect(new URL(defaultLanding, request.url)));
+        }
 
         // Admin functionality
         const isClosingAdminRoute =
@@ -214,16 +232,16 @@ export default async function middleware(request: NextRequest) {
             isPrescriptionAdminRoute ||
             isClosingAdminRoute;
 
-        if (isAdminStrictRoute && role !== "ADMIN") {
+        if (isAdminStrictRoute && !hasEffectiveRole(roleSource, "ADMIN")) {
             if (isApiRoute) return applySecurityHeaders(NextResponse.json({ error: "Forbidden" }, { status: 403 }));
-            return applySecurityHeaders(NextResponse.redirect(new URL("/login", request.url)));
+            return applySecurityHeaders(NextResponse.redirect(new URL(defaultLanding, request.url)));
         }
 
-        // Staff functionality (Staff or Admin)
+        // Staff functionality (Staff, Doctor, or Admin)
         const isAppointmentsStaffRoute = pathname.startsWith("/api/appointments") && request.method !== "POST";
         const isStaffRoute = pathname.startsWith("/staff") || pathname.startsWith("/reception") || pathname.startsWith("/api/staff") || pathname.startsWith("/api/patients") || isAppointmentsStaffRoute || pathname.startsWith("/api/medical-records") || pathname.startsWith("/api/admin/walk-in") || pathname.startsWith("/api/upload") || pathname.startsWith("/api/closing/submit") || pathname.startsWith("/api/consents") || pathname.startsWith("/api/prescriptions") || pathname.startsWith("/api/patient-records");
 
-        if (isStaffRoute && role !== "STAFF" && role !== "ADMIN") {
+        if (isStaffRoute && !hasAnyEffectiveRole(roleSource, ["STAFF", "DOCTOR", "ADMIN"])) {
             if (isApiRoute) return applySecurityHeaders(NextResponse.json({ error: "Forbidden" }, { status: 403 }));
             return applySecurityHeaders(NextResponse.redirect(new URL("/login", request.url)));
         }

@@ -60,7 +60,7 @@ router.get('/', async (_req: Request, res: Response) => {
 });
 
 // GET /api/doctors/admin/all - Admin/Staff directory of all doctors with telemetry
-router.get('/admin/all', requireAuth, requireRole('ADMIN', 'STAFF'), async (_req: Request, res: Response) => {
+router.get('/admin/all', requireAuth, requireRole('ADMIN', 'DOCTOR', 'STAFF'), async (_req: Request, res: Response) => {
     try {
         const doctors = await prisma.doctor.findMany({
             orderBy: [{ isLead: 'desc' }, { createdAt: 'asc' }],

@@ -9,6 +9,12 @@ import { fetchApi } from "@/lib/api-client";
 import { performLogout } from "@/lib/logout";
 import { setPendingAppointmentSearch } from "@/lib/search-handoff";
 import {
+  isAdminWorkspaceRole,
+  isDoctorWorkspaceRole,
+  isStaffWorkspaceRole,
+} from "@/lib/auth/role-permissions";
+import ModeSwitchButton from "./ModeSwitchButton";
+import {
   MenuOutlined,
   CalendarTodayOutlined,
   OpenInNewOutlined,
@@ -53,6 +59,10 @@ interface AuthUser {
   name: string;
   email: string | null;
   role: string;
+  roles?: string[];
+  activeRole?: string;
+  isDualDoctorAdmin?: boolean;
+  isAdminElevated?: boolean;
 }
 
 interface HeaderNotification {
@@ -116,7 +126,7 @@ export default function Header({
   const { data: notifications = [] } = useQuery<HeaderNotification[]>({
     queryKey: ["header-notifications"],
     queryFn: async () => {
-      const res = await fetchApi("/api/notifications");
+      const res = await fetchApi("/api/notifications", { headers: { "x-background-poll": "1" } });
       if (!res.ok) return [];
       const data = await res.json();
       return Array.isArray(data?.notifications) ? data.notifications : [];
@@ -149,10 +159,11 @@ export default function Header({
   const adminRole = clinicProfile?.doctor?.role || "Clinic Director";
   const adminImage = clinicProfile?.doctor?.image || null;
 
-  const isStaffMode = label === "Reception" || currentUser?.role === "STAFF";
+  const isStaffMode = label === "Reception" || isStaffWorkspaceRole(currentUser);
+  const isDoctorMode = label === "Doctor" || isDoctorWorkspaceRole(currentUser);
   const staffName = currentUser?.name || "Reception Staff";
   const staffRoleLabel =
-    currentUser?.role === "ADMIN" ? "Admin · Reception Desk" : "Staff · Reception Desk";
+    isAdminWorkspaceRole(currentUser) ? "Admin · Reception Desk" : "Staff · Reception Desk";
   const staffSubtitle = currentUser?.email || "On Duty · G-8 Markaz";
 
   useEffect(() => {
@@ -232,8 +243,8 @@ export default function Header({
     };
   }, [searchQuery]);
 
-  const appointmentsBasePath = isStaffMode ? "/staff/appointments" : "/admin/appointments";
-  const patientsBasePath = isStaffMode ? "/staff/patients" : "/admin/patients";
+  const appointmentsBasePath = isDoctorMode ? "/doctor" : isStaffMode ? "/staff/appointments" : "/admin/appointments";
+  const patientsBasePath = isDoctorMode ? "/doctor" : isStaffMode ? "/staff/patients" : "/admin/patients";
 
   const handleSearchSubmit = (e: React.FormEvent) => {
     e.preventDefault();
@@ -421,8 +432,15 @@ export default function Header({
           </form>
         </div>
 
-        {/* Right: Status context + Notification bell + Profile menu */}
+        {/* Right: Status context + Mode switch + Notification bell + Profile menu */}
         <div className="flex items-center gap-2 sm:gap-3.5 shrink-0">
+          {label === "Admin" && (
+            <ModeSwitchButton
+              isDualDoctorAdmin={currentUser?.isDualDoctorAdmin}
+              isAdminElevated={currentUser?.isAdminElevated}
+              inAdminWorkspace
+            />
+          )}
           {/* Shift status badge (hidden on small mobile) */}
           <div className="hidden xl:flex items-center gap-2 px-3 py-1.5 rounded-full bg-slate-50 border border-slate-200/80 text-xs text-slate-600">
             <CalendarTodayOutlined sx={{ fontSize: 14, color: "#0d9488" }} />
@@ -557,7 +575,7 @@ export default function Header({
                       {adminName}
                     </span>
                     <span className="text-[10px] text-teal-700 font-bold uppercase tracking-wider leading-tight mt-0.5 truncate">
-                      Admin
+                      {isDoctorMode ? "Doctor" : "Admin"}
                     </span>
                   </div>
                 </>
@@ -606,7 +624,13 @@ export default function Header({
                     <p className="text-[11px] text-slate-500">{adminRole}</p>
                     <div className="inline-flex items-center gap-1.5 mt-2 px-2 py-0.5 rounded-full bg-teal-50 border border-teal-200 text-[10px] font-bold text-teal-700">
                       <CheckCircleOutlineOutlined sx={{ fontSize: 12 }} />
-                      <span>Administrator Access</span>
+                      <span>
+                        {isDoctorMode
+                          ? "Doctor Workspace"
+                          : currentUser?.isDualDoctorAdmin && currentUser?.isAdminElevated
+                          ? "Admin Mode (15m Elevated)"
+                          : "Administrator Access"}
+                      </span>
                     </div>
                   </div>
 

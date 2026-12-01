@@ -1,11 +1,15 @@
 import { NextResponse } from "next/server";
 import { requireActionRole } from "@/lib/auth/permissions";
+import { isFeatureEnabled } from "@/lib/features";
 import { waitlistUpdateSchema } from "@/lib/validations/polish";
 import { notifyWaitlistCandidate, updateWaitlistStatus } from "@/lib/services/waitlist";
 
-// Required role: ADMIN or STAFF (update waitlist entry status)
+// Required role: ADMIN, DOCTOR, or STAFF (update waitlist entry status)
 export async function PATCH(req: Request, { params }: { params: Promise<{ id: string }> }) {
-    const auth = await requireActionRole(["ADMIN", "STAFF"]);
+    if (!(await isFeatureEnabled("waitlist"))) {
+        return NextResponse.json({ error: "Feature not enabled" }, { status: 404 });
+    }
+    const auth = await requireActionRole(["ADMIN", "DOCTOR", "STAFF"]);
     if (!auth.ok) return NextResponse.json({ error: auth.error }, { status: auth.status });
 
     const { id } = await params;
@@ -17,9 +21,12 @@ export async function PATCH(req: Request, { params }: { params: Promise<{ id: st
     return NextResponse.json({ entry });
 }
 
-// Required role: ADMIN or STAFF (notify waitlisted patient for opened cancellation slot)
+// Required role: ADMIN, DOCTOR, or STAFF (notify waitlisted patient for opened cancellation slot)
 export async function POST(_req: Request, { params }: { params: Promise<{ id: string }> }) {
-    const auth = await requireActionRole(["ADMIN", "STAFF"]);
+    if (!(await isFeatureEnabled("waitlist"))) {
+        return NextResponse.json({ error: "Feature not enabled" }, { status: 404 });
+    }
+    const auth = await requireActionRole(["ADMIN", "DOCTOR", "STAFF"]);
     if (!auth.ok) return NextResponse.json({ error: auth.error }, { status: auth.status });
 
     try {

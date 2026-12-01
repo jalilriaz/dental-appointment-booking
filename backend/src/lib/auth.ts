@@ -1,6 +1,7 @@
 import { SignJWT, jwtVerify } from "jose";
 import bcrypt from "bcryptjs";
 import prisma from "@/lib/prisma";
+import { resolveSessionContext, type ResolvedAuthUser } from "./permissions";
 
 function resolveSecretKey(): Uint8Array {
   const secretKey = process.env.JWT_SECRET_KEY || process.env.JWT_SECRET;
@@ -63,15 +64,21 @@ export async function getSession(cookieValue: string | undefined) {
   }
 }
 
-export async function authenticate(cookieValue: string | undefined) {
+export async function authenticate(cookieValue: string | undefined): Promise<ResolvedAuthUser | null> {
   if (!cookieValue) return null;
   try {
     const payload = await decrypt(cookieValue);
+    if (!payload?.id || typeof payload.id !== "string" || !Array.isArray(payload.roles)) {
+      return null;
+    }
+
     const user = await prisma.user.findUnique({
-      where: { id: payload.id as string },
+      where: { id: payload.id },
       select: {
         id: true,
         role: true,
+        roles: true,
+        adminElevatedUntil: true,
         email: true,
         name: true,
         isActive: true,
@@ -90,13 +97,7 @@ export async function authenticate(cookieValue: string | undefined) {
       return null;
     }
 
-    return {
-      id: user.id,
-      role: user.role,
-      email: user.email,
-      name: user.name,
-      mustChangePassword: user.mustChangePassword,
-    };
+    return resolveSessionContext(user);
   } catch {
     return null;
   }

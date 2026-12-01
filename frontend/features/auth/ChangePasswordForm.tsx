@@ -7,6 +7,7 @@ import LockResetOutlined from "@mui/icons-material/LockResetOutlined";
 import { Input } from "@/components/ui/input";
 import { Label } from "@/components/ui/label";
 import { fetchApi } from "@/lib/api-client";
+import { getLandingPathForUser } from "@/lib/auth/role-permissions";
 
 export default function ChangePasswordForm({ userName, forced }: { userName: string; forced: boolean }) {
     const router = useRouter();
@@ -35,7 +36,7 @@ export default function ChangePasswordForm({ userName, forced }: { userName: str
             const data = await res.json();
             if (!res.ok) throw new Error(data.error || "Password change failed");
             toast.success("Password updated");
-            router.push(data.role === "ADMIN" ? "/admin" : "/staff");
+            router.push(data.landingPath || getLandingPathForUser({ role: data.role, roles: data.roles }));
             router.refresh();
         } catch (err) {
             toast.error(err instanceof Error ? err.message : "Password change failed");

@@ -58,9 +58,10 @@ const navSections = [
 interface SidebarProps {
   open: boolean;
   onClose: () => void;
+  waitlistEnabled?: boolean;
 }
 
-export default function Sidebar({ open, onClose }: SidebarProps) {
+export default function Sidebar({ open, onClose, waitlistEnabled = false }: SidebarProps) {
   const pathname = usePathname();
   const isActive = (href: string) => (href === "/admin" ? pathname === "/admin" : pathname.startsWith(href));
 
@@ -116,7 +117,9 @@ export default function Sidebar({ open, onClose }: SidebarProps) {
               <p className="px-3 pb-1 text-[10px] uppercase tracking-wider text-slate-400 font-extrabold">
                 {section.title}
               </p>
-              {section.items.map((item) => {
+              {section.items
+                .filter((item) => waitlistEnabled || item.href !== "/admin/waitlist")
+                .map((item) => {
                 const Icon = item.icon;
                 const active = isActive(item.href);
                 return (

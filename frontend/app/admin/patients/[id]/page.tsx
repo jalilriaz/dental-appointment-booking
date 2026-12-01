@@ -9,9 +9,9 @@ export default async function AdminPatientProfilePage({
     params: Promise<{ id: string }>;
 }) {
     const { id } = await params;
-    await requireRole(["ADMIN"], { callbackUrl: `/admin/patients/${id}` });
+    const user = await requireRole(["ADMIN"], { callbackUrl: `/admin/patients/${id}` });
 
-    const bundle = await loadPatientProfileBundle(id, "ADMIN");
+    const bundle = await loadPatientProfileBundle(id, user.activeRole, user.id);
     if (!bundle) return notFound();
 
     return (

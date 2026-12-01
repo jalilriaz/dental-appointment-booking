@@ -1,4 +1,5 @@
 import prisma from "@/lib/prisma";
+import { prismaUsersWithRole } from "@/lib/auth/permissions";
 import { logFrontendAudit } from "@/lib/audit";
 import { isValidPakistaniPhone, normalizePhone } from "@/lib/phone";
 import { calculatePlanFinancialState } from "@/lib/services/moneyMath";
@@ -65,7 +66,7 @@ export async function updatePatientProfile(
 
 export async function archivePatientAccount(patientId: string, actorUserId: string) {
     const patient = await prisma.user.findFirst({
-        where: { id: patientId, role: "PATIENT", deletedAt: null },
+        where: { id: patientId, ...prismaUsersWithRole("PATIENT"), deletedAt: null },
         include: {
             patientTreatments: {
                 select: { totalCost: true, payments: { select: { amount: true, type: true } } },
@@ -125,7 +126,7 @@ export async function archivePatientAccount(patientId: string, actorUserId: stri
 }
 
 export async function restorePatientAccount(patientId: string, actorUserId: string) {
-    const existing = await prisma.user.findFirst({ where: { id: patientId, role: "PATIENT" } });
+    const existing = await prisma.user.findFirst({ where: { id: patientId, ...prismaUsersWithRole("PATIENT") } });
     if (!existing) throw new Error("Patient record not found.");
     const restored = await prisma.user.update({
         where: { id: patientId },

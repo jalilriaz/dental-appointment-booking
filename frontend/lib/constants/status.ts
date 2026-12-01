@@ -36,7 +36,7 @@ export const APPT_STATUS_META: Record<string, AppointmentStatusMeta> = {
     },
     IN_PROGRESS: {
         value: "IN_PROGRESS",
-        label: "In progress",
+        label: "With doctor",
         badgeClass: "bg-cyan-50 text-cyan-800 border border-cyan-200",
         dotColor: "bg-cyan-600",
         legacyBg: "badge-in-progress",

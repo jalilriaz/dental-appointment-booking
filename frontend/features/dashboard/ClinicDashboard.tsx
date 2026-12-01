@@ -10,6 +10,7 @@ import CheckoutDialog from "@/components/shared/CheckoutDialog";
 import RescheduleDialog from "@/components/appointments/RescheduleDialog";
 import StaffBookAppointmentModal from "@/components/staff/StaffBookAppointmentModal";
 import { formatKarachiDate, getKarachiGreeting } from "@/lib/format";
+import { isAdminWorkspaceRole } from "@/lib/auth/role-permissions";
 import DashboardKpiStrip from "./DashboardKpiStrip";
 import DashboardTrendChart from "./DashboardTrendChart";
 import CurrentPatientsCard from "./CurrentPatientsCard";
@@ -32,7 +33,7 @@ export default function ClinicDashboard({ data }: { data: ClinicDashboardData })
     }, [router]);
 
     const { role, clinic } = data;
-    const isAdmin = role === "ADMIN";
+    const isAdmin = isAdminWorkspaceRole(role);
     const walkInHref = isAdmin ? "/admin/walk-in" : "/staff/book";
     const greetingTitle = isAdmin
         ? `${getKarachiGreeting()}, ${clinic.doctor.name}`

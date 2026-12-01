@@ -6,9 +6,9 @@ import AddOutlined from "@mui/icons-material/AddOutlined";
 import BiotechOutlined from "@mui/icons-material/BiotechOutlined";
 import LocalShippingOutlined from "@mui/icons-material/LocalShippingOutlined";
 import CheckCircleOutlineOutlined from "@mui/icons-material/CheckCircleOutlineOutlined";
-import { FilterBar, PageHeader, SearchInput, StatCard, StatusBadge } from "@/components/admin/shared";
-import { formatKarachiDate, formatPKR } from "@/lib/format";
+import { FilterBar, PageHeader, SearchInput, StatCard } from "@/components/admin/shared";
 import LabOrderDialog from "./LabOrderDialog";
+import LabOrdersTable, { isLabOrderOverdue } from "./LabOrdersTable";
 import type { LabOrderRow } from "./types";
 
 export default function LabOrdersPanel({
@@ -28,12 +28,14 @@ export default function LabOrdersPanel({
     const filtered = useMemo(() => {
         const q = query.trim().toLowerCase();
         return orders.filter((o) => {
-            if (statusFilter !== "ALL" && o.status !== statusFilter) return false;
+            if (statusFilter === "OVERDUE" && !isLabOrderOverdue(o)) return false;
+            else if (statusFilter !== "ALL" && statusFilter !== "OVERDUE" && o.status !== statusFilter) return false;
             if (!q) return true;
             return (
                 o.patientName.toLowerCase().includes(q) ||
                 o.labName.toLowerCase().includes(q) ||
-                o.workType.toLowerCase().includes(q)
+                o.workType.toLowerCase().includes(q) ||
+                (o.doctorName || "").toLowerCase().includes(q)
             );
         });
     }, [orders, statusFilter, query]);
@@ -55,6 +57,7 @@ export default function LabOrdersPanel({
     };
 
     const inLab = orders.filter((o) => o.status === "SENT" || o.status === "IN_PROGRESS").length;
+    const overdueCount = orders.filter(isLabOrderOverdue).length;
     const received = orders.filter((o) => o.status === "RECEIVED").length;
     const delivered = orders.filter((o) => o.status === "DELIVERED").length;
 
@@ -62,8 +65,8 @@ export default function LabOrdersPanel({
         <div className="space-y-6">
             <PageHeader
                 title="Dental lab order tracking"
-                subtitle="Track crowns, bridges, aligners, and prosthetics from dispatch to patient delivery."
-                actions={isAdmin ? (
+                subtitle="Track crowns, dentures, aligners, and lab cases from dispatch to delivery."
+                actions={patients.length > 0 ? (
                     <button type="button" onClick={() => setOpen(true)} className="inline-flex items-center gap-1.5 px-4 py-2 rounded-xl bg-teal-600 hover:bg-teal-700 text-white text-xs font-semibold cursor-pointer">
                         <AddOutlined sx={{ fontSize: 16 }} /> New lab order
                     </button>
@@ -79,56 +82,20 @@ export default function LabOrdersPanel({
             <FilterBar
                 options={[
                     { value: "ALL", label: "All orders", count: orders.length },
+                    { value: "OVERDUE", label: "Overdue", count: overdueCount },
                     { value: "SENT", label: "Sent", count: orders.filter((o) => o.status === "SENT").length },
                     { value: "IN_PROGRESS", label: "In progress", count: orders.filter((o) => o.status === "IN_PROGRESS").length },
                     { value: "RECEIVED", label: "Received", count: received },
                     { value: "DELIVERED", label: "Delivered", count: delivered },
+                    { value: "CANCELLED", label: "Cancelled", count: orders.filter((o) => o.status === "CANCELLED").length },
                 ]}
                 value={statusFilter}
                 onChange={setStatusFilter}
-                rightSlot={<SearchInput value={query} onChange={setQuery} placeholder="Search patient, lab, work..." className="w-60" />}
+                rightSlot={<SearchInput value={query} onChange={setQuery} placeholder="Search patient, doctor, lab..." className="w-60" />}
             />
 
-            <div className="rounded-2xl border border-slate-200 bg-white shadow-xs overflow-x-auto">
-                <table className="w-full text-left border-collapse text-xs">
-                    <thead className="bg-slate-50 border-b border-slate-200 text-slate-600 font-semibold">
-                        <tr>
-                            <th className="px-4 py-3">Patient</th>
-                            <th className="px-4 py-3">Work &amp; Lab</th>
-                            <th className="px-4 py-3">Expected</th>
-                            {isAdmin && <th className="px-4 py-3 text-right">Lab cost</th>}
-                            <th className="px-4 py-3">Status</th>
-                            <th className="px-4 py-3 text-right">Update status</th>
-                        </tr>
-                    </thead>
-                    <tbody className="divide-y divide-slate-100">
-                        {filtered.length === 0 ? (
-                            <tr><td colSpan={isAdmin ? 6 : 5} className="py-10 text-center text-slate-500">No lab orders match this filter.</td></tr>
-                        ) : filtered.map((o) => (
-                            <tr key={o.id} className="hover:bg-slate-50/70">
-                                <td className="px-4 py-3 font-semibold text-slate-900">{o.patientName}</td>
-                                <td className="px-4 py-3">
-                                    <p className="font-semibold text-slate-800">{o.workType}{o.toothNumbers ? ` · ${o.toothNumbers}` : ""}{o.shade ? ` (${o.shade})` : ""}</p>
-                                    <p className="text-[11px] text-slate-500">{o.labName}</p>
-                                </td>
-                                <td className="px-4 py-3 text-slate-600">{o.expectedDate ? formatKarachiDate(o.expectedDate, "short") : "—"}</td>
-                                {isAdmin && <td className="px-4 py-3 text-right font-semibold">{formatPKR(o.cost)}</td>}
-                                <td className="px-4 py-3"><StatusBadge status={o.status} /></td>
-                                <td className="px-4 py-3 text-right whitespace-nowrap space-x-1">
-                                    {(o.status === "SENT" || o.status === "IN_PROGRESS") && (
-                                        <button type="button" onClick={() => updateStatus(o.id, "RECEIVED")} className="px-2.5 py-1 rounded-lg border border-teal-200 text-teal-700 hover:bg-teal-50 font-semibold cursor-pointer">Mark received</button>
-                                    )}
-                                    {o.status === "RECEIVED" && (
-                                        <button type="button" onClick={() => updateStatus(o.id, "DELIVERED")} className="px-2.5 py-1 rounded-lg bg-teal-600 hover:bg-teal-700 text-white font-semibold cursor-pointer">Mark delivered</button>
-                                    )}
-                                </td>
-                            </tr>
-                        ))}
-                    </tbody>
-                </table>
-            </div>
-
-            {isAdmin && <LabOrderDialog open={open} onOpenChange={setOpen} patients={patients} onCreated={(row) => setOrders((p) => [row, ...p])} />}
+            <LabOrdersTable orders={filtered} isAdmin={isAdmin} onUpdateStatus={updateStatus} />
+            <LabOrderDialog open={open} onOpenChange={setOpen} patients={patients} isAdmin={isAdmin} onCreated={(row) => setOrders((p) => [row, ...p])} />
         </div>
     );
 }

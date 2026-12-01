@@ -2,9 +2,9 @@ import { NextResponse } from "next/server";
 import { requireActionRole } from "@/lib/auth/permissions";
 import { archivePatientFile } from "@/lib/services/secureFiles";
 
-// Required role: ADMIN
+// Required role: DOCTOR only
 export async function DELETE(_req: Request, { params }: { params: Promise<{ id: string }> }) {
-    const auth = await requireActionRole(["ADMIN"]);
+    const auth = await requireActionRole(["DOCTOR"]);
     if (!auth.ok) return NextResponse.json({ error: auth.error }, { status: auth.status });
 
     try {

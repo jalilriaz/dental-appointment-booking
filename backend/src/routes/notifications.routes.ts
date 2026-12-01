@@ -1,6 +1,6 @@
 import { Router, Request, Response } from 'express';
 import prisma from '../lib/prisma';
-import { requireAuth, requireRole } from '../middleware/auth.middleware';
+import { requireAuth, requireRole, requireRoleNoExtend } from '../middleware/auth.middleware';
 import { formatTime } from '../lib/utils';
 
 const router = Router();
@@ -16,7 +16,7 @@ interface NotificationItem {
 }
 
 // GET /api/notifications - Live clinical notifications from recent appointments
-router.get('/', requireAuth, requireRole('ADMIN', 'STAFF'), async (_req: Request, res: Response) => {
+router.get('/', requireAuth, requireRoleNoExtend('ADMIN', 'DOCTOR', 'STAFF'), async (_req: Request, res: Response) => {
     try {
         const now = new Date();
         const todayStart = new Date(now.getFullYear(), now.getMonth(), now.getDate(), 0, 0, 0, 0);

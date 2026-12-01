@@ -4,9 +4,9 @@ import { requireActionRole } from "@/lib/auth/permissions";
 import { beforeAfterToggleSchema } from "@/lib/validations/clinical-records";
 import { createBeforeAfterRecord, updateBeforeAfterVisibility } from "@/lib/services/clinicalMedia";
 
-// Required role: ADMIN
+// Required role: DOCTOR or ADMIN
 export async function GET(req: Request) {
-    const auth = await requireActionRole(["ADMIN"]);
+    const auth = await requireActionRole(["DOCTOR", "ADMIN"]);
     if (!auth.ok) return NextResponse.json({ error: auth.error }, { status: auth.status });
 
     const patientId = new URL(req.url).searchParams.get("patientId");
@@ -19,9 +19,9 @@ export async function GET(req: Request) {
     return NextResponse.json({ photos });
 }
 
-// Required role: ADMIN (uploads default to hasConsent=false, showOnWeb=false)
+// Required role: DOCTOR or ADMIN (uploads default to hasConsent=false, showOnWeb=false; publish is ADMIN only)
 export async function POST(req: Request) {
-    const auth = await requireActionRole(["ADMIN"]);
+    const auth = await requireActionRole(["DOCTOR", "ADMIN"]);
     if (!auth.ok) return NextResponse.json({ error: auth.error }, { status: auth.status });
 
     try {

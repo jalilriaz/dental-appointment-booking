@@ -4,7 +4,7 @@ import prisma from "@/lib/prisma";
 import { revalidatePath } from "next/cache";
 import { cookies } from "next/headers";
 import { z } from "zod";
-import { requireActionRole } from "@/lib/auth/permissions";
+import { can, requireActionRole } from "@/lib/auth/permissions";
 import { logFrontendAudit } from "@/lib/audit";
 import { paymentMethodEnum } from "@/lib/validations/billing";
 import { assertDayNotClosed } from "@/lib/services/closingLock";
@@ -30,6 +30,7 @@ export interface CheckoutOptions {
     nextSessionTime?: string;
     nextSessionLabel?: string;
     nextSessionFee?: number;
+    staffCompleteReason?: string;
 }
 
 const checkoutSchema = z.object({
@@ -46,6 +47,7 @@ const checkoutSchema = z.object({
     nextSessionTime: z.string().optional(),
     nextSessionLabel: z.string().optional(),
     nextSessionFee: z.number().min(0).optional(),
+    staffCompleteReason: z.string().max(300).optional(),
 });
 
 export async function checkoutAppointment(
@@ -57,7 +59,7 @@ export async function checkoutAppointment(
     extraOptions?: Partial<CheckoutOptions>
 ) {
     try {
-        const auth = await requireActionRole(["ADMIN", "STAFF"]);
+        const auth = await requireActionRole(["ADMIN", "DOCTOR", "STAFF"]);
         if (!auth.ok) {
             return { success: false, error: auth.error };
         }
@@ -81,6 +83,7 @@ export async function checkoutAppointment(
                 nextSessionTime: extraOptions?.nextSessionTime,
                 nextSessionLabel: extraOptions?.nextSessionLabel,
                 nextSessionFee: extraOptions?.nextSessionFee,
+                staffCompleteReason: extraOptions?.staffCompleteReason,
             };
         }
 
@@ -104,6 +107,13 @@ export async function checkoutAppointment(
 
         if (!appointment) {
             return { success: false, error: "Appointment not found" };
+        }
+
+        if (appointment.status === "CANCELLED" || appointment.status === "Not_Visited") {
+            return {
+                success: false,
+                error: "Cannot check out a cancelled or no-show appointment.",
+            };
         }
 
         // Prevent checkout of future-dated appointments
@@ -213,15 +223,74 @@ export async function checkoutAppointment(
             });
         }
 
-        // 4. Update Appointment Status to COMPLETED
+        // 4. Determine target status (respect allowStaffCompleteFallback for STAFF)
+        const isStaffOnly = !can(auth.user, "appointments:notes:write") && !can(auth.user, "revenue:read");
+        let targetStatus = appointment.status;
+        let staffReasonTrimmed: string | undefined;
+        let staffFallbackDisabled = false;
+
+        if (appointment.status !== "COMPLETED") {
+            if (!isStaffOnly) {
+                targetStatus = "COMPLETED";
+            } else {
+                const sys = await prisma.systemSettings.findUnique({
+                    where: { id: "settings" },
+                    select: { allowStaffCompleteFallback: true },
+                });
+                if (sys && sys.allowStaffCompleteFallback === false) {
+                    staffFallbackDisabled = true;
+                    targetStatus = appointment.status;
+                } else {
+                    const trimmed = (validData.staffCompleteReason || extraOptions?.staffCompleteReason || "").trim();
+                    if (trimmed.length < 3 || trimmed.length > 300) {
+                        return {
+                            success: false,
+                            error: "A completion reason (3–300 characters) is required when reception completes an unclosed visit.",
+                        };
+                    }
+                    staffReasonTrimmed = trimmed;
+                    targetStatus = "COMPLETED";
+                }
+            }
+        }
+
         await prisma.appointment.update({
             where: { id: validData.appointmentId },
             data: {
-                status: "COMPLETED",
+                status: targetStatus,
                 amountPaid: (appointment.amountPaid || 0) + validData.amountCollected,
                 checkoutTime: new Date(),
             },
         });
+
+        if (staffFallbackDisabled) {
+            await logFrontendAudit({
+                userId: auth.user.id,
+                action: "CHECKOUT_PAYMENT_ONLY",
+                entity: "Appointment",
+                entityId: validData.appointmentId,
+                details: {
+                    statusUnchangedFallbackDisabled: true,
+                    keptStatus: appointment.status,
+                    amountCollected: validData.amountCollected,
+                },
+            });
+        } else if (staffReasonTrimmed) {
+            await logFrontendAudit({
+                userId: auth.user.id,
+                action: "APPOINTMENT_COMPLETED",
+                entity: "Appointment",
+                entityId: validData.appointmentId,
+                details: {
+                    previousStatus: appointment.status,
+                    nextStatus: "COMPLETED",
+                    completedByStaff: true,
+                    actorName: auth.user.name,
+                    reason: staffReasonTrimmed,
+                    viaCheckout: true,
+                },
+            });
+        }
 
         // 5. Update Treatment Plan Financial & Clinical Status
         if (patientTreatmentId) {

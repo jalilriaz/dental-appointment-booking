@@ -1,6 +1,8 @@
 import { Router, Request, Response } from 'express';
 import prisma from '../lib/prisma';
 import { requireAuth, requireRole } from '../middleware/auth.middleware';
+import { authorizeRoles } from '../lib/permissions';
+import { logAudit, logClinicalViewDedup } from '../lib/audit';
 import { z } from 'zod';
 import { logger } from '../lib/logger';
 
@@ -10,8 +12,8 @@ const updatePatientSchema = z.object({
     medicalAlerts: z.string().max(1000).optional().nullable(),
 });
 
-// GET /api/patients/:id - Fetch patient details
-router.get('/:id', requireAuth, requireRole('ADMIN', 'STAFF'), async (req: Request, res: Response) => {
+// GET /api/patients/:id - Fetch patient details (STAFF sees alerts/allergies/medications; no clinical notes)
+router.get('/:id', requireAuth, requireRole('ADMIN', 'DOCTOR', 'STAFF'), async (req: Request, res: Response) => {
     try {
         const { id } = req.params;
         const patient = await prisma.user.findUnique({
@@ -38,8 +40,8 @@ router.get('/:id', requireAuth, requireRole('ADMIN', 'STAFF'), async (req: Reque
     }
 });
 
-// PATCH /api/patients/:id - Update patient details (Admin only)
-router.patch('/:id', requireAuth, requireRole('ADMIN'), async (req: Request, res: Response) => {
+// PATCH /api/patients/:id - Update patient medical alerts (DOCTOR and ADMIN)
+router.patch('/:id', requireAuth, requireRole('DOCTOR', 'ADMIN'), async (req: Request, res: Response) => {
     try {
         const { id } = req.params;
         const parseResult = updatePatientSchema.safeParse(req.body);
@@ -65,10 +67,12 @@ router.patch('/:id', requireAuth, requireRole('ADMIN'), async (req: Request, res
     }
 });
 
-// GET /api/patients/:id/history - Complete patient history
-router.get('/:id/history', requireAuth, requireRole('ADMIN', 'STAFF'), async (req: Request, res: Response) => {
+// GET /api/patients/:id/history - Complete patient history (clinicalNotes stripped for STAFF; audited for ADMIN)
+router.get('/:id/history', requireAuth, requireRole('ADMIN', 'DOCTOR', 'STAFF'), async (req: Request, res: Response) => {
     try {
         const { id } = req.params;
+        const canReadClinical = authorizeRoles(req.user, ['DOCTOR', 'ADMIN']).allowed;
+        const isAdminAudit = authorizeRoles(req.user, ['ADMIN']).allowed && !authorizeRoles(req.user, ['DOCTOR']).allowed;
 
         const patient = await prisma.user.findUnique({
             where: { id },
@@ -78,6 +82,9 @@ router.get('/:id/history', requireAuth, requireRole('ADMIN', 'STAFF'), async (re
                 email: true,
                 phone: true,
                 patientCode: true,
+                medicalAlerts: true,
+                allergies: true,
+                medications: true,
                 createdAt: true,
             },
         });
@@ -95,7 +102,7 @@ router.get('/:id/history', requireAuth, requireRole('ADMIN', 'STAFF'), async (re
                     orderBy: { startTime: 'asc' },
                     include: {
                         treatment: true,
-                        clinicalNotes: true,
+                        ...(canReadClinical ? { clinicalNotes: true } : {}),
                     },
                 },
             },
@@ -122,7 +129,7 @@ router.get('/:id/history', requireAuth, requireRole('ADMIN', 'STAFF'), async (re
             include: {
                 treatment: { select: { name: true, price: true, durationMin: true } },
                 doctor: { select: { id: true, name: true, role: true, operatory: true } },
-                clinicalNotes: { orderBy: { createdAt: 'desc' } },
+                ...(canReadClinical ? { clinicalNotes: { orderBy: { createdAt: 'desc' } } } : {}),
                 patientTreatment: {
                     select: {
                         id: true,
@@ -136,6 +143,16 @@ router.get('/:id/history', requireAuth, requireRole('ADMIN', 'STAFF'), async (re
             },
             orderBy: { startTime: 'desc' },
         });
+
+        if (isAdminAudit && req.user) {
+            await logClinicalViewDedup({
+                userId: req.user.id,
+                entity: 'User',
+                entityId: id,
+                details: { actingRole: req.user.activeRole, endpoint: 'GET /api/patients/:id/history' },
+                ipAddress: (req.headers['x-forwarded-for'] as string | undefined)?.split(',')[0]?.trim() || req.ip,
+            });
+        }
 
         const allPayments = await prisma.payment.findMany({
             where: {

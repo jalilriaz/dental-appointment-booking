@@ -1,6 +1,6 @@
 import { NextResponse } from "next/server";
 import prisma from "@/lib/prisma";
-import { getServerUser } from "@/lib/auth/permissions";
+import { requireActionRole } from "@/lib/auth/permissions";
 import { readSecureBlob } from "@/lib/services/secureFiles";
 
 // Public only when hasConsent=true AND showOnWeb=true; otherwise requires ADMIN
@@ -13,9 +13,8 @@ export async function GET(req: Request, { params }: { params: Promise<{ id: stri
 
         const isPubliclyVisible = photo.hasConsent && photo.showOnWeb;
         if (!isPubliclyVisible) {
-            const user = await getServerUser();
-            if (!user) return NextResponse.json({ error: "Unauthorized" }, { status: 401 });
-            if (user.role !== "ADMIN") return NextResponse.json({ error: "Forbidden" }, { status: 403 });
+            const auth = await requireActionRole(["DOCTOR", "ADMIN"]);
+            if (!auth.ok) return NextResponse.json({ error: auth.error }, { status: auth.status });
         }
 
         const storageName = side === "before" ? photo.beforeImagePath : photo.afterImagePath;

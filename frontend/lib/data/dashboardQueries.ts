@@ -1,5 +1,5 @@
 import prisma from "@/lib/prisma";
-import { can, type AppRole } from "@/lib/auth/permissions";
+import { can, prismaUsersWithRole, type AppRole } from "@/lib/auth/permissions";
 import { getClinicProfile } from "@/lib/data/clinic";
 import { fetchAdminFinanceData } from "@/lib/data/dashboardFinanceQueries";
 import { getKarachiDayBounds, getKarachiMonthBounds } from "@/lib/format";
@@ -37,9 +37,9 @@ export async function fetchDashboardRawData(role: AppRole) {
         prisma.appointment.count({
             where: { startTime: { gte: tomorrow.startUtc, lte: tomorrow.endUtc }, status: { not: "CANCELLED" } },
         }),
-        prisma.user.count({ where: { role: "PATIENT", deletedAt: null } }),
+        prisma.user.count({ where: { ...prismaUsersWithRole("PATIENT"), deletedAt: null } }),
         prisma.user.count({
-            where: { role: "PATIENT", deletedAt: null, createdAt: { gte: currMonth.startUtc, lte: currMonth.endUtc } },
+            where: { ...prismaUsersWithRole("PATIENT"), deletedAt: null, createdAt: { gte: currMonth.startUtc, lte: currMonth.endUtc } },
         }),
         prisma.appointment.findMany({
             where: { startTime: { gte: queuePastLimit.startUtc, lte: futureLimit.endUtc } },

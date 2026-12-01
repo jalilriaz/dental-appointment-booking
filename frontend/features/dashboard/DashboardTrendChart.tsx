@@ -12,6 +12,7 @@ import {
 } from "recharts";
 import { cn } from "@/lib/utils";
 import { formatPKR } from "@/lib/format";
+import { can } from "@/lib/auth/role-permissions";
 import type { ChartDatasets } from "./types";
 
 interface DashboardTrendChartProps {
@@ -20,7 +21,7 @@ interface DashboardTrendChartProps {
 }
 
 export default function DashboardTrendChart({ role, chartData }: DashboardTrendChartProps) {
-    const canViewRevenue = role === "ADMIN";
+    const canViewRevenue = can(role, "revenue:read");
     const [metric, setMetric] = useState<"revenue" | "appointments">(
         canViewRevenue ? "revenue" : "appointments"
     );

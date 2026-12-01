@@ -76,3 +76,36 @@ export async function logAudit(
         console.error("Failed to write to audit log:", error);
     }
 }
+
+export async function logClinicalViewDedup(input: {
+    userId: string;
+    entity: string;
+    entityId: string;
+    details?: Record<string, unknown> | null;
+    ipAddress?: string | null;
+}): Promise<void> {
+    try {
+        const since = new Date(Date.now() - 10 * 60 * 1000);
+        const recent = await prisma.auditLog.findFirst({
+            where: {
+                userId: input.userId,
+                action: "AUDIT_CLINICAL_VIEW",
+                entity: input.entity,
+                entityId: input.entityId,
+                createdAt: { gte: since },
+            },
+            select: { id: true },
+        });
+        if (recent) return;
+        await logAudit({
+            userId: input.userId,
+            action: "AUDIT_CLINICAL_VIEW",
+            entity: input.entity,
+            entityId: input.entityId,
+            details: input.details,
+            ipAddress: input.ipAddress,
+        });
+    } catch (error) {
+        console.error("Failed to write clinical view audit log:", error);
+    }
+}

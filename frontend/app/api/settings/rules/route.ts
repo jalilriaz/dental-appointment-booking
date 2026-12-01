@@ -5,9 +5,9 @@ import { requireActionRole } from "@/lib/auth/permissions";
 import { bookingRulesSchema, publicContentSchema } from "@/lib/validations/polish";
 import { mergePublicContent } from "@/lib/services/publicContent";
 
-// Required role: ADMIN or STAFF
+// Required role: ADMIN, DOCTOR, or STAFF
 export async function GET() {
-    const auth = await requireActionRole(["ADMIN", "STAFF"]);
+    const auth = await requireActionRole(["ADMIN", "DOCTOR", "STAFF"]);
     if (!auth.ok) return NextResponse.json({ error: auth.error }, { status: auth.status });
 
     const s = await prisma.systemSettings.findUnique({ where: { id: "settings" } });

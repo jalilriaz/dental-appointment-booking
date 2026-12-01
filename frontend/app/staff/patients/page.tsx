@@ -1,12 +1,12 @@
 import prisma from "@/lib/prisma";
-import { requireRole } from "@/lib/auth/permissions";
+import { prismaUsersWithRole, requireRole } from "@/lib/auth/permissions";
 import PatientsTable from "./PatientsTable";
 
 export default async function StaffPatientsPage() {
-    await requireRole(["ADMIN", "STAFF"], { callbackUrl: "/staff/patients" });
+    await requireRole(["ADMIN", "DOCTOR", "STAFF"], { callbackUrl: "/staff/patients" });
 
     const patients = await prisma.user.findMany({
-        where: { role: "PATIENT", deletedAt: null },
+        where: { ...prismaUsersWithRole("PATIENT"), deletedAt: null },
         include: {
             appointments: {
                 select: {

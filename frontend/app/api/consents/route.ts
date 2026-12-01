@@ -4,9 +4,9 @@ import { requireActionRole } from "@/lib/auth/permissions";
 import { consentFormSchema } from "@/lib/validations/clinical-records";
 import { createConsentForm } from "@/lib/services/clinicalMedia";
 
-// Required role: ADMIN or STAFF
+// Required role: ADMIN, DOCTOR, or STAFF
 export async function GET(req: Request) {
-    const auth = await requireActionRole(["ADMIN", "STAFF"]);
+    const auth = await requireActionRole(["ADMIN", "DOCTOR", "STAFF"]);
     if (!auth.ok) return NextResponse.json({ error: auth.error }, { status: auth.status });
 
     const patientId = new URL(req.url).searchParams.get("patientId");
@@ -19,9 +19,9 @@ export async function GET(req: Request) {
     return NextResponse.json({ consents });
 }
 
-// Required role: ADMIN or STAFF (signed consents are immutable; supersede creates version + 1)
+// Required role: DOCTOR only (signed consents are immutable; supersede creates version + 1)
 export async function POST(req: Request) {
-    const auth = await requireActionRole(["ADMIN", "STAFF"]);
+    const auth = await requireActionRole(["DOCTOR"]);
     if (!auth.ok) return NextResponse.json({ error: auth.error }, { status: auth.status });
 
     try {

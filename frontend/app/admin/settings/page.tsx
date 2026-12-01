@@ -51,6 +51,8 @@ export default async function AdminSettingsPage() {
         workingHoursEnd: settings.workDayEnd,
         slotDurationMin: settings.slotDurationMin,
         weeklyWorkingDays: settings.weeklyWorkingDays,
+        allowStaffCompleteFallback: settings.allowStaffCompleteFallback,
+        waitlistEnabled: settings.waitlistEnabled,
     } : null;
 
     const initialDoctor = doctor ? {

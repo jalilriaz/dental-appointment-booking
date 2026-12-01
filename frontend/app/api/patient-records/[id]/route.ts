@@ -7,9 +7,9 @@ import {
     updatePatientProfile,
 } from "@/lib/services/patientLifecycle";
 
-// Required role: ADMIN or STAFF (edit profile, medications, allergies)
+// Required role: DOCTOR or ADMIN (edit profile, medications, allergies, medical alerts)
 export async function PATCH(req: Request, { params }: { params: Promise<{ id: string }> }) {
-    const auth = await requireActionRole(["ADMIN", "STAFF"]);
+    const auth = await requireActionRole(["DOCTOR", "ADMIN"]);
     if (!auth.ok) return NextResponse.json({ error: auth.error }, { status: auth.status });
 
     try {
@@ -48,9 +48,9 @@ export async function DELETE(_req: Request, { params }: { params: Promise<{ id: 
     }
 }
 
-// Required role: ADMIN or STAFF (restore an archived patient matching duplicate phone)
+// Required role: ADMIN, DOCTOR, or STAFF (restore an archived patient matching duplicate phone)
 export async function POST(_req: Request, { params }: { params: Promise<{ id: string }> }) {
-    const auth = await requireActionRole(["ADMIN", "STAFF"]);
+    const auth = await requireActionRole(["ADMIN", "DOCTOR", "STAFF"]);
     if (!auth.ok) return NextResponse.json({ error: auth.error }, { status: auth.status });
 
     try {

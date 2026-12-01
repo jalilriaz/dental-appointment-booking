@@ -4,6 +4,7 @@ import { optionalAuth, requireAuth, requireRole } from '../middleware/auth.middl
 import { logAudit } from '../lib/audit';
 import { ALL_TREATMENTS } from '../lib/treatmentsData';
 import { buildTreatmentUpdateData } from '../lib/treatmentHelpers';
+import { authorizeRoles } from '../lib/permissions';
 
 const router = Router();
 const ipFromReq = (req: Request) =>
@@ -12,13 +13,13 @@ const ipFromReq = (req: Request) =>
 router.get('/', optionalAuth, async (req: Request, res: Response) => {
     try {
         const scope = String(req.query.scope || 'public');
-        const role = req.user?.role;
-        const where =
-            scope === 'admin' && role === 'ADMIN'
-                ? { deletedAt: null }
-                : scope === 'desk' && (role === 'ADMIN' || role === 'STAFF')
-                  ? { isActive: true, deletedAt: null }
-                  : { isActive: true, showOnWeb: true, deletedAt: null };
+        const isAdminScope = scope === 'admin' && authorizeRoles(req.user, ['ADMIN']).allowed;
+        const isDeskScope = scope === 'desk' && authorizeRoles(req.user, ['ADMIN', 'DOCTOR', 'STAFF']).allowed;
+        const where = isAdminScope
+            ? { deletedAt: null }
+            : isDeskScope
+              ? { isActive: true, deletedAt: null }
+              : { isActive: true, showOnWeb: true, deletedAt: null };
         const treatments = await prisma.treatment.findMany({
             where,
             orderBy: { name: 'asc' },
@@ -33,7 +34,7 @@ router.get('/', optionalAuth, async (req: Request, res: Response) => {
 
 router.get('/:id', optionalAuth, async (req: Request, res: Response) => {
     try {
-        const isInternal = req.user?.role === 'ADMIN' || req.user?.role === 'STAFF';
+        const isInternal = authorizeRoles(req.user, ['ADMIN', 'DOCTOR', 'STAFF']).allowed;
         const vis = isInternal ? { deletedAt: null } : { isActive: true, showOnWeb: true, deletedAt: null };
         let treatment = await prisma.treatment.findFirst({
             where: { id: req.params.id, ...vis },

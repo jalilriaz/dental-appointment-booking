@@ -1,7 +1,7 @@
 "use server";
 
 import prisma from "@/lib/prisma";
-import { requireActionRole } from "@/lib/auth/permissions";
+import { buildInitialRoles, requireActionRole } from "@/lib/auth/permissions";
 import { logFrontendAudit } from "@/lib/audit";
 import { generatePatientCode } from "@/lib/patientCode";
 import { normalizePhone, isValidPakistaniPhone } from "@/lib/phone";
@@ -20,7 +20,7 @@ export interface RegisterPatientInput {
 
 export async function registerNewPatient(input: RegisterPatientInput) {
     try {
-        const auth = await requireActionRole(["ADMIN", "STAFF"]);
+        const auth = await requireActionRole(["ADMIN", "DOCTOR", "STAFF"]);
         if (!auth.ok) {
             return { success: false, error: auth.error };
         }
@@ -99,6 +99,7 @@ export async function registerNewPatient(input: RegisterPatientInput) {
                 phone: canonicalPhone,
                 email: cleanEmail,
                 role: "PATIENT",
+                roles: buildInitialRoles("PATIENT"),
                 patientCode,
                 password: initialPasswordHash,
                 gender: input.gender?.trim() || null,

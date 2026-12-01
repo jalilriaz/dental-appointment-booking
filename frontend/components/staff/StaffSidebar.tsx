@@ -31,7 +31,7 @@ const navSections = [
   },
 ];
 
-export default function StaffSidebar({ open, onClose }: { open: boolean; onClose: () => void }) {
+export default function StaffSidebar({ open, onClose, waitlistEnabled = false }: { open: boolean; onClose: () => void; waitlistEnabled?: boolean }) {
   const pathname = usePathname();
 
   function isActive(href: string) {
@@ -93,7 +93,9 @@ export default function StaffSidebar({ open, onClose }: { open: boolean; onClose
                 {section.title}
               </p>
               <div className="space-y-0.5 pt-1">
-                {section.items.map((item) => {
+                {section.items
+                  .filter((item) => waitlistEnabled || item.href !== "/staff/waitlist")
+                  .map((item) => {
                   const active = isActive(item.href);
                   const Icon = item.icon;
 

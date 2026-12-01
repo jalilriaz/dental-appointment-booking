@@ -6,13 +6,14 @@ export const waitlistStatusEnum = z.enum(["WAITING", "NOTIFIED", "BOOKED", "CANC
 export const labOrderCreateSchema = z.object({
     patientId: z.string().uuid("Select a patient"),
     appointmentId: z.string().uuid().optional().nullable(),
+    doctorId: z.string().uuid().optional().nullable(),
     labName: z.string().trim().min(2, "Lab name is required").max(120),
-    workType: z.string().trim().min(2, "Work type is required").max(120),
-    toothNumbers: z.string().trim().max(80).optional().nullable(),
-    shade: z.string().trim().max(40).optional().nullable(),
+    workType: z.enum(["Crown", "Denture", "Aligner", "Other"]).or(z.string().trim().min(2).max(120)),
+    toothNumbers: z.string().trim().min(1, "Tooth numbers are required").max(80),
     cost: z.coerce.number().int().min(0).max(5000000).default(0),
-    expectedDate: z.string().optional().nullable(),
-    notes: z.string().trim().max(500).optional().nullable(),
+    sentDate: z.string().optional().nullable(),
+    expectedDate: z.string().min(10, "Expected date is required").optional().nullable(),
+    status: labOrderStatusEnum.optional().default("SENT"),
 });
 
 export const labOrderUpdateSchema = z.object({

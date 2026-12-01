@@ -1,6 +1,7 @@
 import { Router, Request, Response } from 'express';
 import { expirePastAppointments } from '../lib/appointment-status';
-import { decrypt } from '../lib/auth';
+import { authenticate } from '../lib/auth';
+import { authorizeRoles } from '../lib/permissions';
 import { extractToken } from '../middleware/auth.middleware';
 
 const router = Router();
@@ -26,8 +27,8 @@ async function isCronAuthorized(req: Request): Promise<boolean> {
     try {
         const token = extractToken(req);
         if (token) {
-            const session = await decrypt(token);
-            if (['ADMIN', 'STAFF'].includes(session.role as string)) {
+            const session = await authenticate(token);
+            if (authorizeRoles(session, ['ADMIN', 'DOCTOR', 'STAFF']).allowed) {
                 return true;
             }
         }

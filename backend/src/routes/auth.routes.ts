@@ -10,7 +10,19 @@ import {
     signAccessToken,
     signRefreshToken,
     decrypt,
+    getSession,
 } from '../lib/auth';
+import {
+    buildInitialRoles,
+    clearAdminElevation,
+    computeEffectiveRoles,
+    getLandingPathForRoles,
+    hasEffectiveRole,
+    isPatientOnly,
+    prismaUsersWithRole,
+    resolveSessionContext,
+} from '../lib/permissions';
+import elevationRoutes from './elevation.routes';
 import { sendPasswordResetEmail, sendAccountSetupEmail } from '../lib/email';
 import { logAudit } from '../lib/audit';
 import { checkLoginLockout, recordLoginFailure, clearLoginFailures } from '../lib/loginLockout';
@@ -18,6 +30,7 @@ import { extractToken, requireAuth } from '../middleware/auth.middleware';
 import { syncUpcomingAppointmentsToGoogleCalendar } from '../lib/googleCalendar';
 
 const router = Router();
+router.use('/', elevationRoutes);
 
 const loginSchema = z.object({
     email: z.string().email().max(150),
@@ -114,7 +127,7 @@ router.post('/login', async (req: Request, res: Response) => {
 
         await clearLoginFailures(normalizedEmail);
 
-        if (user.role === 'PATIENT') {
+        if (isPatientOnly({ role: user.role, roles: user.roles })) {
             return res.status(403).json({
                 error: 'Patient web portal has moved to WhatsApp. Please message us on WhatsApp at +92 314 5475528 to manage your appointments.',
                 code: 'PATIENT_PORTAL_DEPRECATED',
@@ -135,11 +148,15 @@ router.post('/login', async (req: Request, res: Response) => {
             });
         }
 
+        const effectiveRoles = computeEffectiveRoles(user.role, user.roles);
+        const sessionUser = resolveSessionContext(user);
+
         const accessToken = await signAccessToken({
             id: user.id,
             email: user.email,
             name: user.name,
             role: user.role,
+            roles: effectiveRoles,
             tokenVersion: user.tokenVersion,
         });
 
@@ -168,13 +185,8 @@ router.post('/login', async (req: Request, res: Response) => {
 
         return res.json({
             success: true,
-            user: {
-                id: user.id,
-                name: user.name,
-                email: user.email,
-                role: user.role,
-                mustChangePassword: user.mustChangePassword,
-            },
+            user: sessionUser,
+            landingPath: sessionUser.landingPath,
             token: accessToken,
         });
     } catch (error: any) {
@@ -202,13 +214,21 @@ const clearAuthCookies = (res: Response) => {
 };
 
 // GET /api/auth/logout (Direct navigation / fallback)
-router.get('/logout', (_req: Request, res: Response) => {
+router.get('/logout', async (req: Request, res: Response) => {
+    const session = await getSession(extractToken(req));
+    if (session?.id && typeof session.id === 'string') {
+        await clearAdminElevation(session.id).catch(() => {});
+    }
     clearAuthCookies(res);
     return res.redirect('/');
 });
 
 // POST /api/auth/logout (Client API call)
-router.post('/logout', (_req: Request, res: Response) => {
+router.post('/logout', async (req: Request, res: Response) => {
+    const session = await getSession(extractToken(req));
+    if (session?.id && typeof session.id === 'string') {
+        await clearAdminElevation(session.id).catch(() => {});
+    }
     clearAuthCookies(res);
     return res.json({ success: true, redirect: '/' });
 });
@@ -246,16 +266,19 @@ router.post('/change-password', requireAuth, async (req: Request, res: Response)
             data: {
                 password: hashed,
                 mustChangePassword: false,
+                adminElevatedUntil: null,
                 tokenVersion: { increment: 1 },
             },
-            select: { id: true, email: true, name: true, role: true, tokenVersion: true },
+            select: { id: true, email: true, name: true, role: true, roles: true, tokenVersion: true },
         });
 
+        const effectiveRoles = computeEffectiveRoles(updated.role, updated.roles);
         const freshToken = await signAccessToken({
             id: updated.id,
             email: updated.email,
             name: updated.name,
             role: updated.role,
+            roles: effectiveRoles,
             tokenVersion: updated.tokenVersion,
         });
         const isProduction = process.env.NODE_ENV === 'production';
@@ -275,7 +298,12 @@ router.post('/change-password', requireAuth, async (req: Request, res: Response)
             ipAddress: (req.headers['x-forwarded-for'] as string | undefined)?.split(',')[0]?.trim() || req.ip,
         });
 
-        return res.json({ success: true, role: updated.role });
+        return res.json({
+            success: true,
+            role: updated.role,
+            roles: effectiveRoles,
+            landingPath: getLandingPathForRoles(effectiveRoles),
+        });
     } catch {
         return res.status(500).json({ error: 'Failed to update password' });
     }
@@ -368,6 +396,8 @@ router.post('/reset-password', async (req: Request, res: Response) => {
                 password: hashedPassword,
                 resetToken: null,
                 resetTokenExpiry: null,
+                adminElevatedUntil: null,
+                tokenVersion: { increment: 1 },
             },
         });
 
@@ -409,7 +439,8 @@ router.post('/register-request', async (req: Request, res: Response) => {
                     email,
                     resetToken: setupToken,
                     resetTokenExpiry: setupTokenExpiry,
-                    role: 'PATIENT' as any,
+                    role: 'PATIENT',
+                    roles: buildInitialRoles('PATIENT'),
                 },
             });
         }
@@ -465,18 +496,23 @@ router.post('/setup-password', async (req: Request, res: Response) => {
                 address: address || user.address,
                 resetToken: null,
                 resetTokenExpiry: null,
+                adminElevatedUntil: null,
             },
         });
 
+        const effectiveRoles = computeEffectiveRoles(updatedUser.role, updatedUser.roles);
         const accessToken = await signAccessToken({
             id: updatedUser.id,
             email: updatedUser.email,
             name: updatedUser.name,
             role: updatedUser.role,
+            roles: effectiveRoles,
+            tokenVersion: updatedUser.tokenVersion,
         });
 
         const refreshToken = await signRefreshToken({
             id: updatedUser.id,
+            tokenVersion: updatedUser.tokenVersion,
         });
 
         const isProduction = process.env.NODE_ENV === 'production';
@@ -551,13 +587,16 @@ router.get('/google/callback', async (req: Request, res: Response) => {
 
         const token = extractToken(req);
         let userId: string | null = null;
-        let role = 'ADMIN';
+        let effectiveRoles = buildInitialRoles('ADMIN');
 
         if (token) {
             try {
                 const session = await decrypt(token);
                 userId = session.id as string;
-                role = session.role as string;
+                effectiveRoles = computeEffectiveRoles(
+                    (session.role as string) || 'ADMIN',
+                    session.roles as string[] | undefined
+                );
             } catch (err) {
                 console.warn('Session decrypt in google callback failed, using admin fallback:', err);
             }
@@ -565,12 +604,12 @@ router.get('/google/callback', async (req: Request, res: Response) => {
 
         if (!userId) {
             const adminUser = await prisma.user.findFirst({
-                where: { role: 'ADMIN' },
+                where: prismaUsersWithRole('ADMIN'),
                 orderBy: { createdAt: 'asc' },
             });
             if (adminUser) {
                 userId = adminUser.id;
-                role = adminUser.role;
+                effectiveRoles = computeEffectiveRoles(adminUser.role, adminUser.roles);
             }
         }
 
@@ -593,12 +632,10 @@ router.get('/google/callback', async (req: Request, res: Response) => {
         });
 
         const appUrl = process.env.FRONTEND_URL || process.env.NEXT_PUBLIC_APP_URL || 'http://localhost:3000';
-        if (role === 'ADMIN') {
+        if (hasEffectiveRole({ role: effectiveRoles[0], roles: effectiveRoles }, 'ADMIN')) {
             return res.redirect(`${appUrl}/admin/settings`);
-        } else if (role === 'STAFF') {
-            return res.redirect(`${appUrl}/staff`);
         }
-        return res.redirect(`${appUrl}/`);
+        return res.redirect(`${appUrl}${getLandingPathForRoles(effectiveRoles)}`);
     } catch (error) {
         console.error('Google Auth Callback Error:', error);
         return res.status(500).json({ error: 'Failed to authenticate with Google' });

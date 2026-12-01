@@ -19,6 +19,7 @@ datasource db {
 
 enum Role {
   ADMIN
+  DOCTOR
   STAFF
   PATIENT
 }
@@ -48,6 +49,8 @@ model User {
   password    String?
   name        String
   role        Role     @default(PATIENT)
+  roles       Role[]   @default([])
+  adminElevatedUntil DateTime?
   patientCode Int?     @unique // Short memorable ID (1000, 1001...)
   noShowCount Int       @default(0) // Track how many times they didn't show up
   isActive           Boolean   @default(true)
@@ -100,6 +103,7 @@ model User {
   recallReminders RecallReminder[]
   notificationLogs NotificationLog[]
   feedbacks Feedback[]
+  doctorProfile Doctor?
 
   @@index([phone])
   @@index([role, isActive])
@@ -109,8 +113,9 @@ model Appointment {
   id        String     @id @default(uuid())
   startTime DateTime
   endTime   DateTime
-  status    ApptStatus @default(SCHEDULED)
-  notes     String?    // Booking notes from patient/receptionist
+  status              ApptStatus @default(SCHEDULED)
+  notes               String?    // Booking notes from patient/receptionist
+  followUpInstruction String?    // Reception-safe follow-up instruction (<=200 chars; no clinical notes)
 
   patientId String
   patient   User   @relation(fields: [patientId], references: [id])
@@ -165,6 +170,8 @@ model ClinicalNote {
   id            String      @id @default(uuid())
   appointmentId String
   appointment   Appointment @relation(fields: [appointmentId], references: [id])
+  doctorId      String?
+  doctor        Doctor?     @relation(fields: [doctorId], references: [id], onDelete: SetNull)
 
   diagnosis      String?  // What the doctor found
   treatmentDone  String   // What procedure was performed
@@ -174,6 +181,8 @@ model ClinicalNote {
 
   createdAt DateTime @default(now())
   updatedAt DateTime @updatedAt
+
+  @@index([doctorId])
 }
 
 model Treatment {
@@ -197,6 +206,7 @@ model Treatment {
   beforeAfterPhotos BeforeAfterPhoto[]
   waitlistEntries WaitlistEntry[]
   recallReminders RecallReminder[]
+  doctorTreatments DoctorTreatment[]
 
   @@index([isActive, showOnWeb])
 }
@@ -220,8 +230,10 @@ model SystemSettings {
   advanceNoticeMin        Int      @default(60)
   maxBookingDaysAhead     Int      @default(60)
   cancellationCutoffHours Int      @default(12)
-  weeklyWorkingDays       String   @default("Monday,Tuesday,Wednesday,Thursday,Friday,Saturday")
-  messageTemplates        Json?
+  weeklyWorkingDays          String   @default("Monday,Tuesday,Wednesday,Thursday,Friday,Saturday")
+  allowStaffCompleteFallback Boolean  @default(true)
+  waitlistEnabled            Boolean  @default(false)
+  messageTemplates           Json?
   publicContent           Json?
   updatedAt               DateTime @updatedAt @default(now())
 }
@@ -345,6 +357,8 @@ model PatientTreatment {
   patient         User            @relation(fields: [patientId], references: [id])
   treatmentId     String
   treatment       Treatment       @relation(fields: [treatmentId], references: [id])
+  doctorId        String?
+  doctor          Doctor?         @relation(fields: [doctorId], references: [id], onDelete: SetNull)
   
   totalCost       Int             // Total agreed price (e.g., 100,000 for braces)
   totalSessions   Int             @default(1)
@@ -365,6 +379,7 @@ model PatientTreatment {
 
   @@index([patientId])
   @@index([clinicalStatus])
+  @@index([doctorId])
 }
 
 model PlanChangeLog {
@@ -420,6 +435,7 @@ model Expense {
   deletedAt     DateTime?
   recordedById  String?
   recordedBy    User?           @relation(fields: [recordedById], references: [id], onDelete: SetNull)
+  labOrder      LabOrder?
   createdAt     DateTime        @default(now())
   updatedAt     DateTime        @updatedAt
 
@@ -472,6 +488,8 @@ model LabOrder {
   patient       User           @relation(fields: [patientId], references: [id])
   appointmentId String?
   appointment   Appointment?   @relation(fields: [appointmentId], references: [id], onDelete: SetNull)
+  doctorId      String?
+  doctor        Doctor?        @relation(fields: [doctorId], references: [id], onDelete: SetNull)
   labName       String
   workType      String
   toothNumbers  String?
@@ -483,12 +501,15 @@ model LabOrder {
   receivedDate  DateTime?
   deliveredDate DateTime?
   notes         String?
+  expenseId     String?        @unique
+  expense       Expense?       @relation(fields: [expenseId], references: [id], onDelete: SetNull)
   createdAt     DateTime       @default(now())
   updatedAt     DateTime       @updatedAt
 
   @@index([patientId])
   @@index([status])
   @@index([expectedDate])
+  @@index([doctorId])
 }
 
 model ConsentForm {
@@ -569,6 +590,8 @@ model Prescription {
   patient         User         @relation("PatientPrescriptions", fields: [patientId], references: [id])
   appointmentId   String?
   appointment     Appointment? @relation(fields: [appointmentId], references: [id], onDelete: SetNull)
+  doctorId        String?
+  doctor          Doctor?      @relation(fields: [doctorId], references: [id], onDelete: SetNull)
   prescribedById  String?
   prescribedBy    User?        @relation("PrescriptionAuthor", fields: [prescribedById], references: [id], onDelete: SetNull)
   doctorName      String
@@ -580,6 +603,7 @@ model Prescription {
 
   @@index([patientId])
   @@index([appointmentId])
+  @@index([doctorId])
 }
 
 model WaitlistEntry {
@@ -590,6 +614,8 @@ model WaitlistEntry {
   patientPhone      String
   treatmentId       String?
   treatment         Treatment?     @relation(fields: [treatmentId], references: [id], onDelete: SetNull)
+  doctorId          String?
+  doctor            Doctor?        @relation(fields: [doctorId], references: [id], onDelete: SetNull)
   preferredDate     DateTime
   preferredTimeSlot String?
   notes             String?
@@ -600,6 +626,7 @@ model WaitlistEntry {
 
   @@index([status, preferredDate])
   @@index([patientPhone])
+  @@index([doctorId])
 }
 
 model RecallReminder {
@@ -678,6 +705,8 @@ model Inventory {
 
 model Doctor {
   id                String   @id @default(uuid())
+  userId            String?  @unique
+  user              User?    @relation(fields: [userId], references: [id], onDelete: SetNull)
   name              String
   role              String   // e.g. "Chief Dental Surgeon & Head of Implantology"
   pmdcReg           String   // e.g. "14820-D"
@@ -686,18 +715,45 @@ model Doctor {
   specialty         String   // e.g. "Implantology, Cosmetic Dentistry"
   operatory         String   // e.g. "Chair 1 · Surgical Suite A"
   schedule          String   // e.g. "Mon – Sat: 12:00 PM – 8:00 PM"
+  workDayStart      String?
+  workDayEnd        String?
+  breakStart        String?
+  breakEnd          String?
+  weeklyWorkingDays String?
+  slotDurationMin   Int?
+  bufferMin         Int?
   consultationFee   Int      @default(2000)
   patientsThisMonth Int      @default(0)
   image             String?  @default("/dr_sheriyaar.webp")
   isLead            Boolean   @default(false)
   isActive          Boolean   @default(true)
+  acceptingBookings Boolean   @default(true)
+  displayOrder      Int       @default(0)
   unavailableFrom   DateTime?
   unavailableTo     DateTime?
   unavailableReason String?
   appointments      Appointment[]
+  doctorTreatments  DoctorTreatment[]
+  clinicalNotes     ClinicalNote[]
+  patientTreatments PatientTreatment[]
+  prescriptions     Prescription[]
+  labOrders         LabOrder[]
+  waitlistEntries   WaitlistEntry[]
 
   createdAt         DateTime @default(now())
   updatedAt         DateTime @updatedAt
+}
+
+model DoctorTreatment {
+  id          String    @id @default(uuid())
+  doctorId    String
+  doctor      Doctor    @relation(fields: [doctorId], references: [id], onDelete: Cascade)
+  treatmentId String
+  treatment   Treatment @relation(fields: [treatmentId], references: [id], onDelete: Cascade)
+  createdAt   DateTime  @default(now())
+
+  @@unique([doctorId, treatmentId])
+  @@index([treatmentId])
 }
 
 // ─── Security & Audit Governance ─────────────────────────

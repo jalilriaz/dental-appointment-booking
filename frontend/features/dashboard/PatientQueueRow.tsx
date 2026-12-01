@@ -7,13 +7,15 @@ import { DropdownMenu, DropdownMenuContent, DropdownMenuItem, DropdownMenuTrigge
 import { StatusBadge } from "@/components/admin/shared";
 import MedicalAlertBanner from "@/components/shared/MedicalAlertBanner";
 import { formatKarachiDate, formatKarachiTime, formatPhoneDisplay } from "@/lib/format";
+import { getWorkspaceBasePath } from "@/lib/auth/role-permissions";
 import type { DashboardQueueAppointment } from "./types";
 
 interface PatientQueueRowProps {
     apt: DashboardQueueAppointment;
     role: "ADMIN" | "STAFF";
     busyId: string | null;
-    onStatusChange: (aptId: string, nextStatus: string) => void;
+    allowStaffCompleteFallback?: boolean;
+    onStatusChange: (aptId: string, nextStatus: string, reason?: string) => void;
     onCheckout: (apt: DashboardQueueAppointment) => void;
     onReschedule: (apt: DashboardQueueAppointment) => void;
     onRequestCancel: (apt: DashboardQueueAppointment) => void;
@@ -23,6 +25,7 @@ export default function PatientQueueRow({
     apt,
     role,
     busyId,
+    allowStaffCompleteFallback = true,
     onStatusChange,
     onCheckout,
     onReschedule,
@@ -31,7 +34,7 @@ export default function PatientQueueRow({
     const pName = apt.patient?.name || "Patient";
     const initial = pName.charAt(0).toUpperCase();
     const isBusy = busyId === apt.id;
-    const baseHref = role === "ADMIN" ? "/admin" : "/staff";
+    const baseHref = getWorkspaceBasePath(role);
     const isActionable = ["SCHEDULED", "RESCHEDULED", "ARRIVED", "IN_PROGRESS"].includes(apt.status);
 
     return (
@@ -63,6 +66,11 @@ export default function PatientQueueRow({
                             )}
                             <MedicalAlertBanner variant="badge" alerts={apt.patient?.medicalAlerts} allergies={apt.patient?.allergies} medications={apt.patient?.medications} />
                         </div>
+                        {apt.followUpInstruction && (
+                            <p className="text-[11px] text-teal-800 bg-teal-50/80 border border-teal-200/80 rounded px-1.5 py-0.5 mt-1 truncate max-w-[260px]" title={apt.followUpInstruction}>
+                                Follow-up: {apt.followUpInstruction}
+                            </p>
+                        )}
                     </div>
                 </div>
             </td>
@@ -94,20 +102,10 @@ export default function PatientQueueRow({
                             Mark arrived
                         </button>
                     )}
-                    {apt.status === "ARRIVED" && (
-                        <button
-                            type="button"
-                            disabled={isBusy}
-                            onClick={() => onStatusChange(apt.id, "IN_PROGRESS")}
-                            className="px-2 py-1 rounded-lg text-xs font-semibold border border-cyan-200 text-cyan-800 hover:bg-cyan-50 cursor-pointer disabled:opacity-50"
-                        >
-                            Start
-                        </button>
-                    )}
                     {isActionable && (
                         <>
                             <button type="button" disabled={isBusy} onClick={() => onCheckout(apt)} className="px-2.5 py-1 rounded-lg text-xs font-semibold bg-teal-600 hover:bg-teal-700 text-white cursor-pointer disabled:opacity-50">
-                                Complete
+                                Check out
                             </button>
                             <DropdownMenu>
                                 <DropdownMenuTrigger asChild>
@@ -117,6 +115,22 @@ export default function PatientQueueRow({
                                 </DropdownMenuTrigger>
                                 <DropdownMenuContent align="end" className="bg-white border-slate-200">
                                     <DropdownMenuItem onClick={() => onCheckout(apt)}>Check out &amp; collect payment</DropdownMenuItem>
+                                    {allowStaffCompleteFallback ? (
+                                        <DropdownMenuItem
+                                            onClick={() => {
+                                                const reason = window.prompt("Reason for completing visit on doctor's behalf (3-300 chars):");
+                                                if (reason && reason.trim().length >= 3) {
+                                                    onStatusChange(apt.id, "COMPLETED", reason.trim());
+                                                }
+                                            }}
+                                        >
+                                            Mark completed (fallback)
+                                        </DropdownMenuItem>
+                                    ) : (
+                                        <DropdownMenuItem disabled className="text-slate-400">
+                                            Doctor completes visits
+                                        </DropdownMenuItem>
+                                    )}
                                     <DropdownMenuItem onClick={() => onReschedule(apt)}>Reschedule</DropdownMenuItem>
                                     <DropdownMenuItem onClick={() => onStatusChange(apt.id, "Not_Visited")}>Mark missed</DropdownMenuItem>
                                     <DropdownMenuItem onClick={() => onRequestCancel(apt)} className="text-rose-600 focus:text-rose-600">Cancel appointment</DropdownMenuItem>

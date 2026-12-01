@@ -44,6 +44,7 @@ export interface CheckoutAppointment {
     } | null;
     sessionNumber?: number | null;
     sessionLabel?: string | null;
+    followUpInstruction?: string | null;
 }
 
 export interface CheckoutConfirmData {
@@ -439,6 +440,38 @@ export default function CheckoutDialog({
                         <Label className="text-slate-700 text-xs font-semibold">Payment Method</Label>
                         <PaymentMethodSelector value={paymentMethod} onChange={setPaymentMethod} />
                     </div>
+
+                    {/* Doctor Follow-up Instruction */}
+                    {apt?.followUpInstruction && (
+                        <div className="rounded-xl border border-teal-200 bg-teal-50/70 p-3 flex items-start justify-between gap-3">
+                            <div className="space-y-0.5 min-w-0">
+                                <p className="text-[11px] font-bold uppercase tracking-wider text-teal-800">
+                                    Doctor Follow-Up Instruction
+                                </p>
+                                <p className="text-xs font-medium text-slate-800 break-words">
+                                    {apt?.followUpInstruction}
+                                </p>
+                            </div>
+                            <Button
+                                type="button"
+                                size="sm"
+                                variant="outline"
+                                onClick={() => {
+                                    setScheduleNextSession(true);
+                                    if (!nextSessionLabel) {
+                                        setNextSessionLabel(apt?.followUpInstruction || "");
+                                    }
+                                    if (!nextSessionFee) {
+                                        const defaultInstallment = remainingBalanceDue > 0 ? Math.min(5000, remainingBalanceDue) : 5000;
+                                        setNextSessionFee(String(defaultInstallment));
+                                    }
+                                }}
+                                className="shrink-0 h-8 text-xs font-semibold border-teal-300 text-teal-800 hover:bg-teal-100"
+                            >
+                                Book follow-up
+                            </Button>
+                        </div>
+                    )}
 
                     {/* Next Session & Follow-up Scheduling Section */}
                     <div className="pt-3 border-t border-slate-200 space-y-3">

@@ -33,6 +33,7 @@ export interface DashboardQueueAppointment {
     status: string;
     isEmergency: boolean;
     notes?: string | null;
+    followUpInstruction?: string | null;
     price?: number;
     discount?: number;
     amountPaid?: number;

@@ -1,4 +1,4 @@
-import type { AppRole } from "@/lib/auth/permissions";
+import { isAdminWorkspaceRole, type AppRole } from "@/lib/auth/permissions";
 import { formatPercentChange } from "@/lib/format";
 import { fetchDashboardRawData } from "@/lib/data/dashboardQueries";
 import { buildChartDatasets, computeOutstanding } from "@/lib/data/dashboardAggregates";
@@ -82,7 +82,7 @@ export async function getDashboardData(role: AppRole): Promise<ClinicDashboardDa
     const revPrev = finance ? finance.revenueLastMonth : 0;
 
     return {
-        role: role === "ADMIN" ? "ADMIN" : "STAFF",
+        role: isAdminWorkspaceRole(role) ? "ADMIN" : "STAFF",
         clinic,
         kpis: {
             revenueThisMonth: revThis,

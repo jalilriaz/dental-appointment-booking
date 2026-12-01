@@ -1,5 +1,5 @@
 import prisma from "@/lib/prisma";
-import { requireRole } from "@/lib/auth/permissions";
+import { prismaUsersWithRole, requireRole } from "@/lib/auth/permissions";
 import DeskBookingClient from "@/components/shared/DeskBookingClient";
 
 export default async function AdminBookPage() {
@@ -7,7 +7,7 @@ export default async function AdminBookPage() {
 
     // Fetch all patients
     const patients = await prisma.user.findMany({
-        where: { role: "PATIENT" },
+        where: prismaUsersWithRole("PATIENT"),
         select: {
             id: true,
             name: true,

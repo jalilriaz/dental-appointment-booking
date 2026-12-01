@@ -50,6 +50,8 @@ interface TodayAppointment {
   guestPhone?: string | null;
   sessionNumber?: number | null;
   sessionLabel?: string | null;
+  followUpInstruction?: string | null;
+  completedByStaffReason?: string | null;
   patient: {
     id?: string;
     name: string | null;
@@ -104,7 +106,10 @@ export default function TodayAppointments({
   const { data: appointments = initialAppointments, refetch } = useQuery({
     queryKey: ["today-appointments"],
     queryFn: async () => {
-      const res = await fetchApi("/api/appointments/today", { credentials: "include" });
+      const res = await fetchApi("/api/appointments/today", {
+        credentials: "include",
+        headers: { "x-background-poll": "1" },
+      });
       if (!res.ok) throw new Error("Failed to fetch today's appointments");
       const json = await res.json();
       return json.appointments as TodayAppointment[];
@@ -356,7 +361,7 @@ export default function TodayAppointments({
                     </Button>
                     {isLoading ? (
                       <div className="size-4 rounded-full border-2 border-teal-500/20 border-t-teal-600 animate-spin shrink-0" />
-                    ) : apt.status === "SCHEDULED" ? (
+                    ) : ["SCHEDULED", "RESCHEDULED", "ARRIVED", "IN_PROGRESS"].includes(apt.status) ? (
                       <>
                         <Button
                           size="sm"

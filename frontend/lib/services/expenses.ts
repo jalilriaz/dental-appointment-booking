@@ -109,8 +109,14 @@ export async function updateExpense(id: string, input: ExpenseInput, actorUserId
 }
 
 export async function deleteExpense(id: string, actorUserId: string) {
-    const existing = await prisma.expense.findFirst({ where: { id, deletedAt: null } });
+    const existing = await prisma.expense.findFirst({
+        where: { id, deletedAt: null },
+        include: { labOrder: { select: { id: true } } },
+    });
     if (!existing) throw new Error("Expense not found.");
+    if (existing.labOrder) {
+        throw new Error("Cannot delete an expense linked to a lab order. Cancel or update the lab order fee instead.");
+    }
 
     await assertDayNotClosed(existing.expenseDate);
 

@@ -1,5 +1,6 @@
 "use client";
 import { fetchApi } from "@/lib/api-client";
+import { getLandingPathForUser, isPatientOnly } from "@/lib/auth/role-permissions";
 
 import { useState, useEffect, Suspense } from "react";
 import { useRouter, useSearchParams } from "next/navigation";
@@ -60,16 +61,14 @@ function LoginForm() {
       if (res.ok && data.success) {
         if (data.user?.mustChangePassword) {
           router.push("/change-password");
-        } else if (callbackUrl) {
-          router.push(callbackUrl);
-        } else if (data.user.role === "ADMIN") {
-          router.push("/admin");
-        } else if (data.user.role === "STAFF") {
-          router.push("/staff");
-        } else {
+        } else if (isPatientOnly(data.user)) {
           setError("Patient web portal has moved to WhatsApp. Please message us on WhatsApp to manage your visits.");
           setLoading(false);
           return;
+        } else if (callbackUrl) {
+          router.push(callbackUrl);
+        } else {
+          router.push(data.landingPath || getLandingPathForUser(data.user));
         }
         router.refresh();
       } else {

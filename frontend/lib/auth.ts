@@ -1,6 +1,7 @@
 import { SignJWT, jwtVerify } from "jose";
 import bcrypt from "bcryptjs";
 import prisma from "@/lib/prisma";
+import { computeEffectiveRoles, deriveActiveRole } from "@/lib/auth/role-permissions";
 
 function resolveSecretKey(): Uint8Array {
   const secretKey = process.env.JWT_SECRET_KEY || process.env.JWT_SECRET;
@@ -71,11 +72,17 @@ export async function authenticate(cookieValue: string | undefined) {
   if (!cookieValue) return null;
   try {
     const payload = await decrypt(cookieValue);
+    if (!payload?.id || typeof payload.id !== "string" || !Array.isArray(payload.roles)) {
+      return null;
+    }
+
     const user = await prisma.user.findUnique({
-      where: { id: payload.id as string },
+      where: { id: payload.id },
       select: {
         id: true,
         role: true,
+        roles: true,
+        adminElevatedUntil: true,
         email: true,
         name: true,
         isActive: true,
@@ -93,9 +100,19 @@ export async function authenticate(cookieValue: string | undefined) {
       return null;
     }
 
+    const effectiveRoles = computeEffectiveRoles(user.role, user.roles);
+    const { activeRole, isAdminElevated, requiresAdminElevation } = deriveActiveRole(
+      effectiveRoles,
+      user.adminElevatedUntil
+    );
+
     return {
       id: user.id,
       role: user.role,
+      roles: effectiveRoles,
+      activeRole,
+      isAdminElevated,
+      requiresAdminElevation,
       email: user.email,
       name: user.name,
       mustChangePassword: user.mustChangePassword,

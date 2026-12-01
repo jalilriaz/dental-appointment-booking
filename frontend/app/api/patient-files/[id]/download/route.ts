@@ -2,9 +2,9 @@ import { NextResponse } from "next/server";
 import { requireActionRole } from "@/lib/auth/permissions";
 import { fetchPatientFileWithAudit } from "@/lib/services/secureFiles";
 
-// Required role: ADMIN (STAFF and unauthenticated requests are rejected with 403/401)
+// Required role: DOCTOR or ADMIN (STAFF and unauthenticated requests are rejected with 403/401)
 export async function GET(req: Request, { params }: { params: Promise<{ id: string }> }) {
-    const auth = await requireActionRole(["ADMIN"]);
+    const auth = await requireActionRole(["DOCTOR", "ADMIN"]);
     if (!auth.ok) {
         return NextResponse.json({ error: auth.error }, { status: auth.status });
     }
