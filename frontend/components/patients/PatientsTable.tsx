@@ -68,7 +68,7 @@ export default function PatientsTable({
     baseRoute = "/staff",
 }: {
     patients: PatientRow[];
-    baseRoute?: "/staff" | "/admin";
+    baseRoute?: "/staff" | "/admin" | "/doctor";
 }) {
     // ─── Patient Record State (Dynamic Updates) ───
     const [records, setRecords] = useState<PatientRow[]>(patients);

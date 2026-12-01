@@ -140,7 +140,7 @@ export interface PatientProfileViewProps {
         durationMin: number;
     }>;
     clinicalBundle?: PatientClinicalBundle;
-    baseRoute?: "/staff" | "/admin";
+    baseRoute?: "/staff" | "/admin" | "/doctor";
 }
 
 type TabType = "PLANS" | "ENCOUNTERS" | "PAYMENTS" | "CLINICAL";
@@ -165,6 +165,8 @@ export default function PatientProfileView({
     const [selectedPlanForBooking, setSelectedPlanForBooking] = useState<PlanBookingContext | null>(null);
     const [refundTarget, setRefundTarget] = useState<RefundTargetPayment | null>(null);
     const isAdmin = baseRoute === "/admin";
+    const isDoctor = baseRoute === "/doctor";
+    const showFinancials = !isDoctor;
     const sumNet = (items: Array<{ amount: number; type?: string }>) =>
         Math.max(0, items.reduce((sum, p) => sum + (p.type === "REFUND" ? -p.amount : p.amount), 0));
 
@@ -623,7 +625,7 @@ export default function PatientProfileView({
                     allergies={patient.allergies}
                     medications={patient.medications}
                     actionSlot={
-                        baseRoute === "/admin" ? (
+                        (isAdmin || isDoctor) ? (
                             <MedicalAlertEditor
                                 patientId={patient.id}
                                 initialAlerts={patient.medicalAlerts ?? null}
@@ -631,7 +633,7 @@ export default function PatientProfileView({
                         ) : undefined
                     }
                 />
-            ) : baseRoute === "/admin" ? (
+            ) : (isAdmin || isDoctor) ? (
                 <div className="rounded-2xl border border-slate-200/80 bg-white px-4 py-2.5 flex items-center justify-between gap-3">
                     <span className="text-xs text-slate-500 font-medium">
                         No allergies or medical alerts recorded for this patient.
@@ -679,6 +681,8 @@ export default function PatientProfileView({
                 </div>
 
                 {/* 3. Total Billed Value */}
+                {showFinancials && (
+                <>
                 <div className="p-4 rounded-3xl border border-slate-200/90 bg-white shadow-2xs">
                     <div className="flex items-center justify-between">
                         <span className="text-[11px] font-bold uppercase tracking-wider text-slate-500">
@@ -732,6 +736,8 @@ export default function PatientProfileView({
                         {financialStats.outstandingBalance > 0 ? "Pending collection" : "All ledgers settled"}
                     </p>
                 </div>
+                </>
+                )}
             </div>
 
             {/* ─── Interactive Segmented Tabs Navigation ─── */}
@@ -772,6 +778,7 @@ export default function PatientProfileView({
                     </span>
                 </button>
 
+                {showFinancials && (
                 <button
                     type="button"
                     onClick={() => setActiveTab("PAYMENTS")}
@@ -789,6 +796,7 @@ export default function PatientProfileView({
                         {allLedgerPayments.length}
                     </span>
                 </button>
+                )}
 
                 {clinicalBundle && (
                     <button
@@ -934,7 +942,7 @@ export default function PatientProfileView({
                                                             <span>+ Schedule Next Session</span>
                                                         </Button>
                                                     )}
-                                                    {remaining > 0 && (
+                                                    {showFinancials && remaining > 0 && (
                                                         <RecordPayment
                                                             treatmentPlanId={pt.id}
                                                             treatmentName={pt.treatment.name}
@@ -1028,7 +1036,7 @@ export default function PatientProfileView({
                                                         <p className="text-xs text-slate-500 font-medium">
                                                             No installment payments recorded for this package yet.
                                                         </p>
-                                                        {remaining > 0 && (
+                                                        {showFinancials && remaining > 0 && (
                                                             <div className="mt-2">
                                                                 <RecordPayment
                                                                     treatmentPlanId={pt.id}
@@ -1375,7 +1383,7 @@ export default function PatientProfileView({
                     patientCode={patient.patientCode ?? null}
                     patientPhone={patient.phone ?? null}
                     allergies={patient.allergies || []}
-                    isAdmin={isAdmin}
+                    isAdmin={isAdmin || isDoctor}
                     clinicInfo={clinicalBundle.clinicInfo}
                     files={clinicalBundle.files}
                     consents={clinicalBundle.consents}
@@ -1391,11 +1399,13 @@ export default function PatientProfileView({
                 data={receiptData}
             />
 
+            {showFinancials && (
             <RefundDialog
                 target={refundTarget}
                 onClose={() => setRefundTarget(null)}
                 onSuccess={() => router.refresh()}
             />
+            )}
 
             <PatientSafetyEditDialog
                 open={editSafetyOpen}
@@ -1413,7 +1423,7 @@ export default function PatientProfileView({
                     medications: patient.medications || [],
                     patientCode: patient.patientCode ?? null,
                 }}
-                isAdmin={isAdmin}
+                isAdmin={isAdmin || isDoctor}
                 baseRoute={baseRoute}
             />
 

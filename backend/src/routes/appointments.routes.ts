@@ -951,16 +951,24 @@ router.post('/:id/notes', requireAuth, requireRole('DOCTOR'), async (req: Reques
 
         const appointment = await prisma.appointment.findUnique({
             where: { id },
-            select: { patientId: true },
+            select: { patientId: true, doctorId: true },
         });
 
         if (!appointment) {
             return res.status(404).json({ error: 'Appointment not found' });
         }
 
+        const actingDoctor = req.user
+            ? await prisma.doctor.findFirst({ where: { userId: req.user.id }, select: { id: true } })
+            : null;
+        if (actingDoctor && appointment.doctorId && actingDoctor.id !== appointment.doctorId) {
+            return res.status(403).json({ error: 'Forbidden: Only the treating doctor can write notes on this appointment.' });
+        }
+
         const note = await prisma.clinicalNote.create({
             data: {
                 appointmentId: id,
+                doctorId: appointment.doctorId || actingDoctor?.id || null,
                 diagnosis: diagnosis?.trim() || null,
                 treatmentDone: treatmentDone.trim(),
                 prescription: prescription?.trim() || null,

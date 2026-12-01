@@ -294,6 +294,11 @@ async function main() {
                 expect: { owner_doctor: [200], owner_elevated: [200], admin_only: [200], doctor_only: [200], staff: [403], patient: [403], unauth: [401] },
                 run: async (r) => (await callAs(r, `${FRONTEND}/api/patient-records/${patientUser.id}`, { method: "PATCH", body: JSON.stringify({ name: patientUser.name, phone: patientUser.phone, medicalAlerts: "Penicillin allergy" }) })).status,
             },
+            {
+                name: "GET /api/doctor/schedule (Next)",
+                expect: { owner_doctor: [200], owner_elevated: [403], admin_only: [403], doctor_only: [200], staff: [403], patient: [403], unauth: [401] },
+                run: async (r) => (await callAs(r, `${FRONTEND}/api/doctor/schedule`)).status,
+            },
         ];
 
         let matrixFailures = 0;
@@ -403,9 +408,23 @@ async function main() {
             await prisma.dailyClosing.deleteMany({ where: { closingDate: kDate } });
         }
 
-        // 2a: cancelling lab order voids linked expense
-        await callAs("staff", `${FRONTEND}/api/lab-orders/${newLabId}`, { method: "PATCH", body: JSON.stringify({ status: "CANCELLED" }) });
+        // 2a: STAFF cannot cancel lab order with cost > 0 (403); ADMIN can cancel and voids linked expense
+        const staffCancelWithFee = await callAs("staff", `${FRONTEND}/api/lab-orders/${newLabId}`, { method: "PATCH", body: JSON.stringify({ status: "CANCELLED" }) });
+        await callAs("admin_only", `${FRONTEND}/api/lab-orders/${newLabId}`, { method: "PATCH", body: JSON.stringify({ status: "CANCELLED" }) });
         const expAfterCancel = linkedExpenseId ? await prisma.expense.findUnique({ where: { id: linkedExpenseId } }) : null;
+
+        // 4e. Multi-doctor isolation test (second doctor cannot write notes on Dr. 1's appointment)
+        const doc2Profile = await prisma.doctor.create({
+            data: { userId: docOnly.id, name: "Dr. Kashif", role: "Associate Dentist", pmdcReg: "PMDC-KASHIF-02", qualifications: "BDS", experience: "5 years", specialty: "General Dentistry", operatory: "Chair 2", schedule: "Mon-Sat", isActive: true },
+        });
+        await prisma.appointment.update({ where: { id: appt.id }, data: { doctorId: doctor.id } });
+        const doc2NoteOnDoc1Appt = await callAs("doctor_only", `${BACKEND}/api/appointments/${appt.id}/notes`, {
+            method: "POST",
+            body: JSON.stringify({ diagnosis: "Cross-doc", treatmentDone: "Blocked" }),
+        });
+        const doc2OtherCount = await prisma.appointment.count({ where: { doctorId: doc2Profile.id } });
+        await prisma.doctor.deleteMany({ where: { id: doc2Profile.id } });
+        console.log(`MULTI_DOC_ISOLATION: doc2WriteDoc1Note=${doc2NoteOnDoc1Appt.status}, doc2ApptCount=${doc2OtherCount}, staffCancelLabWithFee=${staffCancelWithFee.status}`);
 
         // 2f: sample AuditLog rows for lab status + waitlistEnabled
         await callAs("owner_elevated", `${BACKEND}/api/settings`, { method: "PUT", body: JSON.stringify({ waitlistEnabled: true }) });
@@ -487,7 +506,7 @@ async function main() {
         console.log(`RECEPTIONIST_REGRESSION: walkIn=${walkInRes.status}, arrived=${recArrived}, cancel=${recCancel}`);
 
         await prisma.labOrder.deleteMany({ where: { id: lab.id } });
-        if (matrixFailures > 0 || !pollNotExtended || !adminExtended || !nonGetExtended || hasLeak || !hasAlerts || patHasFollowUp || staffLabCost !== null || docLabCost !== null || adminLabCost !== 5000 || auditCount !== 3 || wlAdminOn.status !== 200 || wlStaffOn.status !== 200 || wlPatOn.status !== 403 || wlAdminOff.status !== 404 || invalidLabJump.status !== 400 || linkedExpense?.amount !== 6500 || expAfterFeeUpdate?.amount !== 7200 || delLinkedExp.status !== 409 || closedDayStatus !== 409 || !expAfterCancel?.deletedAt || whenFalse.status !== 403 || whenNoReason.status !== 400 || whenReason.status !== 200) {
+        if (matrixFailures > 0 || !pollNotExtended || !adminExtended || !nonGetExtended || hasLeak || !hasAlerts || patHasFollowUp || staffLabCost !== null || docLabCost !== null || adminLabCost !== 5000 || auditCount !== 3 || wlAdminOn.status !== 200 || wlStaffOn.status !== 200 || wlPatOn.status !== 403 || wlAdminOff.status !== 404 || invalidLabJump.status !== 400 || linkedExpense?.amount !== 6500 || expAfterFeeUpdate?.amount !== 7200 || delLinkedExp.status !== 409 || closedDayStatus !== 409 || staffCancelWithFee.status !== 403 || !expAfterCancel?.deletedAt || doc2NoteOnDoc1Appt.status !== 403 || whenFalse.status !== 403 || whenNoReason.status !== 400 || whenReason.status !== 200) {
             process.exitCode = 1;
         }
     } finally {

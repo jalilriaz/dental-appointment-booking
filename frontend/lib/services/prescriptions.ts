@@ -10,12 +10,16 @@ export function normalizeStringList(raw: unknown): string[] {
 }
 
 export async function createPrescription(input: PrescriptionInput, actorUserId: string) {
-    const [patient, clinic] = await Promise.all([
+    const [patient, clinic, actingDoc] = await Promise.all([
         prisma.user.findUnique({
             where: { id: input.patientId },
             select: { id: true, allergies: true, medicalAlerts: true, deletedAt: true },
         }),
         getClinicProfile(),
+        prisma.doctor.findFirst({
+            where: { userId: actorUserId },
+            select: { id: true, name: true, pmdcReg: true },
+        }),
     ]);
     if (!patient || patient.deletedAt) throw new Error("Patient not found or archived.");
 
@@ -31,9 +35,10 @@ export async function createPrescription(input: PrescriptionInput, actorUserId: 
         data: {
             patientId: input.patientId,
             appointmentId: input.appointmentId || null,
+            doctorId: actingDoc?.id || null,
             prescribedById: actorUserId,
-            doctorName: clinic.doctor.name,
-            doctorPmdc: clinic.doctor.pmdcReg || clinic.pmdcRegNumber || null,
+            doctorName: actingDoc?.name || clinic.doctor.name,
+            doctorPmdc: actingDoc?.pmdcReg || clinic.doctor.pmdcReg || clinic.pmdcRegNumber || null,
             entries: input.entries,
             allergyWarnings: detectedWarnings.length > 0 ? detectedWarnings : undefined,
             notes: input.notes?.trim() || null,

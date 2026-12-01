@@ -18,10 +18,15 @@ router.post('/', requireAuth, requireRole('DOCTOR'), async (req: Request, res: R
         const isFullyPaid = (initialPayment || 0) >= totalCost;
         const isPartiallyPaid = (initialPayment || 0) > 0 && !isFullyPaid;
 
+        const actingDoctor = req.user
+            ? await prisma.doctor.findFirst({ where: { userId: req.user.id }, select: { id: true } })
+            : null;
+
         const patientTreatment = await prisma.patientTreatment.create({
             data: {
                 patientId,
                 treatmentId,
+                doctorId: actingDoctor?.id || null,
                 totalCost,
                 totalSessions: totalSessions ? Math.max(1, parseInt(totalSessions, 10)) : 1,
                 clinicalStatus: 'IN_PROGRESS',
