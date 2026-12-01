@@ -2,22 +2,12 @@ import { Router, Request, Response } from 'express';
 import prisma from '../lib/prisma';
 import { botAuthMiddleware } from '../lib/auth-bot';
 import { createAppointment } from '../lib/bookingService';
-import { checkDoctorAvailability } from '../lib/doctorAvailability';
-import {
-    exceedsMaxBookingHorizon,
-    isOverlappingBreak,
-    violatesAdvanceNotice,
-    violatesCancellationCutoff,
-} from '../lib/bookingRules';
+import { checkSlot } from '../lib/services/availability';
+import { violatesCancellationCutoff } from '../lib/bookingRules';
 import { deleteCalendarEvent, updateCalendarEvent } from '../lib/googleCalendar';
 import { normalizePhone } from '../lib/phone';
 import { formatTime, formatDate } from '../lib/utils';
-import {
-    isSundayInKarachi,
-    parseKarachiDateTime,
-    getKarachiDayBoundaries,
-    getKarachiTodayStr,
-} from '../lib/timezone';
+import { getKarachiDayBoundaries, getKarachiTodayStr } from '../lib/timezone';
 
 const router = Router();
 
@@ -121,107 +111,13 @@ router.post('/check-availability', async (req: Request, res: Response) => {
             return res.status(400).json({ message: 'Missing date or time' });
         }
 
-        // Check weekly working days and holidays
-        const settings = await prisma.systemSettings.findUnique({ where: { id: 'settings' } });
-        const weeklyWorkingDays = settings?.weeklyWorkingDays
-            ? settings.weeklyWorkingDays.split(',').map((d: string) => d.trim().toLowerCase())
-            : ['monday', 'tuesday', 'wednesday', 'thursday', 'friday', 'saturday'];
-
-        const targetDate = new Date(`${date}T12:00:00+05:00`);
-        const dayNames = ['sunday', 'monday', 'tuesday', 'wednesday', 'thursday', 'friday', 'saturday'];
-        const targetDayName = dayNames[targetDate.getUTCDay()];
-
-        if (!weeklyWorkingDays.includes(targetDayName)) {
-            const capitalized = targetDayName.charAt(0).toUpperCase() + targetDayName.slice(1);
-            return res.json({
-                isAvailable: false,
-                message: `The clinic is closed on ${capitalized}s. Please select a working day.`,
-            });
-        }
-
-        const { startOfDay, endOfDay } = getKarachiDayBoundaries(date);
-        const holiday = await prisma.clinicHoliday.findFirst({
-            where: {
-                isActive: true,
-                startDate: { lte: endOfDay },
-                endDate: { gte: startOfDay },
-            },
-        });
-
-        if (holiday) {
-            return res.json({
-                isAvailable: false,
-                message: `The clinic will remain closed for ${holiday.title}. Please select a date after the holiday closure.`,
-            });
-        }
-
-        const docCheck = await checkDoctorAvailability(date);
-        if (!docCheck.available) {
-            return res.json({
-                isAvailable: false,
-                message: docCheck.reason || 'The doctor is unavailable on the requested date.',
-            });
-        }
-
-        if (exceedsMaxBookingHorizon(date, settings?.maxBookingDaysAhead ?? 60)) {
-            return res.json({
-                isAvailable: false,
-                message: `Appointments can only be booked up to ${settings?.maxBookingDaysAhead ?? 60} days ahead.`,
-            });
-        }
-
         const treatment = await resolveCanonicalTreatment(serviceType, treatmentId);
         const treatmentDuration = treatment?.durationMin || 30;
         const treatmentName = treatment?.name || 'General Consultation & Dental Checkup';
 
-        const startTimeStamp = parseKarachiDateTime(date, time);
-        const endTimeStamp = new Date(startTimeStamp.getTime() + treatmentDuration * 60000);
-        const [reqH, reqM] = time.split(':').map(Number);
-        const reqMin = reqH * 60 + reqM;
-
-        if (isOverlappingBreak(reqMin, reqMin + treatmentDuration, settings?.breakStart, settings?.breakEnd)) {
-            return res.json({
-                isAvailable: false,
-                message: 'That slot overlaps the clinic break window. Please choose another time.',
-            });
-        }
-
-        if (violatesAdvanceNotice(startTimeStamp, new Date(), settings?.advanceNoticeMin ?? 60)) {
-            return res.json({
-                isAvailable: false,
-                message: `Bookings require at least ${settings?.advanceNoticeMin ?? 60} minutes advance notice.`,
-            });
-        }
-
-        // Check clinic working hours
-        const workEnd = settings?.workDayEnd || '20:00';
-        const [endH, endM] = workEnd.split(':').map(Number);
-        const closingTime = new Date(endOfDay);
-        closingTime.setHours(endH, endM, 0, 0);
-
-        if (endTimeStamp.getTime() > closingTime.getTime()) {
-            return res.json({
-                isAvailable: false,
-                message: `The clinic closes at ${workEnd}. A ${treatmentDuration}-minute treatment starting at ${time} cannot be accommodated.`,
-            });
-        }
-
-        const bufferPadMs = (settings?.bufferMin ?? 0) * 60_000;
-        const existingAppointment = await prisma.appointment.findFirst({
-            where: {
-                status: { notIn: ['CANCELLED'] },
-                AND: [
-                    { startTime: { lt: new Date(endTimeStamp.getTime() + bufferPadMs) } },
-                    { endTime: { gt: new Date(startTimeStamp.getTime() - bufferPadMs) } },
-                ],
-            },
-        });
-
-        if (existingAppointment) {
-            return res.json({
-                isAvailable: false,
-                message: 'This time slot is already booked or overlaps with an existing appointment.',
-            });
+        const slot = await checkSlot({ date, time, durationMin: treatmentDuration, isPublicChannel: true });
+        if (!slot.ok) {
+            return res.json({ isAvailable: false, message: slot.reason });
         }
 
         return res.json({
@@ -431,32 +327,19 @@ router.patch('/reschedule', async (req: Request, res: Response) => {
             return res.status(404).json({ message: 'No matching upcoming appointment found to reschedule.' });
         }
 
-        if (isSundayInKarachi(newDate)) {
-            return res.status(400).json({
-                message: 'The clinic is closed on Sundays. Please select a different day (Monday-Saturday).',
-            });
-        }
-
-        const newStartTime = parseKarachiDateTime(newDate, newTime);
         const durationMin = targetAppointment.treatment?.durationMin || 30;
-        const newEndTime = new Date(newStartTime.getTime() + durationMin * 60000);
-
-        const conflict = await prisma.appointment.findFirst({
-            where: {
-                id: { not: targetAppointment.id },
-                status: { notIn: ['CANCELLED'] },
-                AND: [
-                    { startTime: { lt: newEndTime } },
-                    { endTime: { gt: newStartTime } },
-                ],
-            },
+        const slot = await checkSlot({
+            date: newDate,
+            time: newTime,
+            durationMin,
+            doctorId: targetAppointment.doctorId,
+            isPublicChannel: true,
+            excludeAppointmentId: targetAppointment.id,
         });
-
-        if (conflict) {
-            return res.status(409).json({
-                message: 'That time slot is already booked. Please choose another time.',
-            });
+        if (!slot.ok) {
+            return res.status(slot.status).json({ message: slot.reason });
         }
+        const { startTime: newStartTime, endTime: newEndTime } = slot;
 
         const updatedAppointment = await prisma.appointment.update({
             where: { id: targetAppointment.id },

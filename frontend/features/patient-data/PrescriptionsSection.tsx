@@ -99,7 +99,7 @@ export default function PrescriptionsSection(props: Props) {
                     ))}
                     {conflicts.length > 0 && (
                         <div className="rounded-lg border border-rose-300 bg-rose-50 p-2.5 text-rose-800 space-y-1.5">
-                            <p className="font-bold flex items-center gap-1.5"><WarningAmberOutlined sx={{ fontSize: 16 }} /> Allergy conflict detected</p>
+                            <p className="font-bold flex items-center gap-1.5"><WarningAmberOutlined sx={{ fontSize: 16 }} /> Possible allergy match (by name). Always verify with the patient.</p>
                             <ul className="list-disc pl-5 text-[11px]">{conflicts.map((w) => <li key={w}>{w}</li>)}</ul>
                             <label className="flex items-center gap-2 text-[11px] font-semibold cursor-pointer pt-0.5">
                                 <input type="checkbox" checked={confirmConflict} onChange={(e) => setConfirmConflict(e.target.checked)} />

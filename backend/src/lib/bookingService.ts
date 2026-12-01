@@ -2,17 +2,11 @@ import prisma from "@/lib/prisma";
 import { createCalendarEvent } from "@/lib/googleCalendar";
 import { generatePatientCode } from "@/lib/patientCode";
 import { normalizePhone } from "@/lib/phone";
-import { isSundayInKarachi, parseKarachiDateTime } from "@/lib/timezone";
 import { generateRandomPatientPasswordHash } from "@/lib/security";
 import { ALL_TREATMENTS } from "@/lib/treatmentsData";
 import { sendAppointmentConfirmationEmail } from "@/lib/email";
 import { dispatchN8nBookingWebhook } from "@/lib/n8n";
-import { checkDoctorAvailability } from "@/lib/doctorAvailability";
-import {
-    exceedsMaxBookingHorizon,
-    isOverlappingBreak,
-    violatesAdvanceNotice,
-} from "@/lib/bookingRules";
+import { checkSlot, resolveDoctorId } from "@/lib/services/availability";
 import { formatTime, formatDate } from "@/lib/utils";
 import { buildInitialRoles } from "@/lib/permissions";
 
@@ -111,33 +105,8 @@ export async function createAppointment(input: CreateAppointmentInput): Promise<
             return { success: false, error: "Patient name and phone number are required.", status: 400 };
         }
 
-        // 2. Validate clinic closure on Sunday & doctor availability
-        if (isSundayInKarachi(date)) {
-            return {
-                success: false,
-                error: "The clinic is closed on Sundays. Please select a day from Monday to Saturday.",
-                status: 400,
-            };
-        }
-
-        const docCheck = await checkDoctorAvailability(date, doctorId);
-        if (!docCheck.available) {
-            return {
-                success: false,
-                error: docCheck.reason || "Doctor is currently unavailable.",
-                status: 400,
-            };
-        }
-
-        const rules = await prisma.systemSettings.findUnique({ where: { id: "settings" } }).catch(() => null);
+        const resolvedDoctorId = await resolveDoctorId(doctorId);
         const isPublicChannel = bookedBy === "WEBSITE" || bookedBy === "WHATSAPP_BOT";
-        if (exceedsMaxBookingHorizon(date, rules?.maxBookingDaysAhead ?? 60)) {
-            return {
-                success: false,
-                error: `Bookings can only be scheduled up to ${rules?.maxBookingDaysAhead ?? 60} days in advance.`,
-                status: 400,
-            };
-        }
 
         // 3. Execute atomic serialized transaction
         const txResult = await prisma.$transaction(async (tx) => {
@@ -147,7 +116,6 @@ export async function createAppointment(input: CreateAppointmentInput): Promise<
             await tx.$executeRaw`SELECT pg_advisory_xact_lock(hashtext(${lockKey}));`;
 
             // A. Resolve treatment (enforce showOnWeb for website/WhatsApp channels; deletedAt: null everywhere)
-            const isPublicChannel = bookedBy === "WEBSITE" || bookedBy === "WHATSAPP_BOT";
             const visFilter = isPublicChannel
                 ? { isActive: true, showOnWeb: true, deletedAt: null }
                 : { isActive: true, deletedAt: null };
@@ -176,37 +144,23 @@ export async function createAppointment(input: CreateAppointmentInput): Promise<
                 throw new Error("TREATMENT_NOT_FOUND");
             }
 
-            // B. Compute dynamic duration & time windows
+            // B. Validate slot against single availability engine & acquire atomic start/end times
             const duration = customDuration || treatment.durationMin || 30;
-            const startTime = parseKarachiDateTime(date, time);
-            const endTime = new Date(startTime.getTime() + duration * 60000);
-
-            if (!isEmergency) {
-                const [hh, mm] = time.split(":").map(Number);
-                const sMin = hh * 60 + mm;
-                if (isOverlappingBreak(sMin, sMin + duration, rules?.breakStart, rules?.breakEnd)) {
-                    throw new Error("BREAK_WINDOW");
-                }
-                if (isPublicChannel && violatesAdvanceNotice(startTime, new Date(), rules?.advanceNoticeMin ?? 60)) {
-                    throw new Error("ADVANCE_NOTICE");
-                }
-            }
-
-            // C. Atomic double-booking + buffer collision check across all channels
-            const bufferPadMs = !isEmergency ? (rules?.bufferMin ?? 0) * 60_000 : 0;
-            const conflict = await tx.appointment.findFirst({
-                where: {
-                    status: { notIn: ["CANCELLED"] },
-                    AND: [
-                        { startTime: { lt: new Date(endTime.getTime() + bufferPadMs) } },
-                        { endTime: { gt: new Date(startTime.getTime() - bufferPadMs) } },
-                    ],
-                },
+            const slot = await checkSlot({
+                date,
+                time,
+                durationMin: duration,
+                doctorId: resolvedDoctorId,
+                isPublicChannel,
+                tx,
             });
-
-            if (conflict) {
-                throw new Error("DOUBLE_BOOKING");
+            if (!slot.ok) {
+                if (slot.status === 409) throw new Error("DOUBLE_BOOKING");
+                const err: any = new Error("SLOT_UNAVAILABLE");
+                err.reason = slot.reason;
+                throw err;
             }
+            const { startTime, endTime } = slot;
 
             // D. Resolve patient (existing ID or canonical phone lookup)
             let user = null;
@@ -311,16 +265,6 @@ export async function createAppointment(input: CreateAppointmentInput): Promise<
                 }
             }
 
-            // Resolve attending doctor: use explicitly selected doctor or default to active lead doctor
-            let targetDoctorId = doctorId || null;
-            if (!targetDoctorId) {
-                const defaultDoc = await tx.doctor.findFirst({
-                    where: { isActive: true },
-                    orderBy: [{ isLead: "desc" }, { createdAt: "asc" }],
-                });
-                targetDoctorId = defaultDoc?.id || null;
-            }
-
             // F. Create Appointment Record
             const appointment = await tx.appointment.create({
                 data: {
@@ -328,7 +272,7 @@ export async function createAppointment(input: CreateAppointmentInput): Promise<
                     endTime,
                     patientId: user.id,
                     treatmentId: treatment.id,
-                    doctorId: targetDoctorId,
+                    doctorId: slot.doctorId,
                     bookedBy: bookedBy as any,
                     isEmergency: Boolean(isEmergency),
                     status: "SCHEDULED",
@@ -546,6 +490,20 @@ export async function createAppointment(input: CreateAppointmentInput): Promise<
                 success: false,
                 error: "This patient account is archived. Restore it in the Patients Directory before booking.",
                 status: 409,
+            };
+        }
+        if (error.message === "SLOT_UNAVAILABLE") {
+            return {
+                success: false,
+                error: error.reason || "Selected slot is unavailable.",
+                status: 400,
+            };
+        }
+        if (error.message === "DOCTOR_UNAVAILABLE" || error.message === "NO_BOOKABLE_DOCTOR") {
+            return {
+                success: false,
+                error: "The attending doctor is currently unavailable for appointments.",
+                status: 400,
             };
         }
         if (error.message === "BREAK_WINDOW") {

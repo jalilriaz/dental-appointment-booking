@@ -7,17 +7,12 @@ import { requireAuth, requireRole, requireRoleNoExtend, optionalAuth } from '../
 import { createCalendarEvent, updateCalendarEvent, deleteCalendarEvent } from '../lib/googleCalendar';
 import { sendAppointmentConfirmationEmail, sendAppointmentRescheduleEmail } from '../lib/email';
 import { normalizePhone } from '../lib/phone';
-import { isSundayInKarachi, parseKarachiDateTime, getKarachiDayBoundaries } from '../lib/timezone';
+import { getKarachiDayBoundaries, getKarachiTodayStr } from '../lib/timezone';
 import { createAppointment } from '../lib/bookingService';
-import { checkDoctorAvailability } from '../lib/doctorAvailability';
+import { getAvailableSlots, checkSlot } from '../lib/services/availability';
 import { transitionAppointmentStatusBackend } from '../lib/appointmentStatus';
 import { authorizeRoles, prismaUsersWithRole } from '../lib/permissions';
-import {
-    exceedsMaxBookingHorizon,
-    hasBufferCollision,
-    isOverlappingBreak,
-    violatesAdvanceNotice,
-} from '../lib/bookingRules';
+import { violatesCancellationCutoff } from '../lib/bookingRules';
 import { generateRandomPatientPasswordHash } from '../lib/security';
 import {
     getPrecautionsForTreatment,
@@ -119,139 +114,18 @@ router.get('/availability', optionalAuth, async (req: Request, res: Response) =>
             return res.status(400).json({ error: 'date is required' });
         }
 
-        const settings = await prisma.systemSettings.findUnique({
-            where: { id: 'settings' },
-        });
-
-        // 1. Check weekly working days
-        const weeklyWorkingDays = settings?.weeklyWorkingDays
-            ? settings.weeklyWorkingDays.split(',').map((d: string) => d.trim().toLowerCase())
-            : ['monday', 'tuesday', 'wednesday', 'thursday', 'friday', 'saturday'];
-
-        const targetDate = new Date(`${date}T12:00:00+05:00`);
-        const dayNames = ['sunday', 'monday', 'tuesday', 'wednesday', 'thursday', 'friday', 'saturday'];
-        const targetDayName = dayNames[targetDate.getUTCDay()];
-
-        if (!weeklyWorkingDays.includes(targetDayName)) {
-            const capitalized = targetDayName.charAt(0).toUpperCase() + targetDayName.slice(1);
-            return res.json({ slots: [], dayOff: true, reason: `${capitalized} is a weekly clinic off-day` });
-        }
-
-        // 2. Check active clinic holidays & special closures
-        const { startOfDay, endOfDay } = getKarachiDayBoundaries(date);
-        const holiday = await prisma.clinicHoliday.findFirst({
-            where: {
-                isActive: true,
-                startDate: { lte: endOfDay },
-                endDate: { gte: startOfDay },
-            },
-        });
-
-        if (holiday) {
-            return res.json({
-                slots: [],
-                dayOff: true,
-                isHoliday: true,
-                holidayTitle: holiday.title,
-                reason: `The clinic is closed for ${holiday.title}`,
-            });
-        }
-
-        const docCheck = await checkDoctorAvailability(date);
-        if (!docCheck.available) {
-            return res.json({
-                slots: [],
-                dayOff: true,
-                reason: docCheck.reason || 'Doctor is currently unavailable.',
-            });
-        }
-
-        const maxHorizon = settings?.maxBookingDaysAhead ?? 60;
-        if (exceedsMaxBookingHorizon(date, maxHorizon)) {
-            return res.json({
-                slots: [],
-                dayOff: true,
-                reason: `Advance booking window is ${maxHorizon} days.`,
-            });
-        }
-
+        const isInternal = authorizeRoles(req.user, ['ADMIN', 'DOCTOR', 'STAFF']).allowed;
         let treatmentDuration = 30;
         if (treatmentId) {
-            const publicOnly = !authorizeRoles(req.user, ['ADMIN', 'DOCTOR', 'STAFF']).allowed;
-            const treatment = await resolveTreatment(treatmentId, publicOnly);
+            const treatment = await resolveTreatment(treatmentId, !isInternal);
             if (!treatment) {
                 return res.status(404).json({ error: 'Selected treatment is not available' });
             }
             if (treatment.durationMin) treatmentDuration = treatment.durationMin;
         }
 
-        const workStart = settings?.workDayStart || '12:00';
-        const workEnd = settings?.workDayEnd || '20:00';
-        const slotIncrement = settings?.slotDurationMin || 30;
-
-        const whereClause: any = {
-            startTime: { gte: startOfDay, lte: endOfDay },
-            status: { notIn: ['CANCELLED'] },
-        };
-
-        if (excludeAppointmentId) {
-            whereClause.id = { not: excludeAppointmentId };
-        }
-
-        const existingAppointments = await prisma.appointment.findMany({
-            where: whereClause,
-            select: { startTime: true, endTime: true },
-        });
-
-        const slots = [];
-        const [startH, startM] = workStart.split(':').map(Number);
-        const [endH, endM] = workEnd.split(':').map(Number);
-        const workStartMin = startH * 60 + startM;
-        const workEndMin = endH * 60 + endM;
-
-        const now = new Date();
-        const isInternal = authorizeRoles(req.user, ['ADMIN', 'DOCTOR', 'STAFF']).allowed;
-        const bufferMin = settings?.bufferMin ?? 0;
-        const advanceNoticeMin = settings?.advanceNoticeMin ?? 60;
-
-        // Increment through the work day by the slot interval (default 30 min)
-        for (let min = workStartMin; min < workEndMin; min += slotIncrement) {
-            const slotH = Math.floor(min / 60);
-            const slotM = min % 60;
-            const slotEndMin = min + treatmentDuration;
-
-            // If the full treatment cannot be completed before closing time or hits break window, omit the slot
-            if (slotEndMin > workEndMin) continue;
-            if (isOverlappingBreak(min, slotEndMin, settings?.breakStart, settings?.breakEnd)) continue;
-
-            const timeStr = `${slotH.toString().padStart(2, '0')}:${slotM.toString().padStart(2, '0')}`;
-            const slotStartTime = parseKarachiDateTime(date, timeStr);
-            const slotEndTime = new Date(slotStartTime.getTime() + treatmentDuration * 60000);
-
-            const isOccupied = hasBufferCollision(slotStartTime, slotEndTime, existingAppointments, bufferMin);
-
-            const period = slotH >= 12 ? 'PM' : 'AM';
-            const displayH = slotH === 0 ? 12 : slotH > 12 ? slotH - 12 : slotH;
-            const label = `${displayH}:${slotM.toString().padStart(2, '0')} ${period}`;
-
-            const endTimeH = Math.floor(slotEndMin / 60);
-            const endTimeM = slotEndMin % 60;
-            const endPeriod = endTimeH >= 12 ? 'PM' : 'AM';
-            const endDisplayH = endTimeH === 0 ? 12 : endTimeH > 12 ? endTimeH - 12 : endTimeH;
-            const endLabel = `${endDisplayH}:${endTimeM.toString().padStart(2, '0')} ${endPeriod}`;
-
-            const isPast = slotStartTime.getTime() <= now.getTime();
-            const tooSoon = !isInternal && violatesAdvanceNotice(slotStartTime, now, advanceNoticeMin);
-
-            slots.push({
-                value: timeStr,
-                label,
-                endLabel,
-                available: !isOccupied && !isPast && !tooSoon,
-            });
-        }
-
-        return res.json({ slots, dayOff: false });
+        const result = await getAvailableSlots({ date, treatmentDuration, isInternal, excludeAppointmentId });
+        return res.json(result);
     } catch (error) {
         console.error('Availability check error:', error);
         return res.status(500).json({ error: 'Failed to check availability' });
@@ -765,53 +639,26 @@ router.patch('/:id/reschedule', requireAuth, requireRole('ADMIN', 'DOCTOR', 'STA
             return res.status(400).json({ error: 'Date and time are required for rescheduling' });
         }
 
-        const selectedDate = new Date(date);
-        const todaySearch = new Date();
-        todaySearch.setHours(0, 0, 0, 0);
-
-        if (selectedDate < todaySearch) {
+        if (date < getKarachiTodayStr()) {
             return res.status(400).json({ error: 'Cannot reschedule to a past date' });
-        }
-
-        if (selectedDate.getDay() === 0) {
-            return res.status(400).json({
-                error: 'Sunday is a clinic off day. Please select another date.',
-            });
         }
 
         if (existingApt.status === 'CANCELLED') {
             return res.status(400).json({ error: 'Cannot reschedule a cancelled appointment' });
         }
 
-        const docCheck = await checkDoctorAvailability(date, existingApt.doctorId);
-        if (!docCheck.available) {
-            return res.status(400).json({ error: docCheck.reason || 'Doctor is unavailable on this date' });
-        }
-
-        const [timeH, timeM] = time.split(':').map(Number);
-        const newStartTime = new Date(date);
-        newStartTime.setHours(timeH, timeM, 0, 0);
-
-        const newEndTime = new Date(newStartTime);
-        newEndTime.setMinutes(newEndTime.getMinutes() + existingApt.treatment.durationMin);
-
-        const conflict = await prisma.appointment.findFirst({
-            where: {
-                id: { not: id },
-                status: { notIn: ['CANCELLED'] },
-                AND: [
-                    { startTime: { lt: newEndTime } },
-                    { endTime: { gt: newStartTime } },
-                ],
-            },
+        const slot = await checkSlot({
+            date,
+            time,
+            durationMin: existingApt.treatment.durationMin,
+            doctorId: existingApt.doctorId,
+            isPublicChannel: false,
+            excludeAppointmentId: id,
         });
-
-        if (conflict) {
-            return res.status(409).json({
-                error: 'This time slot is no longer available. Please select another time.',
-                code: 'DOUBLE_BOOKING',
-            });
+        if (!slot.ok) {
+            return res.status(slot.status).json({ error: slot.reason, code: slot.code });
         }
+        const { startTime: newStartTime, endTime: newEndTime } = slot;
 
         const updatedApt = await prisma.appointment.update({
             where: { id },
