@@ -5,6 +5,8 @@ import { z } from 'zod';
 import { logger } from '../lib/logger';
 import { logAudit } from '../lib/audit';
 
+import { getBookableDoctors } from '../lib/services/bookableDoctors';
+
 const router = Router();
 
 const cleanString = (fallback: string) =>
@@ -38,6 +40,18 @@ const doctorUpdateSchema = z.object({
     image: z.string().optional(),
     isLead: z.boolean().optional(),
     isActive: z.boolean().optional(),
+});
+
+// GET /api/doctors/bookable - Public list of bookable doctors (isActive && acceptingBookings)
+router.get('/bookable', async (req: Request, res: Response) => {
+    try {
+        const treatmentId = typeof req.query.treatmentId === 'string' ? req.query.treatmentId : undefined;
+        const result = await getBookableDoctors(treatmentId);
+        return res.json({ success: true, ...result });
+    } catch (error) {
+        logger.error(error, 'Failed to fetch bookable doctors');
+        return res.status(500).json({ error: 'Failed to fetch bookable doctors' });
+    }
 });
 
 // GET /api/doctors - Public list of active doctors

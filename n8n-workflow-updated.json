@@ -543,6 +543,36 @@
       "typeVersion": 1,
       "id": "d3b69e4a-0c5f-4d4e-9e34-3a9b1f5c6d7e",
       "name": "Sticky Note Booking"
+    },
+    {
+      "parameters": {
+        "method": "GET",
+        "url": "http://host.docker.internal:4000/api/bot/doctors",
+        "sendHeaders": true,
+        "headerParameters": {
+          "parameters": [
+            {
+              "name": "Authorization",
+              "value": "Bearer elite-dental-n8n-bot-secret-key-2026"
+            },
+            {
+              "name": "Content-Type",
+              "value": "application/json"
+            }
+          ]
+        },
+        "sendBody": false,
+        "options": {},
+        "toolDescription": "Call after treatment is chosen to check if multiple doctors are bookable. If isMultiDoctor is true, ask the patient which doctor they prefer or any available; if isMultiDoctor is false, do not mention doctors."
+      },
+      "type": "n8n-nodes-base.httpRequestTool",
+      "typeVersion": 4.4,
+      "position": [
+        220,
+        448
+      ],
+      "id": "get-bookable-doctors-tool",
+      "name": "Get Bookable Doctors"
     }
   ],
   "pinData": {},
@@ -718,6 +748,17 @@
           {
             "node": "Send Booking WhatsApp",
             "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Get Bookable Doctors": {
+      "ai_tool": [
+        [
+          {
+            "node": "AI Agent1",
+            "type": "ai_tool",
             "index": 0
           }
         ]

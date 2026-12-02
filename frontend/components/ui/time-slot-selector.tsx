@@ -10,12 +10,13 @@ export type { TimeSlot };
 interface TimeSlotSelectorProps {
     date: string;
     treatmentId: string;
+    doctorId?: string;
     value: string;
     onChange: (val: string) => void;
     onSlotSelect?: (slot: TimeSlot) => void;
 }
 
-export function TimeSlotSelector({ date, treatmentId, value, onChange, onSlotSelect }: TimeSlotSelectorProps) {
+export function TimeSlotSelector({ date, treatmentId, doctorId, value, onChange, onSlotSelect }: TimeSlotSelectorProps) {
     const [slots, setSlots] = useState<TimeSlot[]>([]);
     const [isLoading, setIsLoading] = useState(false);
     const [error, setError] = useState<string | null>(null);
@@ -38,6 +39,7 @@ export function TimeSlotSelector({ date, treatmentId, value, onChange, onSlotSel
                 const searchParams = new URLSearchParams({
                     date,
                     treatmentId,
+                    ...(doctorId ? { doctorId } : {}),
                 });
 
                 const response = await fetchApi(`/api/appointments/availability?${searchParams.toString()}`);
@@ -71,7 +73,7 @@ export function TimeSlotSelector({ date, treatmentId, value, onChange, onSlotSel
         return () => {
             mounted = false;
         };
-    }, [date, treatmentId]);
+    }, [date, treatmentId, doctorId]);
 
     if (!date) {
         return (

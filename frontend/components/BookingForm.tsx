@@ -36,6 +36,8 @@ import {
 } from "@mui/icons-material";
 
 import { TimeSlotSelector, TimeSlot } from "@/components/ui/time-slot-selector"
+import { useBookableDoctors } from "@/hooks/useBookableDoctors"
+import { DoctorSelector } from "@/components/ui/doctor-selector"
 import { DatePicker } from "@/components/ui/date-picker"
 // Price formatters removed for public patient consultation-based workflow
 import type { Treatment } from "@/lib/types"
@@ -169,6 +171,8 @@ export default function BookingForm({
   const watchDate = watch("date");
   const watchTime = watch("time");
   const watchIsGuest = watch("isGuest");
+  const [selectedDoctorId, setSelectedDoctorId] = useState("any");
+  const { doctors: bookableDoctors, isMultiDoctor } = useBookableDoctors(watchTreatmentId);
 
   // Sync defaultTreatmentId if it changes
   useEffect(() => {
@@ -258,6 +262,11 @@ export default function BookingForm({
         payload.guestDob = data.guestDob || undefined;
       } else {
         payload.patientId = patientId;
+      }
+
+      if (isMultiDoctor) {
+        if (selectedDoctorId === "any") payload.firstAvailable = true;
+        else payload.doctorId = selectedDoctorId;
       }
 
       const res = await fetchApi("/api/appointments", {
@@ -601,24 +610,34 @@ export default function BookingForm({
           />
 
           {watchDate && (
-            <Controller
-              name="time"
-              control={control}
-              render={({ field }) => (
-                <div>
-                  <Label className="text-xs font-bold uppercase tracking-wider text-slate-700 mb-2 block">
-                    Select Available Time Slot *
-                  </Label>
-                  <TimeSlotSelector
-                    date={watchDate}
-                    treatmentId={watchTreatmentId}
-                    value={field.value}
-                    onChange={(val) => field.onChange(val)}
-                  />
-                  {errors.time && <p className={errorClasses}>{errors.time.message}</p>}
-                </div>
-              )}
-            />
+            <>
+              <DoctorSelector
+                doctors={bookableDoctors}
+                isMultiDoctor={isMultiDoctor}
+                value={selectedDoctorId}
+                onChange={setSelectedDoctorId}
+                allowFirstAvailable
+              />
+              <Controller
+                name="time"
+                control={control}
+                render={({ field }) => (
+                  <div>
+                    <Label className="text-xs font-bold uppercase tracking-wider text-slate-700 mb-2 block">
+                      Select Available Time Slot *
+                    </Label>
+                    <TimeSlotSelector
+                      date={watchDate}
+                      treatmentId={watchTreatmentId}
+                      doctorId={isMultiDoctor ? selectedDoctorId : undefined}
+                      value={field.value}
+                      onChange={(val) => field.onChange(val)}
+                    />
+                    {errors.time && <p className={errorClasses}>{errors.time.message}</p>}
+                  </div>
+                )}
+              />
+            </>
           )}
         </div>
       )}

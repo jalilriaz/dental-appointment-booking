@@ -3,6 +3,7 @@ import prisma from '../lib/prisma';
 import { botAuthMiddleware } from '../lib/auth-bot';
 import { createAppointment } from '../lib/bookingService';
 import { checkSlot, resolveDoctorId } from '../lib/services/availability';
+import { getBookableDoctors } from '../lib/services/bookableDoctors';
 import { violatesCancellationCutoff } from '../lib/bookingRules';
 import { deleteCalendarEvent, updateCalendarEvent } from '../lib/googleCalendar';
 import { normalizePhone } from '../lib/phone';
@@ -102,6 +103,20 @@ export async function resolveCanonicalTreatment(serviceType?: string, treatmentI
 
     return await prisma.treatment.findFirst({ where: publicFilter });
 }
+
+// GET /api/bot/doctors
+router.get('/doctors', async (req: Request, res: Response) => {
+    try {
+        const serviceType = typeof req.query.serviceType === 'string' ? req.query.serviceType : undefined;
+        const treatmentId = typeof req.query.treatmentId === 'string' ? req.query.treatmentId : undefined;
+        const treatment = (serviceType || treatmentId) ? await resolveCanonicalTreatment(serviceType, treatmentId) : null;
+        const result = await getBookableDoctors(treatment?.id);
+        return res.json(result);
+    } catch (error) {
+        console.error('Error in bot/doctors:', error);
+        return res.status(500).json({ message: 'Failed to fetch bookable doctors.' });
+    }
+});
 
 // POST /api/bot/check-availability
 router.post('/check-availability', async (req: Request, res: Response) => {

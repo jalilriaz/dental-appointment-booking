@@ -356,6 +356,7 @@ export async function createAppointment(input: CreateAppointmentInput): Promise<
                     endTime,
                     patientName: user.name || patientName || guestName || "Patient",
                     patientPhone: canonicalPhone || user.phone || undefined,
+                    doctorId: appointment.doctorId,
                 });
 
                 if (googleEventId) {

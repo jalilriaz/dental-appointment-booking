@@ -45,6 +45,7 @@ const protectedApiRoutes = [
 const publicApiRoutes = [
     "/api/auth",
     "/api/appointments/availability", // Public for booking form
+    "/api/doctors/bookable", // Public for booking form
     "/api/treatments", // Public for website
     "/api/contact",
     "/api/bot",

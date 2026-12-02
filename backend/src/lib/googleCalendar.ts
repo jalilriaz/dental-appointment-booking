@@ -6,17 +6,29 @@ import { prismaUsersWithRole } from "@/lib/permissions";
  * Get an authenticated Google Calendar client using the Admin's stored tokens.
  * Returns null if no admin has connected Google Calendar.
  */
-async function getCalendarClient() {
-    // Find admin user with Google Calendar connected
-    const admin = await prisma.user.findFirst({
-        where: {
-            ...prismaUsersWithRole("ADMIN"),
-            googleCalendarConnected: true,
-            googleCalendarToken: { not: null },
-        },
-    });
+async function getCalendarClient(doctorId?: string | null) {
+    let calUser: { id: string; googleCalendarToken: string | null; googleCalendarRefreshToken: string | null } | null = null;
+    if (doctorId) {
+        const doc = await prisma.doctor.findUnique({
+            where: { id: doctorId },
+            select: { user: { select: { id: true, googleCalendarConnected: true, googleCalendarToken: true, googleCalendarRefreshToken: true } } },
+        });
+        if (!doc?.user?.googleCalendarConnected || !doc.user.googleCalendarToken) {
+            console.info(`[GoogleCalendar] Doctor ${doctorId} has no calendar connected — skipping`);
+            return null;
+        }
+        calUser = doc.user;
+    } else {
+        calUser = await prisma.user.findFirst({
+            where: {
+                ...prismaUsersWithRole("ADMIN"),
+                googleCalendarConnected: true,
+                googleCalendarToken: { not: null },
+            },
+        });
+    }
 
-    if (!admin || !admin.googleCalendarToken) {
+    if (!calUser || !calUser.googleCalendarToken) {
         return null;
     }
 
@@ -27,17 +39,17 @@ async function getCalendarClient() {
     );
 
     try {
-        const tokens = JSON.parse(admin.googleCalendarToken);
+        const tokens = JSON.parse(calUser.googleCalendarToken);
         oauth2Client.setCredentials(tokens);
 
         // Handle token refresh
         oauth2Client.on("tokens", async (newTokens) => {
             const updatedTokens = { ...tokens, ...newTokens };
             await prisma.user.update({
-                where: { id: admin.id },
+                where: { id: calUser!.id },
                 data: {
                     googleCalendarToken: JSON.stringify(updatedTokens),
-                    googleCalendarRefreshToken: newTokens.refresh_token || admin.googleCalendarRefreshToken,
+                    googleCalendarRefreshToken: newTokens.refresh_token || calUser!.googleCalendarRefreshToken,
                 },
             });
         });
@@ -79,6 +91,7 @@ export async function createCalendarEvent({
     endTime,
     patientName,
     patientPhone,
+    doctorId,
 }: {
     summary: string;
     description?: string;
@@ -86,9 +99,10 @@ export async function createCalendarEvent({
     endTime: Date;
     patientName: string;
     patientPhone?: string;
+    doctorId?: string | null;
 }): Promise<string | null> {
     try {
-        const calendar = await getCalendarClient();
+        const calendar = await getCalendarClient(doctorId);
         if (!calendar) {
             console.log("Google Calendar not connected — skipping event creation");
             return null;
