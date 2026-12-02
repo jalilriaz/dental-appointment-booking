@@ -72,6 +72,15 @@ app.get('/health', (_req, res) => {
     });
 });
 
+app.get('/api/health', async (_req, res) => {
+    try {
+        await (await import('./lib/prisma')).default.$queryRaw`SELECT 1`;
+        res.json({ ok: true, db: 'up', uptimeSec: Math.round(process.uptime()), version: process.env.APP_VERSION || 'reconcile-ready', timestamp: new Date().toISOString() });
+    } catch {
+        res.status(503).json({ ok: false, db: 'down', uptimeSec: Math.round(process.uptime()), timestamp: new Date().toISOString() });
+    }
+});
+
 // Mount modular API routers
 app.use('/api/auth', authRoutes);
 app.use('/api/treatments', treatmentsRoutes);
