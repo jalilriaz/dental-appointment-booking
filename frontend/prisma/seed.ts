@@ -1,4 +1,4 @@
-import { PrismaClient } from '@prisma/client';
+import { PrismaClient } from '../src/generated/client';
 import bcrypt from 'bcryptjs';
 
 const prisma = new PrismaClient();
@@ -257,6 +257,7 @@ async function main() {
         endTime: endTime,
         patientId: patients[apt.patIdx].id,
         treatmentId: treatment.id,
+        doctorId: (await prisma.doctor.findFirst({ where: { isActive: true }, select: { id: true } }))?.id || "doc-sheriyaar",
         status: apt.status,
         bookedBy: apt.bookedBy || 'WEBSITE',
       },
