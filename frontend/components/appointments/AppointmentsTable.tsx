@@ -485,7 +485,7 @@ export default function AppointmentsTable({
                         </div>
                     </div>
                     <p className="text-[11px] font-semibold text-rose-600 mt-2">
-                        Released chair slots
+                        Released appointment slots
                     </p>
                 </div>
             </div>

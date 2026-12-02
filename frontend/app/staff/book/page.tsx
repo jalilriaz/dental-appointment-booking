@@ -47,7 +47,7 @@ export default async function StaffBookingPage() {
                         <span className="text-xs font-black text-slate-900">{formattedTreatments.length} Procedures</span>
                     </div>
                     <div className="px-3.5 py-2 rounded-2xl bg-teal-50/70 border border-teal-200/80 shadow-2xs flex items-center gap-2">
-                        <span className="text-[11px] font-bold text-teal-700 uppercase">Chairs Active</span>
+                        <span className="text-[11px] font-bold text-teal-700 uppercase">Booking Open</span>
                         <span className="text-xs font-black text-teal-900">4 Operatories (12–8 PM)</span>
                     </div>
                 </div>

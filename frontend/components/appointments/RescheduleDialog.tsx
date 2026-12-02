@@ -7,6 +7,8 @@ import { Label } from "@/components/ui/label";
 import { DatePicker } from "@/components/ui/date-picker";
 import { PremiumLoader } from "@/components/ui/premium-loader";
 import { fetchApi } from "@/lib/api-client";
+import { useBookableDoctors } from "@/hooks/useBookableDoctors";
+import { DoctorSelector } from "@/components/ui/doctor-selector";
 import { formatDate, formatTime } from "@/lib/utils";
 import {
     Dialog,
@@ -33,6 +35,8 @@ export default function RescheduleDialog({
     onOpenChange,
     onSuccess,
 }: RescheduleDialogProps) {
+    const [doctorId, setDoctorId] = useState<string>((appointment as any).doctorId || appointment.doctor?.id || "any");
+    const { doctors: bookableDoctors, isMultiDoctor } = useBookableDoctors((appointment as any).treatmentId || (appointment.treatment as any)?.id);
     const [selectedDate, setSelectedDate] = useState("");
     const [selectedTime, setSelectedTime] = useState("");
     const [slots, setSlots] = useState<TimeSlot[]>([]);

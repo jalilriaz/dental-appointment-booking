@@ -37,6 +37,8 @@ import {
 } from "@/components/ui/select";
 import { DatePicker } from "@/components/ui/date-picker";
 import { TimeSlotSelector } from "@/components/ui/time-slot-selector";
+import { useBookableDoctors } from "@/hooks/useBookableDoctors";
+import { DoctorSelector } from "@/components/ui/doctor-selector";
 import SundayWarning from "@/components/shared/SundayWarning";
 import { fetchApi } from "@/lib/api-client";
 import { isSundayInKarachi } from "@/lib/timezone";
@@ -93,6 +95,8 @@ export default function StaffBookAppointmentModal({
 
   // Shared Booking Fields
   const [treatmentId, setTreatmentId] = useState("");
+  const [doctorId, setDoctorId] = useState("any");
+  const { doctors: bookableDoctors, isMultiDoctor } = useBookableDoctors(treatmentId || undefined);
   const [date, setDate] = useState(todayStr);
   const [time, setTime] = useState("");
   const [notes, setNotes] = useState("");
@@ -882,9 +886,18 @@ export default function StaffBookAppointmentModal({
                       </span>
                     )}
                   </div>
+                  <DoctorSelector
+                    doctors={bookableDoctors}
+                    isMultiDoctor={isMultiDoctor}
+                    value={doctorId}
+                    onChange={setDoctorId}
+                    allowFirstAvailable
+                    className="mb-2"
+                  />
                   <TimeSlotSelector
                     date={date}
                     treatmentId={treatmentId}
+                    doctorId={isMultiDoctor ? doctorId : undefined}
                     value={time}
                     onChange={setTime}
                   />

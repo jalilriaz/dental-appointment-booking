@@ -125,7 +125,7 @@ export default function NewPatientIntake({
                             Rapid Walk-In Patient Registration
                         </h2>
                         <p className="text-xs text-slate-500 font-medium">
-                            Create permanent MRN record and secure chair slot in one step.
+                            Create permanent MRN record and book appointment slot in one step.
                         </p>
                     </div>
                 </div>
