@@ -725,7 +725,7 @@ model Doctor {
   bufferMin         Int?
   consultationFee   Int      @default(2000)
   patientsThisMonth Int      @default(0)
-  image             String?  @default("/dr_sheriyaar.webp")
+  image             String?  @default("/doctor-placeholder.webp")
   isLead            Boolean   @default(false)
   isActive          Boolean   @default(true)
   acceptingBookings Boolean   @default(true)

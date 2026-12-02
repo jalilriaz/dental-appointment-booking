@@ -6,7 +6,6 @@ export interface BookableDoctorInfo {
     role: string;
     specialty: string;
     pmdcReg: string;
-    operatory: string;
     image: string | null;
     treatmentIds: string[];
 }
@@ -29,7 +28,6 @@ export async function getBookableDoctors(treatmentId?: string): Promise<{
             role: true,
             specialty: true,
             pmdcReg: true,
-            operatory: true,
             image: true,
             doctorTreatments: { select: { treatmentId: true } },
         },
@@ -39,8 +37,7 @@ export async function getBookableDoctors(treatmentId?: string): Promise<{
         name: d.name,
         role: d.role,
         specialty: d.specialty,
-        pmdcReg: d.pmdcReg,
-        operatory: d.operatory,
+        pmdcReg: d.pmdcReg.replace(/\s*\([^)]*\)\s*$/, "").trim(),
         image: d.image,
         treatmentIds: d.doctorTreatments.map((dt) => dt.treatmentId),
     }));
