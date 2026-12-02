@@ -30,6 +30,7 @@ export interface CheckoutOptions {
     nextSessionTime?: string;
     nextSessionLabel?: string;
     nextSessionFee?: number;
+    nextSessionDoctorId?: string;
     staffCompleteReason?: string;
 }
 
@@ -47,6 +48,7 @@ const checkoutSchema = z.object({
     nextSessionTime: z.string().optional(),
     nextSessionLabel: z.string().optional(),
     nextSessionFee: z.number().min(0).optional(),
+    nextSessionDoctorId: z.string().optional(),
     staffCompleteReason: z.string().max(300).optional(),
 });
 
@@ -350,7 +352,8 @@ export async function checkoutAppointment(
                     body: JSON.stringify({
                         patientId: appointment.patientId,
                         treatmentId: appointment.treatmentId,
-                        doctorId: appointment.doctorId || undefined,
+                        doctorId: validData.nextSessionDoctorId === "any" ? undefined : (validData.nextSessionDoctorId || appointment.doctorId || undefined),
+                        firstAvailable: validData.nextSessionDoctorId === "any",
                         date: validData.nextSessionDate,
                         time: validData.nextSessionTime,
                         patientTreatmentId: patientTreatmentId || undefined,

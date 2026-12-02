@@ -18,6 +18,8 @@ import {
     DialogFooter,
 } from "@/components/ui/dialog";
 import { formatPKR, isSunday } from "@/lib/utils";
+import { useBookableDoctors } from "@/hooks/useBookableDoctors";
+import { DoctorSelector } from "@/components/ui/doctor-selector";
 import { DatePicker } from "@/components/ui/date-picker";
 import PaymentMethodSelector from "@/components/shared/PaymentMethodSelector";
 import type { PaymentMethodValue } from "@/lib/constants/payment-methods";
@@ -59,6 +61,7 @@ export interface CheckoutConfirmData {
     nextSessionTime?: string;
     nextSessionFee?: number;
     nextSessionLabel?: string;
+    nextSessionDoctorId?: string;
 }
 
 export default function CheckoutDialog({
@@ -88,6 +91,7 @@ export default function CheckoutDialog({
             nextSessionTime?: string;
             nextSessionFee?: number;
             nextSessionLabel?: string;
+            nextSessionDoctorId?: string;
         }
     ) => void;
     amountValue: string;
@@ -117,6 +121,8 @@ export default function CheckoutDialog({
     const [scheduleNextSession, setScheduleNextSession] = useState(false);
     const [nextSessionDate, setNextSessionDate] = useState("");
     const [nextSessionTime, setNextSessionTime] = useState("14:00");
+    const [nextSessionDoctorId, setNextSessionDoctorId] = useState<string>((apt as any)?.doctorId || (apt as any)?.doctor?.id || "any");
+    const { doctors: bookableDoctors, isMultiDoctor } = useBookableDoctors((apt as any)?.treatmentId);
     const [nextSessionFee, setNextSessionFee] = useState<string>("");
     const [nextSessionLabel, setNextSessionLabel] = useState<string>("");
 
@@ -209,6 +215,7 @@ export default function CheckoutDialog({
             nextSessionTime: scheduleNextSession && nextSessionDate ? nextSessionTime : undefined,
             nextSessionFee: scheduleNextSession && nextSessionFee ? Number(nextSessionFee) : undefined,
             nextSessionLabel: scheduleNextSession && nextSessionLabel ? nextSessionLabel : undefined,
+            nextSessionDoctorId: scheduleNextSession && isMultiDoctor ? nextSessionDoctorId : undefined,
         });
     };
 
@@ -517,6 +524,13 @@ export default function CheckoutDialog({
 
                         {scheduleNextSession && (
                             <div className="p-3.5 bg-slate-50 border border-slate-200 rounded-2xl space-y-3 shadow-2xs">
+                                <DoctorSelector
+                                    doctors={bookableDoctors}
+                                    isMultiDoctor={isMultiDoctor}
+                                    value={nextSessionDoctorId}
+                                    onChange={setNextSessionDoctorId}
+                                    allowFirstAvailable
+                                />
                                 <div className="grid grid-cols-2 gap-2.5">
                                     <div className="space-y-1">
                                         <Label className="text-[11px] font-bold text-slate-700">Next Session Date</Label>

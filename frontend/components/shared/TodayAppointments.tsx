@@ -22,6 +22,7 @@ import PatientHistoryDialog from "@/components/shared/PatientHistoryDialog";
 import CheckoutDialog from "@/components/shared/CheckoutDialog";
 import SendPrecautionsModal from "@/components/shared/SendPrecautionsModal";
 import MedicalAlertBanner from "@/components/shared/MedicalAlertBanner";
+import { useBookableDoctors } from "@/hooks/useBookableDoctors";
 import ReceiptDialog from "@/components/admin/ReceiptDialog";
 import { buildAppointmentReceiptData } from "@/lib/receipt";
 import { Button } from "@/components/ui/button";
@@ -101,6 +102,8 @@ export default function TodayAppointments({
   const [historyPatientId, setHistoryPatientId] = useState<string | null>(null);
   const [precautionsApt, setPrecautionsApt] = useState<TodayAppointment | null>(null);
   const [receiptApt, setReceiptApt] = useState<TodayAppointment | null>(null);
+  const [doctorFilter, setDoctorFilter] = useState<string>("all");
+  const { doctors: bookableDoctors, isMultiDoctor } = useBookableDoctors();
 
   // Poll for updates every 30 seconds
   const { data: appointments = initialAppointments, refetch } = useQuery({
@@ -141,6 +144,7 @@ export default function TodayAppointments({
           nextSessionDate: options?.nextSessionDate,
           nextSessionTime: options?.nextSessionTime,
           nextSessionLabel: options?.nextSessionLabel,
+          nextSessionDoctorId: options?.nextSessionDoctorId,
         });
 
         if (!result.success) {
@@ -329,6 +333,11 @@ export default function TodayAppointments({
                       {(apt as any).sessionLabel && (
                         <span className="bg-teal-50 text-teal-700 border border-teal-200 px-1.5 py-0.5 rounded text-[10px] font-semibold">
                           {(apt as any).sessionLabel}
+                        </span>
+                      )}
+                      {isMultiDoctor && (apt as any).doctor?.name && (
+                        <span className="bg-sky-50 text-sky-700 border border-sky-200 px-1.5 py-0.5 rounded text-[10px] font-semibold">
+                          {(apt as any).doctor.name}
                         </span>
                       )}
                       <span className="text-xs text-slate-600 font-medium">· {formatPKR(displayPrice)}</span>

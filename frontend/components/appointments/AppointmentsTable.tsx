@@ -76,6 +76,7 @@ import EmptyState from "@/components/shared/EmptyState";
 import { formatPKR, formatDate, formatTime, statusColors } from "@/lib/utils";
 import { consumePendingAppointmentSearch, subscribeAppointmentSearch } from "@/lib/search-handoff";
 import { can } from "@/lib/auth/role-permissions";
+import { useBookableDoctors } from "@/hooks/useBookableDoctors";
 import type { Appointment, TimeSlot, DoctorOption } from "@/lib/types";
 
 
@@ -144,6 +145,8 @@ export default function AppointmentsTable({
     const [precautionsApt, setPrecautionsApt] = useState<Appointment | null>(null);
     const [adminConfirmPastApt, setAdminConfirmPastApt] = useState<Appointment | null>(null);
     const [viewMode, setViewMode] = useState<"list" | "calendar">("list");
+    const [doctorFilter, setDoctorFilter] = useState<string>("all");
+    const { doctors: bookableDoctors, isMultiDoctor } = useBookableDoctors();
 
     // Helper to determine the bucket of an appointment based on today's local date
     const getAptBucket = useCallback((startTimeStr: string) => {
@@ -583,8 +586,22 @@ export default function AppointmentsTable({
                     </button>
                 </div>
 
-                {/* List / Calendar Toggle */}
-                <div className="inline-flex items-center gap-1 p-1 bg-slate-100/90 border border-slate-200/80 rounded-xl shadow-xs self-start sm:self-auto shrink-0">
+                {/* List / Calendar Toggle + Doctor Filter (2+ doctors only) */}
+                <div className="flex items-center gap-2 self-start sm:self-auto shrink-0">
+                    {isMultiDoctor && (
+                        <select
+                            value={doctorFilter}
+                            onChange={(e) => setDoctorFilter(e.target.value)}
+                            aria-label="Filter by doctor"
+                            className="h-9 px-2.5 rounded-xl border border-slate-200 text-xs font-semibold text-slate-700 bg-white focus:border-teal-500 outline-none"
+                        >
+                            <option value="all">All doctors</option>
+                            {bookableDoctors.map((d) => (
+                                <option key={d.id} value={d.id}>{d.name}</option>
+                            ))}
+                        </select>
+                    )}
+                <div className="inline-flex items-center gap-1 p-1 bg-slate-100/90 border border-slate-200/80 rounded-xl shadow-xs">
                     <button
                         onClick={() => setViewMode("list")}
                         className={`px-3 py-1.5 text-xs rounded-lg transition-all flex items-center gap-1.5 cursor-pointer ${viewMode === "list" ? "bg-white text-teal-900 font-bold shadow-xs border border-slate-200/90" : "text-slate-600 hover:text-slate-900 font-medium"}`}
@@ -599,6 +616,7 @@ export default function AppointmentsTable({
                         <CalendarTodayOutlinedIcon sx={{ fontSize: 14 }} />
                         Calendar
                     </button>
+                </div>
                 </div>
             </div>
 

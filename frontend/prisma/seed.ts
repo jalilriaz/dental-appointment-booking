@@ -1,4 +1,7 @@
 import { PrismaClient } from '../src/generated/client';
+import { assertNonLiveDatabase } from '../../scripts/lib/liveDbGuard';
+
+assertNonLiveDatabase();
 import bcrypt from 'bcryptjs';
 
 const prisma = new PrismaClient();
