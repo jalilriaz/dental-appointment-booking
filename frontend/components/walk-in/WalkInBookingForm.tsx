@@ -8,6 +8,8 @@ import AccessTimeOutlinedIcon from "@mui/icons-material/AccessTimeOutlined";
 import AutorenewOutlinedIcon from "@mui/icons-material/AutorenewOutlined";
 import { DatePicker } from "@/components/ui/date-picker";
 import { TimeSlotSelector } from "@/components/ui/time-slot-selector";
+import { useBookableDoctors } from "@/hooks/useBookableDoctors";
+import { DoctorSelector } from "@/components/ui/doctor-selector";
 import {
     Select,
     SelectContent,
@@ -108,7 +110,7 @@ export default function WalkInBookingForm({
                     <div className="flex items-center justify-between">
                         <label className="text-xs font-extrabold text-slate-700 flex items-center gap-1.5">
                             <AccessTimeOutlinedIcon sx={{ fontSize: 14, color: "#0D9488" }} />
-                            <span>Available Time Slots (Chairs 1–4)</span>
+                            <span>Available time slots</span>
                             <span className="text-red-500">*</span>
                         </label>
                         <span className="text-[10px] font-bold text-teal-700 bg-teal-50 px-2 py-0.5 rounded border border-teal-200">
@@ -119,6 +121,7 @@ export default function WalkInBookingForm({
                     <TimeSlotSelector
                         date={bookingForm.date}
                         treatmentId={bookingForm.treatmentId}
+                        doctorId={(bookingForm as any).doctorId || undefined}
                         value={bookingForm.time}
                         onChange={(val: string) => setBookingForm((p) => ({ ...p, time: val }))}
                     />
