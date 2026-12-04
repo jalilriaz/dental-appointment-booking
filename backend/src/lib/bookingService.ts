@@ -7,6 +7,7 @@ import { ALL_TREATMENTS } from "@/lib/treatmentsData";
 import { sendAppointmentConfirmationEmail } from "@/lib/email";
 import { dispatchN8nBookingWebhook } from "@/lib/n8n";
 import { checkSlot, resolveDoctorId } from "@/lib/services/availability";
+import { getBookableDoctors } from "@/lib/services/bookableDoctors";
 import { formatTime, formatDate } from "@/lib/utils";
 import { buildInitialRoles } from "@/lib/permissions";
 
@@ -410,11 +411,12 @@ export async function createAppointment(input: CreateAppointmentInput): Promise<
             const recipientPhone = canonicalPhone || user.phone || guestPhone || phone;
             const previewText = `${treatment.name} visit on ${formatDate(startTime)} at ${formatTime(startTime)}`.slice(0, 140);
             if (recipientPhone) {
+                const { isMultiDoctor } = await getBookableDoctors();
                 const n8nResult = await dispatchN8nBookingWebhook({
                     phone: recipientPhone,
                     patientName: user.name || patientName || guestName || "Valued Patient",
                     treatmentName: treatment.name,
-                    doctorName: appointment.doctor?.name || "Attending Dentist",
+                    doctorName: isMultiDoctor ? (appointment.doctor?.name || undefined) : undefined,
                     date: formatDate(startTime),
                     time: formatTime(startTime),
                     appointmentId: appointment.id,
