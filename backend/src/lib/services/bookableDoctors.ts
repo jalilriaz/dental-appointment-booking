@@ -38,7 +38,7 @@ export async function getBookableDoctors(treatmentId?: string): Promise<{
         role: d.role,
         specialty: d.specialty,
         pmdcReg: d.pmdcReg.replace(/\s*\([^)]*\)\s*$/, "").trim(),
-        image: d.image,
+        image: d.image || "/doctor-placeholder.webp",
         treatmentIds: d.doctorTreatments.map((dt) => dt.treatmentId),
     }));
     return { doctors, count: doctors.length, isMultiDoctor: doctors.length >= 2 };
