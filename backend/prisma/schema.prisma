@@ -412,6 +412,8 @@ model Payment {
   
   patientTreatmentId String
   patientTreatment   PatientTreatment @relation(fields: [patientTreatmentId], references: [id])
+  doctorId           String?
+  doctor             Doctor?          @relation(fields: [doctorId], references: [id], onDelete: SetNull)
   
   appointmentId String?
   appointment   Appointment? @relation(fields: [appointmentId], references: [id])
@@ -740,6 +742,7 @@ model Doctor {
   prescriptions     Prescription[]
   labOrders         LabOrder[]
   waitlistEntries   WaitlistEntry[]
+  payments          Payment[]
 
   createdAt         DateTime @default(now())
   updatedAt         DateTime @updatedAt

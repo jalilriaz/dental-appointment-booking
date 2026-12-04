@@ -5,13 +5,16 @@ import { calculateCashBasisProfit } from "@/lib/services/moneyMath";
 
 export { getAgingReport } from "@/lib/data/agingReport";
 
-export async function getProfitReport(startDateKey: string, endDateKey: string) {
+export async function getProfitReport(startDateKey: string, endDateKey: string, doctorId?: string) {
     const startUtc = getKarachiBoundsForDateKey(startDateKey).startUtc;
     const endUtc = getKarachiBoundsForDateKey(endDateKey).endUtc;
 
     const [payments, expenses] = await Promise.all([
         prisma.payment.findMany({
-            where: { date: { gte: startUtc, lte: endUtc } },
+            where: {
+                date: { gte: startUtc, lte: endUtc },
+                ...(doctorId ? { doctorId } : {}),
+            },
             include: {
                 patientTreatment: {
                     select: {

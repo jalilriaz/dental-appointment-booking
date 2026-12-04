@@ -1,7 +1,20 @@
 # Doctor Revenue Attribution Rules
 
-1. **Appointments & Direct Payments**: Attributed to `Appointment.doctorId`.
-2. **Treatment Plan Installments**: Attributed to `PatientTreatment.doctorId` (and falls back to the session's `Appointment.doctorId` when linked).
-3. **Refunds**: `Payment` rows with `type = 'REFUND'` are attributed to the same `PatientTreatment.doctorId` as the original payment and subtracted from that doctor's net revenue.
-4. **Unattributed Desk Payments**: Any payment with no `doctorId` on its `PatientTreatment` or `Appointment` is included in **All Doctors** totals and excluded from individual doctor filters so per-doctor + unattributed = clinic total.
-5. **Expenses**: Clinic-wide (not attributed to individual doctors). When a doctor filter is active, expenses remain clinic-wide.
+## 1. Attribution Rules
+1. **Appointment Payments**: Attributed to the appointment's doctor at the time the payment is recorded, stored as a snapshot on `Payment.doctorId` (additive nullable column, backfilled from `Appointment.doctorId` / `PatientTreatment.doctorId`). Changing an appointment's doctor later does **not** rewrite past revenue.
+2. **Treatment-Plan Installments**: Recorded without an appointment → attributed to `PatientTreatment.doctorId` (and snapshotted onto `Payment.doctorId`).
+3. **Refunds**: `Payment` rows with `type = 'REFUND'` inherit `originalPayment.doctorId` and subtract from that doctor's net revenue.
+4. **Unassigned Payments**: Payments with no `Appointment.doctorId` and no `PatientTreatment.doctorId` (`Payment.doctorId IS NULL`) are labeled **"Unassigned"** — included in **All Doctors** totals and excluded from any single doctor's filter.
+5. **Discounts**: Follow the appointment/payment they reduce (net collected = `amountPaid`, already net of discount).
+6. **Expenses, Lab Fees, & Daily Closing**: Clinic-wide only; never split by doctor.
+7. **Single-Doctor Guarantee**: With one bookable doctor, all totals equal today's numbers.
+
+## 2. Planned Migration & Rollback (Not Yet Applied)
+- **Migration**: `ALTER TABLE "Payment" ADD COLUMN "doctorId" TEXT;` + FK to `"Doctor"("id") ON DELETE SET NULL` + index `Payment_doctorId_idx` + backfill from `PatientTreatment.doctorId` / `Appointment.doctorId`.
+- **Rollback**: `ALTER TABLE "Payment" DROP COLUMN IF EXISTS "doctorId";`
+
+## 3. Worked Example (PKR)
+- **Dr. A**: Consultation `2,000` (paid) + Plan Installment #1 `10,000` − Partial Refund `1,500` = **`10,500`** (stays Dr. A even if a future session is reassigned to Dr. B).
+- **Dr. B**: Plan Installment #2 `10,000` = **`10,000`**.
+- **Unassigned**: Desk credit `500` = **`500`**.
+- **Check**: `Dr. A (10,500) + Dr. B (10,000) + Unassigned (500) = 21,000` = **All Doctors Total (`21,000`)**.

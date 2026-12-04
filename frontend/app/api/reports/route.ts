@@ -18,15 +18,15 @@ export async function GET(req: Request) {
     const rawDoc = url.searchParams.get("doctorId");
     const doctorId = rawDoc && rawDoc !== "all" ? rawDoc : undefined;
 
-    if (type === "profit") return NextResponse.json(await getProfitReport(start, end));
+    if (type === "profit") return NextResponse.json(await getProfitReport(start, end, doctorId));
     if (type === "aging") return NextResponse.json(await getAgingReport());
-    if (type === "appointments") return NextResponse.json(await getAppointmentReport(start, end));
+    if (type === "appointments") return NextResponse.json(await getAppointmentReport(start, end, doctorId));
     if (type === "retention") return NextResponse.json(await getRetentionReport(start, end));
 
     const [profit, aging, appointments, retention] = await Promise.all([
-        getProfitReport(start, end),
+        getProfitReport(start, end, doctorId),
         getAgingReport(),
-        getAppointmentReport(start, end),
+        getAppointmentReport(start, end, doctorId),
         getRetentionReport(start, end),
     ]);
     return NextResponse.json({ profit, aging, appointments, retention, doctorId: doctorId || "all" });

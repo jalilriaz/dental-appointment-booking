@@ -2,12 +2,15 @@ import prisma from "@/lib/prisma";
 import { prismaUsersWithRole } from "@/lib/auth/permissions";
 import { diffDaysInKarachi, getKarachiBoundsForDateKey, shiftDateKey } from "@/lib/karachi-date";
 
-export async function getAppointmentReport(startDateKey: string, endDateKey: string) {
+export async function getAppointmentReport(startDateKey: string, endDateKey: string, doctorId?: string) {
     const startUtc = getKarachiBoundsForDateKey(startDateKey).startUtc;
     const endUtc = getKarachiBoundsForDateKey(endDateKey).endUtc;
 
     const appts = await prisma.appointment.findMany({
-        where: { startTime: { gte: startUtc, lte: endUtc } },
+        where: {
+            startTime: { gte: startUtc, lte: endUtc },
+            ...(doctorId ? { doctorId } : {}),
+        },
         select: {
             id: true,
             startTime: true,
