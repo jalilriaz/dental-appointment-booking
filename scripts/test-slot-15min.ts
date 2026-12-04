@@ -6,9 +6,10 @@ import { PrismaClient } from "../backend/src/generated/client";
 
 const ROOT = path.resolve(__dirname, "..");
 const BACKEND = process.env.TEST_BACKEND_URL || "http://localhost:4001";
-const backEnv = dotenv.parse(fs.readFileSync(path.join(ROOT, "backend/.env"), "utf8"));
-const JWT_SECRET = backEnv.JWT_SECRET_KEY || backEnv.JWT_SECRET || "";
-const TEST_DB_URL = (backEnv.DATABASE_URL || "").replace(/\/elitedental(\?|$)/, "/elitedental_phase6_test$1");
+const envPath = fs.existsSync(path.join(ROOT, "backend/.env")) ? path.join(ROOT, "backend/.env") : path.join(process.env.HOME || "", "elitedental-dev-env/backend.env");
+const backEnv = fs.existsSync(envPath) ? dotenv.parse(fs.readFileSync(envPath, "utf8")) : {};
+const JWT_SECRET = process.env.JWT_SECRET_KEY || backEnv.JWT_SECRET_KEY || backEnv.JWT_SECRET || "";
+const TEST_DB_URL = process.env.DATABASE_URL || (backEnv.DATABASE_URL || "").replace(/\/elitedental(\?|$)/, "/elitedental_phase6_test$1");
 const prisma = new PrismaClient({ datasources: { db: { url: TEST_DB_URL } } });
 
 const fmtDate = (d: Date) => d.toLocaleDateString("en-CA", { timeZone: "Asia/Karachi" });
