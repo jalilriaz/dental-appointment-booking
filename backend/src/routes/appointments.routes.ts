@@ -342,15 +342,18 @@ router.get('/search', requireAuth, requireRole('ADMIN', 'DOCTOR', 'STAFF'), asyn
 // GET /api/appointments
 router.get('/', requireAuth, requireRole('ADMIN', 'DOCTOR', 'STAFF'), async (req: Request, res: Response) => {
     try {
-        const { status, dateFrom, dateTo, search } = req.query as {
+        const { status, dateFrom, dateTo, search, doctorId, limit } = req.query as {
             status?: string;
             dateFrom?: string;
             dateTo?: string;
             search?: string;
+            doctorId?: string;
+            limit?: string;
         };
 
         const where: any = {};
         if (status) where.status = status;
+        if (doctorId && doctorId !== 'all') where.doctorId = doctorId;
         if (search && search.trim()) {
             where.OR = buildAppointmentSearchOr(search);
         }
@@ -365,8 +368,10 @@ router.get('/', requireAuth, requireRole('ADMIN', 'DOCTOR', 'STAFF'), async (req
             include: {
                 patient: { select: { id: true, name: true, email: true, phone: true } },
                 treatment: { select: { id: true, name: true, price: true, durationMin: true } },
+                doctor: { select: { id: true, name: true } },
             },
             orderBy: { startTime: 'desc' },
+            ...(limit ? { take: Math.min(Number(limit) || 50, 200) } : {}),
         });
 
         return res.json({ appointments });
