@@ -142,11 +142,13 @@ router.get('/today', requireAuth, requireRoleNoExtend('ADMIN', 'DOCTOR', 'STAFF'
         const todayStart = new Date(now.getFullYear(), now.getMonth(), now.getDate(), 0, 0, 0, 0);
         const todayEnd = new Date(now.getFullYear(), now.getMonth(), now.getDate(), 23, 59, 59, 999);
         const canSeeStaffCompletion = authorizeRoles(req.user, ['DOCTOR', 'ADMIN']).allowed;
+        const doctorIdFilter = typeof req.query.doctorId === 'string' && req.query.doctorId !== 'all' ? req.query.doctorId : undefined;
 
         const appointments = await prisma.appointment.findMany({
             where: {
                 startTime: { gte: todayStart, lte: todayEnd },
                 status: { not: 'CANCELLED' },
+                ...(doctorIdFilter ? { doctorId: doctorIdFilter } : {}),
             },
             include: {
                 patient: {

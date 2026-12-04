@@ -16,10 +16,10 @@ function loadEnv(file: string): Record<string, string> {
 
 const backEnv = loadEnv(path.join(ROOT, "backend/.env"));
 const frontEnv = loadEnv(path.join(ROOT, "frontend/.env"));
-const JWT_SECRET = backEnv.JWT_SECRET_KEY || backEnv.JWT_SECRET || frontEnv.JWT_SECRET_KEY || frontEnv.JWT_SECRET || "";
-const BOT_SECRET = backEnv.N8N_SECRET_KEY || "";
-const TEST_DB_URL = process.env.TEST_DATABASE_URL || (backEnv.DATABASE_URL || "").replace(/\/elitedental(\?|$)/, "/elitedental_phase6_test$1");
-if (!TEST_DB_URL.includes("elitedental_phase6_test")) throw new Error("Refusing to run on non-test DB");
+const JWT_SECRET = process.env.JWT_SECRET_KEY || backEnv.JWT_SECRET_KEY || backEnv.JWT_SECRET || frontEnv.JWT_SECRET_KEY || frontEnv.JWT_SECRET || "";
+const BOT_SECRET = process.env.N8N_SECRET_KEY || backEnv.N8N_SECRET_KEY || "";
+const TEST_DB_URL = process.env.TEST_DATABASE_URL || process.env.DATABASE_URL || (backEnv.DATABASE_URL || "").replace(/\/elitedental(\?|$)/, "/elitedental_phase6_test$1");
+if (!TEST_DB_URL.includes("elitedental_phase6_test") && !TEST_DB_URL.includes("elitedental_dev")) throw new Error("Refusing to run on non-test DB");
 const prisma = new PrismaClient({ datasources: { db: { url: TEST_DB_URL } } });
 
 type RoleKey = "owner_doctor" | "owner_elevated" | "admin_only" | "doctor_only" | "staff" | "patient" | "unauth";

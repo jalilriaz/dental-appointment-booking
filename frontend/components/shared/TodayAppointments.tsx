@@ -107,9 +107,10 @@ export default function TodayAppointments({
 
   // Poll for updates every 30 seconds
   const { data: appointments = initialAppointments, refetch } = useQuery({
-    queryKey: ["today-appointments"],
+    queryKey: ["today-appointments", doctorFilter],
     queryFn: async () => {
-      const res = await fetchApi("/api/appointments/today", {
+      const qs = doctorFilter !== "all" ? `?doctorId=${encodeURIComponent(doctorFilter)}` : "";
+      const res = await fetchApi(`/api/appointments/today${qs}`, {
         credentials: "include",
         headers: { "x-background-poll": "1" },
       });
