@@ -61,6 +61,7 @@ export async function issueRefund(input: IssueRefundInput) {
                 refundedPaymentId: original.id,
                 patientTreatmentId: original.patientTreatmentId,
                 appointmentId: original.appointmentId,
+                doctorId: (original as any).doctorId ?? null,
                 recordedById: input.actorUserId,
             },
         });

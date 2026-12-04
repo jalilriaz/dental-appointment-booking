@@ -220,6 +220,7 @@ export async function checkoutAppointment(
                     notes: validData.notes,
                     appointmentId: validData.appointmentId,
                     patientTreatmentId: patientTreatmentId,
+                    doctorId: appointment.doctorId || null,
                     recordedById: auth.user.id,
                 },
             });

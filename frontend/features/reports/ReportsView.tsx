@@ -6,6 +6,7 @@ import DownloadOutlined from "@mui/icons-material/DownloadOutlined";
 import PrintOutlined from "@mui/icons-material/PrintOutlined";
 import { PageHeader } from "@/components/admin/shared";
 import { DatePicker } from "@/components/ui/date-picker";
+import { useBookableDoctors } from "@/hooks/useBookableDoctors";
 import ProfitOverviewTab from "./ProfitOverviewTab";
 import AgingReportTab from "./AgingReportTab";
 import { AppointmentReportTab, RetentionReportTab } from "./ClinicalReportsTab";
@@ -24,11 +25,14 @@ export default function ReportsView({ initialData }: { initialData: ReportsBundl
     const [end, setEnd] = useState(initialData.profit.endDateKey);
     const [data, setData] = useState<ReportsBundle>(initialData);
     const [loading, setLoading] = useState(false);
+    const [doctorId, setDoctorId] = useState<string>("all");
+    const { doctors: bookableDoctors, isMultiDoctor } = useBookableDoctors();
 
-    const refreshReports = async (nextStart = start, nextEnd = end) => {
+    const refreshReports = async (nextStart = start, nextEnd = end, nextDoc = doctorId) => {
         setLoading(true);
         try {
-            const res = await fetch(`/api/reports?start=${encodeURIComponent(nextStart)}&end=${encodeURIComponent(nextEnd)}`);
+            const docQs = nextDoc && nextDoc !== "all" ? `&doctorId=${encodeURIComponent(nextDoc)}` : "";
+            const res = await fetch(`/api/reports?start=${encodeURIComponent(nextStart)}&end=${encodeURIComponent(nextEnd)}${docQs}`);
             if (!res.ok) throw new Error("Failed to load report");
             setData(await res.json());
         } catch (err) {
@@ -45,8 +49,19 @@ export default function ReportsView({ initialData }: { initialData: ReportsBundl
                 subtitle="Cash-basis profit, receivables aging, appointments, and 6-month patient retention"
                 actions={
                     <div className="flex flex-wrap items-center gap-2 no-print">
+                        {isMultiDoctor && (
+                            <select
+                                value={doctorId}
+                                onChange={(e) => { setDoctorId(e.target.value); refreshReports(start, end, e.target.value); }}
+                                aria-label="Filter reports by doctor"
+                                className="h-8 px-2.5 rounded-xl border border-slate-200 bg-white text-xs font-semibold text-slate-700"
+                            >
+                                <option value="all">All doctors</option>
+                                {bookableDoctors.map((d) => <option key={d.id} value={d.id}>{d.name}</option>)}
+                            </select>
+                        )}
                         <a
-                            href={`/api/reports/export?type=${tab}&start=${encodeURIComponent(start)}&end=${encodeURIComponent(end)}`}
+                            href={`/api/reports/export?type=${tab}&start=${encodeURIComponent(start)}&end=${encodeURIComponent(end)}${doctorId !== "all" ? `&doctorId=${encodeURIComponent(doctorId)}` : ""}`}
                             className="inline-flex items-center gap-1.5 px-3 py-1.5 rounded-xl border border-slate-200 bg-white hover:bg-slate-50 text-xs font-semibold text-slate-700"
                         >
                             <DownloadOutlined sx={{ fontSize: 15 }} />
