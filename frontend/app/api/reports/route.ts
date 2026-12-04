@@ -15,6 +15,8 @@ export async function GET(req: Request) {
     const start = url.searchParams.get("start") || shiftDateKey(todayKey, -30);
     const end = url.searchParams.get("end") || todayKey;
     const type = url.searchParams.get("type") || "all";
+    const rawDoc = url.searchParams.get("doctorId");
+    const doctorId = rawDoc && rawDoc !== "all" ? rawDoc : undefined;
 
     if (type === "profit") return NextResponse.json(await getProfitReport(start, end));
     if (type === "aging") return NextResponse.json(await getAgingReport());
@@ -27,5 +29,5 @@ export async function GET(req: Request) {
         getAppointmentReport(start, end),
         getRetentionReport(start, end),
     ]);
-    return NextResponse.json({ profit, aging, appointments, retention });
+    return NextResponse.json({ profit, aging, appointments, retention, doctorId: doctorId || "all" });
 }

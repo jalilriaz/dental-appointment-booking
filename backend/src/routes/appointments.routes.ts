@@ -342,13 +342,14 @@ router.get('/search', requireAuth, requireRole('ADMIN', 'DOCTOR', 'STAFF'), asyn
 // GET /api/appointments
 router.get('/', requireAuth, requireRole('ADMIN', 'DOCTOR', 'STAFF'), async (req: Request, res: Response) => {
     try {
-        const { status, dateFrom, dateTo, search, doctorId, limit } = req.query as {
+        const { status, dateFrom, dateTo, search, doctorId, limit, page } = req.query as {
             status?: string;
             dateFrom?: string;
             dateTo?: string;
             search?: string;
             doctorId?: string;
             limit?: string;
+            page?: string;
         };
 
         const where: any = {};
@@ -363,18 +364,23 @@ router.get('/', requireAuth, requireRole('ADMIN', 'DOCTOR', 'STAFF'), async (req
             if (dateTo) where.startTime.lte = new Date(dateTo + 'T23:59:59');
         }
 
-        const appointments = await prisma.appointment.findMany({
-            where,
-            include: {
-                patient: { select: { id: true, name: true, email: true, phone: true } },
-                treatment: { select: { id: true, name: true, price: true, durationMin: true } },
-                doctor: { select: { id: true, name: true } },
-            },
-            orderBy: { startTime: 'desc' },
-            ...(limit ? { take: Math.min(Number(limit) || 50, 200) } : {}),
-        });
+        const takeNum = limit ? Math.min(Number(limit) || 50, 200) : undefined;
+        const pageNum = page ? Math.max(Number(page) || 1, 1) : 1;
+        const [appointments, totalCount] = await Promise.all([
+            prisma.appointment.findMany({
+                where,
+                include: {
+                    patient: { select: { id: true, name: true, email: true, phone: true } },
+                    treatment: { select: { id: true, name: true, price: true, durationMin: true } },
+                    doctor: { select: { id: true, name: true } },
+                },
+                orderBy: { startTime: 'desc' },
+                ...(takeNum ? { take: takeNum, skip: (pageNum - 1) * takeNum } : {}),
+            }),
+            prisma.appointment.count({ where }),
+        ]);
 
-        return res.json({ appointments });
+        return res.json({ appointments, totalCount });
     } catch (error) {
         logger.error({ err: error }, 'Failed to fetch appointments');
         return res.status(500).json({ error: 'Failed to fetch appointments' });
