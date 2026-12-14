@@ -439,6 +439,7 @@ export default function PatientHistoryDialog({
                                             type="button"
                                             size="sm"
                                             onClick={() => {
+                                                can
                                                 setSelectedPlanForBooking(null);
                                                 setScheduleOpen(true);
                                             }}
