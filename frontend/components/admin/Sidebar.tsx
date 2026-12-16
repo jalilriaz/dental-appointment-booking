@@ -20,6 +20,8 @@ import {
   BiotechOutlined,
   HourglassTopOutlined,
   StarOutlineOutlined,
+  LocalHospitalOutlined,
+  HistoryOutlined,
 } from "@mui/icons-material";
 
 const navSections = [
@@ -49,7 +51,9 @@ const navSections = [
       { label: "6-Month Recalls", href: "/admin/recalls", icon: NotificationsActiveOutlined },
       { label: "Notification Log", href: "/admin/notifications", icon: MarkEmailReadOutlined },
       { label: "Patient Feedback", href: "/admin/feedback", icon: StarOutlineOutlined },
+      { label: "Doctors", href: "/admin/doctors", icon: LocalHospitalOutlined },
       { label: "Staff Accounts", href: "/admin/staff", icon: BadgeOutlined },
+      { label: "Audit Logs", href: "/admin/audit-logs", icon: HistoryOutlined },
       { label: "Clinic Settings", href: "/admin/settings", icon: SettingsOutlined },
     ],
   },

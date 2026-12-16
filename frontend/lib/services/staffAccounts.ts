@@ -104,9 +104,12 @@ export async function updateStaffAccount(
 
     await logFrontendAudit({
         userId: actorUserId,
+        role: "ADMIN",
         action: deactivating ? "DEACTIVATE_STAFF" : reactivating ? "REACTIVATE_STAFF" : "UPDATE_STAFF",
         entity: "User",
         entityId: targetId,
+        oldValue: { role: target.role, isActive: target.isActive, name: target.name, email: target.email },
+        newValue: { role: updated.role, isActive: updated.isActive, name: updated.name, email: updated.email },
         details: { role: updated.role, isActive: updated.isActive },
     });
 

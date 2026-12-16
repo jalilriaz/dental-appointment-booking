@@ -1,17 +1,37 @@
 import { NextResponse } from "next/server";
 import prisma from "@/lib/prisma";
 import { requireActionRole } from "@/lib/auth/permissions";
+import { doctorCanAccessPatient } from "@/lib/auth/doctorScope";
 import { prescriptionSchema } from "@/lib/validations/clinical-records";
 import { createPrescription } from "@/lib/services/prescriptions";
 
-// Required role: ADMIN or STAFF (view & print)
+// Required role: ADMIN, STAFF (view & print), or DOCTOR (own patients only)
 export async function GET(req: Request) {
-    const auth = await requireActionRole(["ADMIN", "STAFF"]);
+    const auth = await requireActionRole(["ADMIN", "STAFF", "DOCTOR"]);
     if (!auth.ok) return NextResponse.json({ error: auth.error }, { status: auth.status });
 
     const patientId = new URL(req.url).searchParams.get("patientId");
+    if (auth.user.role === "DOCTOR") {
+        if (!auth.user.doctorId) return NextResponse.json({ error: "Forbidden" }, { status: 403 });
+        if (patientId && !(await doctorCanAccessPatient(auth.user.doctorId, patientId))) {
+            return NextResponse.json({ error: "Forbidden: Not your patient." }, { status: 403 });
+        }
+    }
+
     const prescriptions = await prisma.prescription.findMany({
-        where: patientId ? { patientId } : undefined,
+        where: {
+            ...(patientId ? { patientId } : {}),
+            ...(auth.user.role === "DOCTOR" && auth.user.doctorId
+                ? {
+                      patient: {
+                          OR: [
+                              { primaryDoctorId: auth.user.doctorId },
+                              { appointments: { some: { doctorId: auth.user.doctorId } } },
+                          ],
+                      },
+                  }
+                : {}),
+        },
         include: { prescribedBy: { select: { name: true } } },
         orderBy: { createdAt: "desc" },
         take: 100,
@@ -19,9 +39,9 @@ export async function GET(req: Request) {
     return NextResponse.json({ prescriptions });
 }
 
-// Required role: ADMIN only (STAFF receives 403)
+// Required role: ADMIN or DOCTOR (own patients only; STAFF receives 403)
 export async function POST(req: Request) {
-    const auth = await requireActionRole(["ADMIN"]);
+    const auth = await requireActionRole(["ADMIN", "DOCTOR"]);
     if (!auth.ok) return NextResponse.json({ error: auth.error }, { status: auth.status });
 
     try {
@@ -32,6 +52,11 @@ export async function POST(req: Request) {
                 { error: parsed.error.issues[0]?.message || "Invalid prescription payload." },
                 { status: 400 }
             );
+        }
+        if (auth.user.role === "DOCTOR") {
+            if (!auth.user.doctorId || !(await doctorCanAccessPatient(auth.user.doctorId, parsed.data.patientId))) {
+                return NextResponse.json({ error: "Forbidden: Not your patient." }, { status: 403 });
+            }
         }
         const res = await createPrescription(parsed.data, auth.user.id);
         if (!res.success) {

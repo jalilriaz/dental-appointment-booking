@@ -7,12 +7,27 @@ const router = Router();
 
 // POST /api/patient-treatments - Create new patient treatment plan
 // GET /api/patient-treatments/:id - Fetch treatment plan with all payments and appointments
-router.post('/', requireAuth, requireRole('ADMIN', 'STAFF'), async (req: Request, res: Response) => {
+router.post('/', requireAuth, requireRole('ADMIN', 'STAFF', 'DOCTOR'), async (req: Request, res: Response) => {
     try {
         const { patientId, treatmentId, totalCost, initialPayment, method, notes, totalSessions } = req.body;
 
         if (!patientId || !treatmentId || totalCost === undefined) {
             return res.status(400).json({ error: 'Missing required fields' });
+        }
+
+        if (req.user?.role === 'DOCTOR') {
+            if (!req.user.doctorId) return res.status(403).json({ error: 'Forbidden' });
+            const owns = await prisma.user.findFirst({
+                where: {
+                    id: patientId,
+                    OR: [
+                        { primaryDoctorId: req.user.doctorId },
+                        { appointments: { some: { doctorId: req.user.doctorId } } },
+                    ],
+                },
+                select: { id: true },
+            });
+            if (!owns) return res.status(403).json({ error: 'Forbidden: Not your patient' });
         }
 
         const isFullyPaid = (initialPayment || 0) >= totalCost;
@@ -49,7 +64,7 @@ router.post('/', requireAuth, requireRole('ADMIN', 'STAFF'), async (req: Request
 });
 
 // GET /api/patient-treatments/:id - Get complete plan details with payment history
-router.get('/:id', requireAuth, requireRole('ADMIN', 'STAFF'), async (req: Request, res: Response) => {
+router.get('/:id', requireAuth, requireRole('ADMIN', 'STAFF', 'DOCTOR'), async (req: Request, res: Response) => {
     try {
         const { id } = req.params;
         const plan = await prisma.patientTreatment.findUnique({
@@ -64,6 +79,7 @@ router.get('/:id', requireAuth, requireRole('ADMIN', 'STAFF'), async (req: Reque
                         patientCode: true,
                         gender: true,
                         dateOfBirth: true,
+                        primaryDoctorId: true,
                     },
                 },
                 payments: {
@@ -73,6 +89,7 @@ router.get('/:id', requireAuth, requireRole('ADMIN', 'STAFF'), async (req: Reque
                     orderBy: { startTime: 'asc' },
                     select: {
                         id: true,
+                        doctorId: true,
                         startTime: true,
                         status: true,
                         sessionNumber: true,
@@ -86,6 +103,16 @@ router.get('/:id', requireAuth, requireRole('ADMIN', 'STAFF'), async (req: Reque
 
         if (!plan) {
             return res.status(404).json({ error: 'Treatment plan not found' });
+        }
+
+        if (req.user?.role === 'DOCTOR') {
+            const docId = req.user.doctorId;
+            const hasAccess =
+                Boolean(docId) &&
+                (plan.patient.primaryDoctorId === docId || plan.appointments.some((a) => a.doctorId === docId));
+            if (!hasAccess) {
+                return res.status(403).json({ error: 'Forbidden: Not your patient' });
+            }
         }
 
         const totalPaid = Math.max(

@@ -262,8 +262,19 @@ router.put('/:id', requireAuth, requireRole('ADMIN'), async (req: Request, res: 
 
         const existingStaff = await prisma.user.findUnique({
             where: { id },
-            select: { role: true },
+            select: { role: true, isActive: true },
         });
+
+        if (existingStaff?.role === 'ADMIN' && existingStaff.isActive && role && role !== 'ADMIN') {
+            const activeAdmins = await prisma.user.count({
+                where: { role: 'ADMIN', isActive: true, deletedAt: null },
+            });
+            if (activeAdmins <= 1) {
+                return res.status(409).json({
+                    error: 'Cannot change the role of the last active clinic administrator.',
+                });
+            }
+        }
 
         const staff = await prisma.user.update({
             where: { id },

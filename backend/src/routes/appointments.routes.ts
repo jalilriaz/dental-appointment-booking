@@ -9,7 +9,12 @@ import { sendAppointmentConfirmationEmail, sendAppointmentRescheduleEmail } from
 import { normalizePhone } from '../lib/phone';
 import { isSundayInKarachi, parseKarachiDateTime, getKarachiDayBoundaries } from '../lib/timezone';
 import { createAppointment } from '../lib/bookingService';
-import { checkDoctorAvailability } from '../lib/doctorAvailability';
+import {
+    checkDoctorAvailability,
+    getEligibleDoctorsForBooking,
+    isDoctorOnLeave,
+    isDoctorWorkingOnDate,
+} from '../lib/doctorAvailability';
 import {
     exceedsMaxBookingHorizon,
     hasBufferCollision,
@@ -79,6 +84,7 @@ function buildAppointmentSearchOr(rawQuery: string): any[] {
 
 const bookingSchema = z.object({
     treatmentId: z.string().min(1, 'Treatment ID is required'),
+    doctorId: z.string().optional(),
     date: z.string().regex(/^\d{4}-\d{2}-\d{2}$/, 'Invalid date format (YYYY-MM-DD)'),
     time: z.string().regex(/^\d{2}:\d{2}$/, 'Invalid time format (HH:MM)'),
     notes: z.string().optional(),
@@ -107,9 +113,10 @@ const bookingSchema = z.object({
 // GET /api/appointments/availability
 router.get('/availability', optionalAuth, async (req: Request, res: Response) => {
     try {
-        const { date, treatmentId, excludeAppointmentId } = req.query as {
+        const { date, treatmentId, doctorId, excludeAppointmentId } = req.query as {
             date?: string;
             treatmentId?: string;
+            doctorId?: string;
             excludeAppointmentId?: string;
         };
 
@@ -155,7 +162,7 @@ router.get('/availability', optionalAuth, async (req: Request, res: Response) =>
             });
         }
 
-        const docCheck = await checkDoctorAvailability(date);
+        const docCheck = await checkDoctorAvailability(date, doctorId);
         if (!docCheck.available) {
             return res.json({
                 slots: [],
@@ -174,22 +181,35 @@ router.get('/availability', optionalAuth, async (req: Request, res: Response) =>
         }
 
         let treatmentDuration = 30;
+        let resolvedTreatmentId: string | undefined = undefined;
         if (treatmentId) {
             const publicOnly = !req.user || (req.user.role !== 'ADMIN' && req.user.role !== 'STAFF');
             const treatment = await resolveTreatment(treatmentId, publicOnly);
             if (!treatment) {
                 return res.status(404).json({ error: 'Selected treatment is not available' });
             }
+            resolvedTreatmentId = treatment.id;
             if (treatment.durationMin) treatmentDuration = treatment.durationMin;
         }
 
-        const workStart = settings?.workDayStart || '12:00';
-        const workEnd = settings?.workDayEnd || '20:00';
+        const eligibleDoctors = (await getEligibleDoctorsForBooking(resolvedTreatmentId, doctorId)).filter(
+            (doc) => isDoctorWorkingOnDate(doc.workingDays, date) && !isDoctorOnLeave(doc, date)
+        );
+        if (eligibleDoctors.length === 0) {
+            return res.json({
+                slots: [],
+                dayOff: true,
+                reason: 'No doctors are available for this service on the selected date.',
+            });
+        }
+
         const slotIncrement = settings?.slotDurationMin || 30;
+        const eligibleIds = eligibleDoctors.map((d) => d.id);
 
         const whereClause: any = {
             startTime: { gte: startOfDay, lte: endOfDay },
             status: { notIn: ['CANCELLED'] },
+            doctorId: { in: eligibleIds },
         };
 
         if (excludeAppointmentId) {
@@ -198,35 +218,56 @@ router.get('/availability', optionalAuth, async (req: Request, res: Response) =>
 
         const existingAppointments = await prisma.appointment.findMany({
             where: whereClause,
-            select: { startTime: true, endTime: true },
+            select: { startTime: true, endTime: true, doctorId: true },
         });
 
-        const slots = [];
-        const [startH, startM] = workStart.split(':').map(Number);
-        const [endH, endM] = workEnd.split(':').map(Number);
-        const workStartMin = startH * 60 + startM;
-        const workEndMin = endH * 60 + endM;
+        const toMin = (hhmm: string) => {
+            const [h, m] = hhmm.split(':').map(Number);
+            return h * 60 + m;
+        };
 
+        const doctorWindows = eligibleDoctors.map((doc) => ({
+            id: doc.id,
+            startMin: toMin(doc.workStart || settings?.workDayStart || '12:00'),
+            endMin: toMin(doc.workEnd || settings?.workDayEnd || '20:00'),
+            breakStart: doc.breakStart ?? settings?.breakStart ?? null,
+            breakEnd: doc.breakEnd ?? settings?.breakEnd ?? null,
+            appts: existingAppointments.filter((a) => a.doctorId === doc.id),
+        }));
+
+        const workStartMin = Math.min(...doctorWindows.map((w) => w.startMin));
+        const workEndMin = Math.max(...doctorWindows.map((w) => w.endMin));
+
+        const slots = [];
         const now = new Date();
         const isInternal = Boolean(req.user && ['ADMIN', 'STAFF'].includes(req.user.role));
         const bufferMin = settings?.bufferMin ?? 0;
         const advanceNoticeMin = settings?.advanceNoticeMin ?? 60;
 
-        // Increment through the work day by the slot interval (default 30 min)
         for (let min = workStartMin; min < workEndMin; min += slotIncrement) {
             const slotH = Math.floor(min / 60);
             const slotM = min % 60;
             const slotEndMin = min + treatmentDuration;
 
-            // If the full treatment cannot be completed before closing time or hits break window, omit the slot
-            if (slotEndMin > workEndMin) continue;
-            if (isOverlappingBreak(min, slotEndMin, settings?.breakStart, settings?.breakEnd)) continue;
-
             const timeStr = `${slotH.toString().padStart(2, '0')}:${slotM.toString().padStart(2, '0')}`;
             const slotStartTime = parseKarachiDateTime(date, timeStr);
             const slotEndTime = new Date(slotStartTime.getTime() + treatmentDuration * 60000);
 
-            const isOccupied = hasBufferCollision(slotStartTime, slotEndTime, existingAppointments, bufferMin);
+            const withinAnyDoctorShift = doctorWindows.some(
+                (w) =>
+                    min >= w.startMin &&
+                    slotEndMin <= w.endMin &&
+                    !isOverlappingBreak(min, slotEndMin, w.breakStart, w.breakEnd)
+            );
+            if (!withinAnyDoctorShift) continue;
+
+            const hasAnyFreeDoctor = doctorWindows.some(
+                (w) =>
+                    min >= w.startMin &&
+                    slotEndMin <= w.endMin &&
+                    !isOverlappingBreak(min, slotEndMin, w.breakStart, w.breakEnd) &&
+                    !hasBufferCollision(slotStartTime, slotEndTime, w.appts, bufferMin)
+            );
 
             const period = slotH >= 12 ? 'PM' : 'AM';
             const displayH = slotH === 0 ? 12 : slotH > 12 ? slotH - 12 : slotH;
@@ -245,7 +286,7 @@ router.get('/availability', optionalAuth, async (req: Request, res: Response) =>
                 value: timeStr,
                 label,
                 endLabel,
-                available: !isOccupied && !isPast && !tooSoon,
+                available: hasAnyFreeDoctor && !isPast && !tooSoon,
             });
         }
 
@@ -541,6 +582,22 @@ router.post('/', optionalAuth, async (req: Request, res: Response) => {
             });
         }
 
+        await logAudit({
+            userId: session?.id || null,
+            role: bookerRole || 'GUEST',
+            action: 'CREATE_APPOINTMENT',
+            entity: 'Appointment',
+            entityId: bookingResult.appointment?.id || null,
+            newValue: {
+                doctorId: bookingResult.appointment?.doctorId || null,
+                treatmentId,
+                date,
+                time,
+                bookedBy,
+            },
+            ipAddress: (req.headers['x-forwarded-for'] as string | undefined)?.split(',')[0]?.trim() || req.ip,
+        });
+
         return res.status(201).json({
             success: true,
             appointment: bookingResult.appointment,
@@ -692,9 +749,12 @@ router.patch('/:id/status', requireAuth, requireRole('ADMIN', 'STAFF'), async (r
         if (req.user) {
             await logAudit({
                 userId: req.user.id,
+                role: req.user.role,
                 action: status === 'CANCELLED' ? 'CANCEL_APPOINTMENT' : `APPOINTMENT_${status}`,
                 entity: 'Appointment',
                 entityId: id,
+                oldValue: { status: existingAppointment.status },
+                newValue: { status, amountPaid: appointment.amountPaid, discount: appointment.discount },
                 details: {
                     previousStatus: existingAppointment.status,
                     newStatus: status,
@@ -807,6 +867,7 @@ router.patch('/:id/reschedule', requireAuth, requireRole('ADMIN', 'STAFF'), asyn
         const conflict = await prisma.appointment.findFirst({
             where: {
                 id: { not: id },
+                ...(existingApt.doctorId ? { doctorId: existingApt.doctorId } : {}),
                 status: { notIn: ['CANCELLED'] },
                 AND: [
                     { startTime: { lt: newEndTime } },

@@ -799,7 +799,14 @@ export default function AppointmentsTable({
                                                 <div className="flex items-center gap-1.5 bg-slate-50/90 px-3 py-2 rounded-xl border border-slate-200/70">
                                                     <MedicalServicesOutlinedIcon sx={{ fontSize: 14 }} className="text-teal-600 shrink-0" />
                                                     <div className="min-w-0 flex-1 flex items-center justify-between gap-1">
-                                                        <span className="font-bold text-slate-900 truncate">{apt.treatment.name}</span>
+                                                        <div className="min-w-0">
+                                                            <span className="font-bold text-slate-900 truncate block">{apt.treatment.name}</span>
+                                                            {apt.doctor?.name && (
+                                                                <span className="text-[11px] font-semibold text-teal-700 truncate block">
+                                                                    {apt.doctor.name}
+                                                                </span>
+                                                            )}
+                                                        </div>
                                                         <span className="text-[10px] font-extrabold text-teal-800 bg-teal-50 px-1.5 py-0.2 rounded border border-teal-200 shrink-0">
                                                             {formatPKR(apt.price || apt.treatment.price)}
                                                         </span>
@@ -1017,6 +1024,11 @@ export default function AppointmentsTable({
                                                             </span>
                                                         ) : null}
                                                     </div>
+                                                    {apt.doctor?.name && (
+                                                        <div className="text-[11px] font-semibold text-teal-700 mt-0.5 truncate max-w-[220px]">
+                                                            {apt.doctor.name}
+                                                        </div>
+                                                    )}
                                                 </td>
 
                                                 {/* 4. Appointment Date (Shifted Left) */}

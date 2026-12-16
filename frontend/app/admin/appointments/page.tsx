@@ -12,15 +12,18 @@ import { expirePastAppointments } from "@/lib/appointment-status"
 export default async function AdminAppointmentsPage({
   searchParams,
 }: {
-  searchParams: Promise<{ status?: string; filter?: string }>
+  searchParams: Promise<{ status?: string; filter?: string; doctorId?: string }>
 }) {
   await requireRole(["ADMIN"], { callbackUrl: "/admin/appointments" })
 
   // Auto catch-up: expire any past unattended appointments before rendering table
   await expirePastAppointments()
 
-  const { status, filter } = await searchParams
+  const { status, filter, doctorId } = await searchParams
   const where: any = {}
+  if (doctorId) {
+    where.doctorId = doctorId
+  }
 
   if (status) {
     where.status = status

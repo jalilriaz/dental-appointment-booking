@@ -37,6 +37,7 @@ import {
 } from "@/components/ui/select";
 import { DatePicker } from "@/components/ui/date-picker";
 import { TimeSlotSelector } from "@/components/ui/time-slot-selector";
+import { DoctorSelector } from "@/components/ui/doctor-selector";
 import SundayWarning from "@/components/shared/SundayWarning";
 import { fetchApi } from "@/lib/api-client";
 import { isSundayInKarachi } from "@/lib/timezone";
@@ -93,6 +94,7 @@ export default function StaffBookAppointmentModal({
 
   // Shared Booking Fields
   const [treatmentId, setTreatmentId] = useState("");
+  const [doctorId, setDoctorId] = useState("any");
   const [date, setDate] = useState(todayStr);
   const [time, setTime] = useState("");
   const [notes, setNotes] = useState("");
@@ -114,6 +116,7 @@ export default function StaffBookAppointmentModal({
       setPlanChoice("continue");
       setSelectedPlanId("");
       setTreatmentId(treatments[0]?.id || "");
+      setDoctorId("any");
       setDate(todayStr);
       setTime("");
       setNotes("");
@@ -267,6 +270,7 @@ export default function StaffBookAppointmentModal({
           ? selectedActivePlan.id
           : undefined,
         skipActivePlan: !isContinuing && activePlans.length > 0 ? true : undefined,
+        doctorId: doctorId !== "any" ? doctorId : undefined,
         notes: notes.trim() || undefined,
       };
     } else {
@@ -293,6 +297,7 @@ export default function StaffBookAppointmentModal({
         age: parsedAge,
         cnic: cnic.trim() || undefined,
         treatmentId,
+        doctorId: doctorId !== "any" ? doctorId : undefined,
         date,
         time,
         notes: notes.trim() || undefined,
@@ -882,9 +887,18 @@ export default function StaffBookAppointmentModal({
                       </span>
                     )}
                   </div>
+                  <DoctorSelector
+                    value={doctorId}
+                    onChange={(val) => {
+                      setDoctorId(val);
+                      setTime("");
+                    }}
+                  />
+
                   <TimeSlotSelector
                     date={date}
                     treatmentId={treatmentId}
+                    doctorId={doctorId}
                     value={time}
                     onChange={setTime}
                   />

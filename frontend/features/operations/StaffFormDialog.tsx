@@ -86,7 +86,7 @@ export default function StaffFormDialog({ open, editing, onOpenChange, onSaved }
                             <Label>Role</Label>
                             <select value={role} onChange={(e) => setRole(e.target.value as "ADMIN" | "STAFF")} className="w-full h-9 px-2.5 rounded-md border border-slate-200 bg-white">
                                 <option value="STAFF">Staff / Receptionist</option>
-                                <option value="ADMIN">Admin / Doctor</option>
+                                <option value="ADMIN">Clinic Admin</option>
                             </select>
                         </div>
                     </div>

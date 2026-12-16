@@ -15,6 +15,7 @@ import ErrorOutlineOutlinedIcon from "@mui/icons-material/ErrorOutlineOutlined";
 
 import { DatePicker } from "@/components/ui/date-picker";
 import { TimeSlotSelector } from "@/components/ui/time-slot-selector";
+import { DoctorSelector } from "@/components/ui/doctor-selector";
 import {
   Select,
   SelectContent,
@@ -284,6 +285,18 @@ export default function NewPatientIntake({
                         </div>
                     </div>
 
+                    {/* Attending Doctor Selector */}
+                    <DoctorSelector
+                        value={formData.doctorId || "any"}
+                        onChange={(val) =>
+                            setFormData((p) => ({
+                                ...p,
+                                doctorId: val === "any" ? undefined : val,
+                                time: "",
+                            }))
+                        }
+                    />
+
                     {/* Time Slot Selector */}
                     <div className="space-y-2 pt-1">
                         <div className="flex items-center justify-between">
@@ -299,6 +312,7 @@ export default function NewPatientIntake({
                         <TimeSlotSelector
                             date={formData.date}
                             treatmentId={formData.treatmentId}
+                            doctorId={formData.doctorId}
                             value={formData.time}
                             onChange={(val) => setFormData((p) => ({ ...p, time: val }))}
                         />

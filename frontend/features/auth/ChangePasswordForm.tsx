@@ -35,7 +35,7 @@ export default function ChangePasswordForm({ userName, forced }: { userName: str
             const data = await res.json();
             if (!res.ok) throw new Error(data.error || "Password change failed");
             toast.success("Password updated");
-            router.push(data.role === "ADMIN" ? "/admin" : "/staff");
+            router.push(data.role === "ADMIN" ? "/admin" : data.role === "DOCTOR" ? "/doctor" : "/staff");
             router.refresh();
         } catch (err) {
             toast.error(err instanceof Error ? err.message : "Password change failed");

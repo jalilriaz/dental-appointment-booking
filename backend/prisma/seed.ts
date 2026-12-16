@@ -1,4 +1,5 @@
-import { PrismaClient } from '@prisma/client';
+import 'dotenv/config';
+import { PrismaClient } from '../src/generated/client';
 import bcrypt from 'bcryptjs';
 
 const prisma = new PrismaClient();
@@ -7,11 +8,26 @@ async function main() {
   console.log('🌱 Starting seed (Clean Production Setup - No Mock Appointments/Patients)...');
 
   // Clean up in correct order (children before parents)
+  await prisma.notificationLog.deleteMany();
+  await prisma.recallReminder.deleteMany();
+  await prisma.waitlistEntry.deleteMany();
+  await prisma.feedback.deleteMany();
+  await prisma.prescription.deleteMany();
+  await prisma.beforeAfterPhoto.deleteMany();
+  await prisma.patientFile.deleteMany();
+  await prisma.consentForm.deleteMany();
+  await prisma.labOrder.deleteMany();
+  await prisma.expense.deleteMany();
+  await prisma.dailyClosing.deleteMany();
+  await prisma.auditLog.deleteMany();
   await prisma.payment.deleteMany();
   await prisma.clinicalNote.deleteMany();
   await prisma.appointment.deleteMany();
   await prisma.planChangeLog.deleteMany();
   await prisma.patientTreatment.deleteMany();
+  await prisma.doctorLeaveRequest.deleteMany();
+  await prisma.doctorService.deleteMany();
+  await prisma.doctor.deleteMany();
   await prisma.treatment.deleteMany();
   await prisma.user.deleteMany();
   await prisma.systemSettings.deleteMany();
@@ -43,6 +59,59 @@ async function main() {
     },
   });
   console.log(`✅ Created Staff: ${staff1.email}`);
+
+  const docHash = await bcrypt.hash('doctor123', 10);
+  const doc1User = await prisma.user.create({
+    data: {
+      email: 'doctor1@elitedental.com',
+      phone: '+92-300-0000003',
+      password: docHash,
+      name: 'Dr. Sheriyaar',
+      role: 'DOCTOR',
+      doctorProfile: {
+        create: {
+          name: 'Dr. Sheriyaar',
+          role: 'Chief Dental Surgeon & Head of Implantology',
+          pmdcReg: '14820-D',
+          qualifications: 'BDS, RDS, FCPS',
+          experience: '12+ Years',
+          specialty: 'Implantology, Cosmetic Dentistry',
+          operatory: 'Chair 1 · Surgical Suite A',
+          schedule: 'Mon – Sat: 12:00 PM – 8:00 PM',
+          isLead: true,
+          isActive: true,
+        },
+      },
+    },
+    include: { doctorProfile: true },
+  });
+  console.log(`✅ Created Doctor 1: ${doc1User.email}`);
+
+  const doc2User = await prisma.user.create({
+    data: {
+      email: 'doctor2@elitedental.com',
+      phone: '+92-300-0000004',
+      password: docHash,
+      name: 'Dr. Ayesha Khan',
+      role: 'DOCTOR',
+      doctorProfile: {
+        create: {
+          name: 'Dr. Ayesha Khan',
+          role: 'Consultant Orthodontist',
+          pmdcReg: '21540-D',
+          qualifications: 'BDS, MDS (Orthodontics)',
+          experience: '7+ Years',
+          specialty: 'Braces, Aligners & Smile Design',
+          operatory: 'Chair 2 · Ortho Suite',
+          schedule: 'Mon – Sat: 12:00 PM – 8:00 PM',
+          isLead: false,
+          isActive: true,
+        },
+      },
+    },
+    include: { doctorProfile: true },
+  });
+  console.log(`✅ Created Doctor 2: ${doc2User.email}`);
 
   // --- 2. Clinical Treatments Catalog ---
   const treatmentsData = [
@@ -204,10 +273,64 @@ async function main() {
   });
   console.log('✅ Created System Settings');
 
-  console.log('\n🎉 Clean seeding completed successfully! Zero mock appointments or patients created.\n');
+  // --- 4. Sample Patients & Appointments for Multi-Doctor Isolation Testing ---
+  const firstTreatment = await prisma.treatment.findFirst({ orderBy: { price: 'asc' } });
+  if (firstTreatment && doc1User.doctorProfile && doc2User.doctorProfile) {
+    const patientA = await prisma.user.create({
+      data: {
+        name: 'Patient Alpha (Dr. Sheriyaar)',
+        phone: '+923001000001',
+        role: 'PATIENT',
+        patientCode: 1001,
+        primaryDoctorId: doc1User.doctorProfile.id,
+      },
+    });
+    const patientB = await prisma.user.create({
+      data: {
+        name: 'Patient Beta (Dr. Ayesha)',
+        phone: '+923001000002',
+        role: 'PATIENT',
+        patientCode: 1002,
+        primaryDoctorId: doc2User.doctorProfile.id,
+      },
+    });
+
+    const tomorrowStart = new Date();
+    tomorrowStart.setDate(tomorrowStart.getDate() + 1);
+    tomorrowStart.setHours(14, 0, 0, 0);
+    const tomorrowEnd = new Date(tomorrowStart.getTime() + 45 * 60000);
+
+    await prisma.appointment.create({
+      data: {
+        patientId: patientA.id,
+        treatmentId: firstTreatment.id,
+        doctorId: doc1User.doctorProfile.id,
+        startTime: tomorrowStart,
+        endTime: tomorrowEnd,
+        status: 'SCHEDULED',
+        price: firstTreatment.price,
+      },
+    });
+    await prisma.appointment.create({
+      data: {
+        patientId: patientB.id,
+        treatmentId: firstTreatment.id,
+        doctorId: doc2User.doctorProfile.id,
+        startTime: tomorrowStart,
+        endTime: tomorrowEnd,
+        status: 'SCHEDULED',
+        price: firstTreatment.price,
+      },
+    });
+    console.log('✅ Created 2 isolated sample patients & appointments (1 per doctor)');
+  }
+
+  console.log('\n🎉 Seeding completed successfully!\n');
   console.log('Login credentials:');
-  console.log('  Admin:   admin@elitedental.com / admin123');
-  console.log('  Staff:   staff1@elitedental.com / staff123');
+  console.log('  Admin:    admin@elitedental.com / admin123');
+  console.log('  Staff:    staff1@elitedental.com / staff123');
+  console.log('  Doctor 1: doctor1@elitedental.com / doctor123');
+  console.log('  Doctor 2: doctor2@elitedental.com / doctor123');
 }
 
 main()

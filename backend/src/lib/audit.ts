@@ -26,9 +26,12 @@ function sanitizeAuditValue(value: unknown): unknown {
 
 export interface AuditLogInput {
     userId?: string | null;
+    role?: string | null;
     action: string;
     entity: string;
     entityId?: string | null;
+    oldValue?: unknown;
+    newValue?: unknown;
     details?: Record<string, unknown> | null;
     ipAddress?: string | null;
 }
@@ -65,10 +68,14 @@ export async function logAudit(
         await prisma.auditLog.create({
             data: {
                 userId: entry.userId || null,
+                role: entry.role || null,
                 action: entry.action,
                 entity: entry.entity,
                 entityId: entry.entityId || null,
+                oldValue: entry.oldValue !== undefined ? (sanitizeAuditValue(entry.oldValue) as Prisma.InputJsonValue) : undefined,
+                newValue: entry.newValue !== undefined ? (sanitizeAuditValue(entry.newValue) as Prisma.InputJsonValue) : undefined,
                 details: safeDetails,
+                ip: entry.ipAddress || null,
                 ipAddress: entry.ipAddress || null,
             },
         });

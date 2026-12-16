@@ -142,6 +142,7 @@ exports.Prisma.UserScalarFieldEnum = {
   medicalAlerts: 'medicalAlerts',
   allergies: 'allergies',
   medications: 'medications',
+  primaryDoctorId: 'primaryDoctorId',
   googleCalendarToken: 'googleCalendarToken',
   googleCalendarRefreshToken: 'googleCalendarRefreshToken',
   googleCalendarConnected: 'googleCalendarConnected',
@@ -480,6 +481,7 @@ exports.Prisma.InventoryScalarFieldEnum = {
 
 exports.Prisma.DoctorScalarFieldEnum = {
   id: 'id',
+  userId: 'userId',
   name: 'name',
   role: 'role',
   pmdcReg: 'pmdcReg',
@@ -493,6 +495,11 @@ exports.Prisma.DoctorScalarFieldEnum = {
   image: 'image',
   isLead: 'isLead',
   isActive: 'isActive',
+  workingDays: 'workingDays',
+  workStart: 'workStart',
+  workEnd: 'workEnd',
+  breakStart: 'breakStart',
+  breakEnd: 'breakEnd',
   unavailableFrom: 'unavailableFrom',
   unavailableTo: 'unavailableTo',
   unavailableReason: 'unavailableReason',
@@ -500,13 +507,36 @@ exports.Prisma.DoctorScalarFieldEnum = {
   updatedAt: 'updatedAt'
 };
 
+exports.Prisma.DoctorLeaveRequestScalarFieldEnum = {
+  id: 'id',
+  doctorId: 'doctorId',
+  startDate: 'startDate',
+  endDate: 'endDate',
+  reason: 'reason',
+  status: 'status',
+  reviewedById: 'reviewedById',
+  reviewedAt: 'reviewedAt',
+  createdAt: 'createdAt',
+  updatedAt: 'updatedAt'
+};
+
+exports.Prisma.DoctorServiceScalarFieldEnum = {
+  id: 'id',
+  doctorId: 'doctorId',
+  treatmentId: 'treatmentId'
+};
+
 exports.Prisma.AuditLogScalarFieldEnum = {
   id: 'id',
   userId: 'userId',
+  role: 'role',
   action: 'action',
   entity: 'entity',
   entityId: 'entityId',
+  oldValue: 'oldValue',
+  newValue: 'newValue',
   details: 'details',
+  ip: 'ip',
   ipAddress: 'ipAddress',
   createdAt: 'createdAt'
 };
@@ -552,6 +582,7 @@ exports.Prisma.NullsOrder = {
 exports.Role = exports.$Enums.Role = {
   ADMIN: 'ADMIN',
   STAFF: 'STAFF',
+  DOCTOR: 'DOCTOR',
   PATIENT: 'PATIENT'
 };
 
@@ -670,6 +701,12 @@ exports.FeedbackSource = exports.$Enums.FeedbackSource = {
   VERIFIED_PATIENT: 'VERIFIED_PATIENT'
 };
 
+exports.LeaveRequestStatus = exports.$Enums.LeaveRequestStatus = {
+  PENDING: 'PENDING',
+  APPROVED: 'APPROVED',
+  REJECTED: 'REJECTED'
+};
+
 exports.Prisma.ModelName = {
   User: 'User',
   Appointment: 'Appointment',
@@ -693,6 +730,8 @@ exports.Prisma.ModelName = {
   Feedback: 'Feedback',
   Inventory: 'Inventory',
   Doctor: 'Doctor',
+  DoctorLeaveRequest: 'DoctorLeaveRequest',
+  DoctorService: 'DoctorService',
   AuditLog: 'AuditLog',
   LoginAttempt: 'LoginAttempt'
 };

@@ -173,6 +173,7 @@ function SetupPasswordForm() {
                             value={dob}
                             onChange={setDob}
                             max={new Date().toISOString().split("T")[0]}
+                            captionLayout="dropdown"
                             placeholder="Select date of birth"
                         />
                     </div>

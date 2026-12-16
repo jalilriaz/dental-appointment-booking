@@ -101,7 +101,7 @@ export default function StaffAccountsPanel({ initialStaff }: { initialStaff: Sta
                                     <p className="text-[11px] text-slate-500">{s.email}{s.phone ? ` · ${s.phone}` : ""}</p>
                                     {s.mustChangePassword && <span className="text-[10px] font-semibold text-amber-700">Temp password active — change required on login</span>}
                                 </td>
-                                <td className="px-4 py-3 font-semibold">{s.role === "ADMIN" ? "Admin / Doctor" : "Staff"}</td>
+                                <td className="px-4 py-3 font-semibold">{s.role === "ADMIN" ? "Clinic Admin" : "Staff / Receptionist"}</td>
                                 <td className="px-4 py-3"><StatusBadge status={s.isActive ? "ACTIVE" : "DEACTIVATED"} /></td>
                                 <td className="px-4 py-3 text-slate-500">{formatKarachiDate(s.createdAt, "short")}</td>
                                 <td className="px-4 py-3 text-right whitespace-nowrap space-x-1.5">

@@ -8,6 +8,7 @@ import AccessTimeOutlinedIcon from "@mui/icons-material/AccessTimeOutlined";
 import AutorenewOutlinedIcon from "@mui/icons-material/AutorenewOutlined";
 import { DatePicker } from "@/components/ui/date-picker";
 import { TimeSlotSelector } from "@/components/ui/time-slot-selector";
+import { DoctorSelector } from "@/components/ui/doctor-selector";
 import {
     Select,
     SelectContent,
@@ -116,9 +117,23 @@ export default function WalkInBookingForm({
                         </span>
                     </div>
 
+                    <div className="sm:col-span-2">
+                        <DoctorSelector
+                            value={bookingForm.doctorId || "any"}
+                            onChange={(val) =>
+                                setBookingForm((p) => ({
+                                    ...p,
+                                    doctorId: val === "any" ? undefined : val,
+                                    time: "",
+                                }))
+                            }
+                        />
+                    </div>
+
                     <TimeSlotSelector
                         date={bookingForm.date}
                         treatmentId={bookingForm.treatmentId}
+                        doctorId={bookingForm.doctorId}
                         value={bookingForm.time}
                         onChange={(val: string) => setBookingForm((p) => ({ ...p, time: val }))}
                     />

@@ -1,17 +1,38 @@
 import { NextResponse } from "next/server";
 import prisma from "@/lib/prisma";
 import { requireActionRole } from "@/lib/auth/permissions";
+import { doctorCanAccessPatient } from "@/lib/auth/doctorScope";
 import { patientFileTypeEnum } from "@/lib/validations/clinical-records";
 import { savePatientFile } from "@/lib/services/secureFiles";
 
-// Required role: ADMIN
+// Required role: ADMIN or DOCTOR (own patients only; STAFF receives 403)
 export async function GET(req: Request) {
-    const auth = await requireActionRole(["ADMIN"]);
+    const auth = await requireActionRole(["ADMIN", "DOCTOR"]);
     if (!auth.ok) return NextResponse.json({ error: auth.error }, { status: auth.status });
 
     const patientId = new URL(req.url).searchParams.get("patientId");
+    if (auth.user.role === "DOCTOR") {
+        if (!auth.user.doctorId) return NextResponse.json({ error: "Forbidden" }, { status: 403 });
+        if (patientId && !(await doctorCanAccessPatient(auth.user.doctorId, patientId))) {
+            return NextResponse.json({ error: "Forbidden: Not your patient." }, { status: 403 });
+        }
+    }
+
     const files = await prisma.patientFile.findMany({
-        where: { deletedAt: null, ...(patientId ? { patientId } : {}) },
+        where: {
+            deletedAt: null,
+            ...(patientId ? { patientId } : {}),
+            ...(auth.user.role === "DOCTOR" && auth.user.doctorId
+                ? {
+                      patient: {
+                          OR: [
+                              { primaryDoctorId: auth.user.doctorId },
+                              { appointments: { some: { doctorId: auth.user.doctorId } } },
+                          ],
+                      },
+                  }
+                : {}),
+        },
         include: { uploadedBy: { select: { name: true } } },
         orderBy: { createdAt: "desc" },
         take: 100,
@@ -19,9 +40,9 @@ export async function GET(req: Request) {
     return NextResponse.json({ files });
 }
 
-// Required role: ADMIN
+// Required role: ADMIN or DOCTOR (own patients only; STAFF receives 403)
 export async function POST(req: Request) {
-    const auth = await requireActionRole(["ADMIN"]);
+    const auth = await requireActionRole(["ADMIN", "DOCTOR"]);
     if (!auth.ok) return NextResponse.json({ error: auth.error }, { status: auth.status });
 
     try {
@@ -38,6 +59,11 @@ export async function POST(req: Request) {
         const typeParse = patientFileTypeEnum.safeParse(rawType);
         if (!typeParse.success || !patientId || title.length < 2) {
             return NextResponse.json({ error: "Patient, valid file type, and title are required." }, { status: 400 });
+        }
+        if (auth.user.role === "DOCTOR") {
+            if (!auth.user.doctorId || !(await doctorCanAccessPatient(auth.user.doctorId, patientId))) {
+                return NextResponse.json({ error: "Forbidden: Not your patient." }, { status: 403 });
+            }
         }
 
         const buffer = Buffer.from(await file.arrayBuffer());

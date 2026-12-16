@@ -72,6 +72,9 @@ router.post('/login', async (req: Request, res: Response) => {
                     ...(normalizedEmail === 'elitedental@centre.com' ? [{ email: 'admin@elitedental.com' }] : []),
                 ],
             },
+            include: {
+                doctorProfile: { select: { id: true, isActive: true } },
+            },
         });
 
         if (!user || !user.password) {
@@ -121,7 +124,7 @@ router.post('/login', async (req: Request, res: Response) => {
             });
         }
 
-        if (!user.isActive || user.deletedAt) {
+        if (!user.isActive || user.deletedAt || (user.role === 'DOCTOR' && (!user.doctorProfile || !user.doctorProfile.isActive))) {
             await logAudit({
                 userId: user.id,
                 action: 'LOGIN_BLOCKED_INACTIVE',
@@ -164,6 +167,16 @@ router.post('/login', async (req: Request, res: Response) => {
             secure: isProduction,
             sameSite: isProduction ? 'none' : 'lax',
             path: '/',
+        });
+
+        await logAudit({
+            userId: user.id,
+            role: user.role,
+            action: 'LOGIN_SUCCESS',
+            entity: 'Auth',
+            entityId: user.id,
+            details: { email: user.email, role: user.role },
+            ipAddress: clientIp,
         });
 
         return res.json({
@@ -297,6 +310,9 @@ router.post('/forgot-password', async (req: Request, res: Response) => {
                     ...(normalizedEmail === 'admin@elitedental.com' ? [{ email: 'elitedental@centre.com' }] : []),
                     ...(normalizedEmail === 'elitedental@centre.com' ? [{ email: 'admin@elitedental.com' }] : []),
                 ],
+            },
+            include: {
+                doctorProfile: { select: { id: true, isActive: true } },
             },
         });
 
@@ -441,10 +457,11 @@ router.post('/setup-password', async (req: Request, res: Response) => {
         }
 
         const { token, password, phone, dateOfBirth, gender, address } = parseResult.data;
+        const hashedToken = crypto.createHash('sha256').update(token).digest('hex');
 
         const user = await prisma.user.findFirst({
             where: {
-                resetToken: token,
+                OR: [{ resetToken: hashedToken }, { resetToken: token }],
                 resetTokenExpiry: { gt: new Date() },
             },
         });
@@ -459,6 +476,8 @@ router.post('/setup-password', async (req: Request, res: Response) => {
             where: { id: user.id },
             data: {
                 password: hashedPassword,
+                isActive: true,
+                mustChangePassword: false,
                 phone: phone || user.phone,
                 dateOfBirth: dateOfBirth ? new Date(dateOfBirth) : user.dateOfBirth,
                 gender: gender || user.gender,
@@ -597,6 +616,8 @@ router.get('/google/callback', async (req: Request, res: Response) => {
             return res.redirect(`${appUrl}/admin/settings`);
         } else if (role === 'STAFF') {
             return res.redirect(`${appUrl}/staff`);
+        } else if (role === 'DOCTOR') {
+            return res.redirect(`${appUrl}/doctor`);
         }
         return res.redirect(`${appUrl}/`);
     } catch (error) {

@@ -66,6 +66,8 @@ function LoginForm() {
           router.push("/admin");
         } else if (data.user.role === "STAFF") {
           router.push("/staff");
+        } else if (data.user.role === "DOCTOR") {
+          router.push("/doctor");
         } else {
           setError("Patient web portal has moved to WhatsApp. Please message us on WhatsApp to manage your visits.");
           setLoading(false);

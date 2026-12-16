@@ -78,6 +78,7 @@ export async function authenticate(cookieValue: string | undefined) {
         deletedAt: true,
         tokenVersion: true,
         mustChangePassword: true,
+        doctorProfile: { select: { id: true } },
       },
     });
 
@@ -96,6 +97,7 @@ export async function authenticate(cookieValue: string | undefined) {
       email: user.email,
       name: user.name,
       mustChangePassword: user.mustChangePassword,
+      doctorId: user.doctorProfile?.id ?? null,
     };
   } catch {
     return null;

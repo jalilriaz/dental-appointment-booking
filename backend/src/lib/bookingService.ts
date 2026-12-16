@@ -7,7 +7,12 @@ import { generateRandomPatientPasswordHash } from "@/lib/security";
 import { ALL_TREATMENTS } from "@/lib/treatmentsData";
 import { sendAppointmentConfirmationEmail } from "@/lib/email";
 import { dispatchN8nBookingWebhook } from "@/lib/n8n";
-import { checkDoctorAvailability } from "@/lib/doctorAvailability";
+import {
+    checkDoctorAvailability,
+    getEligibleDoctorsForBooking,
+    isDoctorOnLeave,
+    isDoctorWorkingOnDate,
+} from "@/lib/doctorAvailability";
 import {
     exceedsMaxBookingHorizon,
     isOverlappingBreak,
@@ -140,11 +145,6 @@ export async function createAppointment(input: CreateAppointmentInput): Promise<
 
         // 3. Execute atomic serialized transaction
         const txResult = await prisma.$transaction(async (tx) => {
-            // Serialize concurrent slot booking requests with a PostgreSQL Transaction Advisory Lock
-            // Guarantees zero double-booking even if Website, Chatbot, and Walk-in hit the exact same millisecond.
-            const lockKey = `slot_${date}_${time}`;
-            await tx.$executeRaw`SELECT pg_advisory_xact_lock(hashtext(${lockKey}));`;
-
             // A. Resolve treatment (enforce showOnWeb for website/WhatsApp channels; deletedAt: null everywhere)
             const isPublicChannel = bookedBy === "WEBSITE" || bookedBy === "WHATSAPP_BOT";
             const visFilter = isPublicChannel
@@ -179,33 +179,68 @@ export async function createAppointment(input: CreateAppointmentInput): Promise<
             const duration = customDuration || treatment.durationMin || 30;
             const startTime = parseKarachiDateTime(date, time);
             const endTime = new Date(startTime.getTime() + duration * 60000);
+            const [hh, mm] = time.split(":").map(Number);
+            const sMin = hh * 60 + mm;
 
-            if (!isEmergency) {
-                const [hh, mm] = time.split(":").map(Number);
-                const sMin = hh * 60 + mm;
-                if (isOverlappingBreak(sMin, sMin + duration, rules?.breakStart, rules?.breakEnd)) {
-                    throw new Error("BREAK_WINDOW");
+            if (!isEmergency && isPublicChannel && violatesAdvanceNotice(startTime, new Date(), rules?.advanceNoticeMin ?? 60)) {
+                throw new Error("ADVANCE_NOTICE");
+            }
+
+            // C. Resolve attending doctor & acquire per-doctor PostgreSQL advisory lock
+            const candidates = await getEligibleDoctorsForBooking(treatment.id, doctorId);
+            if (candidates.length === 0) {
+                throw new Error("DOCTOR_UNAVAILABLE");
+            }
+
+            const bufferPadMs = !isEmergency ? (rules?.bufferMin ?? 0) * 60_000 : 0;
+            let chosenDoctor: (typeof candidates)[0] | null = null;
+
+            for (const candidate of candidates) {
+                if (!isDoctorWorkingOnDate(candidate.workingDays, date) || isDoctorOnLeave(candidate, date)) {
+                    continue;
                 }
-                if (isPublicChannel && violatesAdvanceNotice(startTime, new Date(), rules?.advanceNoticeMin ?? 60)) {
-                    throw new Error("ADVANCE_NOTICE");
+
+                if (!isEmergency) {
+                    const [dwStartH, dwStartM] = (candidate.workStart || rules?.workDayStart || "12:00").split(":").map(Number);
+                    const [dwEndH, dwEndM] = (candidate.workEnd || rules?.workDayEnd || "20:00").split(":").map(Number);
+                    const docStartMin = dwStartH * 60 + dwStartM;
+                    const docEndMin = dwEndH * 60 + dwEndM;
+                    if (sMin < docStartMin || sMin + duration > docEndMin) {
+                        continue;
+                    }
+                    const bStart = candidate.breakStart ?? rules?.breakStart;
+                    const bEnd = candidate.breakEnd ?? rules?.breakEnd;
+                    if (isOverlappingBreak(sMin, sMin + duration, bStart, bEnd)) {
+                        if (doctorId && doctorId !== "any") throw new Error("BREAK_WINDOW");
+                        continue;
+                    }
+                }
+
+                const lockKey = `slot_${candidate.id}_${date}_${time}`;
+                await tx.$executeRaw`SELECT pg_advisory_xact_lock(hashtext(${lockKey}));`;
+
+                const conflict = await tx.appointment.findFirst({
+                    where: {
+                        doctorId: candidate.id,
+                        status: { notIn: ["CANCELLED"] },
+                        AND: [
+                            { startTime: { lt: new Date(endTime.getTime() + bufferPadMs) } },
+                            { endTime: { gt: new Date(startTime.getTime() - bufferPadMs) } },
+                        ],
+                    },
+                });
+
+                if (!conflict) {
+                    chosenDoctor = candidate;
+                    break;
                 }
             }
 
-            // C. Atomic double-booking + buffer collision check across all channels
-            const bufferPadMs = !isEmergency ? (rules?.bufferMin ?? 0) * 60_000 : 0;
-            const conflict = await tx.appointment.findFirst({
-                where: {
-                    status: { notIn: ["CANCELLED"] },
-                    AND: [
-                        { startTime: { lt: new Date(endTime.getTime() + bufferPadMs) } },
-                        { endTime: { gt: new Date(startTime.getTime() - bufferPadMs) } },
-                    ],
-                },
-            });
-
-            if (conflict) {
+            if (!chosenDoctor) {
                 throw new Error("DOUBLE_BOOKING");
             }
+
+            const targetDoctorId = chosenDoctor.id;
 
             // D. Resolve patient (existing ID or canonical phone lookup)
             let user = null;
@@ -309,15 +344,7 @@ export async function createAppointment(input: CreateAppointmentInput): Promise<
                 }
             }
 
-            // Resolve attending doctor: use explicitly selected doctor or default to active lead doctor
-            let targetDoctorId = doctorId || null;
-            if (!targetDoctorId) {
-                const defaultDoc = await tx.doctor.findFirst({
-                    where: { isActive: true },
-                    orderBy: [{ isLead: "desc" }, { createdAt: "asc" }],
-                });
-                targetDoctorId = defaultDoc?.id || null;
-            }
+            // Target doctor already resolved in Step C above
 
             // F. Create Appointment Record
             const appointment = await tx.appointment.create({
@@ -381,8 +408,9 @@ export async function createAppointment(input: CreateAppointmentInput): Promise<
 
         (async () => {
             try {
-                const summary = `${treatment.name} — ${user.name || patientName || guestName}${assignedSessionLabel ? ` (${assignedSessionLabel})` : ""}`;
-                const description = `Patient: ${user.name || patientName || guestName}\nTreatment: ${treatment.name}\nDuration: ${duration} min${assignedSessionLabel ? `\nSession: ${assignedSessionLabel}` : ""}${age ? `\nAge: ${age}` : ""}`;
+                const doctorLabel = appointment.doctor?.name || "Attending Dentist";
+                const summary = `${treatment.name} (${doctorLabel}) — ${user.name || patientName || guestName}${assignedSessionLabel ? ` (${assignedSessionLabel})` : ""}`;
+                const description = `Patient: ${user.name || patientName || guestName}\nDoctor: ${doctorLabel}\nTreatment: ${treatment.name}\nDuration: ${duration} min${assignedSessionLabel ? `\nSession: ${assignedSessionLabel}` : ""}${age ? `\nAge: ${age}` : ""}`;
 
                 const googleEventId = await createCalendarEvent({
                     summary,
@@ -411,7 +439,7 @@ export async function createAppointment(input: CreateAppointmentInput): Promise<
                     const emailRes = await sendAppointmentConfirmationEmail(
                         emailRecipient,
                         user.name || patientName || guestName || "Patient",
-                        treatment.name,
+                        `${treatment.name} with ${appointment.doctor?.name || "Attending Dentist"}`,
                         formatDate(startTime),
                         formatTime(startTime)
                     );
@@ -557,6 +585,13 @@ export async function createAppointment(input: CreateAppointmentInput): Promise<
             return {
                 success: false,
                 error: `Online bookings require at least ${error?.advanceNoticeMin || "configured"} advance notice.`,
+                status: 400,
+            };
+        }
+        if (error.message === "DOCTOR_UNAVAILABLE") {
+            return {
+                success: false,
+                error: "No active doctor is available for the selected service.",
                 status: 400,
             };
         }

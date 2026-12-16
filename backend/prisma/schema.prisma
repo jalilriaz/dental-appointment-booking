@@ -10,6 +10,12 @@ generator frontendClient {
   binaryTargets = ["native", "debian-openssl-3.0.x"]
 }
 
+generator frontendSrcClient {
+  provider      = "prisma-client-js"
+  output        = "../../frontend/src/generated/client"
+  binaryTargets = ["native", "debian-openssl-3.0.x"]
+}
+
 datasource db {
   provider = "postgresql"
   url      = env("DATABASE_URL")
@@ -20,6 +26,7 @@ datasource db {
 enum Role {
   ADMIN
   STAFF
+  DOCTOR
   PATIENT
 }
 
@@ -58,15 +65,17 @@ model User {
   createdAt          DateTime  @default(now())
 
   // Patient Details
-  dateOfBirth   DateTime?
-  gender        String?
-  address       String?
-  medicalAlerts String?   // Critical health info e.g. "Diabetic, Allergic to Penicillin"
-  allergies     Json?     // Structured allergy strings e.g. ["Penicillin", "Ibuprofen"]
-  medications   Json?     // Structured current medication strings
+  dateOfBirth     DateTime?
+  gender          String?
+  address         String?
+  medicalAlerts   String?   // Critical health info e.g. "Diabetic, Allergic to Penicillin"
+  allergies       Json?     // Structured allergy strings e.g. ["Penicillin", "Ibuprofen"]
+  medications     Json?     // Structured current medication strings
+  primaryDoctorId String?
+  primaryDoctor   Doctor?   @relation("PatientPrimaryDoctor", fields: [primaryDoctorId], references: [id], onDelete: SetNull)
 
-  // Staff Details
-  // specialized fields removed for single-doctor model
+  // Staff / Doctor Details
+  doctorProfile   Doctor?   @relation("DoctorUser")
 
   // Google Calendar integration (Admin only)
   googleCalendarToken        String?
@@ -197,6 +206,7 @@ model Treatment {
   beforeAfterPhotos BeforeAfterPhoto[]
   waitlistEntries WaitlistEntry[]
   recallReminders RecallReminder[]
+  doctorServices DoctorService[]
 
   @@index([isActive, showOnWeb])
 }
@@ -678,6 +688,8 @@ model Inventory {
 
 model Doctor {
   id                String   @id @default(uuid())
+  userId            String?  @unique
+  user              User?    @relation("DoctorUser", fields: [userId], references: [id], onDelete: SetNull)
   name              String
   role              String   // e.g. "Chief Dental Surgeon & Head of Implantology"
   pmdcReg           String   // e.g. "14820-D"
@@ -691,13 +703,55 @@ model Doctor {
   image             String?  @default("/dr_sheriyaar.webp")
   isLead            Boolean   @default(false)
   isActive          Boolean   @default(true)
+  workingDays       String    @default("Monday,Tuesday,Wednesday,Thursday,Friday,Saturday")
+  workStart         String    @default("12:00")
+  workEnd           String    @default("20:00")
+  breakStart        String?
+  breakEnd          String?
   unavailableFrom   DateTime?
   unavailableTo     DateTime?
   unavailableReason String?
   appointments      Appointment[]
+  primaryPatients   User[]    @relation("PatientPrimaryDoctor")
+  assignedServices  DoctorService[]
+  leaveRequests     DoctorLeaveRequest[]
 
   createdAt         DateTime @default(now())
   updatedAt         DateTime @updatedAt
+}
+
+enum LeaveRequestStatus {
+  PENDING
+  APPROVED
+  REJECTED
+}
+
+model DoctorLeaveRequest {
+  id           String             @id @default(uuid())
+  doctorId     String
+  doctor       Doctor             @relation(fields: [doctorId], references: [id], onDelete: Cascade)
+  startDate    DateTime
+  endDate      DateTime
+  reason       String
+  status       LeaveRequestStatus @default(PENDING)
+  reviewedById String?
+  reviewedAt   DateTime?
+  createdAt    DateTime           @default(now())
+  updatedAt    DateTime           @updatedAt
+
+  @@index([doctorId, status])
+}
+
+model DoctorService {
+  id          String    @id @default(uuid())
+  doctorId    String
+  doctor      Doctor    @relation(fields: [doctorId], references: [id], onDelete: Cascade)
+  treatmentId String
+  treatment   Treatment @relation(fields: [treatmentId], references: [id], onDelete: Cascade)
+
+  @@unique([doctorId, treatmentId])
+  @@index([doctorId])
+  @@index([treatmentId])
 }
 
 // ─── Security & Audit Governance ─────────────────────────
@@ -706,10 +760,14 @@ model AuditLog {
   id        String   @id @default(uuid())
   userId    String?
   user      User?    @relation(fields: [userId], references: [id], onDelete: SetNull)
+  role      String?
   action    String
   entity    String
   entityId  String?
+  oldValue  Json?
+  newValue  Json?
   details   Json?
+  ip        String?
   ipAddress String?
   createdAt DateTime @default(now())
 

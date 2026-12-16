@@ -2,7 +2,12 @@ import { Router, Request, Response } from 'express';
 import prisma from '../lib/prisma';
 import { botAuthMiddleware } from '../lib/auth-bot';
 import { createAppointment } from '../lib/bookingService';
-import { checkDoctorAvailability } from '../lib/doctorAvailability';
+import {
+    checkDoctorAvailability,
+    getEligibleDoctorsForBooking,
+    isDoctorOnLeave,
+    isDoctorWorkingOnDate,
+} from '../lib/doctorAvailability';
 import {
     exceedsMaxBookingHorizon,
     isOverlappingBreak,
@@ -116,9 +121,18 @@ export async function resolveCanonicalTreatment(serviceType?: string, treatmentI
 // POST /api/bot/check-availability
 router.post('/check-availability', async (req: Request, res: Response) => {
     try {
-        const { date, time, serviceType, treatmentId } = req.body;
+        const { date, time, serviceType, treatmentId, doctorId, doctorName } = req.body;
         if (!date || !time) {
             return res.status(400).json({ message: 'Missing date or time' });
+        }
+
+        let resolvedDoctorId: string | undefined = doctorId && doctorId !== 'any' ? doctorId : undefined;
+        if (!resolvedDoctorId && doctorName && String(doctorName).toLowerCase() !== 'any') {
+            const doc = await prisma.doctor.findFirst({
+                where: { isActive: true, name: { contains: String(doctorName).trim(), mode: 'insensitive' } },
+                select: { id: true },
+            });
+            if (doc) resolvedDoctorId = doc.id;
         }
 
         // Check weekly working days and holidays
@@ -155,7 +169,7 @@ router.post('/check-availability', async (req: Request, res: Response) => {
             });
         }
 
-        const docCheck = await checkDoctorAvailability(date);
+        const docCheck = await checkDoctorAvailability(date, resolvedDoctorId);
         if (!docCheck.available) {
             return res.json({
                 isAvailable: false,
@@ -207,17 +221,28 @@ router.post('/check-availability', async (req: Request, res: Response) => {
         }
 
         const bufferPadMs = (settings?.bufferMin ?? 0) * 60_000;
-        const existingAppointment = await prisma.appointment.findFirst({
-            where: {
-                status: { notIn: ['CANCELLED'] },
-                AND: [
-                    { startTime: { lt: new Date(endTimeStamp.getTime() + bufferPadMs) } },
-                    { endTime: { gt: new Date(startTimeStamp.getTime() - bufferPadMs) } },
-                ],
-            },
-        });
+        const candidates = (await getEligibleDoctorsForBooking(treatment?.id, resolvedDoctorId)).filter(
+            (d) => isDoctorWorkingOnDate(d.workingDays, date) && !isDoctorOnLeave(d, date)
+        );
+        let freeDoctor: (typeof candidates)[0] | null = null;
+        for (const candidate of candidates) {
+            const conflict = await prisma.appointment.findFirst({
+                where: {
+                    doctorId: candidate.id,
+                    status: { notIn: ['CANCELLED'] },
+                    AND: [
+                        { startTime: { lt: new Date(endTimeStamp.getTime() + bufferPadMs) } },
+                        { endTime: { gt: new Date(startTimeStamp.getTime() - bufferPadMs) } },
+                    ],
+                },
+            });
+            if (!conflict) {
+                freeDoctor = candidate;
+                break;
+            }
+        }
 
-        if (existingAppointment) {
+        if (!freeDoctor) {
             return res.json({
                 isAvailable: false,
                 message: 'This time slot is already booked or overlaps with an existing appointment.',
@@ -228,7 +253,9 @@ router.post('/check-availability', async (req: Request, res: Response) => {
             isAvailable: true,
             durationMin: treatmentDuration,
             treatmentName,
-            message: `Time slot is available for ${treatmentName} (${treatmentDuration} min)!`,
+            doctorId: freeDoctor.id,
+            doctorName: freeDoctor.name,
+            message: `Time slot is available for ${treatmentName} (${treatmentDuration} min) with ${freeDoctor.name}!`,
         });
     } catch (error) {
         console.error('Error in check-availability:', error);
@@ -239,12 +266,21 @@ router.post('/check-availability', async (req: Request, res: Response) => {
 // POST /api/bot/book-appointment
 router.post('/book-appointment', async (req: Request, res: Response) => {
     try {
-        const { patientName, phone, age, date, time, serviceType, patientTreatmentId } = req.body;
+        const { patientName, phone, age, date, time, serviceType, patientTreatmentId, doctorId, doctorName } = req.body;
 
         if (!patientName || !phone || !date || !time) {
             return res.status(400).json({
                 message: 'Missing required fields: please provide patientName, phone, date, and time',
             });
+        }
+
+        let resolvedDoctorId: string | undefined = doctorId && doctorId !== 'any' ? doctorId : undefined;
+        if (!resolvedDoctorId && doctorName && String(doctorName).toLowerCase() !== 'any') {
+            const doc = await prisma.doctor.findFirst({
+                where: { isActive: true, name: { contains: String(doctorName).trim(), mode: 'insensitive' } },
+                select: { id: true },
+            });
+            if (doc) resolvedDoctorId = doc.id;
         }
 
         const treatment = await resolveCanonicalTreatment(serviceType);
@@ -257,6 +293,7 @@ router.post('/book-appointment', async (req: Request, res: Response) => {
             date,
             time,
             treatmentId: treatmentId as string,
+            doctorId: resolvedDoctorId,
             bookedBy: 'WHATSAPP_BOT',
             patientTreatmentId: patientTreatmentId || undefined,
             notes: `Booked via WhatsApp for ${patientName}. Age: ${age || 'N/A'}. Service: ${treatment?.name || serviceType || 'General Consultation & Dental Checkup'}`,
@@ -270,6 +307,7 @@ router.post('/book-appointment', async (req: Request, res: Response) => {
 
         return res.status(201).json({
             message: 'Appointment successfully created!',
+            doctorName: result.appointment?.doctor?.name || 'Attending Dentist',
             appointment: result.appointment,
         });
     } catch (error) {
@@ -444,6 +482,7 @@ router.patch('/reschedule', async (req: Request, res: Response) => {
         const conflict = await prisma.appointment.findFirst({
             where: {
                 id: { not: targetAppointment.id },
+                ...(targetAppointment.doctorId ? { doctorId: targetAppointment.doctorId } : {}),
                 status: { notIn: ['CANCELLED'] },
                 AND: [
                     { startTime: { lt: newEndTime } },

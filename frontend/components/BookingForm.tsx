@@ -36,6 +36,7 @@ import {
 } from "@mui/icons-material";
 
 import { TimeSlotSelector, TimeSlot } from "@/components/ui/time-slot-selector"
+import { DoctorSelector } from "@/components/ui/doctor-selector"
 import { DatePicker } from "@/components/ui/date-picker"
 // Price formatters removed for public patient consultation-based workflow
 import type { Treatment } from "@/lib/types"
@@ -44,6 +45,7 @@ import { fetchApi } from "@/lib/api-client"
 // Define Zod Schema for the Booking Form
 const bookingSchema = z.object({
   treatmentId: z.string().min(1, "Please select a treatment"),
+  doctorId: z.string().optional(),
   date: z.string().min(1, "Please select a date"),
   time: z.string().min(1, "Please select a time slot"),
   notes: z.string().optional(),
@@ -153,6 +155,7 @@ export default function BookingForm({
     resolver: zodResolver(bookingSchema),
     defaultValues: {
       treatmentId: defaultTreatmentId || "",
+      doctorId: "any",
       date: "",
       time: "",
       notes: "",
@@ -166,6 +169,7 @@ export default function BookingForm({
   });
 
   const watchTreatmentId = watch("treatmentId");
+  const watchDoctorId = watch("doctorId");
   const watchDate = watch("date");
   const watchTime = watch("time");
   const watchIsGuest = watch("isGuest");
@@ -246,6 +250,7 @@ export default function BookingForm({
     try {
       const payload: any = {
         treatmentId: data.treatmentId,
+        doctorId: data.doctorId && data.doctorId !== "any" ? data.doctorId : undefined,
         date: data.date,
         time: data.time,
         notes: data.notes || undefined,
@@ -566,6 +571,24 @@ export default function BookingForm({
           </div>
 
           <Controller
+            name="doctorId"
+            control={control}
+            render={({ field }) => (
+              <DoctorSelector
+                value={field.value || "any"}
+                onChange={(val) => {
+                  field.onChange(val);
+                  setValue("time", "");
+                }}
+                label="Select Preferred Doctor"
+                anyLabel="Any Available Doctor (Fastest Slot)"
+                labelClassName="text-xs font-bold uppercase tracking-wider text-slate-700 mb-2 block"
+                className={inputClasses}
+              />
+            )}
+          />
+
+          <Controller
             name="date"
             control={control}
             render={({ field }) => (
@@ -612,6 +635,7 @@ export default function BookingForm({
                   <TimeSlotSelector
                     date={watchDate}
                     treatmentId={watchTreatmentId}
+                    doctorId={watchDoctorId}
                     value={field.value}
                     onChange={(val) => field.onChange(val)}
                   />

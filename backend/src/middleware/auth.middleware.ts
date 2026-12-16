@@ -6,6 +6,7 @@ export interface AuthenticatedUser {
     role: string;
     email: string | null;
     name: string;
+    doctorId?: string | null;
 }
 
 declare global {

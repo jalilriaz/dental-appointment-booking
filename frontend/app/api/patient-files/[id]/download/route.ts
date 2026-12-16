@@ -1,10 +1,11 @@
 import { NextResponse } from "next/server";
 import { requireActionRole } from "@/lib/auth/permissions";
+import { doctorCanAccessPatient } from "@/lib/auth/doctorScope";
 import { fetchPatientFileWithAudit } from "@/lib/services/secureFiles";
 
-// Required role: ADMIN (STAFF and unauthenticated requests are rejected with 403/401)
+// Required role: ADMIN or DOCTOR (own patients only; STAFF receives 403)
 export async function GET(req: Request, { params }: { params: Promise<{ id: string }> }) {
-    const auth = await requireActionRole(["ADMIN"]);
+    const auth = await requireActionRole(["ADMIN", "DOCTOR"]);
     if (!auth.ok) {
         return NextResponse.json({ error: auth.error }, { status: auth.status });
     }
@@ -19,6 +20,11 @@ export async function GET(req: Request, { params }: { params: Promise<{ id: stri
         );
         if (!result) {
             return NextResponse.json({ error: "File not found." }, { status: 404 });
+        }
+        if (auth.user.role === "DOCTOR") {
+            if (!auth.user.doctorId || !(await doctorCanAccessPatient(auth.user.doctorId, result.file.patientId))) {
+                return NextResponse.json({ error: "Forbidden: Not your patient." }, { status: 403 });
+            }
         }
 
         const safeTitle = result.file.title.replace(/[^a-zA-Z0-9._-]/g, "_");

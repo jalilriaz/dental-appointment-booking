@@ -1,5 +1,6 @@
 import { NextResponse } from "next/server";
 import { requireActionRole } from "@/lib/auth/permissions";
+import { doctorCanAccessPatient } from "@/lib/auth/doctorScope";
 import { patientEditSchema } from "@/lib/validations/clinical-records";
 import {
     archivePatientAccount,
@@ -7,13 +8,18 @@ import {
     updatePatientProfile,
 } from "@/lib/services/patientLifecycle";
 
-// Required role: ADMIN or STAFF (edit profile, medications, allergies)
+// Required role: ADMIN, STAFF, or DOCTOR (own patients only)
 export async function PATCH(req: Request, { params }: { params: Promise<{ id: string }> }) {
-    const auth = await requireActionRole(["ADMIN", "STAFF"]);
+    const auth = await requireActionRole(["ADMIN", "STAFF", "DOCTOR"]);
     if (!auth.ok) return NextResponse.json({ error: auth.error }, { status: auth.status });
 
     try {
         const { id } = await params;
+        if (auth.user.role === "DOCTOR") {
+            if (!auth.user.doctorId || !(await doctorCanAccessPatient(auth.user.doctorId, id))) {
+                return NextResponse.json({ error: "Forbidden: Not your patient." }, { status: 403 });
+            }
+        }
         const body = await req.json();
         const parsed = patientEditSchema.safeParse(body);
         if (!parsed.success) {

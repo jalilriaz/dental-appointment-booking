@@ -1,17 +1,37 @@
 import { NextResponse } from "next/server";
 import prisma from "@/lib/prisma";
 import { requireActionRole } from "@/lib/auth/permissions";
+import { doctorCanAccessPatient } from "@/lib/auth/doctorScope";
 import { beforeAfterToggleSchema } from "@/lib/validations/clinical-records";
 import { createBeforeAfterRecord, updateBeforeAfterVisibility } from "@/lib/services/clinicalMedia";
 
-// Required role: ADMIN
+// Required role: ADMIN or DOCTOR (own patients only)
 export async function GET(req: Request) {
-    const auth = await requireActionRole(["ADMIN"]);
+    const auth = await requireActionRole(["ADMIN", "DOCTOR"]);
     if (!auth.ok) return NextResponse.json({ error: auth.error }, { status: auth.status });
 
     const patientId = new URL(req.url).searchParams.get("patientId");
+    if (auth.user.role === "DOCTOR") {
+        if (!auth.user.doctorId) return NextResponse.json({ error: "Forbidden" }, { status: 403 });
+        if (patientId && !(await doctorCanAccessPatient(auth.user.doctorId, patientId))) {
+            return NextResponse.json({ error: "Forbidden: Not your patient." }, { status: 403 });
+        }
+    }
+
     const photos = await prisma.beforeAfterPhoto.findMany({
-        where: patientId ? { patientId } : undefined,
+        where: {
+            ...(patientId ? { patientId } : {}),
+            ...(auth.user.role === "DOCTOR" && auth.user.doctorId
+                ? {
+                      patient: {
+                          OR: [
+                              { primaryDoctorId: auth.user.doctorId },
+                              { appointments: { some: { doctorId: auth.user.doctorId } } },
+                          ],
+                      },
+                  }
+                : {}),
+        },
         include: { treatment: { select: { name: true } } },
         orderBy: { createdAt: "desc" },
         take: 100,
@@ -19,9 +39,9 @@ export async function GET(req: Request) {
     return NextResponse.json({ photos });
 }
 
-// Required role: ADMIN (uploads default to hasConsent=false, showOnWeb=false)
+// Required role: ADMIN or DOCTOR (own patients only; uploads default to hasConsent=false, showOnWeb=false)
 export async function POST(req: Request) {
-    const auth = await requireActionRole(["ADMIN"]);
+    const auth = await requireActionRole(["ADMIN", "DOCTOR"]);
     if (!auth.ok) return NextResponse.json({ error: auth.error }, { status: auth.status });
 
     try {
@@ -35,6 +55,11 @@ export async function POST(req: Request) {
 
         if (!(before instanceof File) || !(after instanceof File) || !patientId || title.length < 2) {
             return NextResponse.json({ error: "Title, patient, before image, and after image are required." }, { status: 400 });
+        }
+        if (auth.user.role === "DOCTOR") {
+            if (!auth.user.doctorId || !(await doctorCanAccessPatient(auth.user.doctorId, patientId))) {
+                return NextResponse.json({ error: "Forbidden: Not your patient." }, { status: 403 });
+            }
         }
         const photo = await createBeforeAfterRecord({
             patientId,

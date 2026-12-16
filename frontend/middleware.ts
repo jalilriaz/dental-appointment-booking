@@ -4,7 +4,7 @@ import { decrypt } from "@/lib/auth";
 import { checkRateLimit, rateLimitExceededResponse } from "@/lib/rateLimit";
 
 // UI Routes
-const protectedUIRoutes = ["/admin", "/staff", "/reception", "/change-password"];
+const protectedUIRoutes = ["/admin", "/staff", "/reception", "/doctor", "/change-password"];
 
 // API Routes
 // Exclude public auth routes, webhooks, or open endpoints from this list
@@ -138,14 +138,22 @@ export default async function middleware(request: NextRequest) {
     
     const cookie = request.cookies.get("session")?.value;
 
-    // Prevent logged-in users from accessing the login page
+    // Prevent logged-in users from accessing the login page (unless redirected for an expired/invalid DB session)
     if (isAuthPage && cookie) {
+        if (request.nextUrl.searchParams.get("session_expired") === "1") {
+            const res = NextResponse.next();
+            res.cookies.delete("session");
+            res.cookies.delete("refreshToken");
+            return applySecurityHeaders(res);
+        }
         try {
             const session = await decrypt(cookie);
             if (session.role === "ADMIN") {
                 return applySecurityHeaders(NextResponse.redirect(new URL("/admin", request.url)));
             } else if (session.role === "STAFF") {
                 return applySecurityHeaders(NextResponse.redirect(new URL("/reception", request.url)));
+            } else if (session.role === "DOCTOR") {
+                return applySecurityHeaders(NextResponse.redirect(new URL("/doctor", request.url)));
             } else {
                 return applySecurityHeaders(NextResponse.redirect(new URL("/", request.url)));
             }
@@ -225,6 +233,11 @@ export default async function middleware(request: NextRequest) {
 
         if (isStaffRoute && role !== "STAFF" && role !== "ADMIN") {
             if (isApiRoute) return applySecurityHeaders(NextResponse.json({ error: "Forbidden" }, { status: 403 }));
+            return applySecurityHeaders(NextResponse.redirect(new URL("/login", request.url)));
+        }
+
+        // Doctor panel (Doctor or Admin)
+        if (pathname.startsWith("/doctor") && role !== "DOCTOR" && role !== "ADMIN") {
             return applySecurityHeaders(NextResponse.redirect(new URL("/login", request.url)));
         }
 

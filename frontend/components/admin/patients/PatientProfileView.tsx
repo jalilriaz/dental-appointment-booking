@@ -140,7 +140,7 @@ export interface PatientProfileViewProps {
         durationMin: number;
     }>;
     clinicalBundle?: PatientClinicalBundle;
-    baseRoute?: "/staff" | "/admin";
+    baseRoute?: "/staff" | "/admin" | "/doctor";
 }
 
 type TabType = "PLANS" | "ENCOUNTERS" | "PAYMENTS" | "CLINICAL";
@@ -164,7 +164,7 @@ export default function PatientProfileView({
     const [scheduleOpen, setScheduleOpen] = useState(false);
     const [selectedPlanForBooking, setSelectedPlanForBooking] = useState<PlanBookingContext | null>(null);
     const [refundTarget, setRefundTarget] = useState<RefundTargetPayment | null>(null);
-    const isAdmin = baseRoute === "/admin";
+    const isAdmin = baseRoute === "/admin" || baseRoute === "/doctor";
     const sumNet = (items: Array<{ amount: number; type?: string }>) =>
         Math.max(0, items.reduce((sum, p) => sum + (p.type === "REFUND" ? -p.amount : p.amount), 0));
 
@@ -1414,7 +1414,7 @@ export default function PatientProfileView({
                     patientCode: patient.patientCode ?? null,
                 }}
                 isAdmin={isAdmin}
-                baseRoute={baseRoute}
+                baseRoute={baseRoute === "/doctor" ? "/admin" : baseRoute}
             />
 
             {/* ─── Schedule Patient Visit / Session Dialog ─── */}

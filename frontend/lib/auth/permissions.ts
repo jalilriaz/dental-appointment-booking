@@ -3,7 +3,7 @@ import { redirect } from "next/navigation";
 import { decrypt } from "@/lib/auth";
 import prisma from "@/lib/prisma";
 
-export type AppRole = "ADMIN" | "STAFF" | "PATIENT";
+export type AppRole = "ADMIN" | "STAFF" | "DOCTOR" | "PATIENT";
 
 export type PermissionAction =
     | "dashboard:admin"
@@ -49,6 +49,12 @@ const ROLE_PERMISSIONS: Record<AppRole, ReadonlySet<PermissionAction>> = {
         "patients:read",
         "patients:write",
     ]),
+    DOCTOR: new Set<PermissionAction>([
+        "appointments:read",
+        "appointments:notes:read",
+        "appointments:notes:write",
+        "patients:read",
+    ]),
     PATIENT: new Set<PermissionAction>([]),
 };
 
@@ -59,6 +65,7 @@ export interface VerifiedSessionUser {
     name: string;
     googleCalendarConnected?: boolean;
     mustChangePassword?: boolean;
+    doctorId?: string | null;
 }
 
 /**
@@ -88,6 +95,7 @@ export async function getServerUser(): Promise<VerifiedSessionUser | null> {
                 id: true, role: true, email: true, name: true,
                 isActive: true, deletedAt: true, tokenVersion: true,
                 mustChangePassword: true, googleCalendarConnected: true,
+                doctorProfile: { select: { id: true } },
             },
         });
 
@@ -100,6 +108,7 @@ export async function getServerUser(): Promise<VerifiedSessionUser | null> {
             name: user.name,
             googleCalendarConnected: user.googleCalendarConnected,
             mustChangePassword: user.mustChangePassword,
+            doctorId: user.doctorProfile?.id ?? null,
         };
     } catch {
         return null;
@@ -118,8 +127,8 @@ export async function requireRole(
         const target =
             options?.redirectTo ||
             (options?.callbackUrl
-                ? `/login?callbackUrl=${encodeURIComponent(options.callbackUrl)}`
-                : "/login");
+                ? `/login?session_expired=1&callbackUrl=${encodeURIComponent(options.callbackUrl)}`
+                : "/login?session_expired=1");
         redirect(target);
     }
     if (user.mustChangePassword && !options?.allowPasswordChange) {

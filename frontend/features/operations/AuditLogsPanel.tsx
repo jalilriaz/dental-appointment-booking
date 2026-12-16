@@ -1,0 +1,213 @@
+"use client";
+
+import { useState } from "react";
+import { PageHeader } from "@/components/admin/shared";
+
+interface AuditLogRow {
+    id: string;
+    userId: string | null;
+    role: string | null;
+    action: string;
+    entity: string;
+    entityId: string | null;
+    oldValue: unknown;
+    newValue: unknown;
+    details: unknown;
+    ip: string | null;
+    ipAddress: string | null;
+    createdAt: string;
+    user: { id: string; name: string; email: string | null; role: string } | null;
+}
+
+interface FilterUser {
+    id: string;
+    name: string;
+    email: string | null;
+    role: string;
+}
+
+export default function AuditLogsPanel({
+    initialLogs,
+    initialTotal,
+    users,
+    actions,
+}: {
+    initialLogs: AuditLogRow[];
+    initialTotal: number;
+    users: FilterUser[];
+    actions: string[];
+}) {
+    const [logs, setLogs] = useState<AuditLogRow[]>(initialLogs);
+    const [total, setTotal] = useState(initialTotal);
+    const [page, setPage] = useState(1);
+    const limit = 25;
+    const totalPages = Math.max(1, Math.ceil(total / limit));
+    const [userId, setUserId] = useState("");
+    const [action, setAction] = useState("");
+    const [dateFrom, setDateFrom] = useState("");
+    const [dateTo, setDateTo] = useState("");
+    const [loading, setLoading] = useState(false);
+
+    async function fetchPage(targetPage: number) {
+        setLoading(true);
+        try {
+            const params = new URLSearchParams();
+            params.set("page", String(targetPage));
+            params.set("limit", String(limit));
+            if (userId) params.set("userId", userId);
+            if (action) params.set("action", action);
+            if (dateFrom) params.set("dateFrom", dateFrom);
+            if (dateTo) params.set("dateTo", dateTo);
+            const res = await fetch(`/api/admin/audit-logs?${params.toString()}`);
+            if (res.ok) {
+                const data = await res.json();
+                setLogs(data.logs || []);
+                setTotal(data.total ?? 0);
+                setPage(data.page ?? targetPage);
+            }
+        } finally {
+            setLoading(false);
+        }
+    }
+
+    async function applyFilters(e: React.FormEvent) {
+        e.preventDefault();
+        await fetchPage(1);
+    }
+
+    return (
+        <div className="space-y-6">
+            <PageHeader
+                title="Audit Logs"
+                subtitle="Read-only security and clinical activity trail across all clinic users."
+            />
+
+            <form
+                onSubmit={applyFilters}
+                className="bg-white rounded-2xl border border-slate-200 p-4 grid grid-cols-1 sm:grid-cols-5 gap-3 items-end text-xs"
+            >
+                <div>
+                    <label className="font-bold text-slate-700 block mb-1">User</label>
+                    <select value={userId} onChange={(e) => setUserId(e.target.value)} className="w-full px-3 py-2 rounded-lg border border-slate-200 bg-white">
+                        <option value="">All Users</option>
+                        {users.map((u) => (
+                            <option key={u.id} value={u.id}>
+                                {u.name} ({u.role})
+                            </option>
+                        ))}
+                    </select>
+                </div>
+                <div>
+                    <label className="font-bold text-slate-700 block mb-1">Action</label>
+                    <select value={action} onChange={(e) => setAction(e.target.value)} className="w-full px-3 py-2 rounded-lg border border-slate-200 bg-white">
+                        <option value="">All Actions</option>
+                        {actions.map((act) => (
+                            <option key={act} value={act}>
+                                {act}
+                            </option>
+                        ))}
+                    </select>
+                </div>
+                <div>
+                    <label className="font-bold text-slate-700 block mb-1">From Date</label>
+                    <input type="date" value={dateFrom} onChange={(e) => setDateFrom(e.target.value)} className="w-full px-3 py-2 rounded-lg border border-slate-200" />
+                </div>
+                <div>
+                    <label className="font-bold text-slate-700 block mb-1">To Date</label>
+                    <input type="date" value={dateTo} onChange={(e) => setDateTo(e.target.value)} className="w-full px-3 py-2 rounded-lg border border-slate-200" />
+                </div>
+                <button
+                    type="submit"
+                    disabled={loading}
+                    className="px-4 py-2 rounded-xl bg-teal-600 hover:bg-teal-700 text-white font-bold cursor-pointer disabled:opacity-50"
+                >
+                    {loading ? "Filtering..." : "Filter Logs"}
+                </button>
+            </form>
+
+            <div className="bg-white rounded-2xl border border-slate-200 overflow-x-auto">
+                <table className="w-full text-xs text-left">
+                    <thead className="bg-slate-50 border-b border-slate-200 text-slate-500 uppercase text-[10px]">
+                        <tr>
+                            <th className="px-4 py-3">Timestamp</th>
+                            <th className="px-4 py-3">Actor</th>
+                            <th className="px-4 py-3">Action</th>
+                            <th className="px-4 py-3">Entity</th>
+                            <th className="px-4 py-3">Old / New Values</th>
+                            <th className="px-4 py-3">IP</th>
+                        </tr>
+                    </thead>
+                    <tbody className="divide-y divide-slate-100">
+                        {logs.length === 0 ? (
+                            <tr>
+                                <td colSpan={6} className="px-4 py-8 text-center text-slate-400">
+                                    No audit entries match your filters.
+                                </td>
+                            </tr>
+                        ) : (
+                            logs.map((log) => (
+                                <tr key={log.id} className="hover:bg-slate-50/70 align-top">
+                                    <td className="px-4 py-3 whitespace-nowrap text-slate-600">
+                                        {new Date(log.createdAt).toLocaleString()}
+                                    </td>
+                                    <td className="px-4 py-3">
+                                        <div className="font-bold text-slate-900">{log.user?.name || "System"}</div>
+                                        <div className="text-[10px] text-slate-500">{log.role || log.user?.role || "—"}</div>
+                                    </td>
+                                    <td className="px-4 py-3 font-mono font-bold text-teal-700">{log.action}</td>
+                                    <td className="px-4 py-3">
+                                        <span className="font-semibold text-slate-800">{log.entity}</span>
+                                        {log.entityId && <span className="block text-[10px] font-mono text-slate-400">{log.entityId.slice(0, 8)}</span>}
+                                    </td>
+                                    <td className="px-4 py-3 max-w-xs space-y-1 font-mono text-[10px]">
+                                        {log.oldValue !== null && log.oldValue !== undefined && (
+                                            <div className="text-rose-700 bg-rose-50 px-2 py-1 rounded">
+                                                Old: {JSON.stringify(log.oldValue)}
+                                            </div>
+                                        )}
+                                        {log.newValue !== null && log.newValue !== undefined && (
+                                            <div className="text-emerald-700 bg-emerald-50 px-2 py-1 rounded">
+                                                New: {JSON.stringify(log.newValue)}
+                                            </div>
+                                        )}
+                                        {log.details !== null && log.details !== undefined && (
+                                            <div className="text-slate-600 bg-slate-50 px-2 py-1 rounded">
+                                                {JSON.stringify(log.details)}
+                                            </div>
+                                        )}
+                                    </td>
+                                    <td className="px-4 py-3 font-mono text-slate-500">{log.ip || log.ipAddress || "—"}</td>
+                                </tr>
+                            ))
+                        )}
+                    </tbody>
+                </table>
+            </div>
+
+            <div className="flex items-center justify-between bg-white rounded-2xl border border-slate-200 px-4 py-3 text-xs">
+                <span className="text-slate-600 font-medium">
+                    Showing page <span className="font-bold text-slate-900">{page}</span> of{" "}
+                    <span className="font-bold text-slate-900">{totalPages}</span> ({total} total entries)
+                </span>
+                <div className="flex items-center gap-2">
+                    <button
+                        type="button"
+                        disabled={loading || page <= 1}
+                        onClick={() => fetchPage(page - 1)}
+                        className="px-3 py-1.5 rounded-lg border border-slate-200 font-semibold text-slate-700 hover:bg-slate-50 cursor-pointer disabled:opacity-40"
+                    >
+                        Previous
+                    </button>
+                    <button
+                        type="button"
+                        disabled={loading || page >= totalPages}
+                        onClick={() => fetchPage(page + 1)}
+                        className="px-3 py-1.5 rounded-lg border border-slate-200 font-semibold text-slate-700 hover:bg-slate-50 cursor-pointer disabled:opacity-40"
+                    >
+                        Next
+                    </button>
+                </div>
+            </div>
+        </div>
+    );
+}

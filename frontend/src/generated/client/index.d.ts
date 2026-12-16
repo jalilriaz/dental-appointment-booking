@@ -124,6 +124,16 @@ export type Inventory = $Result.DefaultSelection<Prisma.$InventoryPayload>
  */
 export type Doctor = $Result.DefaultSelection<Prisma.$DoctorPayload>
 /**
+ * Model DoctorLeaveRequest
+ * 
+ */
+export type DoctorLeaveRequest = $Result.DefaultSelection<Prisma.$DoctorLeaveRequestPayload>
+/**
+ * Model DoctorService
+ * 
+ */
+export type DoctorService = $Result.DefaultSelection<Prisma.$DoctorServicePayload>
+/**
  * Model AuditLog
  * 
  */
@@ -141,6 +151,7 @@ export namespace $Enums {
   export const Role: {
   ADMIN: 'ADMIN',
   STAFF: 'STAFF',
+  DOCTOR: 'DOCTOR',
   PATIENT: 'PATIENT'
 };
 
@@ -309,6 +320,15 @@ export const FinancialStatus: {
 
 export type FinancialStatus = (typeof FinancialStatus)[keyof typeof FinancialStatus]
 
+
+export const LeaveRequestStatus: {
+  PENDING: 'PENDING',
+  APPROVED: 'APPROVED',
+  REJECTED: 'REJECTED'
+};
+
+export type LeaveRequestStatus = (typeof LeaveRequestStatus)[keyof typeof LeaveRequestStatus]
+
 }
 
 export type Role = $Enums.Role
@@ -378,6 +398,10 @@ export const ClinicalStatus: typeof $Enums.ClinicalStatus
 export type FinancialStatus = $Enums.FinancialStatus
 
 export const FinancialStatus: typeof $Enums.FinancialStatus
+
+export type LeaveRequestStatus = $Enums.LeaveRequestStatus
+
+export const LeaveRequestStatus: typeof $Enums.LeaveRequestStatus
 
 /**
  * ##  Prisma Client ʲˢ
@@ -716,6 +740,26 @@ export class PrismaClient<
     * ```
     */
   get doctor(): Prisma.DoctorDelegate<ExtArgs, ClientOptions>;
+
+  /**
+   * `prisma.doctorLeaveRequest`: Exposes CRUD operations for the **DoctorLeaveRequest** model.
+    * Example usage:
+    * ```ts
+    * // Fetch zero or more DoctorLeaveRequests
+    * const doctorLeaveRequests = await prisma.doctorLeaveRequest.findMany()
+    * ```
+    */
+  get doctorLeaveRequest(): Prisma.DoctorLeaveRequestDelegate<ExtArgs, ClientOptions>;
+
+  /**
+   * `prisma.doctorService`: Exposes CRUD operations for the **DoctorService** model.
+    * Example usage:
+    * ```ts
+    * // Fetch zero or more DoctorServices
+    * const doctorServices = await prisma.doctorService.findMany()
+    * ```
+    */
+  get doctorService(): Prisma.DoctorServiceDelegate<ExtArgs, ClientOptions>;
 
   /**
    * `prisma.auditLog`: Exposes CRUD operations for the **AuditLog** model.
@@ -1199,6 +1243,8 @@ export namespace Prisma {
     Feedback: 'Feedback',
     Inventory: 'Inventory',
     Doctor: 'Doctor',
+    DoctorLeaveRequest: 'DoctorLeaveRequest',
+    DoctorService: 'DoctorService',
     AuditLog: 'AuditLog',
     LoginAttempt: 'LoginAttempt'
   };
@@ -1219,7 +1265,7 @@ export namespace Prisma {
       omit: GlobalOmitOptions
     }
     meta: {
-      modelProps: "user" | "appointment" | "clinicalNote" | "treatment" | "systemSettings" | "clinicHoliday" | "patientTreatment" | "planChangeLog" | "payment" | "expense" | "dailyClosing" | "labOrder" | "consentForm" | "patientFile" | "beforeAfterPhoto" | "prescription" | "waitlistEntry" | "recallReminder" | "notificationLog" | "feedback" | "inventory" | "doctor" | "auditLog" | "loginAttempt"
+      modelProps: "user" | "appointment" | "clinicalNote" | "treatment" | "systemSettings" | "clinicHoliday" | "patientTreatment" | "planChangeLog" | "payment" | "expense" | "dailyClosing" | "labOrder" | "consentForm" | "patientFile" | "beforeAfterPhoto" | "prescription" | "waitlistEntry" | "recallReminder" | "notificationLog" | "feedback" | "inventory" | "doctor" | "doctorLeaveRequest" | "doctorService" | "auditLog" | "loginAttempt"
       txIsolationLevel: Prisma.TransactionIsolationLevel
     }
     model: {
@@ -2851,6 +2897,154 @@ export namespace Prisma {
           }
         }
       }
+      DoctorLeaveRequest: {
+        payload: Prisma.$DoctorLeaveRequestPayload<ExtArgs>
+        fields: Prisma.DoctorLeaveRequestFieldRefs
+        operations: {
+          findUnique: {
+            args: Prisma.DoctorLeaveRequestFindUniqueArgs<ExtArgs>
+            result: $Utils.PayloadToResult<Prisma.$DoctorLeaveRequestPayload> | null
+          }
+          findUniqueOrThrow: {
+            args: Prisma.DoctorLeaveRequestFindUniqueOrThrowArgs<ExtArgs>
+            result: $Utils.PayloadToResult<Prisma.$DoctorLeaveRequestPayload>
+          }
+          findFirst: {
+            args: Prisma.DoctorLeaveRequestFindFirstArgs<ExtArgs>
+            result: $Utils.PayloadToResult<Prisma.$DoctorLeaveRequestPayload> | null
+          }
+          findFirstOrThrow: {
+            args: Prisma.DoctorLeaveRequestFindFirstOrThrowArgs<ExtArgs>
+            result: $Utils.PayloadToResult<Prisma.$DoctorLeaveRequestPayload>
+          }
+          findMany: {
+            args: Prisma.DoctorLeaveRequestFindManyArgs<ExtArgs>
+            result: $Utils.PayloadToResult<Prisma.$DoctorLeaveRequestPayload>[]
+          }
+          create: {
+            args: Prisma.DoctorLeaveRequestCreateArgs<ExtArgs>
+            result: $Utils.PayloadToResult<Prisma.$DoctorLeaveRequestPayload>
+          }
+          createMany: {
+            args: Prisma.DoctorLeaveRequestCreateManyArgs<ExtArgs>
+            result: BatchPayload
+          }
+          createManyAndReturn: {
+            args: Prisma.DoctorLeaveRequestCreateManyAndReturnArgs<ExtArgs>
+            result: $Utils.PayloadToResult<Prisma.$DoctorLeaveRequestPayload>[]
+          }
+          delete: {
+            args: Prisma.DoctorLeaveRequestDeleteArgs<ExtArgs>
+            result: $Utils.PayloadToResult<Prisma.$DoctorLeaveRequestPayload>
+          }
+          update: {
+            args: Prisma.DoctorLeaveRequestUpdateArgs<ExtArgs>
+            result: $Utils.PayloadToResult<Prisma.$DoctorLeaveRequestPayload>
+          }
+          deleteMany: {
+            args: Prisma.DoctorLeaveRequestDeleteManyArgs<ExtArgs>
+            result: BatchPayload
+          }
+          updateMany: {
+            args: Prisma.DoctorLeaveRequestUpdateManyArgs<ExtArgs>
+            result: BatchPayload
+          }
+          updateManyAndReturn: {
+            args: Prisma.DoctorLeaveRequestUpdateManyAndReturnArgs<ExtArgs>
+            result: $Utils.PayloadToResult<Prisma.$DoctorLeaveRequestPayload>[]
+          }
+          upsert: {
+            args: Prisma.DoctorLeaveRequestUpsertArgs<ExtArgs>
+            result: $Utils.PayloadToResult<Prisma.$DoctorLeaveRequestPayload>
+          }
+          aggregate: {
+            args: Prisma.DoctorLeaveRequestAggregateArgs<ExtArgs>
+            result: $Utils.Optional<AggregateDoctorLeaveRequest>
+          }
+          groupBy: {
+            args: Prisma.DoctorLeaveRequestGroupByArgs<ExtArgs>
+            result: $Utils.Optional<DoctorLeaveRequestGroupByOutputType>[]
+          }
+          count: {
+            args: Prisma.DoctorLeaveRequestCountArgs<ExtArgs>
+            result: $Utils.Optional<DoctorLeaveRequestCountAggregateOutputType> | number
+          }
+        }
+      }
+      DoctorService: {
+        payload: Prisma.$DoctorServicePayload<ExtArgs>
+        fields: Prisma.DoctorServiceFieldRefs
+        operations: {
+          findUnique: {
+            args: Prisma.DoctorServiceFindUniqueArgs<ExtArgs>
+            result: $Utils.PayloadToResult<Prisma.$DoctorServicePayload> | null
+          }
+          findUniqueOrThrow: {
+            args: Prisma.DoctorServiceFindUniqueOrThrowArgs<ExtArgs>
+            result: $Utils.PayloadToResult<Prisma.$DoctorServicePayload>
+          }
+          findFirst: {
+            args: Prisma.DoctorServiceFindFirstArgs<ExtArgs>
+            result: $Utils.PayloadToResult<Prisma.$DoctorServicePayload> | null
+          }
+          findFirstOrThrow: {
+            args: Prisma.DoctorServiceFindFirstOrThrowArgs<ExtArgs>
+            result: $Utils.PayloadToResult<Prisma.$DoctorServicePayload>
+          }
+          findMany: {
+            args: Prisma.DoctorServiceFindManyArgs<ExtArgs>
+            result: $Utils.PayloadToResult<Prisma.$DoctorServicePayload>[]
+          }
+          create: {
+            args: Prisma.DoctorServiceCreateArgs<ExtArgs>
+            result: $Utils.PayloadToResult<Prisma.$DoctorServicePayload>
+          }
+          createMany: {
+            args: Prisma.DoctorServiceCreateManyArgs<ExtArgs>
+            result: BatchPayload
+          }
+          createManyAndReturn: {
+            args: Prisma.DoctorServiceCreateManyAndReturnArgs<ExtArgs>
+            result: $Utils.PayloadToResult<Prisma.$DoctorServicePayload>[]
+          }
+          delete: {
+            args: Prisma.DoctorServiceDeleteArgs<ExtArgs>
+            result: $Utils.PayloadToResult<Prisma.$DoctorServicePayload>
+          }
+          update: {
+            args: Prisma.DoctorServiceUpdateArgs<ExtArgs>
+            result: $Utils.PayloadToResult<Prisma.$DoctorServicePayload>
+          }
+          deleteMany: {
+            args: Prisma.DoctorServiceDeleteManyArgs<ExtArgs>
+            result: BatchPayload
+          }
+          updateMany: {
+            args: Prisma.DoctorServiceUpdateManyArgs<ExtArgs>
+            result: BatchPayload
+          }
+          updateManyAndReturn: {
+            args: Prisma.DoctorServiceUpdateManyAndReturnArgs<ExtArgs>
+            result: $Utils.PayloadToResult<Prisma.$DoctorServicePayload>[]
+          }
+          upsert: {
+            args: Prisma.DoctorServiceUpsertArgs<ExtArgs>
+            result: $Utils.PayloadToResult<Prisma.$DoctorServicePayload>
+          }
+          aggregate: {
+            args: Prisma.DoctorServiceAggregateArgs<ExtArgs>
+            result: $Utils.Optional<AggregateDoctorService>
+          }
+          groupBy: {
+            args: Prisma.DoctorServiceGroupByArgs<ExtArgs>
+            result: $Utils.Optional<DoctorServiceGroupByOutputType>[]
+          }
+          count: {
+            args: Prisma.DoctorServiceCountArgs<ExtArgs>
+            result: $Utils.Optional<DoctorServiceCountAggregateOutputType> | number
+          }
+        }
+      }
       AuditLog: {
         payload: Prisma.$AuditLogPayload<ExtArgs>
         fields: Prisma.AuditLogFieldRefs
@@ -3117,6 +3311,8 @@ export namespace Prisma {
     feedback?: FeedbackOmit
     inventory?: InventoryOmit
     doctor?: DoctorOmit
+    doctorLeaveRequest?: DoctorLeaveRequestOmit
+    doctorService?: DoctorServiceOmit
     auditLog?: AuditLogOmit
     loginAttempt?: LoginAttemptOmit
   }
@@ -3527,6 +3723,7 @@ export namespace Prisma {
     beforeAfterPhotos: number
     waitlistEntries: number
     recallReminders: number
+    doctorServices: number
   }
 
   export type TreatmentCountOutputTypeSelect<ExtArgs extends $Extensions.InternalArgs = $Extensions.DefaultArgs> = {
@@ -3535,6 +3732,7 @@ export namespace Prisma {
     beforeAfterPhotos?: boolean | TreatmentCountOutputTypeCountBeforeAfterPhotosArgs
     waitlistEntries?: boolean | TreatmentCountOutputTypeCountWaitlistEntriesArgs
     recallReminders?: boolean | TreatmentCountOutputTypeCountRecallRemindersArgs
+    doctorServices?: boolean | TreatmentCountOutputTypeCountDoctorServicesArgs
   }
 
   // Custom InputTypes
@@ -3581,6 +3779,13 @@ export namespace Prisma {
    */
   export type TreatmentCountOutputTypeCountRecallRemindersArgs<ExtArgs extends $Extensions.InternalArgs = $Extensions.DefaultArgs> = {
     where?: RecallReminderWhereInput
+  }
+
+  /**
+   * TreatmentCountOutputType without action
+   */
+  export type TreatmentCountOutputTypeCountDoctorServicesArgs<ExtArgs extends $Extensions.InternalArgs = $Extensions.DefaultArgs> = {
+    where?: DoctorServiceWhereInput
   }
 
 
@@ -3701,10 +3906,16 @@ export namespace Prisma {
 
   export type DoctorCountOutputType = {
     appointments: number
+    primaryPatients: number
+    assignedServices: number
+    leaveRequests: number
   }
 
   export type DoctorCountOutputTypeSelect<ExtArgs extends $Extensions.InternalArgs = $Extensions.DefaultArgs> = {
     appointments?: boolean | DoctorCountOutputTypeCountAppointmentsArgs
+    primaryPatients?: boolean | DoctorCountOutputTypeCountPrimaryPatientsArgs
+    assignedServices?: boolean | DoctorCountOutputTypeCountAssignedServicesArgs
+    leaveRequests?: boolean | DoctorCountOutputTypeCountLeaveRequestsArgs
   }
 
   // Custom InputTypes
@@ -3723,6 +3934,27 @@ export namespace Prisma {
    */
   export type DoctorCountOutputTypeCountAppointmentsArgs<ExtArgs extends $Extensions.InternalArgs = $Extensions.DefaultArgs> = {
     where?: AppointmentWhereInput
+  }
+
+  /**
+   * DoctorCountOutputType without action
+   */
+  export type DoctorCountOutputTypeCountPrimaryPatientsArgs<ExtArgs extends $Extensions.InternalArgs = $Extensions.DefaultArgs> = {
+    where?: UserWhereInput
+  }
+
+  /**
+   * DoctorCountOutputType without action
+   */
+  export type DoctorCountOutputTypeCountAssignedServicesArgs<ExtArgs extends $Extensions.InternalArgs = $Extensions.DefaultArgs> = {
+    where?: DoctorServiceWhereInput
+  }
+
+  /**
+   * DoctorCountOutputType without action
+   */
+  export type DoctorCountOutputTypeCountLeaveRequestsArgs<ExtArgs extends $Extensions.InternalArgs = $Extensions.DefaultArgs> = {
+    where?: DoctorLeaveRequestWhereInput
   }
 
 
@@ -3773,6 +4005,7 @@ export namespace Prisma {
     gender: string | null
     address: string | null
     medicalAlerts: string | null
+    primaryDoctorId: string | null
     googleCalendarToken: string | null
     googleCalendarRefreshToken: string | null
     googleCalendarConnected: boolean | null
@@ -3799,6 +4032,7 @@ export namespace Prisma {
     gender: string | null
     address: string | null
     medicalAlerts: string | null
+    primaryDoctorId: string | null
     googleCalendarToken: string | null
     googleCalendarRefreshToken: string | null
     googleCalendarConnected: boolean | null
@@ -3827,6 +4061,7 @@ export namespace Prisma {
     medicalAlerts: number
     allergies: number
     medications: number
+    primaryDoctorId: number
     googleCalendarToken: number
     googleCalendarRefreshToken: number
     googleCalendarConnected: number
@@ -3867,6 +4102,7 @@ export namespace Prisma {
     gender?: true
     address?: true
     medicalAlerts?: true
+    primaryDoctorId?: true
     googleCalendarToken?: true
     googleCalendarRefreshToken?: true
     googleCalendarConnected?: true
@@ -3893,6 +4129,7 @@ export namespace Prisma {
     gender?: true
     address?: true
     medicalAlerts?: true
+    primaryDoctorId?: true
     googleCalendarToken?: true
     googleCalendarRefreshToken?: true
     googleCalendarConnected?: true
@@ -3921,6 +4158,7 @@ export namespace Prisma {
     medicalAlerts?: true
     allergies?: true
     medications?: true
+    primaryDoctorId?: true
     googleCalendarToken?: true
     googleCalendarRefreshToken?: true
     googleCalendarConnected?: true
@@ -4036,6 +4274,7 @@ export namespace Prisma {
     medicalAlerts: string | null
     allergies: JsonValue | null
     medications: JsonValue | null
+    primaryDoctorId: string | null
     googleCalendarToken: string | null
     googleCalendarRefreshToken: string | null
     googleCalendarConnected: boolean
@@ -4083,11 +4322,14 @@ export namespace Prisma {
     medicalAlerts?: boolean
     allergies?: boolean
     medications?: boolean
+    primaryDoctorId?: boolean
     googleCalendarToken?: boolean
     googleCalendarRefreshToken?: boolean
     googleCalendarConnected?: boolean
     resetToken?: boolean
     resetTokenExpiry?: boolean
+    primaryDoctor?: boolean | User$primaryDoctorArgs<ExtArgs>
+    doctorProfile?: boolean | User$doctorProfileArgs<ExtArgs>
     appointments?: boolean | User$appointmentsArgs<ExtArgs>
     patientTreatments?: boolean | User$patientTreatmentsArgs<ExtArgs>
     planChangeLogs?: boolean | User$planChangeLogsArgs<ExtArgs>
@@ -4135,11 +4377,13 @@ export namespace Prisma {
     medicalAlerts?: boolean
     allergies?: boolean
     medications?: boolean
+    primaryDoctorId?: boolean
     googleCalendarToken?: boolean
     googleCalendarRefreshToken?: boolean
     googleCalendarConnected?: boolean
     resetToken?: boolean
     resetTokenExpiry?: boolean
+    primaryDoctor?: boolean | User$primaryDoctorArgs<ExtArgs>
   }, ExtArgs["result"]["user"]>
 
   export type UserSelectUpdateManyAndReturn<ExtArgs extends $Extensions.InternalArgs = $Extensions.DefaultArgs> = $Extensions.GetSelect<{
@@ -4163,11 +4407,13 @@ export namespace Prisma {
     medicalAlerts?: boolean
     allergies?: boolean
     medications?: boolean
+    primaryDoctorId?: boolean
     googleCalendarToken?: boolean
     googleCalendarRefreshToken?: boolean
     googleCalendarConnected?: boolean
     resetToken?: boolean
     resetTokenExpiry?: boolean
+    primaryDoctor?: boolean | User$primaryDoctorArgs<ExtArgs>
   }, ExtArgs["result"]["user"]>
 
   export type UserSelectScalar = {
@@ -4191,6 +4437,7 @@ export namespace Prisma {
     medicalAlerts?: boolean
     allergies?: boolean
     medications?: boolean
+    primaryDoctorId?: boolean
     googleCalendarToken?: boolean
     googleCalendarRefreshToken?: boolean
     googleCalendarConnected?: boolean
@@ -4198,8 +4445,10 @@ export namespace Prisma {
     resetTokenExpiry?: boolean
   }
 
-  export type UserOmit<ExtArgs extends $Extensions.InternalArgs = $Extensions.DefaultArgs> = $Extensions.GetOmit<"id" | "email" | "phone" | "password" | "name" | "role" | "patientCode" | "noShowCount" | "isActive" | "deletedAt" | "tokenVersion" | "mustChangePassword" | "recallOptOut" | "createdAt" | "dateOfBirth" | "gender" | "address" | "medicalAlerts" | "allergies" | "medications" | "googleCalendarToken" | "googleCalendarRefreshToken" | "googleCalendarConnected" | "resetToken" | "resetTokenExpiry", ExtArgs["result"]["user"]>
+  export type UserOmit<ExtArgs extends $Extensions.InternalArgs = $Extensions.DefaultArgs> = $Extensions.GetOmit<"id" | "email" | "phone" | "password" | "name" | "role" | "patientCode" | "noShowCount" | "isActive" | "deletedAt" | "tokenVersion" | "mustChangePassword" | "recallOptOut" | "createdAt" | "dateOfBirth" | "gender" | "address" | "medicalAlerts" | "allergies" | "medications" | "primaryDoctorId" | "googleCalendarToken" | "googleCalendarRefreshToken" | "googleCalendarConnected" | "resetToken" | "resetTokenExpiry", ExtArgs["result"]["user"]>
   export type UserInclude<ExtArgs extends $Extensions.InternalArgs = $Extensions.DefaultArgs> = {
+    primaryDoctor?: boolean | User$primaryDoctorArgs<ExtArgs>
+    doctorProfile?: boolean | User$doctorProfileArgs<ExtArgs>
     appointments?: boolean | User$appointmentsArgs<ExtArgs>
     patientTreatments?: boolean | User$patientTreatmentsArgs<ExtArgs>
     planChangeLogs?: boolean | User$planChangeLogsArgs<ExtArgs>
@@ -4225,12 +4474,18 @@ export namespace Prisma {
     feedbacks?: boolean | User$feedbacksArgs<ExtArgs>
     _count?: boolean | UserCountOutputTypeDefaultArgs<ExtArgs>
   }
-  export type UserIncludeCreateManyAndReturn<ExtArgs extends $Extensions.InternalArgs = $Extensions.DefaultArgs> = {}
-  export type UserIncludeUpdateManyAndReturn<ExtArgs extends $Extensions.InternalArgs = $Extensions.DefaultArgs> = {}
+  export type UserIncludeCreateManyAndReturn<ExtArgs extends $Extensions.InternalArgs = $Extensions.DefaultArgs> = {
+    primaryDoctor?: boolean | User$primaryDoctorArgs<ExtArgs>
+  }
+  export type UserIncludeUpdateManyAndReturn<ExtArgs extends $Extensions.InternalArgs = $Extensions.DefaultArgs> = {
+    primaryDoctor?: boolean | User$primaryDoctorArgs<ExtArgs>
+  }
 
   export type $UserPayload<ExtArgs extends $Extensions.InternalArgs = $Extensions.DefaultArgs> = {
     name: "User"
     objects: {
+      primaryDoctor: Prisma.$DoctorPayload<ExtArgs> | null
+      doctorProfile: Prisma.$DoctorPayload<ExtArgs> | null
       appointments: Prisma.$AppointmentPayload<ExtArgs>[]
       patientTreatments: Prisma.$PatientTreatmentPayload<ExtArgs>[]
       planChangeLogs: Prisma.$PlanChangeLogPayload<ExtArgs>[]
@@ -4276,6 +4531,7 @@ export namespace Prisma {
       medicalAlerts: string | null
       allergies: Prisma.JsonValue | null
       medications: Prisma.JsonValue | null
+      primaryDoctorId: string | null
       googleCalendarToken: string | null
       googleCalendarRefreshToken: string | null
       googleCalendarConnected: boolean
@@ -4675,6 +4931,8 @@ export namespace Prisma {
    */
   export interface Prisma__UserClient<T, Null = never, ExtArgs extends $Extensions.InternalArgs = $Extensions.DefaultArgs, GlobalOmitOptions = {}> extends Prisma.PrismaPromise<T> {
     readonly [Symbol.toStringTag]: "PrismaPromise"
+    primaryDoctor<T extends User$primaryDoctorArgs<ExtArgs> = {}>(args?: Subset<T, User$primaryDoctorArgs<ExtArgs>>): Prisma__DoctorClient<$Result.GetResult<Prisma.$DoctorPayload<ExtArgs>, T, "findUniqueOrThrow", GlobalOmitOptions> | null, null, ExtArgs, GlobalOmitOptions>
+    doctorProfile<T extends User$doctorProfileArgs<ExtArgs> = {}>(args?: Subset<T, User$doctorProfileArgs<ExtArgs>>): Prisma__DoctorClient<$Result.GetResult<Prisma.$DoctorPayload<ExtArgs>, T, "findUniqueOrThrow", GlobalOmitOptions> | null, null, ExtArgs, GlobalOmitOptions>
     appointments<T extends User$appointmentsArgs<ExtArgs> = {}>(args?: Subset<T, User$appointmentsArgs<ExtArgs>>): Prisma.PrismaPromise<$Result.GetResult<Prisma.$AppointmentPayload<ExtArgs>, T, "findMany", GlobalOmitOptions> | Null>
     patientTreatments<T extends User$patientTreatmentsArgs<ExtArgs> = {}>(args?: Subset<T, User$patientTreatmentsArgs<ExtArgs>>): Prisma.PrismaPromise<$Result.GetResult<Prisma.$PatientTreatmentPayload<ExtArgs>, T, "findMany", GlobalOmitOptions> | Null>
     planChangeLogs<T extends User$planChangeLogsArgs<ExtArgs> = {}>(args?: Subset<T, User$planChangeLogsArgs<ExtArgs>>): Prisma.PrismaPromise<$Result.GetResult<Prisma.$PlanChangeLogPayload<ExtArgs>, T, "findMany", GlobalOmitOptions> | Null>
@@ -4747,6 +5005,7 @@ export namespace Prisma {
     readonly medicalAlerts: FieldRef<"User", 'String'>
     readonly allergies: FieldRef<"User", 'Json'>
     readonly medications: FieldRef<"User", 'Json'>
+    readonly primaryDoctorId: FieldRef<"User", 'String'>
     readonly googleCalendarToken: FieldRef<"User", 'String'>
     readonly googleCalendarRefreshToken: FieldRef<"User", 'String'>
     readonly googleCalendarConnected: FieldRef<"User", 'Boolean'>
@@ -5001,6 +5260,10 @@ export namespace Prisma {
      */
     data: UserCreateManyInput | UserCreateManyInput[]
     skipDuplicates?: boolean
+    /**
+     * Choose, which related nodes to fetch as well
+     */
+    include?: UserIncludeCreateManyAndReturn<ExtArgs> | null
   }
 
   /**
@@ -5071,6 +5334,10 @@ export namespace Prisma {
      * Limit how many Users to update.
      */
     limit?: number
+    /**
+     * Choose, which related nodes to fetch as well
+     */
+    include?: UserIncludeUpdateManyAndReturn<ExtArgs> | null
   }
 
   /**
@@ -5137,6 +5404,44 @@ export namespace Prisma {
      * Limit how many Users to delete.
      */
     limit?: number
+  }
+
+  /**
+   * User.primaryDoctor
+   */
+  export type User$primaryDoctorArgs<ExtArgs extends $Extensions.InternalArgs = $Extensions.DefaultArgs> = {
+    /**
+     * Select specific fields to fetch from the Doctor
+     */
+    select?: DoctorSelect<ExtArgs> | null
+    /**
+     * Omit specific fields from the Doctor
+     */
+    omit?: DoctorOmit<ExtArgs> | null
+    /**
+     * Choose, which related nodes to fetch as well
+     */
+    include?: DoctorInclude<ExtArgs> | null
+    where?: DoctorWhereInput
+  }
+
+  /**
+   * User.doctorProfile
+   */
+  export type User$doctorProfileArgs<ExtArgs extends $Extensions.InternalArgs = $Extensions.DefaultArgs> = {
+    /**
+     * Select specific fields to fetch from the Doctor
+     */
+    select?: DoctorSelect<ExtArgs> | null
+    /**
+     * Omit specific fields from the Doctor
+     */
+    omit?: DoctorOmit<ExtArgs> | null
+    /**
+     * Choose, which related nodes to fetch as well
+     */
+    include?: DoctorInclude<ExtArgs> | null
+    where?: DoctorWhereInput
   }
 
   /**
@@ -8759,6 +9064,7 @@ export namespace Prisma {
     beforeAfterPhotos?: boolean | Treatment$beforeAfterPhotosArgs<ExtArgs>
     waitlistEntries?: boolean | Treatment$waitlistEntriesArgs<ExtArgs>
     recallReminders?: boolean | Treatment$recallRemindersArgs<ExtArgs>
+    doctorServices?: boolean | Treatment$doctorServicesArgs<ExtArgs>
     _count?: boolean | TreatmentCountOutputTypeDefaultArgs<ExtArgs>
   }, ExtArgs["result"]["treatment"]>
 
@@ -8820,6 +9126,7 @@ export namespace Prisma {
     beforeAfterPhotos?: boolean | Treatment$beforeAfterPhotosArgs<ExtArgs>
     waitlistEntries?: boolean | Treatment$waitlistEntriesArgs<ExtArgs>
     recallReminders?: boolean | Treatment$recallRemindersArgs<ExtArgs>
+    doctorServices?: boolean | Treatment$doctorServicesArgs<ExtArgs>
     _count?: boolean | TreatmentCountOutputTypeDefaultArgs<ExtArgs>
   }
   export type TreatmentIncludeCreateManyAndReturn<ExtArgs extends $Extensions.InternalArgs = $Extensions.DefaultArgs> = {}
@@ -8833,6 +9140,7 @@ export namespace Prisma {
       beforeAfterPhotos: Prisma.$BeforeAfterPhotoPayload<ExtArgs>[]
       waitlistEntries: Prisma.$WaitlistEntryPayload<ExtArgs>[]
       recallReminders: Prisma.$RecallReminderPayload<ExtArgs>[]
+      doctorServices: Prisma.$DoctorServicePayload<ExtArgs>[]
     }
     scalars: $Extensions.GetPayloadResult<{
       id: string
@@ -9248,6 +9556,7 @@ export namespace Prisma {
     beforeAfterPhotos<T extends Treatment$beforeAfterPhotosArgs<ExtArgs> = {}>(args?: Subset<T, Treatment$beforeAfterPhotosArgs<ExtArgs>>): Prisma.PrismaPromise<$Result.GetResult<Prisma.$BeforeAfterPhotoPayload<ExtArgs>, T, "findMany", GlobalOmitOptions> | Null>
     waitlistEntries<T extends Treatment$waitlistEntriesArgs<ExtArgs> = {}>(args?: Subset<T, Treatment$waitlistEntriesArgs<ExtArgs>>): Prisma.PrismaPromise<$Result.GetResult<Prisma.$WaitlistEntryPayload<ExtArgs>, T, "findMany", GlobalOmitOptions> | Null>
     recallReminders<T extends Treatment$recallRemindersArgs<ExtArgs> = {}>(args?: Subset<T, Treatment$recallRemindersArgs<ExtArgs>>): Prisma.PrismaPromise<$Result.GetResult<Prisma.$RecallReminderPayload<ExtArgs>, T, "findMany", GlobalOmitOptions> | Null>
+    doctorServices<T extends Treatment$doctorServicesArgs<ExtArgs> = {}>(args?: Subset<T, Treatment$doctorServicesArgs<ExtArgs>>): Prisma.PrismaPromise<$Result.GetResult<Prisma.$DoctorServicePayload<ExtArgs>, T, "findMany", GlobalOmitOptions> | Null>
     /**
      * Attaches callbacks for the resolution and/or rejection of the Promise.
      * @param onfulfilled The callback to execute when the Promise is resolved.
@@ -9796,6 +10105,30 @@ export namespace Prisma {
     take?: number
     skip?: number
     distinct?: RecallReminderScalarFieldEnum | RecallReminderScalarFieldEnum[]
+  }
+
+  /**
+   * Treatment.doctorServices
+   */
+  export type Treatment$doctorServicesArgs<ExtArgs extends $Extensions.InternalArgs = $Extensions.DefaultArgs> = {
+    /**
+     * Select specific fields to fetch from the DoctorService
+     */
+    select?: DoctorServiceSelect<ExtArgs> | null
+    /**
+     * Omit specific fields from the DoctorService
+     */
+    omit?: DoctorServiceOmit<ExtArgs> | null
+    /**
+     * Choose, which related nodes to fetch as well
+     */
+    include?: DoctorServiceInclude<ExtArgs> | null
+    where?: DoctorServiceWhereInput
+    orderBy?: DoctorServiceOrderByWithRelationInput | DoctorServiceOrderByWithRelationInput[]
+    cursor?: DoctorServiceWhereUniqueInput
+    take?: number
+    skip?: number
+    distinct?: DoctorServiceScalarFieldEnum | DoctorServiceScalarFieldEnum[]
   }
 
   /**
@@ -30656,6 +30989,7 @@ export namespace Prisma {
 
   export type DoctorMinAggregateOutputType = {
     id: string | null
+    userId: string | null
     name: string | null
     role: string | null
     pmdcReg: string | null
@@ -30669,6 +31003,11 @@ export namespace Prisma {
     image: string | null
     isLead: boolean | null
     isActive: boolean | null
+    workingDays: string | null
+    workStart: string | null
+    workEnd: string | null
+    breakStart: string | null
+    breakEnd: string | null
     unavailableFrom: Date | null
     unavailableTo: Date | null
     unavailableReason: string | null
@@ -30678,6 +31017,7 @@ export namespace Prisma {
 
   export type DoctorMaxAggregateOutputType = {
     id: string | null
+    userId: string | null
     name: string | null
     role: string | null
     pmdcReg: string | null
@@ -30691,6 +31031,11 @@ export namespace Prisma {
     image: string | null
     isLead: boolean | null
     isActive: boolean | null
+    workingDays: string | null
+    workStart: string | null
+    workEnd: string | null
+    breakStart: string | null
+    breakEnd: string | null
     unavailableFrom: Date | null
     unavailableTo: Date | null
     unavailableReason: string | null
@@ -30700,6 +31045,7 @@ export namespace Prisma {
 
   export type DoctorCountAggregateOutputType = {
     id: number
+    userId: number
     name: number
     role: number
     pmdcReg: number
@@ -30713,6 +31059,11 @@ export namespace Prisma {
     image: number
     isLead: number
     isActive: number
+    workingDays: number
+    workStart: number
+    workEnd: number
+    breakStart: number
+    breakEnd: number
     unavailableFrom: number
     unavailableTo: number
     unavailableReason: number
@@ -30734,6 +31085,7 @@ export namespace Prisma {
 
   export type DoctorMinAggregateInputType = {
     id?: true
+    userId?: true
     name?: true
     role?: true
     pmdcReg?: true
@@ -30747,6 +31099,11 @@ export namespace Prisma {
     image?: true
     isLead?: true
     isActive?: true
+    workingDays?: true
+    workStart?: true
+    workEnd?: true
+    breakStart?: true
+    breakEnd?: true
     unavailableFrom?: true
     unavailableTo?: true
     unavailableReason?: true
@@ -30756,6 +31113,7 @@ export namespace Prisma {
 
   export type DoctorMaxAggregateInputType = {
     id?: true
+    userId?: true
     name?: true
     role?: true
     pmdcReg?: true
@@ -30769,6 +31127,11 @@ export namespace Prisma {
     image?: true
     isLead?: true
     isActive?: true
+    workingDays?: true
+    workStart?: true
+    workEnd?: true
+    breakStart?: true
+    breakEnd?: true
     unavailableFrom?: true
     unavailableTo?: true
     unavailableReason?: true
@@ -30778,6 +31141,7 @@ export namespace Prisma {
 
   export type DoctorCountAggregateInputType = {
     id?: true
+    userId?: true
     name?: true
     role?: true
     pmdcReg?: true
@@ -30791,6 +31155,11 @@ export namespace Prisma {
     image?: true
     isLead?: true
     isActive?: true
+    workingDays?: true
+    workStart?: true
+    workEnd?: true
+    breakStart?: true
+    breakEnd?: true
     unavailableFrom?: true
     unavailableTo?: true
     unavailableReason?: true
@@ -30887,6 +31256,7 @@ export namespace Prisma {
 
   export type DoctorGroupByOutputType = {
     id: string
+    userId: string | null
     name: string
     role: string
     pmdcReg: string
@@ -30900,6 +31270,11 @@ export namespace Prisma {
     image: string | null
     isLead: boolean
     isActive: boolean
+    workingDays: string
+    workStart: string
+    workEnd: string
+    breakStart: string | null
+    breakEnd: string | null
     unavailableFrom: Date | null
     unavailableTo: Date | null
     unavailableReason: string | null
@@ -30928,6 +31303,7 @@ export namespace Prisma {
 
   export type DoctorSelect<ExtArgs extends $Extensions.InternalArgs = $Extensions.DefaultArgs> = $Extensions.GetSelect<{
     id?: boolean
+    userId?: boolean
     name?: boolean
     role?: boolean
     pmdcReg?: boolean
@@ -30941,17 +31317,27 @@ export namespace Prisma {
     image?: boolean
     isLead?: boolean
     isActive?: boolean
+    workingDays?: boolean
+    workStart?: boolean
+    workEnd?: boolean
+    breakStart?: boolean
+    breakEnd?: boolean
     unavailableFrom?: boolean
     unavailableTo?: boolean
     unavailableReason?: boolean
     createdAt?: boolean
     updatedAt?: boolean
+    user?: boolean | Doctor$userArgs<ExtArgs>
     appointments?: boolean | Doctor$appointmentsArgs<ExtArgs>
+    primaryPatients?: boolean | Doctor$primaryPatientsArgs<ExtArgs>
+    assignedServices?: boolean | Doctor$assignedServicesArgs<ExtArgs>
+    leaveRequests?: boolean | Doctor$leaveRequestsArgs<ExtArgs>
     _count?: boolean | DoctorCountOutputTypeDefaultArgs<ExtArgs>
   }, ExtArgs["result"]["doctor"]>
 
   export type DoctorSelectCreateManyAndReturn<ExtArgs extends $Extensions.InternalArgs = $Extensions.DefaultArgs> = $Extensions.GetSelect<{
     id?: boolean
+    userId?: boolean
     name?: boolean
     role?: boolean
     pmdcReg?: boolean
@@ -30965,15 +31351,22 @@ export namespace Prisma {
     image?: boolean
     isLead?: boolean
     isActive?: boolean
+    workingDays?: boolean
+    workStart?: boolean
+    workEnd?: boolean
+    breakStart?: boolean
+    breakEnd?: boolean
     unavailableFrom?: boolean
     unavailableTo?: boolean
     unavailableReason?: boolean
     createdAt?: boolean
     updatedAt?: boolean
+    user?: boolean | Doctor$userArgs<ExtArgs>
   }, ExtArgs["result"]["doctor"]>
 
   export type DoctorSelectUpdateManyAndReturn<ExtArgs extends $Extensions.InternalArgs = $Extensions.DefaultArgs> = $Extensions.GetSelect<{
     id?: boolean
+    userId?: boolean
     name?: boolean
     role?: boolean
     pmdcReg?: boolean
@@ -30987,15 +31380,22 @@ export namespace Prisma {
     image?: boolean
     isLead?: boolean
     isActive?: boolean
+    workingDays?: boolean
+    workStart?: boolean
+    workEnd?: boolean
+    breakStart?: boolean
+    breakEnd?: boolean
     unavailableFrom?: boolean
     unavailableTo?: boolean
     unavailableReason?: boolean
     createdAt?: boolean
     updatedAt?: boolean
+    user?: boolean | Doctor$userArgs<ExtArgs>
   }, ExtArgs["result"]["doctor"]>
 
   export type DoctorSelectScalar = {
     id?: boolean
+    userId?: boolean
     name?: boolean
     role?: boolean
     pmdcReg?: boolean
@@ -31009,6 +31409,11 @@ export namespace Prisma {
     image?: boolean
     isLead?: boolean
     isActive?: boolean
+    workingDays?: boolean
+    workStart?: boolean
+    workEnd?: boolean
+    breakStart?: boolean
+    breakEnd?: boolean
     unavailableFrom?: boolean
     unavailableTo?: boolean
     unavailableReason?: boolean
@@ -31016,21 +31421,34 @@ export namespace Prisma {
     updatedAt?: boolean
   }
 
-  export type DoctorOmit<ExtArgs extends $Extensions.InternalArgs = $Extensions.DefaultArgs> = $Extensions.GetOmit<"id" | "name" | "role" | "pmdcReg" | "qualifications" | "experience" | "specialty" | "operatory" | "schedule" | "consultationFee" | "patientsThisMonth" | "image" | "isLead" | "isActive" | "unavailableFrom" | "unavailableTo" | "unavailableReason" | "createdAt" | "updatedAt", ExtArgs["result"]["doctor"]>
+  export type DoctorOmit<ExtArgs extends $Extensions.InternalArgs = $Extensions.DefaultArgs> = $Extensions.GetOmit<"id" | "userId" | "name" | "role" | "pmdcReg" | "qualifications" | "experience" | "specialty" | "operatory" | "schedule" | "consultationFee" | "patientsThisMonth" | "image" | "isLead" | "isActive" | "workingDays" | "workStart" | "workEnd" | "breakStart" | "breakEnd" | "unavailableFrom" | "unavailableTo" | "unavailableReason" | "createdAt" | "updatedAt", ExtArgs["result"]["doctor"]>
   export type DoctorInclude<ExtArgs extends $Extensions.InternalArgs = $Extensions.DefaultArgs> = {
+    user?: boolean | Doctor$userArgs<ExtArgs>
     appointments?: boolean | Doctor$appointmentsArgs<ExtArgs>
+    primaryPatients?: boolean | Doctor$primaryPatientsArgs<ExtArgs>
+    assignedServices?: boolean | Doctor$assignedServicesArgs<ExtArgs>
+    leaveRequests?: boolean | Doctor$leaveRequestsArgs<ExtArgs>
     _count?: boolean | DoctorCountOutputTypeDefaultArgs<ExtArgs>
   }
-  export type DoctorIncludeCreateManyAndReturn<ExtArgs extends $Extensions.InternalArgs = $Extensions.DefaultArgs> = {}
-  export type DoctorIncludeUpdateManyAndReturn<ExtArgs extends $Extensions.InternalArgs = $Extensions.DefaultArgs> = {}
+  export type DoctorIncludeCreateManyAndReturn<ExtArgs extends $Extensions.InternalArgs = $Extensions.DefaultArgs> = {
+    user?: boolean | Doctor$userArgs<ExtArgs>
+  }
+  export type DoctorIncludeUpdateManyAndReturn<ExtArgs extends $Extensions.InternalArgs = $Extensions.DefaultArgs> = {
+    user?: boolean | Doctor$userArgs<ExtArgs>
+  }
 
   export type $DoctorPayload<ExtArgs extends $Extensions.InternalArgs = $Extensions.DefaultArgs> = {
     name: "Doctor"
     objects: {
+      user: Prisma.$UserPayload<ExtArgs> | null
       appointments: Prisma.$AppointmentPayload<ExtArgs>[]
+      primaryPatients: Prisma.$UserPayload<ExtArgs>[]
+      assignedServices: Prisma.$DoctorServicePayload<ExtArgs>[]
+      leaveRequests: Prisma.$DoctorLeaveRequestPayload<ExtArgs>[]
     }
     scalars: $Extensions.GetPayloadResult<{
       id: string
+      userId: string | null
       name: string
       role: string
       pmdcReg: string
@@ -31044,6 +31462,11 @@ export namespace Prisma {
       image: string | null
       isLead: boolean
       isActive: boolean
+      workingDays: string
+      workStart: string
+      workEnd: string
+      breakStart: string | null
+      breakEnd: string | null
       unavailableFrom: Date | null
       unavailableTo: Date | null
       unavailableReason: string | null
@@ -31443,7 +31866,11 @@ export namespace Prisma {
    */
   export interface Prisma__DoctorClient<T, Null = never, ExtArgs extends $Extensions.InternalArgs = $Extensions.DefaultArgs, GlobalOmitOptions = {}> extends Prisma.PrismaPromise<T> {
     readonly [Symbol.toStringTag]: "PrismaPromise"
+    user<T extends Doctor$userArgs<ExtArgs> = {}>(args?: Subset<T, Doctor$userArgs<ExtArgs>>): Prisma__UserClient<$Result.GetResult<Prisma.$UserPayload<ExtArgs>, T, "findUniqueOrThrow", GlobalOmitOptions> | null, null, ExtArgs, GlobalOmitOptions>
     appointments<T extends Doctor$appointmentsArgs<ExtArgs> = {}>(args?: Subset<T, Doctor$appointmentsArgs<ExtArgs>>): Prisma.PrismaPromise<$Result.GetResult<Prisma.$AppointmentPayload<ExtArgs>, T, "findMany", GlobalOmitOptions> | Null>
+    primaryPatients<T extends Doctor$primaryPatientsArgs<ExtArgs> = {}>(args?: Subset<T, Doctor$primaryPatientsArgs<ExtArgs>>): Prisma.PrismaPromise<$Result.GetResult<Prisma.$UserPayload<ExtArgs>, T, "findMany", GlobalOmitOptions> | Null>
+    assignedServices<T extends Doctor$assignedServicesArgs<ExtArgs> = {}>(args?: Subset<T, Doctor$assignedServicesArgs<ExtArgs>>): Prisma.PrismaPromise<$Result.GetResult<Prisma.$DoctorServicePayload<ExtArgs>, T, "findMany", GlobalOmitOptions> | Null>
+    leaveRequests<T extends Doctor$leaveRequestsArgs<ExtArgs> = {}>(args?: Subset<T, Doctor$leaveRequestsArgs<ExtArgs>>): Prisma.PrismaPromise<$Result.GetResult<Prisma.$DoctorLeaveRequestPayload<ExtArgs>, T, "findMany", GlobalOmitOptions> | Null>
     /**
      * Attaches callbacks for the resolution and/or rejection of the Promise.
      * @param onfulfilled The callback to execute when the Promise is resolved.
@@ -31474,6 +31901,7 @@ export namespace Prisma {
    */
   interface DoctorFieldRefs {
     readonly id: FieldRef<"Doctor", 'String'>
+    readonly userId: FieldRef<"Doctor", 'String'>
     readonly name: FieldRef<"Doctor", 'String'>
     readonly role: FieldRef<"Doctor", 'String'>
     readonly pmdcReg: FieldRef<"Doctor", 'String'>
@@ -31487,6 +31915,11 @@ export namespace Prisma {
     readonly image: FieldRef<"Doctor", 'String'>
     readonly isLead: FieldRef<"Doctor", 'Boolean'>
     readonly isActive: FieldRef<"Doctor", 'Boolean'>
+    readonly workingDays: FieldRef<"Doctor", 'String'>
+    readonly workStart: FieldRef<"Doctor", 'String'>
+    readonly workEnd: FieldRef<"Doctor", 'String'>
+    readonly breakStart: FieldRef<"Doctor", 'String'>
+    readonly breakEnd: FieldRef<"Doctor", 'String'>
     readonly unavailableFrom: FieldRef<"Doctor", 'DateTime'>
     readonly unavailableTo: FieldRef<"Doctor", 'DateTime'>
     readonly unavailableReason: FieldRef<"Doctor", 'String'>
@@ -31741,6 +32174,10 @@ export namespace Prisma {
      */
     data: DoctorCreateManyInput | DoctorCreateManyInput[]
     skipDuplicates?: boolean
+    /**
+     * Choose, which related nodes to fetch as well
+     */
+    include?: DoctorIncludeCreateManyAndReturn<ExtArgs> | null
   }
 
   /**
@@ -31811,6 +32248,10 @@ export namespace Prisma {
      * Limit how many Doctors to update.
      */
     limit?: number
+    /**
+     * Choose, which related nodes to fetch as well
+     */
+    include?: DoctorIncludeUpdateManyAndReturn<ExtArgs> | null
   }
 
   /**
@@ -31880,6 +32321,25 @@ export namespace Prisma {
   }
 
   /**
+   * Doctor.user
+   */
+  export type Doctor$userArgs<ExtArgs extends $Extensions.InternalArgs = $Extensions.DefaultArgs> = {
+    /**
+     * Select specific fields to fetch from the User
+     */
+    select?: UserSelect<ExtArgs> | null
+    /**
+     * Omit specific fields from the User
+     */
+    omit?: UserOmit<ExtArgs> | null
+    /**
+     * Choose, which related nodes to fetch as well
+     */
+    include?: UserInclude<ExtArgs> | null
+    where?: UserWhereInput
+  }
+
+  /**
    * Doctor.appointments
    */
   export type Doctor$appointmentsArgs<ExtArgs extends $Extensions.InternalArgs = $Extensions.DefaultArgs> = {
@@ -31904,6 +32364,78 @@ export namespace Prisma {
   }
 
   /**
+   * Doctor.primaryPatients
+   */
+  export type Doctor$primaryPatientsArgs<ExtArgs extends $Extensions.InternalArgs = $Extensions.DefaultArgs> = {
+    /**
+     * Select specific fields to fetch from the User
+     */
+    select?: UserSelect<ExtArgs> | null
+    /**
+     * Omit specific fields from the User
+     */
+    omit?: UserOmit<ExtArgs> | null
+    /**
+     * Choose, which related nodes to fetch as well
+     */
+    include?: UserInclude<ExtArgs> | null
+    where?: UserWhereInput
+    orderBy?: UserOrderByWithRelationInput | UserOrderByWithRelationInput[]
+    cursor?: UserWhereUniqueInput
+    take?: number
+    skip?: number
+    distinct?: UserScalarFieldEnum | UserScalarFieldEnum[]
+  }
+
+  /**
+   * Doctor.assignedServices
+   */
+  export type Doctor$assignedServicesArgs<ExtArgs extends $Extensions.InternalArgs = $Extensions.DefaultArgs> = {
+    /**
+     * Select specific fields to fetch from the DoctorService
+     */
+    select?: DoctorServiceSelect<ExtArgs> | null
+    /**
+     * Omit specific fields from the DoctorService
+     */
+    omit?: DoctorServiceOmit<ExtArgs> | null
+    /**
+     * Choose, which related nodes to fetch as well
+     */
+    include?: DoctorServiceInclude<ExtArgs> | null
+    where?: DoctorServiceWhereInput
+    orderBy?: DoctorServiceOrderByWithRelationInput | DoctorServiceOrderByWithRelationInput[]
+    cursor?: DoctorServiceWhereUniqueInput
+    take?: number
+    skip?: number
+    distinct?: DoctorServiceScalarFieldEnum | DoctorServiceScalarFieldEnum[]
+  }
+
+  /**
+   * Doctor.leaveRequests
+   */
+  export type Doctor$leaveRequestsArgs<ExtArgs extends $Extensions.InternalArgs = $Extensions.DefaultArgs> = {
+    /**
+     * Select specific fields to fetch from the DoctorLeaveRequest
+     */
+    select?: DoctorLeaveRequestSelect<ExtArgs> | null
+    /**
+     * Omit specific fields from the DoctorLeaveRequest
+     */
+    omit?: DoctorLeaveRequestOmit<ExtArgs> | null
+    /**
+     * Choose, which related nodes to fetch as well
+     */
+    include?: DoctorLeaveRequestInclude<ExtArgs> | null
+    where?: DoctorLeaveRequestWhereInput
+    orderBy?: DoctorLeaveRequestOrderByWithRelationInput | DoctorLeaveRequestOrderByWithRelationInput[]
+    cursor?: DoctorLeaveRequestWhereUniqueInput
+    take?: number
+    skip?: number
+    distinct?: DoctorLeaveRequestScalarFieldEnum | DoctorLeaveRequestScalarFieldEnum[]
+  }
+
+  /**
    * Doctor without action
    */
   export type DoctorDefaultArgs<ExtArgs extends $Extensions.InternalArgs = $Extensions.DefaultArgs> = {
@@ -31923,6 +32455,2169 @@ export namespace Prisma {
 
 
   /**
+   * Model DoctorLeaveRequest
+   */
+
+  export type AggregateDoctorLeaveRequest = {
+    _count: DoctorLeaveRequestCountAggregateOutputType | null
+    _min: DoctorLeaveRequestMinAggregateOutputType | null
+    _max: DoctorLeaveRequestMaxAggregateOutputType | null
+  }
+
+  export type DoctorLeaveRequestMinAggregateOutputType = {
+    id: string | null
+    doctorId: string | null
+    startDate: Date | null
+    endDate: Date | null
+    reason: string | null
+    status: $Enums.LeaveRequestStatus | null
+    reviewedById: string | null
+    reviewedAt: Date | null
+    createdAt: Date | null
+    updatedAt: Date | null
+  }
+
+  export type DoctorLeaveRequestMaxAggregateOutputType = {
+    id: string | null
+    doctorId: string | null
+    startDate: Date | null
+    endDate: Date | null
+    reason: string | null
+    status: $Enums.LeaveRequestStatus | null
+    reviewedById: string | null
+    reviewedAt: Date | null
+    createdAt: Date | null
+    updatedAt: Date | null
+  }
+
+  export type DoctorLeaveRequestCountAggregateOutputType = {
+    id: number
+    doctorId: number
+    startDate: number
+    endDate: number
+    reason: number
+    status: number
+    reviewedById: number
+    reviewedAt: number
+    createdAt: number
+    updatedAt: number
+    _all: number
+  }
+
+
+  export type DoctorLeaveRequestMinAggregateInputType = {
+    id?: true
+    doctorId?: true
+    startDate?: true
+    endDate?: true
+    reason?: true
+    status?: true
+    reviewedById?: true
+    reviewedAt?: true
+    createdAt?: true
+    updatedAt?: true
+  }
+
+  export type DoctorLeaveRequestMaxAggregateInputType = {
+    id?: true
+    doctorId?: true
+    startDate?: true
+    endDate?: true
+    reason?: true
+    status?: true
+    reviewedById?: true
+    reviewedAt?: true
+    createdAt?: true
+    updatedAt?: true
+  }
+
+  export type DoctorLeaveRequestCountAggregateInputType = {
+    id?: true
+    doctorId?: true
+    startDate?: true
+    endDate?: true
+    reason?: true
+    status?: true
+    reviewedById?: true
+    reviewedAt?: true
+    createdAt?: true
+    updatedAt?: true
+    _all?: true
+  }
+
+  export type DoctorLeaveRequestAggregateArgs<ExtArgs extends $Extensions.InternalArgs = $Extensions.DefaultArgs> = {
+    /**
+     * Filter which DoctorLeaveRequest to aggregate.
+     */
+    where?: DoctorLeaveRequestWhereInput
+    /**
+     * {@link https://www.prisma.io/docs/concepts/components/prisma-client/sorting Sorting Docs}
+     * 
+     * Determine the order of DoctorLeaveRequests to fetch.
+     */
+    orderBy?: DoctorLeaveRequestOrderByWithRelationInput | DoctorLeaveRequestOrderByWithRelationInput[]
+    /**
+     * {@link https://www.prisma.io/docs/concepts/components/prisma-client/pagination#cursor-based-pagination Cursor Docs}
+     * 
+     * Sets the start position
+     */
+    cursor?: DoctorLeaveRequestWhereUniqueInput
+    /**
+     * {@link https://www.prisma.io/docs/concepts/components/prisma-client/pagination Pagination Docs}
+     * 
+     * Take `±n` DoctorLeaveRequests from the position of the cursor.
+     */
+    take?: number
+    /**
+     * {@link https://www.prisma.io/docs/concepts/components/prisma-client/pagination Pagination Docs}
+     * 
+     * Skip the first `n` DoctorLeaveRequests.
+     */
+    skip?: number
+    /**
+     * {@link https://www.prisma.io/docs/concepts/components/prisma-client/aggregations Aggregation Docs}
+     * 
+     * Count returned DoctorLeaveRequests
+    **/
+    _count?: true | DoctorLeaveRequestCountAggregateInputType
+    /**
+     * {@link https://www.prisma.io/docs/concepts/components/prisma-client/aggregations Aggregation Docs}
+     * 
+     * Select which fields to find the minimum value
+    **/
+    _min?: DoctorLeaveRequestMinAggregateInputType
+    /**
+     * {@link https://www.prisma.io/docs/concepts/components/prisma-client/aggregations Aggregation Docs}
+     * 
+     * Select which fields to find the maximum value
+    **/
+    _max?: DoctorLeaveRequestMaxAggregateInputType
+  }
+
+  export type GetDoctorLeaveRequestAggregateType<T extends DoctorLeaveRequestAggregateArgs> = {
+        [P in keyof T & keyof AggregateDoctorLeaveRequest]: P extends '_count' | 'count'
+      ? T[P] extends true
+        ? number
+        : GetScalarType<T[P], AggregateDoctorLeaveRequest[P]>
+      : GetScalarType<T[P], AggregateDoctorLeaveRequest[P]>
+  }
+
+
+
+
+  export type DoctorLeaveRequestGroupByArgs<ExtArgs extends $Extensions.InternalArgs = $Extensions.DefaultArgs> = {
+    where?: DoctorLeaveRequestWhereInput
+    orderBy?: DoctorLeaveRequestOrderByWithAggregationInput | DoctorLeaveRequestOrderByWithAggregationInput[]
+    by: DoctorLeaveRequestScalarFieldEnum[] | DoctorLeaveRequestScalarFieldEnum
+    having?: DoctorLeaveRequestScalarWhereWithAggregatesInput
+    take?: number
+    skip?: number
+    _count?: DoctorLeaveRequestCountAggregateInputType | true
+    _min?: DoctorLeaveRequestMinAggregateInputType
+    _max?: DoctorLeaveRequestMaxAggregateInputType
+  }
+
+  export type DoctorLeaveRequestGroupByOutputType = {
+    id: string
+    doctorId: string
+    startDate: Date
+    endDate: Date
+    reason: string
+    status: $Enums.LeaveRequestStatus
+    reviewedById: string | null
+    reviewedAt: Date | null
+    createdAt: Date
+    updatedAt: Date
+    _count: DoctorLeaveRequestCountAggregateOutputType | null
+    _min: DoctorLeaveRequestMinAggregateOutputType | null
+    _max: DoctorLeaveRequestMaxAggregateOutputType | null
+  }
+
+  type GetDoctorLeaveRequestGroupByPayload<T extends DoctorLeaveRequestGroupByArgs> = Prisma.PrismaPromise<
+    Array<
+      PickEnumerable<DoctorLeaveRequestGroupByOutputType, T['by']> &
+        {
+          [P in ((keyof T) & (keyof DoctorLeaveRequestGroupByOutputType))]: P extends '_count'
+            ? T[P] extends boolean
+              ? number
+              : GetScalarType<T[P], DoctorLeaveRequestGroupByOutputType[P]>
+            : GetScalarType<T[P], DoctorLeaveRequestGroupByOutputType[P]>
+        }
+      >
+    >
+
+
+  export type DoctorLeaveRequestSelect<ExtArgs extends $Extensions.InternalArgs = $Extensions.DefaultArgs> = $Extensions.GetSelect<{
+    id?: boolean
+    doctorId?: boolean
+    startDate?: boolean
+    endDate?: boolean
+    reason?: boolean
+    status?: boolean
+    reviewedById?: boolean
+    reviewedAt?: boolean
+    createdAt?: boolean
+    updatedAt?: boolean
+    doctor?: boolean | DoctorDefaultArgs<ExtArgs>
+  }, ExtArgs["result"]["doctorLeaveRequest"]>
+
+  export type DoctorLeaveRequestSelectCreateManyAndReturn<ExtArgs extends $Extensions.InternalArgs = $Extensions.DefaultArgs> = $Extensions.GetSelect<{
+    id?: boolean
+    doctorId?: boolean
+    startDate?: boolean
+    endDate?: boolean
+    reason?: boolean
+    status?: boolean
+    reviewedById?: boolean
+    reviewedAt?: boolean
+    createdAt?: boolean
+    updatedAt?: boolean
+    doctor?: boolean | DoctorDefaultArgs<ExtArgs>
+  }, ExtArgs["result"]["doctorLeaveRequest"]>
+
+  export type DoctorLeaveRequestSelectUpdateManyAndReturn<ExtArgs extends $Extensions.InternalArgs = $Extensions.DefaultArgs> = $Extensions.GetSelect<{
+    id?: boolean
+    doctorId?: boolean
+    startDate?: boolean
+    endDate?: boolean
+    reason?: boolean
+    status?: boolean
+    reviewedById?: boolean
+    reviewedAt?: boolean
+    createdAt?: boolean
+    updatedAt?: boolean
+    doctor?: boolean | DoctorDefaultArgs<ExtArgs>
+  }, ExtArgs["result"]["doctorLeaveRequest"]>
+
+  export type DoctorLeaveRequestSelectScalar = {
+    id?: boolean
+    doctorId?: boolean
+    startDate?: boolean
+    endDate?: boolean
+    reason?: boolean
+    status?: boolean
+    reviewedById?: boolean
+    reviewedAt?: boolean
+    createdAt?: boolean
+    updatedAt?: boolean
+  }
+
+  export type DoctorLeaveRequestOmit<ExtArgs extends $Extensions.InternalArgs = $Extensions.DefaultArgs> = $Extensions.GetOmit<"id" | "doctorId" | "startDate" | "endDate" | "reason" | "status" | "reviewedById" | "reviewedAt" | "createdAt" | "updatedAt", ExtArgs["result"]["doctorLeaveRequest"]>
+  export type DoctorLeaveRequestInclude<ExtArgs extends $Extensions.InternalArgs = $Extensions.DefaultArgs> = {
+    doctor?: boolean | DoctorDefaultArgs<ExtArgs>
+  }
+  export type DoctorLeaveRequestIncludeCreateManyAndReturn<ExtArgs extends $Extensions.InternalArgs = $Extensions.DefaultArgs> = {
+    doctor?: boolean | DoctorDefaultArgs<ExtArgs>
+  }
+  export type DoctorLeaveRequestIncludeUpdateManyAndReturn<ExtArgs extends $Extensions.InternalArgs = $Extensions.DefaultArgs> = {
+    doctor?: boolean | DoctorDefaultArgs<ExtArgs>
+  }
+
+  export type $DoctorLeaveRequestPayload<ExtArgs extends $Extensions.InternalArgs = $Extensions.DefaultArgs> = {
+    name: "DoctorLeaveRequest"
+    objects: {
+      doctor: Prisma.$DoctorPayload<ExtArgs>
+    }
+    scalars: $Extensions.GetPayloadResult<{
+      id: string
+      doctorId: string
+      startDate: Date
+      endDate: Date
+      reason: string
+      status: $Enums.LeaveRequestStatus
+      reviewedById: string | null
+      reviewedAt: Date | null
+      createdAt: Date
+      updatedAt: Date
+    }, ExtArgs["result"]["doctorLeaveRequest"]>
+    composites: {}
+  }
+
+  type DoctorLeaveRequestGetPayload<S extends boolean | null | undefined | DoctorLeaveRequestDefaultArgs> = $Result.GetResult<Prisma.$DoctorLeaveRequestPayload, S>
+
+  type DoctorLeaveRequestCountArgs<ExtArgs extends $Extensions.InternalArgs = $Extensions.DefaultArgs> =
+    Omit<DoctorLeaveRequestFindManyArgs, 'select' | 'include' | 'distinct' | 'omit'> & {
+      select?: DoctorLeaveRequestCountAggregateInputType | true
+    }
+
+  export interface DoctorLeaveRequestDelegate<ExtArgs extends $Extensions.InternalArgs = $Extensions.DefaultArgs, GlobalOmitOptions = {}> {
+    [K: symbol]: { types: Prisma.TypeMap<ExtArgs>['model']['DoctorLeaveRequest'], meta: { name: 'DoctorLeaveRequest' } }
+    /**
+     * Find zero or one DoctorLeaveRequest that matches the filter.
+     * @param {DoctorLeaveRequestFindUniqueArgs} args - Arguments to find a DoctorLeaveRequest
+     * @example
+     * // Get one DoctorLeaveRequest
+     * const doctorLeaveRequest = await prisma.doctorLeaveRequest.findUnique({
+     *   where: {
+     *     // ... provide filter here
+     *   }
+     * })
+     */
+    findUnique<T extends DoctorLeaveRequestFindUniqueArgs>(args: SelectSubset<T, DoctorLeaveRequestFindUniqueArgs<ExtArgs>>): Prisma__DoctorLeaveRequestClient<$Result.GetResult<Prisma.$DoctorLeaveRequestPayload<ExtArgs>, T, "findUnique", GlobalOmitOptions> | null, null, ExtArgs, GlobalOmitOptions>
+
+    /**
+     * Find one DoctorLeaveRequest that matches the filter or throw an error with `error.code='P2025'`
+     * if no matches were found.
+     * @param {DoctorLeaveRequestFindUniqueOrThrowArgs} args - Arguments to find a DoctorLeaveRequest
+     * @example
+     * // Get one DoctorLeaveRequest
+     * const doctorLeaveRequest = await prisma.doctorLeaveRequest.findUniqueOrThrow({
+     *   where: {
+     *     // ... provide filter here
+     *   }
+     * })
+     */
+    findUniqueOrThrow<T extends DoctorLeaveRequestFindUniqueOrThrowArgs>(args: SelectSubset<T, DoctorLeaveRequestFindUniqueOrThrowArgs<ExtArgs>>): Prisma__DoctorLeaveRequestClient<$Result.GetResult<Prisma.$DoctorLeaveRequestPayload<ExtArgs>, T, "findUniqueOrThrow", GlobalOmitOptions>, never, ExtArgs, GlobalOmitOptions>
+
+    /**
+     * Find the first DoctorLeaveRequest that matches the filter.
+     * Note, that providing `undefined` is treated as the value not being there.
+     * Read more here: https://pris.ly/d/null-undefined
+     * @param {DoctorLeaveRequestFindFirstArgs} args - Arguments to find a DoctorLeaveRequest
+     * @example
+     * // Get one DoctorLeaveRequest
+     * const doctorLeaveRequest = await prisma.doctorLeaveRequest.findFirst({
+     *   where: {
+     *     // ... provide filter here
+     *   }
+     * })
+     */
+    findFirst<T extends DoctorLeaveRequestFindFirstArgs>(args?: SelectSubset<T, DoctorLeaveRequestFindFirstArgs<ExtArgs>>): Prisma__DoctorLeaveRequestClient<$Result.GetResult<Prisma.$DoctorLeaveRequestPayload<ExtArgs>, T, "findFirst", GlobalOmitOptions> | null, null, ExtArgs, GlobalOmitOptions>
+
+    /**
+     * Find the first DoctorLeaveRequest that matches the filter or
+     * throw `PrismaKnownClientError` with `P2025` code if no matches were found.
+     * Note, that providing `undefined` is treated as the value not being there.
+     * Read more here: https://pris.ly/d/null-undefined
+     * @param {DoctorLeaveRequestFindFirstOrThrowArgs} args - Arguments to find a DoctorLeaveRequest
+     * @example
+     * // Get one DoctorLeaveRequest
+     * const doctorLeaveRequest = await prisma.doctorLeaveRequest.findFirstOrThrow({
+     *   where: {
+     *     // ... provide filter here
+     *   }
+     * })
+     */
+    findFirstOrThrow<T extends DoctorLeaveRequestFindFirstOrThrowArgs>(args?: SelectSubset<T, DoctorLeaveRequestFindFirstOrThrowArgs<ExtArgs>>): Prisma__DoctorLeaveRequestClient<$Result.GetResult<Prisma.$DoctorLeaveRequestPayload<ExtArgs>, T, "findFirstOrThrow", GlobalOmitOptions>, never, ExtArgs, GlobalOmitOptions>
+
+    /**
+     * Find zero or more DoctorLeaveRequests that matches the filter.
+     * Note, that providing `undefined` is treated as the value not being there.
+     * Read more here: https://pris.ly/d/null-undefined
+     * @param {DoctorLeaveRequestFindManyArgs} args - Arguments to filter and select certain fields only.
+     * @example
+     * // Get all DoctorLeaveRequests
+     * const doctorLeaveRequests = await prisma.doctorLeaveRequest.findMany()
+     * 
+     * // Get first 10 DoctorLeaveRequests
+     * const doctorLeaveRequests = await prisma.doctorLeaveRequest.findMany({ take: 10 })
+     * 
+     * // Only select the `id`
+     * const doctorLeaveRequestWithIdOnly = await prisma.doctorLeaveRequest.findMany({ select: { id: true } })
+     * 
+     */
+    findMany<T extends DoctorLeaveRequestFindManyArgs>(args?: SelectSubset<T, DoctorLeaveRequestFindManyArgs<ExtArgs>>): Prisma.PrismaPromise<$Result.GetResult<Prisma.$DoctorLeaveRequestPayload<ExtArgs>, T, "findMany", GlobalOmitOptions>>
+
+    /**
+     * Create a DoctorLeaveRequest.
+     * @param {DoctorLeaveRequestCreateArgs} args - Arguments to create a DoctorLeaveRequest.
+     * @example
+     * // Create one DoctorLeaveRequest
+     * const DoctorLeaveRequest = await prisma.doctorLeaveRequest.create({
+     *   data: {
+     *     // ... data to create a DoctorLeaveRequest
+     *   }
+     * })
+     * 
+     */
+    create<T extends DoctorLeaveRequestCreateArgs>(args: SelectSubset<T, DoctorLeaveRequestCreateArgs<ExtArgs>>): Prisma__DoctorLeaveRequestClient<$Result.GetResult<Prisma.$DoctorLeaveRequestPayload<ExtArgs>, T, "create", GlobalOmitOptions>, never, ExtArgs, GlobalOmitOptions>
+
+    /**
+     * Create many DoctorLeaveRequests.
+     * @param {DoctorLeaveRequestCreateManyArgs} args - Arguments to create many DoctorLeaveRequests.
+     * @example
+     * // Create many DoctorLeaveRequests
+     * const doctorLeaveRequest = await prisma.doctorLeaveRequest.createMany({
+     *   data: [
+     *     // ... provide data here
+     *   ]
+     * })
+     *     
+     */
+    createMany<T extends DoctorLeaveRequestCreateManyArgs>(args?: SelectSubset<T, DoctorLeaveRequestCreateManyArgs<ExtArgs>>): Prisma.PrismaPromise<BatchPayload>
+
+    /**
+     * Create many DoctorLeaveRequests and returns the data saved in the database.
+     * @param {DoctorLeaveRequestCreateManyAndReturnArgs} args - Arguments to create many DoctorLeaveRequests.
+     * @example
+     * // Create many DoctorLeaveRequests
+     * const doctorLeaveRequest = await prisma.doctorLeaveRequest.createManyAndReturn({
+     *   data: [
+     *     // ... provide data here
+     *   ]
+     * })
+     * 
+     * // Create many DoctorLeaveRequests and only return the `id`
+     * const doctorLeaveRequestWithIdOnly = await prisma.doctorLeaveRequest.createManyAndReturn({
+     *   select: { id: true },
+     *   data: [
+     *     // ... provide data here
+     *   ]
+     * })
+     * Note, that providing `undefined` is treated as the value not being there.
+     * Read more here: https://pris.ly/d/null-undefined
+     * 
+     */
+    createManyAndReturn<T extends DoctorLeaveRequestCreateManyAndReturnArgs>(args?: SelectSubset<T, DoctorLeaveRequestCreateManyAndReturnArgs<ExtArgs>>): Prisma.PrismaPromise<$Result.GetResult<Prisma.$DoctorLeaveRequestPayload<ExtArgs>, T, "createManyAndReturn", GlobalOmitOptions>>
+
+    /**
+     * Delete a DoctorLeaveRequest.
+     * @param {DoctorLeaveRequestDeleteArgs} args - Arguments to delete one DoctorLeaveRequest.
+     * @example
+     * // Delete one DoctorLeaveRequest
+     * const DoctorLeaveRequest = await prisma.doctorLeaveRequest.delete({
+     *   where: {
+     *     // ... filter to delete one DoctorLeaveRequest
+     *   }
+     * })
+     * 
+     */
+    delete<T extends DoctorLeaveRequestDeleteArgs>(args: SelectSubset<T, DoctorLeaveRequestDeleteArgs<ExtArgs>>): Prisma__DoctorLeaveRequestClient<$Result.GetResult<Prisma.$DoctorLeaveRequestPayload<ExtArgs>, T, "delete", GlobalOmitOptions>, never, ExtArgs, GlobalOmitOptions>
+
+    /**
+     * Update one DoctorLeaveRequest.
+     * @param {DoctorLeaveRequestUpdateArgs} args - Arguments to update one DoctorLeaveRequest.
+     * @example
+     * // Update one DoctorLeaveRequest
+     * const doctorLeaveRequest = await prisma.doctorLeaveRequest.update({
+     *   where: {
+     *     // ... provide filter here
+     *   },
+     *   data: {
+     *     // ... provide data here
+     *   }
+     * })
+     * 
+     */
+    update<T extends DoctorLeaveRequestUpdateArgs>(args: SelectSubset<T, DoctorLeaveRequestUpdateArgs<ExtArgs>>): Prisma__DoctorLeaveRequestClient<$Result.GetResult<Prisma.$DoctorLeaveRequestPayload<ExtArgs>, T, "update", GlobalOmitOptions>, never, ExtArgs, GlobalOmitOptions>
+
+    /**
+     * Delete zero or more DoctorLeaveRequests.
+     * @param {DoctorLeaveRequestDeleteManyArgs} args - Arguments to filter DoctorLeaveRequests to delete.
+     * @example
+     * // Delete a few DoctorLeaveRequests
+     * const { count } = await prisma.doctorLeaveRequest.deleteMany({
+     *   where: {
+     *     // ... provide filter here
+     *   }
+     * })
+     * 
+     */
+    deleteMany<T extends DoctorLeaveRequestDeleteManyArgs>(args?: SelectSubset<T, DoctorLeaveRequestDeleteManyArgs<ExtArgs>>): Prisma.PrismaPromise<BatchPayload>
+
+    /**
+     * Update zero or more DoctorLeaveRequests.
+     * Note, that providing `undefined` is treated as the value not being there.
+     * Read more here: https://pris.ly/d/null-undefined
+     * @param {DoctorLeaveRequestUpdateManyArgs} args - Arguments to update one or more rows.
+     * @example
+     * // Update many DoctorLeaveRequests
+     * const doctorLeaveRequest = await prisma.doctorLeaveRequest.updateMany({
+     *   where: {
+     *     // ... provide filter here
+     *   },
+     *   data: {
+     *     // ... provide data here
+     *   }
+     * })
+     * 
+     */
+    updateMany<T extends DoctorLeaveRequestUpdateManyArgs>(args: SelectSubset<T, DoctorLeaveRequestUpdateManyArgs<ExtArgs>>): Prisma.PrismaPromise<BatchPayload>
+
+    /**
+     * Update zero or more DoctorLeaveRequests and returns the data updated in the database.
+     * @param {DoctorLeaveRequestUpdateManyAndReturnArgs} args - Arguments to update many DoctorLeaveRequests.
+     * @example
+     * // Update many DoctorLeaveRequests
+     * const doctorLeaveRequest = await prisma.doctorLeaveRequest.updateManyAndReturn({
+     *   where: {
+     *     // ... provide filter here
+     *   },
+     *   data: [
+     *     // ... provide data here
+     *   ]
+     * })
+     * 
+     * // Update zero or more DoctorLeaveRequests and only return the `id`
+     * const doctorLeaveRequestWithIdOnly = await prisma.doctorLeaveRequest.updateManyAndReturn({
+     *   select: { id: true },
+     *   where: {
+     *     // ... provide filter here
+     *   },
+     *   data: [
+     *     // ... provide data here
+     *   ]
+     * })
+     * Note, that providing `undefined` is treated as the value not being there.
+     * Read more here: https://pris.ly/d/null-undefined
+     * 
+     */
+    updateManyAndReturn<T extends DoctorLeaveRequestUpdateManyAndReturnArgs>(args: SelectSubset<T, DoctorLeaveRequestUpdateManyAndReturnArgs<ExtArgs>>): Prisma.PrismaPromise<$Result.GetResult<Prisma.$DoctorLeaveRequestPayload<ExtArgs>, T, "updateManyAndReturn", GlobalOmitOptions>>
+
+    /**
+     * Create or update one DoctorLeaveRequest.
+     * @param {DoctorLeaveRequestUpsertArgs} args - Arguments to update or create a DoctorLeaveRequest.
+     * @example
+     * // Update or create a DoctorLeaveRequest
+     * const doctorLeaveRequest = await prisma.doctorLeaveRequest.upsert({
+     *   create: {
+     *     // ... data to create a DoctorLeaveRequest
+     *   },
+     *   update: {
+     *     // ... in case it already exists, update
+     *   },
+     *   where: {
+     *     // ... the filter for the DoctorLeaveRequest we want to update
+     *   }
+     * })
+     */
+    upsert<T extends DoctorLeaveRequestUpsertArgs>(args: SelectSubset<T, DoctorLeaveRequestUpsertArgs<ExtArgs>>): Prisma__DoctorLeaveRequestClient<$Result.GetResult<Prisma.$DoctorLeaveRequestPayload<ExtArgs>, T, "upsert", GlobalOmitOptions>, never, ExtArgs, GlobalOmitOptions>
+
+
+    /**
+     * Count the number of DoctorLeaveRequests.
+     * Note, that providing `undefined` is treated as the value not being there.
+     * Read more here: https://pris.ly/d/null-undefined
+     * @param {DoctorLeaveRequestCountArgs} args - Arguments to filter DoctorLeaveRequests to count.
+     * @example
+     * // Count the number of DoctorLeaveRequests
+     * const count = await prisma.doctorLeaveRequest.count({
+     *   where: {
+     *     // ... the filter for the DoctorLeaveRequests we want to count
+     *   }
+     * })
+    **/
+    count<T extends DoctorLeaveRequestCountArgs>(
+      args?: Subset<T, DoctorLeaveRequestCountArgs>,
+    ): Prisma.PrismaPromise<
+      T extends $Utils.Record<'select', any>
+        ? T['select'] extends true
+          ? number
+          : GetScalarType<T['select'], DoctorLeaveRequestCountAggregateOutputType>
+        : number
+    >
+
+    /**
+     * Allows you to perform aggregations operations on a DoctorLeaveRequest.
+     * Note, that providing `undefined` is treated as the value not being there.
+     * Read more here: https://pris.ly/d/null-undefined
+     * @param {DoctorLeaveRequestAggregateArgs} args - Select which aggregations you would like to apply and on what fields.
+     * @example
+     * // Ordered by age ascending
+     * // Where email contains prisma.io
+     * // Limited to the 10 users
+     * const aggregations = await prisma.user.aggregate({
+     *   _avg: {
+     *     age: true,
+     *   },
+     *   where: {
+     *     email: {
+     *       contains: "prisma.io",
+     *     },
+     *   },
+     *   orderBy: {
+     *     age: "asc",
+     *   },
+     *   take: 10,
+     * })
+    **/
+    aggregate<T extends DoctorLeaveRequestAggregateArgs>(args: Subset<T, DoctorLeaveRequestAggregateArgs>): Prisma.PrismaPromise<GetDoctorLeaveRequestAggregateType<T>>
+
+    /**
+     * Group by DoctorLeaveRequest.
+     * Note, that providing `undefined` is treated as the value not being there.
+     * Read more here: https://pris.ly/d/null-undefined
+     * @param {DoctorLeaveRequestGroupByArgs} args - Group by arguments.
+     * @example
+     * // Group by city, order by createdAt, get count
+     * const result = await prisma.user.groupBy({
+     *   by: ['city', 'createdAt'],
+     *   orderBy: {
+     *     createdAt: true
+     *   },
+     *   _count: {
+     *     _all: true
+     *   },
+     * })
+     * 
+    **/
+    groupBy<
+      T extends DoctorLeaveRequestGroupByArgs,
+      HasSelectOrTake extends Or<
+        Extends<'skip', Keys<T>>,
+        Extends<'take', Keys<T>>
+      >,
+      OrderByArg extends True extends HasSelectOrTake
+        ? { orderBy: DoctorLeaveRequestGroupByArgs['orderBy'] }
+        : { orderBy?: DoctorLeaveRequestGroupByArgs['orderBy'] },
+      OrderFields extends ExcludeUnderscoreKeys<Keys<MaybeTupleToUnion<T['orderBy']>>>,
+      ByFields extends MaybeTupleToUnion<T['by']>,
+      ByValid extends Has<ByFields, OrderFields>,
+      HavingFields extends GetHavingFields<T['having']>,
+      HavingValid extends Has<ByFields, HavingFields>,
+      ByEmpty extends T['by'] extends never[] ? True : False,
+      InputErrors extends ByEmpty extends True
+      ? `Error: "by" must not be empty.`
+      : HavingValid extends False
+      ? {
+          [P in HavingFields]: P extends ByFields
+            ? never
+            : P extends string
+            ? `Error: Field "${P}" used in "having" needs to be provided in "by".`
+            : [
+                Error,
+                'Field ',
+                P,
+                ` in "having" needs to be provided in "by"`,
+              ]
+        }[HavingFields]
+      : 'take' extends Keys<T>
+      ? 'orderBy' extends Keys<T>
+        ? ByValid extends True
+          ? {}
+          : {
+              [P in OrderFields]: P extends ByFields
+                ? never
+                : `Error: Field "${P}" in "orderBy" needs to be provided in "by"`
+            }[OrderFields]
+        : 'Error: If you provide "take", you also need to provide "orderBy"'
+      : 'skip' extends Keys<T>
+      ? 'orderBy' extends Keys<T>
+        ? ByValid extends True
+          ? {}
+          : {
+              [P in OrderFields]: P extends ByFields
+                ? never
+                : `Error: Field "${P}" in "orderBy" needs to be provided in "by"`
+            }[OrderFields]
+        : 'Error: If you provide "skip", you also need to provide "orderBy"'
+      : ByValid extends True
+      ? {}
+      : {
+          [P in OrderFields]: P extends ByFields
+            ? never
+            : `Error: Field "${P}" in "orderBy" needs to be provided in "by"`
+        }[OrderFields]
+    >(args: SubsetIntersection<T, DoctorLeaveRequestGroupByArgs, OrderByArg> & InputErrors): {} extends InputErrors ? GetDoctorLeaveRequestGroupByPayload<T> : Prisma.PrismaPromise<InputErrors>
+  /**
+   * Fields of the DoctorLeaveRequest model
+   */
+  readonly fields: DoctorLeaveRequestFieldRefs;
+  }
+
+  /**
+   * The delegate class that acts as a "Promise-like" for DoctorLeaveRequest.
+   * Why is this prefixed with `Prisma__`?
+   * Because we want to prevent naming conflicts as mentioned in
+   * https://github.com/prisma/prisma-client-js/issues/707
+   */
+  export interface Prisma__DoctorLeaveRequestClient<T, Null = never, ExtArgs extends $Extensions.InternalArgs = $Extensions.DefaultArgs, GlobalOmitOptions = {}> extends Prisma.PrismaPromise<T> {
+    readonly [Symbol.toStringTag]: "PrismaPromise"
+    doctor<T extends DoctorDefaultArgs<ExtArgs> = {}>(args?: Subset<T, DoctorDefaultArgs<ExtArgs>>): Prisma__DoctorClient<$Result.GetResult<Prisma.$DoctorPayload<ExtArgs>, T, "findUniqueOrThrow", GlobalOmitOptions> | Null, Null, ExtArgs, GlobalOmitOptions>
+    /**
+     * Attaches callbacks for the resolution and/or rejection of the Promise.
+     * @param onfulfilled The callback to execute when the Promise is resolved.
+     * @param onrejected The callback to execute when the Promise is rejected.
+     * @returns A Promise for the completion of which ever callback is executed.
+     */
+    then<TResult1 = T, TResult2 = never>(onfulfilled?: ((value: T) => TResult1 | PromiseLike<TResult1>) | undefined | null, onrejected?: ((reason: any) => TResult2 | PromiseLike<TResult2>) | undefined | null): $Utils.JsPromise<TResult1 | TResult2>
+    /**
+     * Attaches a callback for only the rejection of the Promise.
+     * @param onrejected The callback to execute when the Promise is rejected.
+     * @returns A Promise for the completion of the callback.
+     */
+    catch<TResult = never>(onrejected?: ((reason: any) => TResult | PromiseLike<TResult>) | undefined | null): $Utils.JsPromise<T | TResult>
+    /**
+     * Attaches a callback that is invoked when the Promise is settled (fulfilled or rejected). The
+     * resolved value cannot be modified from the callback.
+     * @param onfinally The callback to execute when the Promise is settled (fulfilled or rejected).
+     * @returns A Promise for the completion of the callback.
+     */
+    finally(onfinally?: (() => void) | undefined | null): $Utils.JsPromise<T>
+  }
+
+
+
+
+  /**
+   * Fields of the DoctorLeaveRequest model
+   */
+  interface DoctorLeaveRequestFieldRefs {
+    readonly id: FieldRef<"DoctorLeaveRequest", 'String'>
+    readonly doctorId: FieldRef<"DoctorLeaveRequest", 'String'>
+    readonly startDate: FieldRef<"DoctorLeaveRequest", 'DateTime'>
+    readonly endDate: FieldRef<"DoctorLeaveRequest", 'DateTime'>
+    readonly reason: FieldRef<"DoctorLeaveRequest", 'String'>
+    readonly status: FieldRef<"DoctorLeaveRequest", 'LeaveRequestStatus'>
+    readonly reviewedById: FieldRef<"DoctorLeaveRequest", 'String'>
+    readonly reviewedAt: FieldRef<"DoctorLeaveRequest", 'DateTime'>
+    readonly createdAt: FieldRef<"DoctorLeaveRequest", 'DateTime'>
+    readonly updatedAt: FieldRef<"DoctorLeaveRequest", 'DateTime'>
+  }
+    
+
+  // Custom InputTypes
+  /**
+   * DoctorLeaveRequest findUnique
+   */
+  export type DoctorLeaveRequestFindUniqueArgs<ExtArgs extends $Extensions.InternalArgs = $Extensions.DefaultArgs> = {
+    /**
+     * Select specific fields to fetch from the DoctorLeaveRequest
+     */
+    select?: DoctorLeaveRequestSelect<ExtArgs> | null
+    /**
+     * Omit specific fields from the DoctorLeaveRequest
+     */
+    omit?: DoctorLeaveRequestOmit<ExtArgs> | null
+    /**
+     * Choose, which related nodes to fetch as well
+     */
+    include?: DoctorLeaveRequestInclude<ExtArgs> | null
+    /**
+     * Filter, which DoctorLeaveRequest to fetch.
+     */
+    where: DoctorLeaveRequestWhereUniqueInput
+  }
+
+  /**
+   * DoctorLeaveRequest findUniqueOrThrow
+   */
+  export type DoctorLeaveRequestFindUniqueOrThrowArgs<ExtArgs extends $Extensions.InternalArgs = $Extensions.DefaultArgs> = {
+    /**
+     * Select specific fields to fetch from the DoctorLeaveRequest
+     */
+    select?: DoctorLeaveRequestSelect<ExtArgs> | null
+    /**
+     * Omit specific fields from the DoctorLeaveRequest
+     */
+    omit?: DoctorLeaveRequestOmit<ExtArgs> | null
+    /**
+     * Choose, which related nodes to fetch as well
+     */
+    include?: DoctorLeaveRequestInclude<ExtArgs> | null
+    /**
+     * Filter, which DoctorLeaveRequest to fetch.
+     */
+    where: DoctorLeaveRequestWhereUniqueInput
+  }
+
+  /**
+   * DoctorLeaveRequest findFirst
+   */
+  export type DoctorLeaveRequestFindFirstArgs<ExtArgs extends $Extensions.InternalArgs = $Extensions.DefaultArgs> = {
+    /**
+     * Select specific fields to fetch from the DoctorLeaveRequest
+     */
+    select?: DoctorLeaveRequestSelect<ExtArgs> | null
+    /**
+     * Omit specific fields from the DoctorLeaveRequest
+     */
+    omit?: DoctorLeaveRequestOmit<ExtArgs> | null
+    /**
+     * Choose, which related nodes to fetch as well
+     */
+    include?: DoctorLeaveRequestInclude<ExtArgs> | null
+    /**
+     * Filter, which DoctorLeaveRequest to fetch.
+     */
+    where?: DoctorLeaveRequestWhereInput
+    /**
+     * {@link https://www.prisma.io/docs/concepts/components/prisma-client/sorting Sorting Docs}
+     * 
+     * Determine the order of DoctorLeaveRequests to fetch.
+     */
+    orderBy?: DoctorLeaveRequestOrderByWithRelationInput | DoctorLeaveRequestOrderByWithRelationInput[]
+    /**
+     * {@link https://www.prisma.io/docs/concepts/components/prisma-client/pagination#cursor-based-pagination Cursor Docs}
+     * 
+     * Sets the position for searching for DoctorLeaveRequests.
+     */
+    cursor?: DoctorLeaveRequestWhereUniqueInput
+    /**
+     * {@link https://www.prisma.io/docs/concepts/components/prisma-client/pagination Pagination Docs}
+     * 
+     * Take `±n` DoctorLeaveRequests from the position of the cursor.
+     */
+    take?: number
+    /**
+     * {@link https://www.prisma.io/docs/concepts/components/prisma-client/pagination Pagination Docs}
+     * 
+     * Skip the first `n` DoctorLeaveRequests.
+     */
+    skip?: number
+    /**
+     * {@link https://www.prisma.io/docs/concepts/components/prisma-client/distinct Distinct Docs}
+     * 
+     * Filter by unique combinations of DoctorLeaveRequests.
+     */
+    distinct?: DoctorLeaveRequestScalarFieldEnum | DoctorLeaveRequestScalarFieldEnum[]
+  }
+
+  /**
+   * DoctorLeaveRequest findFirstOrThrow
+   */
+  export type DoctorLeaveRequestFindFirstOrThrowArgs<ExtArgs extends $Extensions.InternalArgs = $Extensions.DefaultArgs> = {
+    /**
+     * Select specific fields to fetch from the DoctorLeaveRequest
+     */
+    select?: DoctorLeaveRequestSelect<ExtArgs> | null
+    /**
+     * Omit specific fields from the DoctorLeaveRequest
+     */
+    omit?: DoctorLeaveRequestOmit<ExtArgs> | null
+    /**
+     * Choose, which related nodes to fetch as well
+     */
+    include?: DoctorLeaveRequestInclude<ExtArgs> | null
+    /**
+     * Filter, which DoctorLeaveRequest to fetch.
+     */
+    where?: DoctorLeaveRequestWhereInput
+    /**
+     * {@link https://www.prisma.io/docs/concepts/components/prisma-client/sorting Sorting Docs}
+     * 
+     * Determine the order of DoctorLeaveRequests to fetch.
+     */
+    orderBy?: DoctorLeaveRequestOrderByWithRelationInput | DoctorLeaveRequestOrderByWithRelationInput[]
+    /**
+     * {@link https://www.prisma.io/docs/concepts/components/prisma-client/pagination#cursor-based-pagination Cursor Docs}
+     * 
+     * Sets the position for searching for DoctorLeaveRequests.
+     */
+    cursor?: DoctorLeaveRequestWhereUniqueInput
+    /**
+     * {@link https://www.prisma.io/docs/concepts/components/prisma-client/pagination Pagination Docs}
+     * 
+     * Take `±n` DoctorLeaveRequests from the position of the cursor.
+     */
+    take?: number
+    /**
+     * {@link https://www.prisma.io/docs/concepts/components/prisma-client/pagination Pagination Docs}
+     * 
+     * Skip the first `n` DoctorLeaveRequests.
+     */
+    skip?: number
+    /**
+     * {@link https://www.prisma.io/docs/concepts/components/prisma-client/distinct Distinct Docs}
+     * 
+     * Filter by unique combinations of DoctorLeaveRequests.
+     */
+    distinct?: DoctorLeaveRequestScalarFieldEnum | DoctorLeaveRequestScalarFieldEnum[]
+  }
+
+  /**
+   * DoctorLeaveRequest findMany
+   */
+  export type DoctorLeaveRequestFindManyArgs<ExtArgs extends $Extensions.InternalArgs = $Extensions.DefaultArgs> = {
+    /**
+     * Select specific fields to fetch from the DoctorLeaveRequest
+     */
+    select?: DoctorLeaveRequestSelect<ExtArgs> | null
+    /**
+     * Omit specific fields from the DoctorLeaveRequest
+     */
+    omit?: DoctorLeaveRequestOmit<ExtArgs> | null
+    /**
+     * Choose, which related nodes to fetch as well
+     */
+    include?: DoctorLeaveRequestInclude<ExtArgs> | null
+    /**
+     * Filter, which DoctorLeaveRequests to fetch.
+     */
+    where?: DoctorLeaveRequestWhereInput
+    /**
+     * {@link https://www.prisma.io/docs/concepts/components/prisma-client/sorting Sorting Docs}
+     * 
+     * Determine the order of DoctorLeaveRequests to fetch.
+     */
+    orderBy?: DoctorLeaveRequestOrderByWithRelationInput | DoctorLeaveRequestOrderByWithRelationInput[]
+    /**
+     * {@link https://www.prisma.io/docs/concepts/components/prisma-client/pagination#cursor-based-pagination Cursor Docs}
+     * 
+     * Sets the position for listing DoctorLeaveRequests.
+     */
+    cursor?: DoctorLeaveRequestWhereUniqueInput
+    /**
+     * {@link https://www.prisma.io/docs/concepts/components/prisma-client/pagination Pagination Docs}
+     * 
+     * Take `±n` DoctorLeaveRequests from the position of the cursor.
+     */
+    take?: number
+    /**
+     * {@link https://www.prisma.io/docs/concepts/components/prisma-client/pagination Pagination Docs}
+     * 
+     * Skip the first `n` DoctorLeaveRequests.
+     */
+    skip?: number
+    distinct?: DoctorLeaveRequestScalarFieldEnum | DoctorLeaveRequestScalarFieldEnum[]
+  }
+
+  /**
+   * DoctorLeaveRequest create
+   */
+  export type DoctorLeaveRequestCreateArgs<ExtArgs extends $Extensions.InternalArgs = $Extensions.DefaultArgs> = {
+    /**
+     * Select specific fields to fetch from the DoctorLeaveRequest
+     */
+    select?: DoctorLeaveRequestSelect<ExtArgs> | null
+    /**
+     * Omit specific fields from the DoctorLeaveRequest
+     */
+    omit?: DoctorLeaveRequestOmit<ExtArgs> | null
+    /**
+     * Choose, which related nodes to fetch as well
+     */
+    include?: DoctorLeaveRequestInclude<ExtArgs> | null
+    /**
+     * The data needed to create a DoctorLeaveRequest.
+     */
+    data: XOR<DoctorLeaveRequestCreateInput, DoctorLeaveRequestUncheckedCreateInput>
+  }
+
+  /**
+   * DoctorLeaveRequest createMany
+   */
+  export type DoctorLeaveRequestCreateManyArgs<ExtArgs extends $Extensions.InternalArgs = $Extensions.DefaultArgs> = {
+    /**
+     * The data used to create many DoctorLeaveRequests.
+     */
+    data: DoctorLeaveRequestCreateManyInput | DoctorLeaveRequestCreateManyInput[]
+    skipDuplicates?: boolean
+  }
+
+  /**
+   * DoctorLeaveRequest createManyAndReturn
+   */
+  export type DoctorLeaveRequestCreateManyAndReturnArgs<ExtArgs extends $Extensions.InternalArgs = $Extensions.DefaultArgs> = {
+    /**
+     * Select specific fields to fetch from the DoctorLeaveRequest
+     */
+    select?: DoctorLeaveRequestSelectCreateManyAndReturn<ExtArgs> | null
+    /**
+     * Omit specific fields from the DoctorLeaveRequest
+     */
+    omit?: DoctorLeaveRequestOmit<ExtArgs> | null
+    /**
+     * The data used to create many DoctorLeaveRequests.
+     */
+    data: DoctorLeaveRequestCreateManyInput | DoctorLeaveRequestCreateManyInput[]
+    skipDuplicates?: boolean
+    /**
+     * Choose, which related nodes to fetch as well
+     */
+    include?: DoctorLeaveRequestIncludeCreateManyAndReturn<ExtArgs> | null
+  }
+
+  /**
+   * DoctorLeaveRequest update
+   */
+  export type DoctorLeaveRequestUpdateArgs<ExtArgs extends $Extensions.InternalArgs = $Extensions.DefaultArgs> = {
+    /**
+     * Select specific fields to fetch from the DoctorLeaveRequest
+     */
+    select?: DoctorLeaveRequestSelect<ExtArgs> | null
+    /**
+     * Omit specific fields from the DoctorLeaveRequest
+     */
+    omit?: DoctorLeaveRequestOmit<ExtArgs> | null
+    /**
+     * Choose, which related nodes to fetch as well
+     */
+    include?: DoctorLeaveRequestInclude<ExtArgs> | null
+    /**
+     * The data needed to update a DoctorLeaveRequest.
+     */
+    data: XOR<DoctorLeaveRequestUpdateInput, DoctorLeaveRequestUncheckedUpdateInput>
+    /**
+     * Choose, which DoctorLeaveRequest to update.
+     */
+    where: DoctorLeaveRequestWhereUniqueInput
+  }
+
+  /**
+   * DoctorLeaveRequest updateMany
+   */
+  export type DoctorLeaveRequestUpdateManyArgs<ExtArgs extends $Extensions.InternalArgs = $Extensions.DefaultArgs> = {
+    /**
+     * The data used to update DoctorLeaveRequests.
+     */
+    data: XOR<DoctorLeaveRequestUpdateManyMutationInput, DoctorLeaveRequestUncheckedUpdateManyInput>
+    /**
+     * Filter which DoctorLeaveRequests to update
+     */
+    where?: DoctorLeaveRequestWhereInput
+    /**
+     * Limit how many DoctorLeaveRequests to update.
+     */
+    limit?: number
+  }
+
+  /**
+   * DoctorLeaveRequest updateManyAndReturn
+   */
+  export type DoctorLeaveRequestUpdateManyAndReturnArgs<ExtArgs extends $Extensions.InternalArgs = $Extensions.DefaultArgs> = {
+    /**
+     * Select specific fields to fetch from the DoctorLeaveRequest
+     */
+    select?: DoctorLeaveRequestSelectUpdateManyAndReturn<ExtArgs> | null
+    /**
+     * Omit specific fields from the DoctorLeaveRequest
+     */
+    omit?: DoctorLeaveRequestOmit<ExtArgs> | null
+    /**
+     * The data used to update DoctorLeaveRequests.
+     */
+    data: XOR<DoctorLeaveRequestUpdateManyMutationInput, DoctorLeaveRequestUncheckedUpdateManyInput>
+    /**
+     * Filter which DoctorLeaveRequests to update
+     */
+    where?: DoctorLeaveRequestWhereInput
+    /**
+     * Limit how many DoctorLeaveRequests to update.
+     */
+    limit?: number
+    /**
+     * Choose, which related nodes to fetch as well
+     */
+    include?: DoctorLeaveRequestIncludeUpdateManyAndReturn<ExtArgs> | null
+  }
+
+  /**
+   * DoctorLeaveRequest upsert
+   */
+  export type DoctorLeaveRequestUpsertArgs<ExtArgs extends $Extensions.InternalArgs = $Extensions.DefaultArgs> = {
+    /**
+     * Select specific fields to fetch from the DoctorLeaveRequest
+     */
+    select?: DoctorLeaveRequestSelect<ExtArgs> | null
+    /**
+     * Omit specific fields from the DoctorLeaveRequest
+     */
+    omit?: DoctorLeaveRequestOmit<ExtArgs> | null
+    /**
+     * Choose, which related nodes to fetch as well
+     */
+    include?: DoctorLeaveRequestInclude<ExtArgs> | null
+    /**
+     * The filter to search for the DoctorLeaveRequest to update in case it exists.
+     */
+    where: DoctorLeaveRequestWhereUniqueInput
+    /**
+     * In case the DoctorLeaveRequest found by the `where` argument doesn't exist, create a new DoctorLeaveRequest with this data.
+     */
+    create: XOR<DoctorLeaveRequestCreateInput, DoctorLeaveRequestUncheckedCreateInput>
+    /**
+     * In case the DoctorLeaveRequest was found with the provided `where` argument, update it with this data.
+     */
+    update: XOR<DoctorLeaveRequestUpdateInput, DoctorLeaveRequestUncheckedUpdateInput>
+  }
+
+  /**
+   * DoctorLeaveRequest delete
+   */
+  export type DoctorLeaveRequestDeleteArgs<ExtArgs extends $Extensions.InternalArgs = $Extensions.DefaultArgs> = {
+    /**
+     * Select specific fields to fetch from the DoctorLeaveRequest
+     */
+    select?: DoctorLeaveRequestSelect<ExtArgs> | null
+    /**
+     * Omit specific fields from the DoctorLeaveRequest
+     */
+    omit?: DoctorLeaveRequestOmit<ExtArgs> | null
+    /**
+     * Choose, which related nodes to fetch as well
+     */
+    include?: DoctorLeaveRequestInclude<ExtArgs> | null
+    /**
+     * Filter which DoctorLeaveRequest to delete.
+     */
+    where: DoctorLeaveRequestWhereUniqueInput
+  }
+
+  /**
+   * DoctorLeaveRequest deleteMany
+   */
+  export type DoctorLeaveRequestDeleteManyArgs<ExtArgs extends $Extensions.InternalArgs = $Extensions.DefaultArgs> = {
+    /**
+     * Filter which DoctorLeaveRequests to delete
+     */
+    where?: DoctorLeaveRequestWhereInput
+    /**
+     * Limit how many DoctorLeaveRequests to delete.
+     */
+    limit?: number
+  }
+
+  /**
+   * DoctorLeaveRequest without action
+   */
+  export type DoctorLeaveRequestDefaultArgs<ExtArgs extends $Extensions.InternalArgs = $Extensions.DefaultArgs> = {
+    /**
+     * Select specific fields to fetch from the DoctorLeaveRequest
+     */
+    select?: DoctorLeaveRequestSelect<ExtArgs> | null
+    /**
+     * Omit specific fields from the DoctorLeaveRequest
+     */
+    omit?: DoctorLeaveRequestOmit<ExtArgs> | null
+    /**
+     * Choose, which related nodes to fetch as well
+     */
+    include?: DoctorLeaveRequestInclude<ExtArgs> | null
+  }
+
+
+  /**
+   * Model DoctorService
+   */
+
+  export type AggregateDoctorService = {
+    _count: DoctorServiceCountAggregateOutputType | null
+    _min: DoctorServiceMinAggregateOutputType | null
+    _max: DoctorServiceMaxAggregateOutputType | null
+  }
+
+  export type DoctorServiceMinAggregateOutputType = {
+    id: string | null
+    doctorId: string | null
+    treatmentId: string | null
+  }
+
+  export type DoctorServiceMaxAggregateOutputType = {
+    id: string | null
+    doctorId: string | null
+    treatmentId: string | null
+  }
+
+  export type DoctorServiceCountAggregateOutputType = {
+    id: number
+    doctorId: number
+    treatmentId: number
+    _all: number
+  }
+
+
+  export type DoctorServiceMinAggregateInputType = {
+    id?: true
+    doctorId?: true
+    treatmentId?: true
+  }
+
+  export type DoctorServiceMaxAggregateInputType = {
+    id?: true
+    doctorId?: true
+    treatmentId?: true
+  }
+
+  export type DoctorServiceCountAggregateInputType = {
+    id?: true
+    doctorId?: true
+    treatmentId?: true
+    _all?: true
+  }
+
+  export type DoctorServiceAggregateArgs<ExtArgs extends $Extensions.InternalArgs = $Extensions.DefaultArgs> = {
+    /**
+     * Filter which DoctorService to aggregate.
+     */
+    where?: DoctorServiceWhereInput
+    /**
+     * {@link https://www.prisma.io/docs/concepts/components/prisma-client/sorting Sorting Docs}
+     * 
+     * Determine the order of DoctorServices to fetch.
+     */
+    orderBy?: DoctorServiceOrderByWithRelationInput | DoctorServiceOrderByWithRelationInput[]
+    /**
+     * {@link https://www.prisma.io/docs/concepts/components/prisma-client/pagination#cursor-based-pagination Cursor Docs}
+     * 
+     * Sets the start position
+     */
+    cursor?: DoctorServiceWhereUniqueInput
+    /**
+     * {@link https://www.prisma.io/docs/concepts/components/prisma-client/pagination Pagination Docs}
+     * 
+     * Take `±n` DoctorServices from the position of the cursor.
+     */
+    take?: number
+    /**
+     * {@link https://www.prisma.io/docs/concepts/components/prisma-client/pagination Pagination Docs}
+     * 
+     * Skip the first `n` DoctorServices.
+     */
+    skip?: number
+    /**
+     * {@link https://www.prisma.io/docs/concepts/components/prisma-client/aggregations Aggregation Docs}
+     * 
+     * Count returned DoctorServices
+    **/
+    _count?: true | DoctorServiceCountAggregateInputType
+    /**
+     * {@link https://www.prisma.io/docs/concepts/components/prisma-client/aggregations Aggregation Docs}
+     * 
+     * Select which fields to find the minimum value
+    **/
+    _min?: DoctorServiceMinAggregateInputType
+    /**
+     * {@link https://www.prisma.io/docs/concepts/components/prisma-client/aggregations Aggregation Docs}
+     * 
+     * Select which fields to find the maximum value
+    **/
+    _max?: DoctorServiceMaxAggregateInputType
+  }
+
+  export type GetDoctorServiceAggregateType<T extends DoctorServiceAggregateArgs> = {
+        [P in keyof T & keyof AggregateDoctorService]: P extends '_count' | 'count'
+      ? T[P] extends true
+        ? number
+        : GetScalarType<T[P], AggregateDoctorService[P]>
+      : GetScalarType<T[P], AggregateDoctorService[P]>
+  }
+
+
+
+
+  export type DoctorServiceGroupByArgs<ExtArgs extends $Extensions.InternalArgs = $Extensions.DefaultArgs> = {
+    where?: DoctorServiceWhereInput
+    orderBy?: DoctorServiceOrderByWithAggregationInput | DoctorServiceOrderByWithAggregationInput[]
+    by: DoctorServiceScalarFieldEnum[] | DoctorServiceScalarFieldEnum
+    having?: DoctorServiceScalarWhereWithAggregatesInput
+    take?: number
+    skip?: number
+    _count?: DoctorServiceCountAggregateInputType | true
+    _min?: DoctorServiceMinAggregateInputType
+    _max?: DoctorServiceMaxAggregateInputType
+  }
+
+  export type DoctorServiceGroupByOutputType = {
+    id: string
+    doctorId: string
+    treatmentId: string
+    _count: DoctorServiceCountAggregateOutputType | null
+    _min: DoctorServiceMinAggregateOutputType | null
+    _max: DoctorServiceMaxAggregateOutputType | null
+  }
+
+  type GetDoctorServiceGroupByPayload<T extends DoctorServiceGroupByArgs> = Prisma.PrismaPromise<
+    Array<
+      PickEnumerable<DoctorServiceGroupByOutputType, T['by']> &
+        {
+          [P in ((keyof T) & (keyof DoctorServiceGroupByOutputType))]: P extends '_count'
+            ? T[P] extends boolean
+              ? number
+              : GetScalarType<T[P], DoctorServiceGroupByOutputType[P]>
+            : GetScalarType<T[P], DoctorServiceGroupByOutputType[P]>
+        }
+      >
+    >
+
+
+  export type DoctorServiceSelect<ExtArgs extends $Extensions.InternalArgs = $Extensions.DefaultArgs> = $Extensions.GetSelect<{
+    id?: boolean
+    doctorId?: boolean
+    treatmentId?: boolean
+    doctor?: boolean | DoctorDefaultArgs<ExtArgs>
+    treatment?: boolean | TreatmentDefaultArgs<ExtArgs>
+  }, ExtArgs["result"]["doctorService"]>
+
+  export type DoctorServiceSelectCreateManyAndReturn<ExtArgs extends $Extensions.InternalArgs = $Extensions.DefaultArgs> = $Extensions.GetSelect<{
+    id?: boolean
+    doctorId?: boolean
+    treatmentId?: boolean
+    doctor?: boolean | DoctorDefaultArgs<ExtArgs>
+    treatment?: boolean | TreatmentDefaultArgs<ExtArgs>
+  }, ExtArgs["result"]["doctorService"]>
+
+  export type DoctorServiceSelectUpdateManyAndReturn<ExtArgs extends $Extensions.InternalArgs = $Extensions.DefaultArgs> = $Extensions.GetSelect<{
+    id?: boolean
+    doctorId?: boolean
+    treatmentId?: boolean
+    doctor?: boolean | DoctorDefaultArgs<ExtArgs>
+    treatment?: boolean | TreatmentDefaultArgs<ExtArgs>
+  }, ExtArgs["result"]["doctorService"]>
+
+  export type DoctorServiceSelectScalar = {
+    id?: boolean
+    doctorId?: boolean
+    treatmentId?: boolean
+  }
+
+  export type DoctorServiceOmit<ExtArgs extends $Extensions.InternalArgs = $Extensions.DefaultArgs> = $Extensions.GetOmit<"id" | "doctorId" | "treatmentId", ExtArgs["result"]["doctorService"]>
+  export type DoctorServiceInclude<ExtArgs extends $Extensions.InternalArgs = $Extensions.DefaultArgs> = {
+    doctor?: boolean | DoctorDefaultArgs<ExtArgs>
+    treatment?: boolean | TreatmentDefaultArgs<ExtArgs>
+  }
+  export type DoctorServiceIncludeCreateManyAndReturn<ExtArgs extends $Extensions.InternalArgs = $Extensions.DefaultArgs> = {
+    doctor?: boolean | DoctorDefaultArgs<ExtArgs>
+    treatment?: boolean | TreatmentDefaultArgs<ExtArgs>
+  }
+  export type DoctorServiceIncludeUpdateManyAndReturn<ExtArgs extends $Extensions.InternalArgs = $Extensions.DefaultArgs> = {
+    doctor?: boolean | DoctorDefaultArgs<ExtArgs>
+    treatment?: boolean | TreatmentDefaultArgs<ExtArgs>
+  }
+
+  export type $DoctorServicePayload<ExtArgs extends $Extensions.InternalArgs = $Extensions.DefaultArgs> = {
+    name: "DoctorService"
+    objects: {
+      doctor: Prisma.$DoctorPayload<ExtArgs>
+      treatment: Prisma.$TreatmentPayload<ExtArgs>
+    }
+    scalars: $Extensions.GetPayloadResult<{
+      id: string
+      doctorId: string
+      treatmentId: string
+    }, ExtArgs["result"]["doctorService"]>
+    composites: {}
+  }
+
+  type DoctorServiceGetPayload<S extends boolean | null | undefined | DoctorServiceDefaultArgs> = $Result.GetResult<Prisma.$DoctorServicePayload, S>
+
+  type DoctorServiceCountArgs<ExtArgs extends $Extensions.InternalArgs = $Extensions.DefaultArgs> =
+    Omit<DoctorServiceFindManyArgs, 'select' | 'include' | 'distinct' | 'omit'> & {
+      select?: DoctorServiceCountAggregateInputType | true
+    }
+
+  export interface DoctorServiceDelegate<ExtArgs extends $Extensions.InternalArgs = $Extensions.DefaultArgs, GlobalOmitOptions = {}> {
+    [K: symbol]: { types: Prisma.TypeMap<ExtArgs>['model']['DoctorService'], meta: { name: 'DoctorService' } }
+    /**
+     * Find zero or one DoctorService that matches the filter.
+     * @param {DoctorServiceFindUniqueArgs} args - Arguments to find a DoctorService
+     * @example
+     * // Get one DoctorService
+     * const doctorService = await prisma.doctorService.findUnique({
+     *   where: {
+     *     // ... provide filter here
+     *   }
+     * })
+     */
+    findUnique<T extends DoctorServiceFindUniqueArgs>(args: SelectSubset<T, DoctorServiceFindUniqueArgs<ExtArgs>>): Prisma__DoctorServiceClient<$Result.GetResult<Prisma.$DoctorServicePayload<ExtArgs>, T, "findUnique", GlobalOmitOptions> | null, null, ExtArgs, GlobalOmitOptions>
+
+    /**
+     * Find one DoctorService that matches the filter or throw an error with `error.code='P2025'`
+     * if no matches were found.
+     * @param {DoctorServiceFindUniqueOrThrowArgs} args - Arguments to find a DoctorService
+     * @example
+     * // Get one DoctorService
+     * const doctorService = await prisma.doctorService.findUniqueOrThrow({
+     *   where: {
+     *     // ... provide filter here
+     *   }
+     * })
+     */
+    findUniqueOrThrow<T extends DoctorServiceFindUniqueOrThrowArgs>(args: SelectSubset<T, DoctorServiceFindUniqueOrThrowArgs<ExtArgs>>): Prisma__DoctorServiceClient<$Result.GetResult<Prisma.$DoctorServicePayload<ExtArgs>, T, "findUniqueOrThrow", GlobalOmitOptions>, never, ExtArgs, GlobalOmitOptions>
+
+    /**
+     * Find the first DoctorService that matches the filter.
+     * Note, that providing `undefined` is treated as the value not being there.
+     * Read more here: https://pris.ly/d/null-undefined
+     * @param {DoctorServiceFindFirstArgs} args - Arguments to find a DoctorService
+     * @example
+     * // Get one DoctorService
+     * const doctorService = await prisma.doctorService.findFirst({
+     *   where: {
+     *     // ... provide filter here
+     *   }
+     * })
+     */
+    findFirst<T extends DoctorServiceFindFirstArgs>(args?: SelectSubset<T, DoctorServiceFindFirstArgs<ExtArgs>>): Prisma__DoctorServiceClient<$Result.GetResult<Prisma.$DoctorServicePayload<ExtArgs>, T, "findFirst", GlobalOmitOptions> | null, null, ExtArgs, GlobalOmitOptions>
+
+    /**
+     * Find the first DoctorService that matches the filter or
+     * throw `PrismaKnownClientError` with `P2025` code if no matches were found.
+     * Note, that providing `undefined` is treated as the value not being there.
+     * Read more here: https://pris.ly/d/null-undefined
+     * @param {DoctorServiceFindFirstOrThrowArgs} args - Arguments to find a DoctorService
+     * @example
+     * // Get one DoctorService
+     * const doctorService = await prisma.doctorService.findFirstOrThrow({
+     *   where: {
+     *     // ... provide filter here
+     *   }
+     * })
+     */
+    findFirstOrThrow<T extends DoctorServiceFindFirstOrThrowArgs>(args?: SelectSubset<T, DoctorServiceFindFirstOrThrowArgs<ExtArgs>>): Prisma__DoctorServiceClient<$Result.GetResult<Prisma.$DoctorServicePayload<ExtArgs>, T, "findFirstOrThrow", GlobalOmitOptions>, never, ExtArgs, GlobalOmitOptions>
+
+    /**
+     * Find zero or more DoctorServices that matches the filter.
+     * Note, that providing `undefined` is treated as the value not being there.
+     * Read more here: https://pris.ly/d/null-undefined
+     * @param {DoctorServiceFindManyArgs} args - Arguments to filter and select certain fields only.
+     * @example
+     * // Get all DoctorServices
+     * const doctorServices = await prisma.doctorService.findMany()
+     * 
+     * // Get first 10 DoctorServices
+     * const doctorServices = await prisma.doctorService.findMany({ take: 10 })
+     * 
+     * // Only select the `id`
+     * const doctorServiceWithIdOnly = await prisma.doctorService.findMany({ select: { id: true } })
+     * 
+     */
+    findMany<T extends DoctorServiceFindManyArgs>(args?: SelectSubset<T, DoctorServiceFindManyArgs<ExtArgs>>): Prisma.PrismaPromise<$Result.GetResult<Prisma.$DoctorServicePayload<ExtArgs>, T, "findMany", GlobalOmitOptions>>
+
+    /**
+     * Create a DoctorService.
+     * @param {DoctorServiceCreateArgs} args - Arguments to create a DoctorService.
+     * @example
+     * // Create one DoctorService
+     * const DoctorService = await prisma.doctorService.create({
+     *   data: {
+     *     // ... data to create a DoctorService
+     *   }
+     * })
+     * 
+     */
+    create<T extends DoctorServiceCreateArgs>(args: SelectSubset<T, DoctorServiceCreateArgs<ExtArgs>>): Prisma__DoctorServiceClient<$Result.GetResult<Prisma.$DoctorServicePayload<ExtArgs>, T, "create", GlobalOmitOptions>, never, ExtArgs, GlobalOmitOptions>
+
+    /**
+     * Create many DoctorServices.
+     * @param {DoctorServiceCreateManyArgs} args - Arguments to create many DoctorServices.
+     * @example
+     * // Create many DoctorServices
+     * const doctorService = await prisma.doctorService.createMany({
+     *   data: [
+     *     // ... provide data here
+     *   ]
+     * })
+     *     
+     */
+    createMany<T extends DoctorServiceCreateManyArgs>(args?: SelectSubset<T, DoctorServiceCreateManyArgs<ExtArgs>>): Prisma.PrismaPromise<BatchPayload>
+
+    /**
+     * Create many DoctorServices and returns the data saved in the database.
+     * @param {DoctorServiceCreateManyAndReturnArgs} args - Arguments to create many DoctorServices.
+     * @example
+     * // Create many DoctorServices
+     * const doctorService = await prisma.doctorService.createManyAndReturn({
+     *   data: [
+     *     // ... provide data here
+     *   ]
+     * })
+     * 
+     * // Create many DoctorServices and only return the `id`
+     * const doctorServiceWithIdOnly = await prisma.doctorService.createManyAndReturn({
+     *   select: { id: true },
+     *   data: [
+     *     // ... provide data here
+     *   ]
+     * })
+     * Note, that providing `undefined` is treated as the value not being there.
+     * Read more here: https://pris.ly/d/null-undefined
+     * 
+     */
+    createManyAndReturn<T extends DoctorServiceCreateManyAndReturnArgs>(args?: SelectSubset<T, DoctorServiceCreateManyAndReturnArgs<ExtArgs>>): Prisma.PrismaPromise<$Result.GetResult<Prisma.$DoctorServicePayload<ExtArgs>, T, "createManyAndReturn", GlobalOmitOptions>>
+
+    /**
+     * Delete a DoctorService.
+     * @param {DoctorServiceDeleteArgs} args - Arguments to delete one DoctorService.
+     * @example
+     * // Delete one DoctorService
+     * const DoctorService = await prisma.doctorService.delete({
+     *   where: {
+     *     // ... filter to delete one DoctorService
+     *   }
+     * })
+     * 
+     */
+    delete<T extends DoctorServiceDeleteArgs>(args: SelectSubset<T, DoctorServiceDeleteArgs<ExtArgs>>): Prisma__DoctorServiceClient<$Result.GetResult<Prisma.$DoctorServicePayload<ExtArgs>, T, "delete", GlobalOmitOptions>, never, ExtArgs, GlobalOmitOptions>
+
+    /**
+     * Update one DoctorService.
+     * @param {DoctorServiceUpdateArgs} args - Arguments to update one DoctorService.
+     * @example
+     * // Update one DoctorService
+     * const doctorService = await prisma.doctorService.update({
+     *   where: {
+     *     // ... provide filter here
+     *   },
+     *   data: {
+     *     // ... provide data here
+     *   }
+     * })
+     * 
+     */
+    update<T extends DoctorServiceUpdateArgs>(args: SelectSubset<T, DoctorServiceUpdateArgs<ExtArgs>>): Prisma__DoctorServiceClient<$Result.GetResult<Prisma.$DoctorServicePayload<ExtArgs>, T, "update", GlobalOmitOptions>, never, ExtArgs, GlobalOmitOptions>
+
+    /**
+     * Delete zero or more DoctorServices.
+     * @param {DoctorServiceDeleteManyArgs} args - Arguments to filter DoctorServices to delete.
+     * @example
+     * // Delete a few DoctorServices
+     * const { count } = await prisma.doctorService.deleteMany({
+     *   where: {
+     *     // ... provide filter here
+     *   }
+     * })
+     * 
+     */
+    deleteMany<T extends DoctorServiceDeleteManyArgs>(args?: SelectSubset<T, DoctorServiceDeleteManyArgs<ExtArgs>>): Prisma.PrismaPromise<BatchPayload>
+
+    /**
+     * Update zero or more DoctorServices.
+     * Note, that providing `undefined` is treated as the value not being there.
+     * Read more here: https://pris.ly/d/null-undefined
+     * @param {DoctorServiceUpdateManyArgs} args - Arguments to update one or more rows.
+     * @example
+     * // Update many DoctorServices
+     * const doctorService = await prisma.doctorService.updateMany({
+     *   where: {
+     *     // ... provide filter here
+     *   },
+     *   data: {
+     *     // ... provide data here
+     *   }
+     * })
+     * 
+     */
+    updateMany<T extends DoctorServiceUpdateManyArgs>(args: SelectSubset<T, DoctorServiceUpdateManyArgs<ExtArgs>>): Prisma.PrismaPromise<BatchPayload>
+
+    /**
+     * Update zero or more DoctorServices and returns the data updated in the database.
+     * @param {DoctorServiceUpdateManyAndReturnArgs} args - Arguments to update many DoctorServices.
+     * @example
+     * // Update many DoctorServices
+     * const doctorService = await prisma.doctorService.updateManyAndReturn({
+     *   where: {
+     *     // ... provide filter here
+     *   },
+     *   data: [
+     *     // ... provide data here
+     *   ]
+     * })
+     * 
+     * // Update zero or more DoctorServices and only return the `id`
+     * const doctorServiceWithIdOnly = await prisma.doctorService.updateManyAndReturn({
+     *   select: { id: true },
+     *   where: {
+     *     // ... provide filter here
+     *   },
+     *   data: [
+     *     // ... provide data here
+     *   ]
+     * })
+     * Note, that providing `undefined` is treated as the value not being there.
+     * Read more here: https://pris.ly/d/null-undefined
+     * 
+     */
+    updateManyAndReturn<T extends DoctorServiceUpdateManyAndReturnArgs>(args: SelectSubset<T, DoctorServiceUpdateManyAndReturnArgs<ExtArgs>>): Prisma.PrismaPromise<$Result.GetResult<Prisma.$DoctorServicePayload<ExtArgs>, T, "updateManyAndReturn", GlobalOmitOptions>>
+
+    /**
+     * Create or update one DoctorService.
+     * @param {DoctorServiceUpsertArgs} args - Arguments to update or create a DoctorService.
+     * @example
+     * // Update or create a DoctorService
+     * const doctorService = await prisma.doctorService.upsert({
+     *   create: {
+     *     // ... data to create a DoctorService
+     *   },
+     *   update: {
+     *     // ... in case it already exists, update
+     *   },
+     *   where: {
+     *     // ... the filter for the DoctorService we want to update
+     *   }
+     * })
+     */
+    upsert<T extends DoctorServiceUpsertArgs>(args: SelectSubset<T, DoctorServiceUpsertArgs<ExtArgs>>): Prisma__DoctorServiceClient<$Result.GetResult<Prisma.$DoctorServicePayload<ExtArgs>, T, "upsert", GlobalOmitOptions>, never, ExtArgs, GlobalOmitOptions>
+
+
+    /**
+     * Count the number of DoctorServices.
+     * Note, that providing `undefined` is treated as the value not being there.
+     * Read more here: https://pris.ly/d/null-undefined
+     * @param {DoctorServiceCountArgs} args - Arguments to filter DoctorServices to count.
+     * @example
+     * // Count the number of DoctorServices
+     * const count = await prisma.doctorService.count({
+     *   where: {
+     *     // ... the filter for the DoctorServices we want to count
+     *   }
+     * })
+    **/
+    count<T extends DoctorServiceCountArgs>(
+      args?: Subset<T, DoctorServiceCountArgs>,
+    ): Prisma.PrismaPromise<
+      T extends $Utils.Record<'select', any>
+        ? T['select'] extends true
+          ? number
+          : GetScalarType<T['select'], DoctorServiceCountAggregateOutputType>
+        : number
+    >
+
+    /**
+     * Allows you to perform aggregations operations on a DoctorService.
+     * Note, that providing `undefined` is treated as the value not being there.
+     * Read more here: https://pris.ly/d/null-undefined
+     * @param {DoctorServiceAggregateArgs} args - Select which aggregations you would like to apply and on what fields.
+     * @example
+     * // Ordered by age ascending
+     * // Where email contains prisma.io
+     * // Limited to the 10 users
+     * const aggregations = await prisma.user.aggregate({
+     *   _avg: {
+     *     age: true,
+     *   },
+     *   where: {
+     *     email: {
+     *       contains: "prisma.io",
+     *     },
+     *   },
+     *   orderBy: {
+     *     age: "asc",
+     *   },
+     *   take: 10,
+     * })
+    **/
+    aggregate<T extends DoctorServiceAggregateArgs>(args: Subset<T, DoctorServiceAggregateArgs>): Prisma.PrismaPromise<GetDoctorServiceAggregateType<T>>
+
+    /**
+     * Group by DoctorService.
+     * Note, that providing `undefined` is treated as the value not being there.
+     * Read more here: https://pris.ly/d/null-undefined
+     * @param {DoctorServiceGroupByArgs} args - Group by arguments.
+     * @example
+     * // Group by city, order by createdAt, get count
+     * const result = await prisma.user.groupBy({
+     *   by: ['city', 'createdAt'],
+     *   orderBy: {
+     *     createdAt: true
+     *   },
+     *   _count: {
+     *     _all: true
+     *   },
+     * })
+     * 
+    **/
+    groupBy<
+      T extends DoctorServiceGroupByArgs,
+      HasSelectOrTake extends Or<
+        Extends<'skip', Keys<T>>,
+        Extends<'take', Keys<T>>
+      >,
+      OrderByArg extends True extends HasSelectOrTake
+        ? { orderBy: DoctorServiceGroupByArgs['orderBy'] }
+        : { orderBy?: DoctorServiceGroupByArgs['orderBy'] },
+      OrderFields extends ExcludeUnderscoreKeys<Keys<MaybeTupleToUnion<T['orderBy']>>>,
+      ByFields extends MaybeTupleToUnion<T['by']>,
+      ByValid extends Has<ByFields, OrderFields>,
+      HavingFields extends GetHavingFields<T['having']>,
+      HavingValid extends Has<ByFields, HavingFields>,
+      ByEmpty extends T['by'] extends never[] ? True : False,
+      InputErrors extends ByEmpty extends True
+      ? `Error: "by" must not be empty.`
+      : HavingValid extends False
+      ? {
+          [P in HavingFields]: P extends ByFields
+            ? never
+            : P extends string
+            ? `Error: Field "${P}" used in "having" needs to be provided in "by".`
+            : [
+                Error,
+                'Field ',
+                P,
+                ` in "having" needs to be provided in "by"`,
+              ]
+        }[HavingFields]
+      : 'take' extends Keys<T>
+      ? 'orderBy' extends Keys<T>
+        ? ByValid extends True
+          ? {}
+          : {
+              [P in OrderFields]: P extends ByFields
+                ? never
+                : `Error: Field "${P}" in "orderBy" needs to be provided in "by"`
+            }[OrderFields]
+        : 'Error: If you provide "take", you also need to provide "orderBy"'
+      : 'skip' extends Keys<T>
+      ? 'orderBy' extends Keys<T>
+        ? ByValid extends True
+          ? {}
+          : {
+              [P in OrderFields]: P extends ByFields
+                ? never
+                : `Error: Field "${P}" in "orderBy" needs to be provided in "by"`
+            }[OrderFields]
+        : 'Error: If you provide "skip", you also need to provide "orderBy"'
+      : ByValid extends True
+      ? {}
+      : {
+          [P in OrderFields]: P extends ByFields
+            ? never
+            : `Error: Field "${P}" in "orderBy" needs to be provided in "by"`
+        }[OrderFields]
+    >(args: SubsetIntersection<T, DoctorServiceGroupByArgs, OrderByArg> & InputErrors): {} extends InputErrors ? GetDoctorServiceGroupByPayload<T> : Prisma.PrismaPromise<InputErrors>
+  /**
+   * Fields of the DoctorService model
+   */
+  readonly fields: DoctorServiceFieldRefs;
+  }
+
+  /**
+   * The delegate class that acts as a "Promise-like" for DoctorService.
+   * Why is this prefixed with `Prisma__`?
+   * Because we want to prevent naming conflicts as mentioned in
+   * https://github.com/prisma/prisma-client-js/issues/707
+   */
+  export interface Prisma__DoctorServiceClient<T, Null = never, ExtArgs extends $Extensions.InternalArgs = $Extensions.DefaultArgs, GlobalOmitOptions = {}> extends Prisma.PrismaPromise<T> {
+    readonly [Symbol.toStringTag]: "PrismaPromise"
+    doctor<T extends DoctorDefaultArgs<ExtArgs> = {}>(args?: Subset<T, DoctorDefaultArgs<ExtArgs>>): Prisma__DoctorClient<$Result.GetResult<Prisma.$DoctorPayload<ExtArgs>, T, "findUniqueOrThrow", GlobalOmitOptions> | Null, Null, ExtArgs, GlobalOmitOptions>
+    treatment<T extends TreatmentDefaultArgs<ExtArgs> = {}>(args?: Subset<T, TreatmentDefaultArgs<ExtArgs>>): Prisma__TreatmentClient<$Result.GetResult<Prisma.$TreatmentPayload<ExtArgs>, T, "findUniqueOrThrow", GlobalOmitOptions> | Null, Null, ExtArgs, GlobalOmitOptions>
+    /**
+     * Attaches callbacks for the resolution and/or rejection of the Promise.
+     * @param onfulfilled The callback to execute when the Promise is resolved.
+     * @param onrejected The callback to execute when the Promise is rejected.
+     * @returns A Promise for the completion of which ever callback is executed.
+     */
+    then<TResult1 = T, TResult2 = never>(onfulfilled?: ((value: T) => TResult1 | PromiseLike<TResult1>) | undefined | null, onrejected?: ((reason: any) => TResult2 | PromiseLike<TResult2>) | undefined | null): $Utils.JsPromise<TResult1 | TResult2>
+    /**
+     * Attaches a callback for only the rejection of the Promise.
+     * @param onrejected The callback to execute when the Promise is rejected.
+     * @returns A Promise for the completion of the callback.
+     */
+    catch<TResult = never>(onrejected?: ((reason: any) => TResult | PromiseLike<TResult>) | undefined | null): $Utils.JsPromise<T | TResult>
+    /**
+     * Attaches a callback that is invoked when the Promise is settled (fulfilled or rejected). The
+     * resolved value cannot be modified from the callback.
+     * @param onfinally The callback to execute when the Promise is settled (fulfilled or rejected).
+     * @returns A Promise for the completion of the callback.
+     */
+    finally(onfinally?: (() => void) | undefined | null): $Utils.JsPromise<T>
+  }
+
+
+
+
+  /**
+   * Fields of the DoctorService model
+   */
+  interface DoctorServiceFieldRefs {
+    readonly id: FieldRef<"DoctorService", 'String'>
+    readonly doctorId: FieldRef<"DoctorService", 'String'>
+    readonly treatmentId: FieldRef<"DoctorService", 'String'>
+  }
+    
+
+  // Custom InputTypes
+  /**
+   * DoctorService findUnique
+   */
+  export type DoctorServiceFindUniqueArgs<ExtArgs extends $Extensions.InternalArgs = $Extensions.DefaultArgs> = {
+    /**
+     * Select specific fields to fetch from the DoctorService
+     */
+    select?: DoctorServiceSelect<ExtArgs> | null
+    /**
+     * Omit specific fields from the DoctorService
+     */
+    omit?: DoctorServiceOmit<ExtArgs> | null
+    /**
+     * Choose, which related nodes to fetch as well
+     */
+    include?: DoctorServiceInclude<ExtArgs> | null
+    /**
+     * Filter, which DoctorService to fetch.
+     */
+    where: DoctorServiceWhereUniqueInput
+  }
+
+  /**
+   * DoctorService findUniqueOrThrow
+   */
+  export type DoctorServiceFindUniqueOrThrowArgs<ExtArgs extends $Extensions.InternalArgs = $Extensions.DefaultArgs> = {
+    /**
+     * Select specific fields to fetch from the DoctorService
+     */
+    select?: DoctorServiceSelect<ExtArgs> | null
+    /**
+     * Omit specific fields from the DoctorService
+     */
+    omit?: DoctorServiceOmit<ExtArgs> | null
+    /**
+     * Choose, which related nodes to fetch as well
+     */
+    include?: DoctorServiceInclude<ExtArgs> | null
+    /**
+     * Filter, which DoctorService to fetch.
+     */
+    where: DoctorServiceWhereUniqueInput
+  }
+
+  /**
+   * DoctorService findFirst
+   */
+  export type DoctorServiceFindFirstArgs<ExtArgs extends $Extensions.InternalArgs = $Extensions.DefaultArgs> = {
+    /**
+     * Select specific fields to fetch from the DoctorService
+     */
+    select?: DoctorServiceSelect<ExtArgs> | null
+    /**
+     * Omit specific fields from the DoctorService
+     */
+    omit?: DoctorServiceOmit<ExtArgs> | null
+    /**
+     * Choose, which related nodes to fetch as well
+     */
+    include?: DoctorServiceInclude<ExtArgs> | null
+    /**
+     * Filter, which DoctorService to fetch.
+     */
+    where?: DoctorServiceWhereInput
+    /**
+     * {@link https://www.prisma.io/docs/concepts/components/prisma-client/sorting Sorting Docs}
+     * 
+     * Determine the order of DoctorServices to fetch.
+     */
+    orderBy?: DoctorServiceOrderByWithRelationInput | DoctorServiceOrderByWithRelationInput[]
+    /**
+     * {@link https://www.prisma.io/docs/concepts/components/prisma-client/pagination#cursor-based-pagination Cursor Docs}
+     * 
+     * Sets the position for searching for DoctorServices.
+     */
+    cursor?: DoctorServiceWhereUniqueInput
+    /**
+     * {@link https://www.prisma.io/docs/concepts/components/prisma-client/pagination Pagination Docs}
+     * 
+     * Take `±n` DoctorServices from the position of the cursor.
+     */
+    take?: number
+    /**
+     * {@link https://www.prisma.io/docs/concepts/components/prisma-client/pagination Pagination Docs}
+     * 
+     * Skip the first `n` DoctorServices.
+     */
+    skip?: number
+    /**
+     * {@link https://www.prisma.io/docs/concepts/components/prisma-client/distinct Distinct Docs}
+     * 
+     * Filter by unique combinations of DoctorServices.
+     */
+    distinct?: DoctorServiceScalarFieldEnum | DoctorServiceScalarFieldEnum[]
+  }
+
+  /**
+   * DoctorService findFirstOrThrow
+   */
+  export type DoctorServiceFindFirstOrThrowArgs<ExtArgs extends $Extensions.InternalArgs = $Extensions.DefaultArgs> = {
+    /**
+     * Select specific fields to fetch from the DoctorService
+     */
+    select?: DoctorServiceSelect<ExtArgs> | null
+    /**
+     * Omit specific fields from the DoctorService
+     */
+    omit?: DoctorServiceOmit<ExtArgs> | null
+    /**
+     * Choose, which related nodes to fetch as well
+     */
+    include?: DoctorServiceInclude<ExtArgs> | null
+    /**
+     * Filter, which DoctorService to fetch.
+     */
+    where?: DoctorServiceWhereInput
+    /**
+     * {@link https://www.prisma.io/docs/concepts/components/prisma-client/sorting Sorting Docs}
+     * 
+     * Determine the order of DoctorServices to fetch.
+     */
+    orderBy?: DoctorServiceOrderByWithRelationInput | DoctorServiceOrderByWithRelationInput[]
+    /**
+     * {@link https://www.prisma.io/docs/concepts/components/prisma-client/pagination#cursor-based-pagination Cursor Docs}
+     * 
+     * Sets the position for searching for DoctorServices.
+     */
+    cursor?: DoctorServiceWhereUniqueInput
+    /**
+     * {@link https://www.prisma.io/docs/concepts/components/prisma-client/pagination Pagination Docs}
+     * 
+     * Take `±n` DoctorServices from the position of the cursor.
+     */
+    take?: number
+    /**
+     * {@link https://www.prisma.io/docs/concepts/components/prisma-client/pagination Pagination Docs}
+     * 
+     * Skip the first `n` DoctorServices.
+     */
+    skip?: number
+    /**
+     * {@link https://www.prisma.io/docs/concepts/components/prisma-client/distinct Distinct Docs}
+     * 
+     * Filter by unique combinations of DoctorServices.
+     */
+    distinct?: DoctorServiceScalarFieldEnum | DoctorServiceScalarFieldEnum[]
+  }
+
+  /**
+   * DoctorService findMany
+   */
+  export type DoctorServiceFindManyArgs<ExtArgs extends $Extensions.InternalArgs = $Extensions.DefaultArgs> = {
+    /**
+     * Select specific fields to fetch from the DoctorService
+     */
+    select?: DoctorServiceSelect<ExtArgs> | null
+    /**
+     * Omit specific fields from the DoctorService
+     */
+    omit?: DoctorServiceOmit<ExtArgs> | null
+    /**
+     * Choose, which related nodes to fetch as well
+     */
+    include?: DoctorServiceInclude<ExtArgs> | null
+    /**
+     * Filter, which DoctorServices to fetch.
+     */
+    where?: DoctorServiceWhereInput
+    /**
+     * {@link https://www.prisma.io/docs/concepts/components/prisma-client/sorting Sorting Docs}
+     * 
+     * Determine the order of DoctorServices to fetch.
+     */
+    orderBy?: DoctorServiceOrderByWithRelationInput | DoctorServiceOrderByWithRelationInput[]
+    /**
+     * {@link https://www.prisma.io/docs/concepts/components/prisma-client/pagination#cursor-based-pagination Cursor Docs}
+     * 
+     * Sets the position for listing DoctorServices.
+     */
+    cursor?: DoctorServiceWhereUniqueInput
+    /**
+     * {@link https://www.prisma.io/docs/concepts/components/prisma-client/pagination Pagination Docs}
+     * 
+     * Take `±n` DoctorServices from the position of the cursor.
+     */
+    take?: number
+    /**
+     * {@link https://www.prisma.io/docs/concepts/components/prisma-client/pagination Pagination Docs}
+     * 
+     * Skip the first `n` DoctorServices.
+     */
+    skip?: number
+    distinct?: DoctorServiceScalarFieldEnum | DoctorServiceScalarFieldEnum[]
+  }
+
+  /**
+   * DoctorService create
+   */
+  export type DoctorServiceCreateArgs<ExtArgs extends $Extensions.InternalArgs = $Extensions.DefaultArgs> = {
+    /**
+     * Select specific fields to fetch from the DoctorService
+     */
+    select?: DoctorServiceSelect<ExtArgs> | null
+    /**
+     * Omit specific fields from the DoctorService
+     */
+    omit?: DoctorServiceOmit<ExtArgs> | null
+    /**
+     * Choose, which related nodes to fetch as well
+     */
+    include?: DoctorServiceInclude<ExtArgs> | null
+    /**
+     * The data needed to create a DoctorService.
+     */
+    data: XOR<DoctorServiceCreateInput, DoctorServiceUncheckedCreateInput>
+  }
+
+  /**
+   * DoctorService createMany
+   */
+  export type DoctorServiceCreateManyArgs<ExtArgs extends $Extensions.InternalArgs = $Extensions.DefaultArgs> = {
+    /**
+     * The data used to create many DoctorServices.
+     */
+    data: DoctorServiceCreateManyInput | DoctorServiceCreateManyInput[]
+    skipDuplicates?: boolean
+  }
+
+  /**
+   * DoctorService createManyAndReturn
+   */
+  export type DoctorServiceCreateManyAndReturnArgs<ExtArgs extends $Extensions.InternalArgs = $Extensions.DefaultArgs> = {
+    /**
+     * Select specific fields to fetch from the DoctorService
+     */
+    select?: DoctorServiceSelectCreateManyAndReturn<ExtArgs> | null
+    /**
+     * Omit specific fields from the DoctorService
+     */
+    omit?: DoctorServiceOmit<ExtArgs> | null
+    /**
+     * The data used to create many DoctorServices.
+     */
+    data: DoctorServiceCreateManyInput | DoctorServiceCreateManyInput[]
+    skipDuplicates?: boolean
+    /**
+     * Choose, which related nodes to fetch as well
+     */
+    include?: DoctorServiceIncludeCreateManyAndReturn<ExtArgs> | null
+  }
+
+  /**
+   * DoctorService update
+   */
+  export type DoctorServiceUpdateArgs<ExtArgs extends $Extensions.InternalArgs = $Extensions.DefaultArgs> = {
+    /**
+     * Select specific fields to fetch from the DoctorService
+     */
+    select?: DoctorServiceSelect<ExtArgs> | null
+    /**
+     * Omit specific fields from the DoctorService
+     */
+    omit?: DoctorServiceOmit<ExtArgs> | null
+    /**
+     * Choose, which related nodes to fetch as well
+     */
+    include?: DoctorServiceInclude<ExtArgs> | null
+    /**
+     * The data needed to update a DoctorService.
+     */
+    data: XOR<DoctorServiceUpdateInput, DoctorServiceUncheckedUpdateInput>
+    /**
+     * Choose, which DoctorService to update.
+     */
+    where: DoctorServiceWhereUniqueInput
+  }
+
+  /**
+   * DoctorService updateMany
+   */
+  export type DoctorServiceUpdateManyArgs<ExtArgs extends $Extensions.InternalArgs = $Extensions.DefaultArgs> = {
+    /**
+     * The data used to update DoctorServices.
+     */
+    data: XOR<DoctorServiceUpdateManyMutationInput, DoctorServiceUncheckedUpdateManyInput>
+    /**
+     * Filter which DoctorServices to update
+     */
+    where?: DoctorServiceWhereInput
+    /**
+     * Limit how many DoctorServices to update.
+     */
+    limit?: number
+  }
+
+  /**
+   * DoctorService updateManyAndReturn
+   */
+  export type DoctorServiceUpdateManyAndReturnArgs<ExtArgs extends $Extensions.InternalArgs = $Extensions.DefaultArgs> = {
+    /**
+     * Select specific fields to fetch from the DoctorService
+     */
+    select?: DoctorServiceSelectUpdateManyAndReturn<ExtArgs> | null
+    /**
+     * Omit specific fields from the DoctorService
+     */
+    omit?: DoctorServiceOmit<ExtArgs> | null
+    /**
+     * The data used to update DoctorServices.
+     */
+    data: XOR<DoctorServiceUpdateManyMutationInput, DoctorServiceUncheckedUpdateManyInput>
+    /**
+     * Filter which DoctorServices to update
+     */
+    where?: DoctorServiceWhereInput
+    /**
+     * Limit how many DoctorServices to update.
+     */
+    limit?: number
+    /**
+     * Choose, which related nodes to fetch as well
+     */
+    include?: DoctorServiceIncludeUpdateManyAndReturn<ExtArgs> | null
+  }
+
+  /**
+   * DoctorService upsert
+   */
+  export type DoctorServiceUpsertArgs<ExtArgs extends $Extensions.InternalArgs = $Extensions.DefaultArgs> = {
+    /**
+     * Select specific fields to fetch from the DoctorService
+     */
+    select?: DoctorServiceSelect<ExtArgs> | null
+    /**
+     * Omit specific fields from the DoctorService
+     */
+    omit?: DoctorServiceOmit<ExtArgs> | null
+    /**
+     * Choose, which related nodes to fetch as well
+     */
+    include?: DoctorServiceInclude<ExtArgs> | null
+    /**
+     * The filter to search for the DoctorService to update in case it exists.
+     */
+    where: DoctorServiceWhereUniqueInput
+    /**
+     * In case the DoctorService found by the `where` argument doesn't exist, create a new DoctorService with this data.
+     */
+    create: XOR<DoctorServiceCreateInput, DoctorServiceUncheckedCreateInput>
+    /**
+     * In case the DoctorService was found with the provided `where` argument, update it with this data.
+     */
+    update: XOR<DoctorServiceUpdateInput, DoctorServiceUncheckedUpdateInput>
+  }
+
+  /**
+   * DoctorService delete
+   */
+  export type DoctorServiceDeleteArgs<ExtArgs extends $Extensions.InternalArgs = $Extensions.DefaultArgs> = {
+    /**
+     * Select specific fields to fetch from the DoctorService
+     */
+    select?: DoctorServiceSelect<ExtArgs> | null
+    /**
+     * Omit specific fields from the DoctorService
+     */
+    omit?: DoctorServiceOmit<ExtArgs> | null
+    /**
+     * Choose, which related nodes to fetch as well
+     */
+    include?: DoctorServiceInclude<ExtArgs> | null
+    /**
+     * Filter which DoctorService to delete.
+     */
+    where: DoctorServiceWhereUniqueInput
+  }
+
+  /**
+   * DoctorService deleteMany
+   */
+  export type DoctorServiceDeleteManyArgs<ExtArgs extends $Extensions.InternalArgs = $Extensions.DefaultArgs> = {
+    /**
+     * Filter which DoctorServices to delete
+     */
+    where?: DoctorServiceWhereInput
+    /**
+     * Limit how many DoctorServices to delete.
+     */
+    limit?: number
+  }
+
+  /**
+   * DoctorService without action
+   */
+  export type DoctorServiceDefaultArgs<ExtArgs extends $Extensions.InternalArgs = $Extensions.DefaultArgs> = {
+    /**
+     * Select specific fields to fetch from the DoctorService
+     */
+    select?: DoctorServiceSelect<ExtArgs> | null
+    /**
+     * Omit specific fields from the DoctorService
+     */
+    omit?: DoctorServiceOmit<ExtArgs> | null
+    /**
+     * Choose, which related nodes to fetch as well
+     */
+    include?: DoctorServiceInclude<ExtArgs> | null
+  }
+
+
+  /**
    * Model AuditLog
    */
 
@@ -31935,9 +34630,11 @@ export namespace Prisma {
   export type AuditLogMinAggregateOutputType = {
     id: string | null
     userId: string | null
+    role: string | null
     action: string | null
     entity: string | null
     entityId: string | null
+    ip: string | null
     ipAddress: string | null
     createdAt: Date | null
   }
@@ -31945,9 +34642,11 @@ export namespace Prisma {
   export type AuditLogMaxAggregateOutputType = {
     id: string | null
     userId: string | null
+    role: string | null
     action: string | null
     entity: string | null
     entityId: string | null
+    ip: string | null
     ipAddress: string | null
     createdAt: Date | null
   }
@@ -31955,10 +34654,14 @@ export namespace Prisma {
   export type AuditLogCountAggregateOutputType = {
     id: number
     userId: number
+    role: number
     action: number
     entity: number
     entityId: number
+    oldValue: number
+    newValue: number
     details: number
+    ip: number
     ipAddress: number
     createdAt: number
     _all: number
@@ -31968,9 +34671,11 @@ export namespace Prisma {
   export type AuditLogMinAggregateInputType = {
     id?: true
     userId?: true
+    role?: true
     action?: true
     entity?: true
     entityId?: true
+    ip?: true
     ipAddress?: true
     createdAt?: true
   }
@@ -31978,9 +34683,11 @@ export namespace Prisma {
   export type AuditLogMaxAggregateInputType = {
     id?: true
     userId?: true
+    role?: true
     action?: true
     entity?: true
     entityId?: true
+    ip?: true
     ipAddress?: true
     createdAt?: true
   }
@@ -31988,10 +34695,14 @@ export namespace Prisma {
   export type AuditLogCountAggregateInputType = {
     id?: true
     userId?: true
+    role?: true
     action?: true
     entity?: true
     entityId?: true
+    oldValue?: true
+    newValue?: true
     details?: true
+    ip?: true
     ipAddress?: true
     createdAt?: true
     _all?: true
@@ -32072,10 +34783,14 @@ export namespace Prisma {
   export type AuditLogGroupByOutputType = {
     id: string
     userId: string | null
+    role: string | null
     action: string
     entity: string
     entityId: string | null
+    oldValue: JsonValue | null
+    newValue: JsonValue | null
     details: JsonValue | null
+    ip: string | null
     ipAddress: string | null
     createdAt: Date
     _count: AuditLogCountAggregateOutputType | null
@@ -32100,10 +34815,14 @@ export namespace Prisma {
   export type AuditLogSelect<ExtArgs extends $Extensions.InternalArgs = $Extensions.DefaultArgs> = $Extensions.GetSelect<{
     id?: boolean
     userId?: boolean
+    role?: boolean
     action?: boolean
     entity?: boolean
     entityId?: boolean
+    oldValue?: boolean
+    newValue?: boolean
     details?: boolean
+    ip?: boolean
     ipAddress?: boolean
     createdAt?: boolean
     user?: boolean | AuditLog$userArgs<ExtArgs>
@@ -32112,10 +34831,14 @@ export namespace Prisma {
   export type AuditLogSelectCreateManyAndReturn<ExtArgs extends $Extensions.InternalArgs = $Extensions.DefaultArgs> = $Extensions.GetSelect<{
     id?: boolean
     userId?: boolean
+    role?: boolean
     action?: boolean
     entity?: boolean
     entityId?: boolean
+    oldValue?: boolean
+    newValue?: boolean
     details?: boolean
+    ip?: boolean
     ipAddress?: boolean
     createdAt?: boolean
     user?: boolean | AuditLog$userArgs<ExtArgs>
@@ -32124,10 +34847,14 @@ export namespace Prisma {
   export type AuditLogSelectUpdateManyAndReturn<ExtArgs extends $Extensions.InternalArgs = $Extensions.DefaultArgs> = $Extensions.GetSelect<{
     id?: boolean
     userId?: boolean
+    role?: boolean
     action?: boolean
     entity?: boolean
     entityId?: boolean
+    oldValue?: boolean
+    newValue?: boolean
     details?: boolean
+    ip?: boolean
     ipAddress?: boolean
     createdAt?: boolean
     user?: boolean | AuditLog$userArgs<ExtArgs>
@@ -32136,15 +34863,19 @@ export namespace Prisma {
   export type AuditLogSelectScalar = {
     id?: boolean
     userId?: boolean
+    role?: boolean
     action?: boolean
     entity?: boolean
     entityId?: boolean
+    oldValue?: boolean
+    newValue?: boolean
     details?: boolean
+    ip?: boolean
     ipAddress?: boolean
     createdAt?: boolean
   }
 
-  export type AuditLogOmit<ExtArgs extends $Extensions.InternalArgs = $Extensions.DefaultArgs> = $Extensions.GetOmit<"id" | "userId" | "action" | "entity" | "entityId" | "details" | "ipAddress" | "createdAt", ExtArgs["result"]["auditLog"]>
+  export type AuditLogOmit<ExtArgs extends $Extensions.InternalArgs = $Extensions.DefaultArgs> = $Extensions.GetOmit<"id" | "userId" | "role" | "action" | "entity" | "entityId" | "oldValue" | "newValue" | "details" | "ip" | "ipAddress" | "createdAt", ExtArgs["result"]["auditLog"]>
   export type AuditLogInclude<ExtArgs extends $Extensions.InternalArgs = $Extensions.DefaultArgs> = {
     user?: boolean | AuditLog$userArgs<ExtArgs>
   }
@@ -32163,10 +34894,14 @@ export namespace Prisma {
     scalars: $Extensions.GetPayloadResult<{
       id: string
       userId: string | null
+      role: string | null
       action: string
       entity: string
       entityId: string | null
+      oldValue: Prisma.JsonValue | null
+      newValue: Prisma.JsonValue | null
       details: Prisma.JsonValue | null
+      ip: string | null
       ipAddress: string | null
       createdAt: Date
     }, ExtArgs["result"]["auditLog"]>
@@ -32595,10 +35330,14 @@ export namespace Prisma {
   interface AuditLogFieldRefs {
     readonly id: FieldRef<"AuditLog", 'String'>
     readonly userId: FieldRef<"AuditLog", 'String'>
+    readonly role: FieldRef<"AuditLog", 'String'>
     readonly action: FieldRef<"AuditLog", 'String'>
     readonly entity: FieldRef<"AuditLog", 'String'>
     readonly entityId: FieldRef<"AuditLog", 'String'>
+    readonly oldValue: FieldRef<"AuditLog", 'Json'>
+    readonly newValue: FieldRef<"AuditLog", 'Json'>
     readonly details: FieldRef<"AuditLog", 'Json'>
+    readonly ip: FieldRef<"AuditLog", 'String'>
     readonly ipAddress: FieldRef<"AuditLog", 'String'>
     readonly createdAt: FieldRef<"AuditLog", 'DateTime'>
   }
@@ -34111,6 +36850,7 @@ export namespace Prisma {
     medicalAlerts: 'medicalAlerts',
     allergies: 'allergies',
     medications: 'medications',
+    primaryDoctorId: 'primaryDoctorId',
     googleCalendarToken: 'googleCalendarToken',
     googleCalendarRefreshToken: 'googleCalendarRefreshToken',
     googleCalendarConnected: 'googleCalendarConnected',
@@ -34512,6 +37252,7 @@ export namespace Prisma {
 
   export const DoctorScalarFieldEnum: {
     id: 'id',
+    userId: 'userId',
     name: 'name',
     role: 'role',
     pmdcReg: 'pmdcReg',
@@ -34525,6 +37266,11 @@ export namespace Prisma {
     image: 'image',
     isLead: 'isLead',
     isActive: 'isActive',
+    workingDays: 'workingDays',
+    workStart: 'workStart',
+    workEnd: 'workEnd',
+    breakStart: 'breakStart',
+    breakEnd: 'breakEnd',
     unavailableFrom: 'unavailableFrom',
     unavailableTo: 'unavailableTo',
     unavailableReason: 'unavailableReason',
@@ -34535,13 +37281,42 @@ export namespace Prisma {
   export type DoctorScalarFieldEnum = (typeof DoctorScalarFieldEnum)[keyof typeof DoctorScalarFieldEnum]
 
 
+  export const DoctorLeaveRequestScalarFieldEnum: {
+    id: 'id',
+    doctorId: 'doctorId',
+    startDate: 'startDate',
+    endDate: 'endDate',
+    reason: 'reason',
+    status: 'status',
+    reviewedById: 'reviewedById',
+    reviewedAt: 'reviewedAt',
+    createdAt: 'createdAt',
+    updatedAt: 'updatedAt'
+  };
+
+  export type DoctorLeaveRequestScalarFieldEnum = (typeof DoctorLeaveRequestScalarFieldEnum)[keyof typeof DoctorLeaveRequestScalarFieldEnum]
+
+
+  export const DoctorServiceScalarFieldEnum: {
+    id: 'id',
+    doctorId: 'doctorId',
+    treatmentId: 'treatmentId'
+  };
+
+  export type DoctorServiceScalarFieldEnum = (typeof DoctorServiceScalarFieldEnum)[keyof typeof DoctorServiceScalarFieldEnum]
+
+
   export const AuditLogScalarFieldEnum: {
     id: 'id',
     userId: 'userId',
+    role: 'role',
     action: 'action',
     entity: 'entity',
     entityId: 'entityId',
+    oldValue: 'oldValue',
+    newValue: 'newValue',
     details: 'details',
+    ip: 'ip',
     ipAddress: 'ipAddress',
     createdAt: 'createdAt'
   };
@@ -34916,6 +37691,20 @@ export namespace Prisma {
 
 
   /**
+   * Reference to a field of type 'LeaveRequestStatus'
+   */
+  export type EnumLeaveRequestStatusFieldRefInput<$PrismaModel> = FieldRefInputType<$PrismaModel, 'LeaveRequestStatus'>
+    
+
+
+  /**
+   * Reference to a field of type 'LeaveRequestStatus[]'
+   */
+  export type ListEnumLeaveRequestStatusFieldRefInput<$PrismaModel> = FieldRefInputType<$PrismaModel, 'LeaveRequestStatus[]'>
+    
+
+
+  /**
    * Reference to a field of type 'Float'
    */
   export type FloatFieldRefInput<$PrismaModel> = FieldRefInputType<$PrismaModel, 'Float'>
@@ -34956,11 +37745,14 @@ export namespace Prisma {
     medicalAlerts?: StringNullableFilter<"User"> | string | null
     allergies?: JsonNullableFilter<"User">
     medications?: JsonNullableFilter<"User">
+    primaryDoctorId?: StringNullableFilter<"User"> | string | null
     googleCalendarToken?: StringNullableFilter<"User"> | string | null
     googleCalendarRefreshToken?: StringNullableFilter<"User"> | string | null
     googleCalendarConnected?: BoolFilter<"User"> | boolean
     resetToken?: StringNullableFilter<"User"> | string | null
     resetTokenExpiry?: DateTimeNullableFilter<"User"> | Date | string | null
+    primaryDoctor?: XOR<DoctorNullableScalarRelationFilter, DoctorWhereInput> | null
+    doctorProfile?: XOR<DoctorNullableScalarRelationFilter, DoctorWhereInput> | null
     appointments?: AppointmentListRelationFilter
     patientTreatments?: PatientTreatmentListRelationFilter
     planChangeLogs?: PlanChangeLogListRelationFilter
@@ -35007,11 +37799,14 @@ export namespace Prisma {
     medicalAlerts?: SortOrderInput | SortOrder
     allergies?: SortOrderInput | SortOrder
     medications?: SortOrderInput | SortOrder
+    primaryDoctorId?: SortOrderInput | SortOrder
     googleCalendarToken?: SortOrderInput | SortOrder
     googleCalendarRefreshToken?: SortOrderInput | SortOrder
     googleCalendarConnected?: SortOrder
     resetToken?: SortOrderInput | SortOrder
     resetTokenExpiry?: SortOrderInput | SortOrder
+    primaryDoctor?: DoctorOrderByWithRelationInput
+    doctorProfile?: DoctorOrderByWithRelationInput
     appointments?: AppointmentOrderByRelationAggregateInput
     patientTreatments?: PatientTreatmentOrderByRelationAggregateInput
     planChangeLogs?: PlanChangeLogOrderByRelationAggregateInput
@@ -35061,11 +37856,14 @@ export namespace Prisma {
     medicalAlerts?: StringNullableFilter<"User"> | string | null
     allergies?: JsonNullableFilter<"User">
     medications?: JsonNullableFilter<"User">
+    primaryDoctorId?: StringNullableFilter<"User"> | string | null
     googleCalendarToken?: StringNullableFilter<"User"> | string | null
     googleCalendarRefreshToken?: StringNullableFilter<"User"> | string | null
     googleCalendarConnected?: BoolFilter<"User"> | boolean
     resetToken?: StringNullableFilter<"User"> | string | null
     resetTokenExpiry?: DateTimeNullableFilter<"User"> | Date | string | null
+    primaryDoctor?: XOR<DoctorNullableScalarRelationFilter, DoctorWhereInput> | null
+    doctorProfile?: XOR<DoctorNullableScalarRelationFilter, DoctorWhereInput> | null
     appointments?: AppointmentListRelationFilter
     patientTreatments?: PatientTreatmentListRelationFilter
     planChangeLogs?: PlanChangeLogListRelationFilter
@@ -35112,6 +37910,7 @@ export namespace Prisma {
     medicalAlerts?: SortOrderInput | SortOrder
     allergies?: SortOrderInput | SortOrder
     medications?: SortOrderInput | SortOrder
+    primaryDoctorId?: SortOrderInput | SortOrder
     googleCalendarToken?: SortOrderInput | SortOrder
     googleCalendarRefreshToken?: SortOrderInput | SortOrder
     googleCalendarConnected?: SortOrder
@@ -35148,6 +37947,7 @@ export namespace Prisma {
     medicalAlerts?: StringNullableWithAggregatesFilter<"User"> | string | null
     allergies?: JsonNullableWithAggregatesFilter<"User">
     medications?: JsonNullableWithAggregatesFilter<"User">
+    primaryDoctorId?: StringNullableWithAggregatesFilter<"User"> | string | null
     googleCalendarToken?: StringNullableWithAggregatesFilter<"User"> | string | null
     googleCalendarRefreshToken?: StringNullableWithAggregatesFilter<"User"> | string | null
     googleCalendarConnected?: BoolWithAggregatesFilter<"User"> | boolean
@@ -35443,6 +38243,7 @@ export namespace Prisma {
     beforeAfterPhotos?: BeforeAfterPhotoListRelationFilter
     waitlistEntries?: WaitlistEntryListRelationFilter
     recallReminders?: RecallReminderListRelationFilter
+    doctorServices?: DoctorServiceListRelationFilter
   }
 
   export type TreatmentOrderByWithRelationInput = {
@@ -35465,6 +38266,7 @@ export namespace Prisma {
     beforeAfterPhotos?: BeforeAfterPhotoOrderByRelationAggregateInput
     waitlistEntries?: WaitlistEntryOrderByRelationAggregateInput
     recallReminders?: RecallReminderOrderByRelationAggregateInput
+    doctorServices?: DoctorServiceOrderByRelationAggregateInput
   }
 
   export type TreatmentWhereUniqueInput = Prisma.AtLeast<{
@@ -35490,6 +38292,7 @@ export namespace Prisma {
     beforeAfterPhotos?: BeforeAfterPhotoListRelationFilter
     waitlistEntries?: WaitlistEntryListRelationFilter
     recallReminders?: RecallReminderListRelationFilter
+    doctorServices?: DoctorServiceListRelationFilter
   }, "id">
 
   export type TreatmentOrderByWithAggregationInput = {
@@ -37248,6 +40051,7 @@ export namespace Prisma {
     OR?: DoctorWhereInput[]
     NOT?: DoctorWhereInput | DoctorWhereInput[]
     id?: StringFilter<"Doctor"> | string
+    userId?: StringNullableFilter<"Doctor"> | string | null
     name?: StringFilter<"Doctor"> | string
     role?: StringFilter<"Doctor"> | string
     pmdcReg?: StringFilter<"Doctor"> | string
@@ -37261,16 +40065,26 @@ export namespace Prisma {
     image?: StringNullableFilter<"Doctor"> | string | null
     isLead?: BoolFilter<"Doctor"> | boolean
     isActive?: BoolFilter<"Doctor"> | boolean
+    workingDays?: StringFilter<"Doctor"> | string
+    workStart?: StringFilter<"Doctor"> | string
+    workEnd?: StringFilter<"Doctor"> | string
+    breakStart?: StringNullableFilter<"Doctor"> | string | null
+    breakEnd?: StringNullableFilter<"Doctor"> | string | null
     unavailableFrom?: DateTimeNullableFilter<"Doctor"> | Date | string | null
     unavailableTo?: DateTimeNullableFilter<"Doctor"> | Date | string | null
     unavailableReason?: StringNullableFilter<"Doctor"> | string | null
     createdAt?: DateTimeFilter<"Doctor"> | Date | string
     updatedAt?: DateTimeFilter<"Doctor"> | Date | string
+    user?: XOR<UserNullableScalarRelationFilter, UserWhereInput> | null
     appointments?: AppointmentListRelationFilter
+    primaryPatients?: UserListRelationFilter
+    assignedServices?: DoctorServiceListRelationFilter
+    leaveRequests?: DoctorLeaveRequestListRelationFilter
   }
 
   export type DoctorOrderByWithRelationInput = {
     id?: SortOrder
+    userId?: SortOrderInput | SortOrder
     name?: SortOrder
     role?: SortOrder
     pmdcReg?: SortOrder
@@ -37284,16 +40098,26 @@ export namespace Prisma {
     image?: SortOrderInput | SortOrder
     isLead?: SortOrder
     isActive?: SortOrder
+    workingDays?: SortOrder
+    workStart?: SortOrder
+    workEnd?: SortOrder
+    breakStart?: SortOrderInput | SortOrder
+    breakEnd?: SortOrderInput | SortOrder
     unavailableFrom?: SortOrderInput | SortOrder
     unavailableTo?: SortOrderInput | SortOrder
     unavailableReason?: SortOrderInput | SortOrder
     createdAt?: SortOrder
     updatedAt?: SortOrder
+    user?: UserOrderByWithRelationInput
     appointments?: AppointmentOrderByRelationAggregateInput
+    primaryPatients?: UserOrderByRelationAggregateInput
+    assignedServices?: DoctorServiceOrderByRelationAggregateInput
+    leaveRequests?: DoctorLeaveRequestOrderByRelationAggregateInput
   }
 
   export type DoctorWhereUniqueInput = Prisma.AtLeast<{
     id?: string
+    userId?: string
     AND?: DoctorWhereInput | DoctorWhereInput[]
     OR?: DoctorWhereInput[]
     NOT?: DoctorWhereInput | DoctorWhereInput[]
@@ -37310,16 +40134,26 @@ export namespace Prisma {
     image?: StringNullableFilter<"Doctor"> | string | null
     isLead?: BoolFilter<"Doctor"> | boolean
     isActive?: BoolFilter<"Doctor"> | boolean
+    workingDays?: StringFilter<"Doctor"> | string
+    workStart?: StringFilter<"Doctor"> | string
+    workEnd?: StringFilter<"Doctor"> | string
+    breakStart?: StringNullableFilter<"Doctor"> | string | null
+    breakEnd?: StringNullableFilter<"Doctor"> | string | null
     unavailableFrom?: DateTimeNullableFilter<"Doctor"> | Date | string | null
     unavailableTo?: DateTimeNullableFilter<"Doctor"> | Date | string | null
     unavailableReason?: StringNullableFilter<"Doctor"> | string | null
     createdAt?: DateTimeFilter<"Doctor"> | Date | string
     updatedAt?: DateTimeFilter<"Doctor"> | Date | string
+    user?: XOR<UserNullableScalarRelationFilter, UserWhereInput> | null
     appointments?: AppointmentListRelationFilter
-  }, "id">
+    primaryPatients?: UserListRelationFilter
+    assignedServices?: DoctorServiceListRelationFilter
+    leaveRequests?: DoctorLeaveRequestListRelationFilter
+  }, "id" | "userId">
 
   export type DoctorOrderByWithAggregationInput = {
     id?: SortOrder
+    userId?: SortOrderInput | SortOrder
     name?: SortOrder
     role?: SortOrder
     pmdcReg?: SortOrder
@@ -37333,6 +40167,11 @@ export namespace Prisma {
     image?: SortOrderInput | SortOrder
     isLead?: SortOrder
     isActive?: SortOrder
+    workingDays?: SortOrder
+    workStart?: SortOrder
+    workEnd?: SortOrder
+    breakStart?: SortOrderInput | SortOrder
+    breakEnd?: SortOrderInput | SortOrder
     unavailableFrom?: SortOrderInput | SortOrder
     unavailableTo?: SortOrderInput | SortOrder
     unavailableReason?: SortOrderInput | SortOrder
@@ -37350,6 +40189,7 @@ export namespace Prisma {
     OR?: DoctorScalarWhereWithAggregatesInput[]
     NOT?: DoctorScalarWhereWithAggregatesInput | DoctorScalarWhereWithAggregatesInput[]
     id?: StringWithAggregatesFilter<"Doctor"> | string
+    userId?: StringNullableWithAggregatesFilter<"Doctor"> | string | null
     name?: StringWithAggregatesFilter<"Doctor"> | string
     role?: StringWithAggregatesFilter<"Doctor"> | string
     pmdcReg?: StringWithAggregatesFilter<"Doctor"> | string
@@ -37363,11 +40203,145 @@ export namespace Prisma {
     image?: StringNullableWithAggregatesFilter<"Doctor"> | string | null
     isLead?: BoolWithAggregatesFilter<"Doctor"> | boolean
     isActive?: BoolWithAggregatesFilter<"Doctor"> | boolean
+    workingDays?: StringWithAggregatesFilter<"Doctor"> | string
+    workStart?: StringWithAggregatesFilter<"Doctor"> | string
+    workEnd?: StringWithAggregatesFilter<"Doctor"> | string
+    breakStart?: StringNullableWithAggregatesFilter<"Doctor"> | string | null
+    breakEnd?: StringNullableWithAggregatesFilter<"Doctor"> | string | null
     unavailableFrom?: DateTimeNullableWithAggregatesFilter<"Doctor"> | Date | string | null
     unavailableTo?: DateTimeNullableWithAggregatesFilter<"Doctor"> | Date | string | null
     unavailableReason?: StringNullableWithAggregatesFilter<"Doctor"> | string | null
     createdAt?: DateTimeWithAggregatesFilter<"Doctor"> | Date | string
     updatedAt?: DateTimeWithAggregatesFilter<"Doctor"> | Date | string
+  }
+
+  export type DoctorLeaveRequestWhereInput = {
+    AND?: DoctorLeaveRequestWhereInput | DoctorLeaveRequestWhereInput[]
+    OR?: DoctorLeaveRequestWhereInput[]
+    NOT?: DoctorLeaveRequestWhereInput | DoctorLeaveRequestWhereInput[]
+    id?: StringFilter<"DoctorLeaveRequest"> | string
+    doctorId?: StringFilter<"DoctorLeaveRequest"> | string
+    startDate?: DateTimeFilter<"DoctorLeaveRequest"> | Date | string
+    endDate?: DateTimeFilter<"DoctorLeaveRequest"> | Date | string
+    reason?: StringFilter<"DoctorLeaveRequest"> | string
+    status?: EnumLeaveRequestStatusFilter<"DoctorLeaveRequest"> | $Enums.LeaveRequestStatus
+    reviewedById?: StringNullableFilter<"DoctorLeaveRequest"> | string | null
+    reviewedAt?: DateTimeNullableFilter<"DoctorLeaveRequest"> | Date | string | null
+    createdAt?: DateTimeFilter<"DoctorLeaveRequest"> | Date | string
+    updatedAt?: DateTimeFilter<"DoctorLeaveRequest"> | Date | string
+    doctor?: XOR<DoctorScalarRelationFilter, DoctorWhereInput>
+  }
+
+  export type DoctorLeaveRequestOrderByWithRelationInput = {
+    id?: SortOrder
+    doctorId?: SortOrder
+    startDate?: SortOrder
+    endDate?: SortOrder
+    reason?: SortOrder
+    status?: SortOrder
+    reviewedById?: SortOrderInput | SortOrder
+    reviewedAt?: SortOrderInput | SortOrder
+    createdAt?: SortOrder
+    updatedAt?: SortOrder
+    doctor?: DoctorOrderByWithRelationInput
+  }
+
+  export type DoctorLeaveRequestWhereUniqueInput = Prisma.AtLeast<{
+    id?: string
+    AND?: DoctorLeaveRequestWhereInput | DoctorLeaveRequestWhereInput[]
+    OR?: DoctorLeaveRequestWhereInput[]
+    NOT?: DoctorLeaveRequestWhereInput | DoctorLeaveRequestWhereInput[]
+    doctorId?: StringFilter<"DoctorLeaveRequest"> | string
+    startDate?: DateTimeFilter<"DoctorLeaveRequest"> | Date | string
+    endDate?: DateTimeFilter<"DoctorLeaveRequest"> | Date | string
+    reason?: StringFilter<"DoctorLeaveRequest"> | string
+    status?: EnumLeaveRequestStatusFilter<"DoctorLeaveRequest"> | $Enums.LeaveRequestStatus
+    reviewedById?: StringNullableFilter<"DoctorLeaveRequest"> | string | null
+    reviewedAt?: DateTimeNullableFilter<"DoctorLeaveRequest"> | Date | string | null
+    createdAt?: DateTimeFilter<"DoctorLeaveRequest"> | Date | string
+    updatedAt?: DateTimeFilter<"DoctorLeaveRequest"> | Date | string
+    doctor?: XOR<DoctorScalarRelationFilter, DoctorWhereInput>
+  }, "id">
+
+  export type DoctorLeaveRequestOrderByWithAggregationInput = {
+    id?: SortOrder
+    doctorId?: SortOrder
+    startDate?: SortOrder
+    endDate?: SortOrder
+    reason?: SortOrder
+    status?: SortOrder
+    reviewedById?: SortOrderInput | SortOrder
+    reviewedAt?: SortOrderInput | SortOrder
+    createdAt?: SortOrder
+    updatedAt?: SortOrder
+    _count?: DoctorLeaveRequestCountOrderByAggregateInput
+    _max?: DoctorLeaveRequestMaxOrderByAggregateInput
+    _min?: DoctorLeaveRequestMinOrderByAggregateInput
+  }
+
+  export type DoctorLeaveRequestScalarWhereWithAggregatesInput = {
+    AND?: DoctorLeaveRequestScalarWhereWithAggregatesInput | DoctorLeaveRequestScalarWhereWithAggregatesInput[]
+    OR?: DoctorLeaveRequestScalarWhereWithAggregatesInput[]
+    NOT?: DoctorLeaveRequestScalarWhereWithAggregatesInput | DoctorLeaveRequestScalarWhereWithAggregatesInput[]
+    id?: StringWithAggregatesFilter<"DoctorLeaveRequest"> | string
+    doctorId?: StringWithAggregatesFilter<"DoctorLeaveRequest"> | string
+    startDate?: DateTimeWithAggregatesFilter<"DoctorLeaveRequest"> | Date | string
+    endDate?: DateTimeWithAggregatesFilter<"DoctorLeaveRequest"> | Date | string
+    reason?: StringWithAggregatesFilter<"DoctorLeaveRequest"> | string
+    status?: EnumLeaveRequestStatusWithAggregatesFilter<"DoctorLeaveRequest"> | $Enums.LeaveRequestStatus
+    reviewedById?: StringNullableWithAggregatesFilter<"DoctorLeaveRequest"> | string | null
+    reviewedAt?: DateTimeNullableWithAggregatesFilter<"DoctorLeaveRequest"> | Date | string | null
+    createdAt?: DateTimeWithAggregatesFilter<"DoctorLeaveRequest"> | Date | string
+    updatedAt?: DateTimeWithAggregatesFilter<"DoctorLeaveRequest"> | Date | string
+  }
+
+  export type DoctorServiceWhereInput = {
+    AND?: DoctorServiceWhereInput | DoctorServiceWhereInput[]
+    OR?: DoctorServiceWhereInput[]
+    NOT?: DoctorServiceWhereInput | DoctorServiceWhereInput[]
+    id?: StringFilter<"DoctorService"> | string
+    doctorId?: StringFilter<"DoctorService"> | string
+    treatmentId?: StringFilter<"DoctorService"> | string
+    doctor?: XOR<DoctorScalarRelationFilter, DoctorWhereInput>
+    treatment?: XOR<TreatmentScalarRelationFilter, TreatmentWhereInput>
+  }
+
+  export type DoctorServiceOrderByWithRelationInput = {
+    id?: SortOrder
+    doctorId?: SortOrder
+    treatmentId?: SortOrder
+    doctor?: DoctorOrderByWithRelationInput
+    treatment?: TreatmentOrderByWithRelationInput
+  }
+
+  export type DoctorServiceWhereUniqueInput = Prisma.AtLeast<{
+    id?: string
+    doctorId_treatmentId?: DoctorServiceDoctorIdTreatmentIdCompoundUniqueInput
+    AND?: DoctorServiceWhereInput | DoctorServiceWhereInput[]
+    OR?: DoctorServiceWhereInput[]
+    NOT?: DoctorServiceWhereInput | DoctorServiceWhereInput[]
+    doctorId?: StringFilter<"DoctorService"> | string
+    treatmentId?: StringFilter<"DoctorService"> | string
+    doctor?: XOR<DoctorScalarRelationFilter, DoctorWhereInput>
+    treatment?: XOR<TreatmentScalarRelationFilter, TreatmentWhereInput>
+  }, "id" | "doctorId_treatmentId">
+
+  export type DoctorServiceOrderByWithAggregationInput = {
+    id?: SortOrder
+    doctorId?: SortOrder
+    treatmentId?: SortOrder
+    _count?: DoctorServiceCountOrderByAggregateInput
+    _max?: DoctorServiceMaxOrderByAggregateInput
+    _min?: DoctorServiceMinOrderByAggregateInput
+  }
+
+  export type DoctorServiceScalarWhereWithAggregatesInput = {
+    AND?: DoctorServiceScalarWhereWithAggregatesInput | DoctorServiceScalarWhereWithAggregatesInput[]
+    OR?: DoctorServiceScalarWhereWithAggregatesInput[]
+    NOT?: DoctorServiceScalarWhereWithAggregatesInput | DoctorServiceScalarWhereWithAggregatesInput[]
+    id?: StringWithAggregatesFilter<"DoctorService"> | string
+    doctorId?: StringWithAggregatesFilter<"DoctorService"> | string
+    treatmentId?: StringWithAggregatesFilter<"DoctorService"> | string
   }
 
   export type AuditLogWhereInput = {
@@ -37376,10 +40350,14 @@ export namespace Prisma {
     NOT?: AuditLogWhereInput | AuditLogWhereInput[]
     id?: StringFilter<"AuditLog"> | string
     userId?: StringNullableFilter<"AuditLog"> | string | null
+    role?: StringNullableFilter<"AuditLog"> | string | null
     action?: StringFilter<"AuditLog"> | string
     entity?: StringFilter<"AuditLog"> | string
     entityId?: StringNullableFilter<"AuditLog"> | string | null
+    oldValue?: JsonNullableFilter<"AuditLog">
+    newValue?: JsonNullableFilter<"AuditLog">
     details?: JsonNullableFilter<"AuditLog">
+    ip?: StringNullableFilter<"AuditLog"> | string | null
     ipAddress?: StringNullableFilter<"AuditLog"> | string | null
     createdAt?: DateTimeFilter<"AuditLog"> | Date | string
     user?: XOR<UserNullableScalarRelationFilter, UserWhereInput> | null
@@ -37388,10 +40366,14 @@ export namespace Prisma {
   export type AuditLogOrderByWithRelationInput = {
     id?: SortOrder
     userId?: SortOrderInput | SortOrder
+    role?: SortOrderInput | SortOrder
     action?: SortOrder
     entity?: SortOrder
     entityId?: SortOrderInput | SortOrder
+    oldValue?: SortOrderInput | SortOrder
+    newValue?: SortOrderInput | SortOrder
     details?: SortOrderInput | SortOrder
+    ip?: SortOrderInput | SortOrder
     ipAddress?: SortOrderInput | SortOrder
     createdAt?: SortOrder
     user?: UserOrderByWithRelationInput
@@ -37403,10 +40385,14 @@ export namespace Prisma {
     OR?: AuditLogWhereInput[]
     NOT?: AuditLogWhereInput | AuditLogWhereInput[]
     userId?: StringNullableFilter<"AuditLog"> | string | null
+    role?: StringNullableFilter<"AuditLog"> | string | null
     action?: StringFilter<"AuditLog"> | string
     entity?: StringFilter<"AuditLog"> | string
     entityId?: StringNullableFilter<"AuditLog"> | string | null
+    oldValue?: JsonNullableFilter<"AuditLog">
+    newValue?: JsonNullableFilter<"AuditLog">
     details?: JsonNullableFilter<"AuditLog">
+    ip?: StringNullableFilter<"AuditLog"> | string | null
     ipAddress?: StringNullableFilter<"AuditLog"> | string | null
     createdAt?: DateTimeFilter<"AuditLog"> | Date | string
     user?: XOR<UserNullableScalarRelationFilter, UserWhereInput> | null
@@ -37415,10 +40401,14 @@ export namespace Prisma {
   export type AuditLogOrderByWithAggregationInput = {
     id?: SortOrder
     userId?: SortOrderInput | SortOrder
+    role?: SortOrderInput | SortOrder
     action?: SortOrder
     entity?: SortOrder
     entityId?: SortOrderInput | SortOrder
+    oldValue?: SortOrderInput | SortOrder
+    newValue?: SortOrderInput | SortOrder
     details?: SortOrderInput | SortOrder
+    ip?: SortOrderInput | SortOrder
     ipAddress?: SortOrderInput | SortOrder
     createdAt?: SortOrder
     _count?: AuditLogCountOrderByAggregateInput
@@ -37432,10 +40422,14 @@ export namespace Prisma {
     NOT?: AuditLogScalarWhereWithAggregatesInput | AuditLogScalarWhereWithAggregatesInput[]
     id?: StringWithAggregatesFilter<"AuditLog"> | string
     userId?: StringNullableWithAggregatesFilter<"AuditLog"> | string | null
+    role?: StringNullableWithAggregatesFilter<"AuditLog"> | string | null
     action?: StringWithAggregatesFilter<"AuditLog"> | string
     entity?: StringWithAggregatesFilter<"AuditLog"> | string
     entityId?: StringNullableWithAggregatesFilter<"AuditLog"> | string | null
+    oldValue?: JsonNullableWithAggregatesFilter<"AuditLog">
+    newValue?: JsonNullableWithAggregatesFilter<"AuditLog">
     details?: JsonNullableWithAggregatesFilter<"AuditLog">
+    ip?: StringNullableWithAggregatesFilter<"AuditLog"> | string | null
     ipAddress?: StringNullableWithAggregatesFilter<"AuditLog"> | string | null
     createdAt?: DateTimeWithAggregatesFilter<"AuditLog"> | Date | string
   }
@@ -37525,6 +40519,8 @@ export namespace Prisma {
     googleCalendarConnected?: boolean
     resetToken?: string | null
     resetTokenExpiry?: Date | string | null
+    primaryDoctor?: DoctorCreateNestedOneWithoutPrimaryPatientsInput
+    doctorProfile?: DoctorCreateNestedOneWithoutUserInput
     appointments?: AppointmentCreateNestedManyWithoutPatientInput
     patientTreatments?: PatientTreatmentCreateNestedManyWithoutPatientInput
     planChangeLogs?: PlanChangeLogCreateNestedManyWithoutChangedByUserInput
@@ -37571,11 +40567,13 @@ export namespace Prisma {
     medicalAlerts?: string | null
     allergies?: NullableJsonNullValueInput | InputJsonValue
     medications?: NullableJsonNullValueInput | InputJsonValue
+    primaryDoctorId?: string | null
     googleCalendarToken?: string | null
     googleCalendarRefreshToken?: string | null
     googleCalendarConnected?: boolean
     resetToken?: string | null
     resetTokenExpiry?: Date | string | null
+    doctorProfile?: DoctorUncheckedCreateNestedOneWithoutUserInput
     appointments?: AppointmentUncheckedCreateNestedManyWithoutPatientInput
     patientTreatments?: PatientTreatmentUncheckedCreateNestedManyWithoutPatientInput
     planChangeLogs?: PlanChangeLogUncheckedCreateNestedManyWithoutChangedByUserInput
@@ -37627,6 +40625,8 @@ export namespace Prisma {
     googleCalendarConnected?: BoolFieldUpdateOperationsInput | boolean
     resetToken?: NullableStringFieldUpdateOperationsInput | string | null
     resetTokenExpiry?: NullableDateTimeFieldUpdateOperationsInput | Date | string | null
+    primaryDoctor?: DoctorUpdateOneWithoutPrimaryPatientsNestedInput
+    doctorProfile?: DoctorUpdateOneWithoutUserNestedInput
     appointments?: AppointmentUpdateManyWithoutPatientNestedInput
     patientTreatments?: PatientTreatmentUpdateManyWithoutPatientNestedInput
     planChangeLogs?: PlanChangeLogUpdateManyWithoutChangedByUserNestedInput
@@ -37673,11 +40673,13 @@ export namespace Prisma {
     medicalAlerts?: NullableStringFieldUpdateOperationsInput | string | null
     allergies?: NullableJsonNullValueInput | InputJsonValue
     medications?: NullableJsonNullValueInput | InputJsonValue
+    primaryDoctorId?: NullableStringFieldUpdateOperationsInput | string | null
     googleCalendarToken?: NullableStringFieldUpdateOperationsInput | string | null
     googleCalendarRefreshToken?: NullableStringFieldUpdateOperationsInput | string | null
     googleCalendarConnected?: BoolFieldUpdateOperationsInput | boolean
     resetToken?: NullableStringFieldUpdateOperationsInput | string | null
     resetTokenExpiry?: NullableDateTimeFieldUpdateOperationsInput | Date | string | null
+    doctorProfile?: DoctorUncheckedUpdateOneWithoutUserNestedInput
     appointments?: AppointmentUncheckedUpdateManyWithoutPatientNestedInput
     patientTreatments?: PatientTreatmentUncheckedUpdateManyWithoutPatientNestedInput
     planChangeLogs?: PlanChangeLogUncheckedUpdateManyWithoutChangedByUserNestedInput
@@ -37724,6 +40726,7 @@ export namespace Prisma {
     medicalAlerts?: string | null
     allergies?: NullableJsonNullValueInput | InputJsonValue
     medications?: NullableJsonNullValueInput | InputJsonValue
+    primaryDoctorId?: string | null
     googleCalendarToken?: string | null
     googleCalendarRefreshToken?: string | null
     googleCalendarConnected?: boolean
@@ -37780,6 +40783,7 @@ export namespace Prisma {
     medicalAlerts?: NullableStringFieldUpdateOperationsInput | string | null
     allergies?: NullableJsonNullValueInput | InputJsonValue
     medications?: NullableJsonNullValueInput | InputJsonValue
+    primaryDoctorId?: NullableStringFieldUpdateOperationsInput | string | null
     googleCalendarToken?: NullableStringFieldUpdateOperationsInput | string | null
     googleCalendarRefreshToken?: NullableStringFieldUpdateOperationsInput | string | null
     googleCalendarConnected?: BoolFieldUpdateOperationsInput | boolean
@@ -38114,6 +41118,7 @@ export namespace Prisma {
     beforeAfterPhotos?: BeforeAfterPhotoCreateNestedManyWithoutTreatmentInput
     waitlistEntries?: WaitlistEntryCreateNestedManyWithoutTreatmentInput
     recallReminders?: RecallReminderCreateNestedManyWithoutTreatmentInput
+    doctorServices?: DoctorServiceCreateNestedManyWithoutTreatmentInput
   }
 
   export type TreatmentUncheckedCreateInput = {
@@ -38136,6 +41141,7 @@ export namespace Prisma {
     beforeAfterPhotos?: BeforeAfterPhotoUncheckedCreateNestedManyWithoutTreatmentInput
     waitlistEntries?: WaitlistEntryUncheckedCreateNestedManyWithoutTreatmentInput
     recallReminders?: RecallReminderUncheckedCreateNestedManyWithoutTreatmentInput
+    doctorServices?: DoctorServiceUncheckedCreateNestedManyWithoutTreatmentInput
   }
 
   export type TreatmentUpdateInput = {
@@ -38158,6 +41164,7 @@ export namespace Prisma {
     beforeAfterPhotos?: BeforeAfterPhotoUpdateManyWithoutTreatmentNestedInput
     waitlistEntries?: WaitlistEntryUpdateManyWithoutTreatmentNestedInput
     recallReminders?: RecallReminderUpdateManyWithoutTreatmentNestedInput
+    doctorServices?: DoctorServiceUpdateManyWithoutTreatmentNestedInput
   }
 
   export type TreatmentUncheckedUpdateInput = {
@@ -38180,6 +41187,7 @@ export namespace Prisma {
     beforeAfterPhotos?: BeforeAfterPhotoUncheckedUpdateManyWithoutTreatmentNestedInput
     waitlistEntries?: WaitlistEntryUncheckedUpdateManyWithoutTreatmentNestedInput
     recallReminders?: RecallReminderUncheckedUpdateManyWithoutTreatmentNestedInput
+    doctorServices?: DoctorServiceUncheckedUpdateManyWithoutTreatmentNestedInput
   }
 
   export type TreatmentCreateManyInput = {
@@ -40136,16 +43144,26 @@ export namespace Prisma {
     image?: string | null
     isLead?: boolean
     isActive?: boolean
+    workingDays?: string
+    workStart?: string
+    workEnd?: string
+    breakStart?: string | null
+    breakEnd?: string | null
     unavailableFrom?: Date | string | null
     unavailableTo?: Date | string | null
     unavailableReason?: string | null
     createdAt?: Date | string
     updatedAt?: Date | string
+    user?: UserCreateNestedOneWithoutDoctorProfileInput
     appointments?: AppointmentCreateNestedManyWithoutDoctorInput
+    primaryPatients?: UserCreateNestedManyWithoutPrimaryDoctorInput
+    assignedServices?: DoctorServiceCreateNestedManyWithoutDoctorInput
+    leaveRequests?: DoctorLeaveRequestCreateNestedManyWithoutDoctorInput
   }
 
   export type DoctorUncheckedCreateInput = {
     id?: string
+    userId?: string | null
     name: string
     role: string
     pmdcReg: string
@@ -40159,12 +43177,20 @@ export namespace Prisma {
     image?: string | null
     isLead?: boolean
     isActive?: boolean
+    workingDays?: string
+    workStart?: string
+    workEnd?: string
+    breakStart?: string | null
+    breakEnd?: string | null
     unavailableFrom?: Date | string | null
     unavailableTo?: Date | string | null
     unavailableReason?: string | null
     createdAt?: Date | string
     updatedAt?: Date | string
     appointments?: AppointmentUncheckedCreateNestedManyWithoutDoctorInput
+    primaryPatients?: UserUncheckedCreateNestedManyWithoutPrimaryDoctorInput
+    assignedServices?: DoctorServiceUncheckedCreateNestedManyWithoutDoctorInput
+    leaveRequests?: DoctorLeaveRequestUncheckedCreateNestedManyWithoutDoctorInput
   }
 
   export type DoctorUpdateInput = {
@@ -40182,16 +43208,26 @@ export namespace Prisma {
     image?: NullableStringFieldUpdateOperationsInput | string | null
     isLead?: BoolFieldUpdateOperationsInput | boolean
     isActive?: BoolFieldUpdateOperationsInput | boolean
+    workingDays?: StringFieldUpdateOperationsInput | string
+    workStart?: StringFieldUpdateOperationsInput | string
+    workEnd?: StringFieldUpdateOperationsInput | string
+    breakStart?: NullableStringFieldUpdateOperationsInput | string | null
+    breakEnd?: NullableStringFieldUpdateOperationsInput | string | null
     unavailableFrom?: NullableDateTimeFieldUpdateOperationsInput | Date | string | null
     unavailableTo?: NullableDateTimeFieldUpdateOperationsInput | Date | string | null
     unavailableReason?: NullableStringFieldUpdateOperationsInput | string | null
     createdAt?: DateTimeFieldUpdateOperationsInput | Date | string
     updatedAt?: DateTimeFieldUpdateOperationsInput | Date | string
+    user?: UserUpdateOneWithoutDoctorProfileNestedInput
     appointments?: AppointmentUpdateManyWithoutDoctorNestedInput
+    primaryPatients?: UserUpdateManyWithoutPrimaryDoctorNestedInput
+    assignedServices?: DoctorServiceUpdateManyWithoutDoctorNestedInput
+    leaveRequests?: DoctorLeaveRequestUpdateManyWithoutDoctorNestedInput
   }
 
   export type DoctorUncheckedUpdateInput = {
     id?: StringFieldUpdateOperationsInput | string
+    userId?: NullableStringFieldUpdateOperationsInput | string | null
     name?: StringFieldUpdateOperationsInput | string
     role?: StringFieldUpdateOperationsInput | string
     pmdcReg?: StringFieldUpdateOperationsInput | string
@@ -40205,16 +43241,25 @@ export namespace Prisma {
     image?: NullableStringFieldUpdateOperationsInput | string | null
     isLead?: BoolFieldUpdateOperationsInput | boolean
     isActive?: BoolFieldUpdateOperationsInput | boolean
+    workingDays?: StringFieldUpdateOperationsInput | string
+    workStart?: StringFieldUpdateOperationsInput | string
+    workEnd?: StringFieldUpdateOperationsInput | string
+    breakStart?: NullableStringFieldUpdateOperationsInput | string | null
+    breakEnd?: NullableStringFieldUpdateOperationsInput | string | null
     unavailableFrom?: NullableDateTimeFieldUpdateOperationsInput | Date | string | null
     unavailableTo?: NullableDateTimeFieldUpdateOperationsInput | Date | string | null
     unavailableReason?: NullableStringFieldUpdateOperationsInput | string | null
     createdAt?: DateTimeFieldUpdateOperationsInput | Date | string
     updatedAt?: DateTimeFieldUpdateOperationsInput | Date | string
     appointments?: AppointmentUncheckedUpdateManyWithoutDoctorNestedInput
+    primaryPatients?: UserUncheckedUpdateManyWithoutPrimaryDoctorNestedInput
+    assignedServices?: DoctorServiceUncheckedUpdateManyWithoutDoctorNestedInput
+    leaveRequests?: DoctorLeaveRequestUncheckedUpdateManyWithoutDoctorNestedInput
   }
 
   export type DoctorCreateManyInput = {
     id?: string
+    userId?: string | null
     name: string
     role: string
     pmdcReg: string
@@ -40228,6 +43273,11 @@ export namespace Prisma {
     image?: string | null
     isLead?: boolean
     isActive?: boolean
+    workingDays?: string
+    workStart?: string
+    workEnd?: string
+    breakStart?: string | null
+    breakEnd?: string | null
     unavailableFrom?: Date | string | null
     unavailableTo?: Date | string | null
     unavailableReason?: string | null
@@ -40250,6 +43300,11 @@ export namespace Prisma {
     image?: NullableStringFieldUpdateOperationsInput | string | null
     isLead?: BoolFieldUpdateOperationsInput | boolean
     isActive?: BoolFieldUpdateOperationsInput | boolean
+    workingDays?: StringFieldUpdateOperationsInput | string
+    workStart?: StringFieldUpdateOperationsInput | string
+    workEnd?: StringFieldUpdateOperationsInput | string
+    breakStart?: NullableStringFieldUpdateOperationsInput | string | null
+    breakEnd?: NullableStringFieldUpdateOperationsInput | string | null
     unavailableFrom?: NullableDateTimeFieldUpdateOperationsInput | Date | string | null
     unavailableTo?: NullableDateTimeFieldUpdateOperationsInput | Date | string | null
     unavailableReason?: NullableStringFieldUpdateOperationsInput | string | null
@@ -40259,6 +43314,7 @@ export namespace Prisma {
 
   export type DoctorUncheckedUpdateManyInput = {
     id?: StringFieldUpdateOperationsInput | string
+    userId?: NullableStringFieldUpdateOperationsInput | string | null
     name?: StringFieldUpdateOperationsInput | string
     role?: StringFieldUpdateOperationsInput | string
     pmdcReg?: StringFieldUpdateOperationsInput | string
@@ -40272,6 +43328,11 @@ export namespace Prisma {
     image?: NullableStringFieldUpdateOperationsInput | string | null
     isLead?: BoolFieldUpdateOperationsInput | boolean
     isActive?: BoolFieldUpdateOperationsInput | boolean
+    workingDays?: StringFieldUpdateOperationsInput | string
+    workStart?: StringFieldUpdateOperationsInput | string
+    workEnd?: StringFieldUpdateOperationsInput | string
+    breakStart?: NullableStringFieldUpdateOperationsInput | string | null
+    breakEnd?: NullableStringFieldUpdateOperationsInput | string | null
     unavailableFrom?: NullableDateTimeFieldUpdateOperationsInput | Date | string | null
     unavailableTo?: NullableDateTimeFieldUpdateOperationsInput | Date | string | null
     unavailableReason?: NullableStringFieldUpdateOperationsInput | string | null
@@ -40279,12 +43340,146 @@ export namespace Prisma {
     updatedAt?: DateTimeFieldUpdateOperationsInput | Date | string
   }
 
+  export type DoctorLeaveRequestCreateInput = {
+    id?: string
+    startDate: Date | string
+    endDate: Date | string
+    reason: string
+    status?: $Enums.LeaveRequestStatus
+    reviewedById?: string | null
+    reviewedAt?: Date | string | null
+    createdAt?: Date | string
+    updatedAt?: Date | string
+    doctor: DoctorCreateNestedOneWithoutLeaveRequestsInput
+  }
+
+  export type DoctorLeaveRequestUncheckedCreateInput = {
+    id?: string
+    doctorId: string
+    startDate: Date | string
+    endDate: Date | string
+    reason: string
+    status?: $Enums.LeaveRequestStatus
+    reviewedById?: string | null
+    reviewedAt?: Date | string | null
+    createdAt?: Date | string
+    updatedAt?: Date | string
+  }
+
+  export type DoctorLeaveRequestUpdateInput = {
+    id?: StringFieldUpdateOperationsInput | string
+    startDate?: DateTimeFieldUpdateOperationsInput | Date | string
+    endDate?: DateTimeFieldUpdateOperationsInput | Date | string
+    reason?: StringFieldUpdateOperationsInput | string
+    status?: EnumLeaveRequestStatusFieldUpdateOperationsInput | $Enums.LeaveRequestStatus
+    reviewedById?: NullableStringFieldUpdateOperationsInput | string | null
+    reviewedAt?: NullableDateTimeFieldUpdateOperationsInput | Date | string | null
+    createdAt?: DateTimeFieldUpdateOperationsInput | Date | string
+    updatedAt?: DateTimeFieldUpdateOperationsInput | Date | string
+    doctor?: DoctorUpdateOneRequiredWithoutLeaveRequestsNestedInput
+  }
+
+  export type DoctorLeaveRequestUncheckedUpdateInput = {
+    id?: StringFieldUpdateOperationsInput | string
+    doctorId?: StringFieldUpdateOperationsInput | string
+    startDate?: DateTimeFieldUpdateOperationsInput | Date | string
+    endDate?: DateTimeFieldUpdateOperationsInput | Date | string
+    reason?: StringFieldUpdateOperationsInput | string
+    status?: EnumLeaveRequestStatusFieldUpdateOperationsInput | $Enums.LeaveRequestStatus
+    reviewedById?: NullableStringFieldUpdateOperationsInput | string | null
+    reviewedAt?: NullableDateTimeFieldUpdateOperationsInput | Date | string | null
+    createdAt?: DateTimeFieldUpdateOperationsInput | Date | string
+    updatedAt?: DateTimeFieldUpdateOperationsInput | Date | string
+  }
+
+  export type DoctorLeaveRequestCreateManyInput = {
+    id?: string
+    doctorId: string
+    startDate: Date | string
+    endDate: Date | string
+    reason: string
+    status?: $Enums.LeaveRequestStatus
+    reviewedById?: string | null
+    reviewedAt?: Date | string | null
+    createdAt?: Date | string
+    updatedAt?: Date | string
+  }
+
+  export type DoctorLeaveRequestUpdateManyMutationInput = {
+    id?: StringFieldUpdateOperationsInput | string
+    startDate?: DateTimeFieldUpdateOperationsInput | Date | string
+    endDate?: DateTimeFieldUpdateOperationsInput | Date | string
+    reason?: StringFieldUpdateOperationsInput | string
+    status?: EnumLeaveRequestStatusFieldUpdateOperationsInput | $Enums.LeaveRequestStatus
+    reviewedById?: NullableStringFieldUpdateOperationsInput | string | null
+    reviewedAt?: NullableDateTimeFieldUpdateOperationsInput | Date | string | null
+    createdAt?: DateTimeFieldUpdateOperationsInput | Date | string
+    updatedAt?: DateTimeFieldUpdateOperationsInput | Date | string
+  }
+
+  export type DoctorLeaveRequestUncheckedUpdateManyInput = {
+    id?: StringFieldUpdateOperationsInput | string
+    doctorId?: StringFieldUpdateOperationsInput | string
+    startDate?: DateTimeFieldUpdateOperationsInput | Date | string
+    endDate?: DateTimeFieldUpdateOperationsInput | Date | string
+    reason?: StringFieldUpdateOperationsInput | string
+    status?: EnumLeaveRequestStatusFieldUpdateOperationsInput | $Enums.LeaveRequestStatus
+    reviewedById?: NullableStringFieldUpdateOperationsInput | string | null
+    reviewedAt?: NullableDateTimeFieldUpdateOperationsInput | Date | string | null
+    createdAt?: DateTimeFieldUpdateOperationsInput | Date | string
+    updatedAt?: DateTimeFieldUpdateOperationsInput | Date | string
+  }
+
+  export type DoctorServiceCreateInput = {
+    id?: string
+    doctor: DoctorCreateNestedOneWithoutAssignedServicesInput
+    treatment: TreatmentCreateNestedOneWithoutDoctorServicesInput
+  }
+
+  export type DoctorServiceUncheckedCreateInput = {
+    id?: string
+    doctorId: string
+    treatmentId: string
+  }
+
+  export type DoctorServiceUpdateInput = {
+    id?: StringFieldUpdateOperationsInput | string
+    doctor?: DoctorUpdateOneRequiredWithoutAssignedServicesNestedInput
+    treatment?: TreatmentUpdateOneRequiredWithoutDoctorServicesNestedInput
+  }
+
+  export type DoctorServiceUncheckedUpdateInput = {
+    id?: StringFieldUpdateOperationsInput | string
+    doctorId?: StringFieldUpdateOperationsInput | string
+    treatmentId?: StringFieldUpdateOperationsInput | string
+  }
+
+  export type DoctorServiceCreateManyInput = {
+    id?: string
+    doctorId: string
+    treatmentId: string
+  }
+
+  export type DoctorServiceUpdateManyMutationInput = {
+    id?: StringFieldUpdateOperationsInput | string
+  }
+
+  export type DoctorServiceUncheckedUpdateManyInput = {
+    id?: StringFieldUpdateOperationsInput | string
+    doctorId?: StringFieldUpdateOperationsInput | string
+    treatmentId?: StringFieldUpdateOperationsInput | string
+  }
+
   export type AuditLogCreateInput = {
     id?: string
+    role?: string | null
     action: string
     entity: string
     entityId?: string | null
+    oldValue?: NullableJsonNullValueInput | InputJsonValue
+    newValue?: NullableJsonNullValueInput | InputJsonValue
     details?: NullableJsonNullValueInput | InputJsonValue
+    ip?: string | null
     ipAddress?: string | null
     createdAt?: Date | string
     user?: UserCreateNestedOneWithoutAuditLogsInput
@@ -40293,20 +43488,28 @@ export namespace Prisma {
   export type AuditLogUncheckedCreateInput = {
     id?: string
     userId?: string | null
+    role?: string | null
     action: string
     entity: string
     entityId?: string | null
+    oldValue?: NullableJsonNullValueInput | InputJsonValue
+    newValue?: NullableJsonNullValueInput | InputJsonValue
     details?: NullableJsonNullValueInput | InputJsonValue
+    ip?: string | null
     ipAddress?: string | null
     createdAt?: Date | string
   }
 
   export type AuditLogUpdateInput = {
     id?: StringFieldUpdateOperationsInput | string
+    role?: NullableStringFieldUpdateOperationsInput | string | null
     action?: StringFieldUpdateOperationsInput | string
     entity?: StringFieldUpdateOperationsInput | string
     entityId?: NullableStringFieldUpdateOperationsInput | string | null
+    oldValue?: NullableJsonNullValueInput | InputJsonValue
+    newValue?: NullableJsonNullValueInput | InputJsonValue
     details?: NullableJsonNullValueInput | InputJsonValue
+    ip?: NullableStringFieldUpdateOperationsInput | string | null
     ipAddress?: NullableStringFieldUpdateOperationsInput | string | null
     createdAt?: DateTimeFieldUpdateOperationsInput | Date | string
     user?: UserUpdateOneWithoutAuditLogsNestedInput
@@ -40315,10 +43518,14 @@ export namespace Prisma {
   export type AuditLogUncheckedUpdateInput = {
     id?: StringFieldUpdateOperationsInput | string
     userId?: NullableStringFieldUpdateOperationsInput | string | null
+    role?: NullableStringFieldUpdateOperationsInput | string | null
     action?: StringFieldUpdateOperationsInput | string
     entity?: StringFieldUpdateOperationsInput | string
     entityId?: NullableStringFieldUpdateOperationsInput | string | null
+    oldValue?: NullableJsonNullValueInput | InputJsonValue
+    newValue?: NullableJsonNullValueInput | InputJsonValue
     details?: NullableJsonNullValueInput | InputJsonValue
+    ip?: NullableStringFieldUpdateOperationsInput | string | null
     ipAddress?: NullableStringFieldUpdateOperationsInput | string | null
     createdAt?: DateTimeFieldUpdateOperationsInput | Date | string
   }
@@ -40326,20 +43533,28 @@ export namespace Prisma {
   export type AuditLogCreateManyInput = {
     id?: string
     userId?: string | null
+    role?: string | null
     action: string
     entity: string
     entityId?: string | null
+    oldValue?: NullableJsonNullValueInput | InputJsonValue
+    newValue?: NullableJsonNullValueInput | InputJsonValue
     details?: NullableJsonNullValueInput | InputJsonValue
+    ip?: string | null
     ipAddress?: string | null
     createdAt?: Date | string
   }
 
   export type AuditLogUpdateManyMutationInput = {
     id?: StringFieldUpdateOperationsInput | string
+    role?: NullableStringFieldUpdateOperationsInput | string | null
     action?: StringFieldUpdateOperationsInput | string
     entity?: StringFieldUpdateOperationsInput | string
     entityId?: NullableStringFieldUpdateOperationsInput | string | null
+    oldValue?: NullableJsonNullValueInput | InputJsonValue
+    newValue?: NullableJsonNullValueInput | InputJsonValue
     details?: NullableJsonNullValueInput | InputJsonValue
+    ip?: NullableStringFieldUpdateOperationsInput | string | null
     ipAddress?: NullableStringFieldUpdateOperationsInput | string | null
     createdAt?: DateTimeFieldUpdateOperationsInput | Date | string
   }
@@ -40347,10 +43562,14 @@ export namespace Prisma {
   export type AuditLogUncheckedUpdateManyInput = {
     id?: StringFieldUpdateOperationsInput | string
     userId?: NullableStringFieldUpdateOperationsInput | string | null
+    role?: NullableStringFieldUpdateOperationsInput | string | null
     action?: StringFieldUpdateOperationsInput | string
     entity?: StringFieldUpdateOperationsInput | string
     entityId?: NullableStringFieldUpdateOperationsInput | string | null
+    oldValue?: NullableJsonNullValueInput | InputJsonValue
+    newValue?: NullableJsonNullValueInput | InputJsonValue
     details?: NullableJsonNullValueInput | InputJsonValue
+    ip?: NullableStringFieldUpdateOperationsInput | string | null
     ipAddress?: NullableStringFieldUpdateOperationsInput | string | null
     createdAt?: DateTimeFieldUpdateOperationsInput | Date | string
   }
@@ -40525,6 +43744,11 @@ export namespace Prisma {
     gt?: InputJsonValue | JsonFieldRefInput<$PrismaModel>
     gte?: InputJsonValue | JsonFieldRefInput<$PrismaModel>
     not?: InputJsonValue | JsonFieldRefInput<$PrismaModel> | JsonNullValueFilter
+  }
+
+  export type DoctorNullableScalarRelationFilter = {
+    is?: DoctorWhereInput | null
+    isNot?: DoctorWhereInput | null
   }
 
   export type AppointmentListRelationFilter = {
@@ -40713,6 +43937,7 @@ export namespace Prisma {
     medicalAlerts?: SortOrder
     allergies?: SortOrder
     medications?: SortOrder
+    primaryDoctorId?: SortOrder
     googleCalendarToken?: SortOrder
     googleCalendarRefreshToken?: SortOrder
     googleCalendarConnected?: SortOrder
@@ -40745,6 +43970,7 @@ export namespace Prisma {
     gender?: SortOrder
     address?: SortOrder
     medicalAlerts?: SortOrder
+    primaryDoctorId?: SortOrder
     googleCalendarToken?: SortOrder
     googleCalendarRefreshToken?: SortOrder
     googleCalendarConnected?: SortOrder
@@ -40771,6 +43997,7 @@ export namespace Prisma {
     gender?: SortOrder
     address?: SortOrder
     medicalAlerts?: SortOrder
+    primaryDoctorId?: SortOrder
     googleCalendarToken?: SortOrder
     googleCalendarRefreshToken?: SortOrder
     googleCalendarConnected?: SortOrder
@@ -40948,11 +44175,6 @@ export namespace Prisma {
     isNot?: TreatmentWhereInput
   }
 
-  export type DoctorNullableScalarRelationFilter = {
-    is?: DoctorWhereInput | null
-    isNot?: DoctorWhereInput | null
-  }
-
   export type ClinicalNoteListRelationFilter = {
     every?: ClinicalNoteWhereInput
     some?: ClinicalNoteWhereInput
@@ -41125,6 +44347,16 @@ export namespace Prisma {
     remarks?: SortOrder
     createdAt?: SortOrder
     updatedAt?: SortOrder
+  }
+
+  export type DoctorServiceListRelationFilter = {
+    every?: DoctorServiceWhereInput
+    some?: DoctorServiceWhereInput
+    none?: DoctorServiceWhereInput
+  }
+
+  export type DoctorServiceOrderByRelationAggregateInput = {
+    _count?: SortOrder
   }
 
   export type TreatmentCountOrderByAggregateInput = {
@@ -42443,8 +45675,29 @@ export namespace Prisma {
     minThreshold?: SortOrder
   }
 
+  export type UserListRelationFilter = {
+    every?: UserWhereInput
+    some?: UserWhereInput
+    none?: UserWhereInput
+  }
+
+  export type DoctorLeaveRequestListRelationFilter = {
+    every?: DoctorLeaveRequestWhereInput
+    some?: DoctorLeaveRequestWhereInput
+    none?: DoctorLeaveRequestWhereInput
+  }
+
+  export type UserOrderByRelationAggregateInput = {
+    _count?: SortOrder
+  }
+
+  export type DoctorLeaveRequestOrderByRelationAggregateInput = {
+    _count?: SortOrder
+  }
+
   export type DoctorCountOrderByAggregateInput = {
     id?: SortOrder
+    userId?: SortOrder
     name?: SortOrder
     role?: SortOrder
     pmdcReg?: SortOrder
@@ -42458,6 +45711,11 @@ export namespace Prisma {
     image?: SortOrder
     isLead?: SortOrder
     isActive?: SortOrder
+    workingDays?: SortOrder
+    workStart?: SortOrder
+    workEnd?: SortOrder
+    breakStart?: SortOrder
+    breakEnd?: SortOrder
     unavailableFrom?: SortOrder
     unavailableTo?: SortOrder
     unavailableReason?: SortOrder
@@ -42472,6 +45730,7 @@ export namespace Prisma {
 
   export type DoctorMaxOrderByAggregateInput = {
     id?: SortOrder
+    userId?: SortOrder
     name?: SortOrder
     role?: SortOrder
     pmdcReg?: SortOrder
@@ -42485,6 +45744,11 @@ export namespace Prisma {
     image?: SortOrder
     isLead?: SortOrder
     isActive?: SortOrder
+    workingDays?: SortOrder
+    workStart?: SortOrder
+    workEnd?: SortOrder
+    breakStart?: SortOrder
+    breakEnd?: SortOrder
     unavailableFrom?: SortOrder
     unavailableTo?: SortOrder
     unavailableReason?: SortOrder
@@ -42494,6 +45758,7 @@ export namespace Prisma {
 
   export type DoctorMinOrderByAggregateInput = {
     id?: SortOrder
+    userId?: SortOrder
     name?: SortOrder
     role?: SortOrder
     pmdcReg?: SortOrder
@@ -42507,6 +45772,11 @@ export namespace Prisma {
     image?: SortOrder
     isLead?: SortOrder
     isActive?: SortOrder
+    workingDays?: SortOrder
+    workStart?: SortOrder
+    workEnd?: SortOrder
+    breakStart?: SortOrder
+    breakEnd?: SortOrder
     unavailableFrom?: SortOrder
     unavailableTo?: SortOrder
     unavailableReason?: SortOrder
@@ -42519,13 +45789,101 @@ export namespace Prisma {
     patientsThisMonth?: SortOrder
   }
 
+  export type EnumLeaveRequestStatusFilter<$PrismaModel = never> = {
+    equals?: $Enums.LeaveRequestStatus | EnumLeaveRequestStatusFieldRefInput<$PrismaModel>
+    in?: $Enums.LeaveRequestStatus[] | ListEnumLeaveRequestStatusFieldRefInput<$PrismaModel>
+    notIn?: $Enums.LeaveRequestStatus[] | ListEnumLeaveRequestStatusFieldRefInput<$PrismaModel>
+    not?: NestedEnumLeaveRequestStatusFilter<$PrismaModel> | $Enums.LeaveRequestStatus
+  }
+
+  export type DoctorScalarRelationFilter = {
+    is?: DoctorWhereInput
+    isNot?: DoctorWhereInput
+  }
+
+  export type DoctorLeaveRequestCountOrderByAggregateInput = {
+    id?: SortOrder
+    doctorId?: SortOrder
+    startDate?: SortOrder
+    endDate?: SortOrder
+    reason?: SortOrder
+    status?: SortOrder
+    reviewedById?: SortOrder
+    reviewedAt?: SortOrder
+    createdAt?: SortOrder
+    updatedAt?: SortOrder
+  }
+
+  export type DoctorLeaveRequestMaxOrderByAggregateInput = {
+    id?: SortOrder
+    doctorId?: SortOrder
+    startDate?: SortOrder
+    endDate?: SortOrder
+    reason?: SortOrder
+    status?: SortOrder
+    reviewedById?: SortOrder
+    reviewedAt?: SortOrder
+    createdAt?: SortOrder
+    updatedAt?: SortOrder
+  }
+
+  export type DoctorLeaveRequestMinOrderByAggregateInput = {
+    id?: SortOrder
+    doctorId?: SortOrder
+    startDate?: SortOrder
+    endDate?: SortOrder
+    reason?: SortOrder
+    status?: SortOrder
+    reviewedById?: SortOrder
+    reviewedAt?: SortOrder
+    createdAt?: SortOrder
+    updatedAt?: SortOrder
+  }
+
+  export type EnumLeaveRequestStatusWithAggregatesFilter<$PrismaModel = never> = {
+    equals?: $Enums.LeaveRequestStatus | EnumLeaveRequestStatusFieldRefInput<$PrismaModel>
+    in?: $Enums.LeaveRequestStatus[] | ListEnumLeaveRequestStatusFieldRefInput<$PrismaModel>
+    notIn?: $Enums.LeaveRequestStatus[] | ListEnumLeaveRequestStatusFieldRefInput<$PrismaModel>
+    not?: NestedEnumLeaveRequestStatusWithAggregatesFilter<$PrismaModel> | $Enums.LeaveRequestStatus
+    _count?: NestedIntFilter<$PrismaModel>
+    _min?: NestedEnumLeaveRequestStatusFilter<$PrismaModel>
+    _max?: NestedEnumLeaveRequestStatusFilter<$PrismaModel>
+  }
+
+  export type DoctorServiceDoctorIdTreatmentIdCompoundUniqueInput = {
+    doctorId: string
+    treatmentId: string
+  }
+
+  export type DoctorServiceCountOrderByAggregateInput = {
+    id?: SortOrder
+    doctorId?: SortOrder
+    treatmentId?: SortOrder
+  }
+
+  export type DoctorServiceMaxOrderByAggregateInput = {
+    id?: SortOrder
+    doctorId?: SortOrder
+    treatmentId?: SortOrder
+  }
+
+  export type DoctorServiceMinOrderByAggregateInput = {
+    id?: SortOrder
+    doctorId?: SortOrder
+    treatmentId?: SortOrder
+  }
+
   export type AuditLogCountOrderByAggregateInput = {
     id?: SortOrder
     userId?: SortOrder
+    role?: SortOrder
     action?: SortOrder
     entity?: SortOrder
     entityId?: SortOrder
+    oldValue?: SortOrder
+    newValue?: SortOrder
     details?: SortOrder
+    ip?: SortOrder
     ipAddress?: SortOrder
     createdAt?: SortOrder
   }
@@ -42533,9 +45891,11 @@ export namespace Prisma {
   export type AuditLogMaxOrderByAggregateInput = {
     id?: SortOrder
     userId?: SortOrder
+    role?: SortOrder
     action?: SortOrder
     entity?: SortOrder
     entityId?: SortOrder
+    ip?: SortOrder
     ipAddress?: SortOrder
     createdAt?: SortOrder
   }
@@ -42543,9 +45903,11 @@ export namespace Prisma {
   export type AuditLogMinOrderByAggregateInput = {
     id?: SortOrder
     userId?: SortOrder
+    role?: SortOrder
     action?: SortOrder
     entity?: SortOrder
     entityId?: SortOrder
+    ip?: SortOrder
     ipAddress?: SortOrder
     createdAt?: SortOrder
   }
@@ -42583,6 +45945,18 @@ export namespace Prisma {
 
   export type LoginAttemptSumOrderByAggregateInput = {
     failedCount?: SortOrder
+  }
+
+  export type DoctorCreateNestedOneWithoutPrimaryPatientsInput = {
+    create?: XOR<DoctorCreateWithoutPrimaryPatientsInput, DoctorUncheckedCreateWithoutPrimaryPatientsInput>
+    connectOrCreate?: DoctorCreateOrConnectWithoutPrimaryPatientsInput
+    connect?: DoctorWhereUniqueInput
+  }
+
+  export type DoctorCreateNestedOneWithoutUserInput = {
+    create?: XOR<DoctorCreateWithoutUserInput, DoctorUncheckedCreateWithoutUserInput>
+    connectOrCreate?: DoctorCreateOrConnectWithoutUserInput
+    connect?: DoctorWhereUniqueInput
   }
 
   export type AppointmentCreateNestedManyWithoutPatientInput = {
@@ -42744,6 +46118,12 @@ export namespace Prisma {
     connectOrCreate?: FeedbackCreateOrConnectWithoutPatientInput | FeedbackCreateOrConnectWithoutPatientInput[]
     createMany?: FeedbackCreateManyPatientInputEnvelope
     connect?: FeedbackWhereUniqueInput | FeedbackWhereUniqueInput[]
+  }
+
+  export type DoctorUncheckedCreateNestedOneWithoutUserInput = {
+    create?: XOR<DoctorCreateWithoutUserInput, DoctorUncheckedCreateWithoutUserInput>
+    connectOrCreate?: DoctorCreateOrConnectWithoutUserInput
+    connect?: DoctorWhereUniqueInput
   }
 
   export type AppointmentUncheckedCreateNestedManyWithoutPatientInput = {
@@ -42945,6 +46325,26 @@ export namespace Prisma {
 
   export type DateTimeFieldUpdateOperationsInput = {
     set?: Date | string
+  }
+
+  export type DoctorUpdateOneWithoutPrimaryPatientsNestedInput = {
+    create?: XOR<DoctorCreateWithoutPrimaryPatientsInput, DoctorUncheckedCreateWithoutPrimaryPatientsInput>
+    connectOrCreate?: DoctorCreateOrConnectWithoutPrimaryPatientsInput
+    upsert?: DoctorUpsertWithoutPrimaryPatientsInput
+    disconnect?: DoctorWhereInput | boolean
+    delete?: DoctorWhereInput | boolean
+    connect?: DoctorWhereUniqueInput
+    update?: XOR<XOR<DoctorUpdateToOneWithWhereWithoutPrimaryPatientsInput, DoctorUpdateWithoutPrimaryPatientsInput>, DoctorUncheckedUpdateWithoutPrimaryPatientsInput>
+  }
+
+  export type DoctorUpdateOneWithoutUserNestedInput = {
+    create?: XOR<DoctorCreateWithoutUserInput, DoctorUncheckedCreateWithoutUserInput>
+    connectOrCreate?: DoctorCreateOrConnectWithoutUserInput
+    upsert?: DoctorUpsertWithoutUserInput
+    disconnect?: DoctorWhereInput | boolean
+    delete?: DoctorWhereInput | boolean
+    connect?: DoctorWhereUniqueInput
+    update?: XOR<XOR<DoctorUpdateToOneWithWhereWithoutUserInput, DoctorUpdateWithoutUserInput>, DoctorUncheckedUpdateWithoutUserInput>
   }
 
   export type AppointmentUpdateManyWithoutPatientNestedInput = {
@@ -43267,6 +46667,16 @@ export namespace Prisma {
     update?: FeedbackUpdateWithWhereUniqueWithoutPatientInput | FeedbackUpdateWithWhereUniqueWithoutPatientInput[]
     updateMany?: FeedbackUpdateManyWithWhereWithoutPatientInput | FeedbackUpdateManyWithWhereWithoutPatientInput[]
     deleteMany?: FeedbackScalarWhereInput | FeedbackScalarWhereInput[]
+  }
+
+  export type DoctorUncheckedUpdateOneWithoutUserNestedInput = {
+    create?: XOR<DoctorCreateWithoutUserInput, DoctorUncheckedCreateWithoutUserInput>
+    connectOrCreate?: DoctorCreateOrConnectWithoutUserInput
+    upsert?: DoctorUpsertWithoutUserInput
+    disconnect?: DoctorWhereInput | boolean
+    delete?: DoctorWhereInput | boolean
+    connect?: DoctorWhereUniqueInput
+    update?: XOR<XOR<DoctorUpdateToOneWithWhereWithoutUserInput, DoctorUpdateWithoutUserInput>, DoctorUncheckedUpdateWithoutUserInput>
   }
 
   export type AppointmentUncheckedUpdateManyWithoutPatientNestedInput = {
@@ -44044,6 +47454,13 @@ export namespace Prisma {
     connect?: RecallReminderWhereUniqueInput | RecallReminderWhereUniqueInput[]
   }
 
+  export type DoctorServiceCreateNestedManyWithoutTreatmentInput = {
+    create?: XOR<DoctorServiceCreateWithoutTreatmentInput, DoctorServiceUncheckedCreateWithoutTreatmentInput> | DoctorServiceCreateWithoutTreatmentInput[] | DoctorServiceUncheckedCreateWithoutTreatmentInput[]
+    connectOrCreate?: DoctorServiceCreateOrConnectWithoutTreatmentInput | DoctorServiceCreateOrConnectWithoutTreatmentInput[]
+    createMany?: DoctorServiceCreateManyTreatmentInputEnvelope
+    connect?: DoctorServiceWhereUniqueInput | DoctorServiceWhereUniqueInput[]
+  }
+
   export type AppointmentUncheckedCreateNestedManyWithoutTreatmentInput = {
     create?: XOR<AppointmentCreateWithoutTreatmentInput, AppointmentUncheckedCreateWithoutTreatmentInput> | AppointmentCreateWithoutTreatmentInput[] | AppointmentUncheckedCreateWithoutTreatmentInput[]
     connectOrCreate?: AppointmentCreateOrConnectWithoutTreatmentInput | AppointmentCreateOrConnectWithoutTreatmentInput[]
@@ -44077,6 +47494,13 @@ export namespace Prisma {
     connectOrCreate?: RecallReminderCreateOrConnectWithoutTreatmentInput | RecallReminderCreateOrConnectWithoutTreatmentInput[]
     createMany?: RecallReminderCreateManyTreatmentInputEnvelope
     connect?: RecallReminderWhereUniqueInput | RecallReminderWhereUniqueInput[]
+  }
+
+  export type DoctorServiceUncheckedCreateNestedManyWithoutTreatmentInput = {
+    create?: XOR<DoctorServiceCreateWithoutTreatmentInput, DoctorServiceUncheckedCreateWithoutTreatmentInput> | DoctorServiceCreateWithoutTreatmentInput[] | DoctorServiceUncheckedCreateWithoutTreatmentInput[]
+    connectOrCreate?: DoctorServiceCreateOrConnectWithoutTreatmentInput | DoctorServiceCreateOrConnectWithoutTreatmentInput[]
+    createMany?: DoctorServiceCreateManyTreatmentInputEnvelope
+    connect?: DoctorServiceWhereUniqueInput | DoctorServiceWhereUniqueInput[]
   }
 
   export type AppointmentUpdateManyWithoutTreatmentNestedInput = {
@@ -44149,6 +47573,20 @@ export namespace Prisma {
     deleteMany?: RecallReminderScalarWhereInput | RecallReminderScalarWhereInput[]
   }
 
+  export type DoctorServiceUpdateManyWithoutTreatmentNestedInput = {
+    create?: XOR<DoctorServiceCreateWithoutTreatmentInput, DoctorServiceUncheckedCreateWithoutTreatmentInput> | DoctorServiceCreateWithoutTreatmentInput[] | DoctorServiceUncheckedCreateWithoutTreatmentInput[]
+    connectOrCreate?: DoctorServiceCreateOrConnectWithoutTreatmentInput | DoctorServiceCreateOrConnectWithoutTreatmentInput[]
+    upsert?: DoctorServiceUpsertWithWhereUniqueWithoutTreatmentInput | DoctorServiceUpsertWithWhereUniqueWithoutTreatmentInput[]
+    createMany?: DoctorServiceCreateManyTreatmentInputEnvelope
+    set?: DoctorServiceWhereUniqueInput | DoctorServiceWhereUniqueInput[]
+    disconnect?: DoctorServiceWhereUniqueInput | DoctorServiceWhereUniqueInput[]
+    delete?: DoctorServiceWhereUniqueInput | DoctorServiceWhereUniqueInput[]
+    connect?: DoctorServiceWhereUniqueInput | DoctorServiceWhereUniqueInput[]
+    update?: DoctorServiceUpdateWithWhereUniqueWithoutTreatmentInput | DoctorServiceUpdateWithWhereUniqueWithoutTreatmentInput[]
+    updateMany?: DoctorServiceUpdateManyWithWhereWithoutTreatmentInput | DoctorServiceUpdateManyWithWhereWithoutTreatmentInput[]
+    deleteMany?: DoctorServiceScalarWhereInput | DoctorServiceScalarWhereInput[]
+  }
+
   export type AppointmentUncheckedUpdateManyWithoutTreatmentNestedInput = {
     create?: XOR<AppointmentCreateWithoutTreatmentInput, AppointmentUncheckedCreateWithoutTreatmentInput> | AppointmentCreateWithoutTreatmentInput[] | AppointmentUncheckedCreateWithoutTreatmentInput[]
     connectOrCreate?: AppointmentCreateOrConnectWithoutTreatmentInput | AppointmentCreateOrConnectWithoutTreatmentInput[]
@@ -44217,6 +47655,20 @@ export namespace Prisma {
     update?: RecallReminderUpdateWithWhereUniqueWithoutTreatmentInput | RecallReminderUpdateWithWhereUniqueWithoutTreatmentInput[]
     updateMany?: RecallReminderUpdateManyWithWhereWithoutTreatmentInput | RecallReminderUpdateManyWithWhereWithoutTreatmentInput[]
     deleteMany?: RecallReminderScalarWhereInput | RecallReminderScalarWhereInput[]
+  }
+
+  export type DoctorServiceUncheckedUpdateManyWithoutTreatmentNestedInput = {
+    create?: XOR<DoctorServiceCreateWithoutTreatmentInput, DoctorServiceUncheckedCreateWithoutTreatmentInput> | DoctorServiceCreateWithoutTreatmentInput[] | DoctorServiceUncheckedCreateWithoutTreatmentInput[]
+    connectOrCreate?: DoctorServiceCreateOrConnectWithoutTreatmentInput | DoctorServiceCreateOrConnectWithoutTreatmentInput[]
+    upsert?: DoctorServiceUpsertWithWhereUniqueWithoutTreatmentInput | DoctorServiceUpsertWithWhereUniqueWithoutTreatmentInput[]
+    createMany?: DoctorServiceCreateManyTreatmentInputEnvelope
+    set?: DoctorServiceWhereUniqueInput | DoctorServiceWhereUniqueInput[]
+    disconnect?: DoctorServiceWhereUniqueInput | DoctorServiceWhereUniqueInput[]
+    delete?: DoctorServiceWhereUniqueInput | DoctorServiceWhereUniqueInput[]
+    connect?: DoctorServiceWhereUniqueInput | DoctorServiceWhereUniqueInput[]
+    update?: DoctorServiceUpdateWithWhereUniqueWithoutTreatmentInput | DoctorServiceUpdateWithWhereUniqueWithoutTreatmentInput[]
+    updateMany?: DoctorServiceUpdateManyWithWhereWithoutTreatmentInput | DoctorServiceUpdateManyWithWhereWithoutTreatmentInput[]
+    deleteMany?: DoctorServiceScalarWhereInput | DoctorServiceScalarWhereInput[]
   }
 
   export type UserCreateNestedOneWithoutPatientTreatmentsInput = {
@@ -45041,6 +48493,12 @@ export namespace Prisma {
     update?: XOR<XOR<UserUpdateToOneWithWhereWithoutFeedbacksInput, UserUpdateWithoutFeedbacksInput>, UserUncheckedUpdateWithoutFeedbacksInput>
   }
 
+  export type UserCreateNestedOneWithoutDoctorProfileInput = {
+    create?: XOR<UserCreateWithoutDoctorProfileInput, UserUncheckedCreateWithoutDoctorProfileInput>
+    connectOrCreate?: UserCreateOrConnectWithoutDoctorProfileInput
+    connect?: UserWhereUniqueInput
+  }
+
   export type AppointmentCreateNestedManyWithoutDoctorInput = {
     create?: XOR<AppointmentCreateWithoutDoctorInput, AppointmentUncheckedCreateWithoutDoctorInput> | AppointmentCreateWithoutDoctorInput[] | AppointmentUncheckedCreateWithoutDoctorInput[]
     connectOrCreate?: AppointmentCreateOrConnectWithoutDoctorInput | AppointmentCreateOrConnectWithoutDoctorInput[]
@@ -45048,11 +48506,63 @@ export namespace Prisma {
     connect?: AppointmentWhereUniqueInput | AppointmentWhereUniqueInput[]
   }
 
+  export type UserCreateNestedManyWithoutPrimaryDoctorInput = {
+    create?: XOR<UserCreateWithoutPrimaryDoctorInput, UserUncheckedCreateWithoutPrimaryDoctorInput> | UserCreateWithoutPrimaryDoctorInput[] | UserUncheckedCreateWithoutPrimaryDoctorInput[]
+    connectOrCreate?: UserCreateOrConnectWithoutPrimaryDoctorInput | UserCreateOrConnectWithoutPrimaryDoctorInput[]
+    createMany?: UserCreateManyPrimaryDoctorInputEnvelope
+    connect?: UserWhereUniqueInput | UserWhereUniqueInput[]
+  }
+
+  export type DoctorServiceCreateNestedManyWithoutDoctorInput = {
+    create?: XOR<DoctorServiceCreateWithoutDoctorInput, DoctorServiceUncheckedCreateWithoutDoctorInput> | DoctorServiceCreateWithoutDoctorInput[] | DoctorServiceUncheckedCreateWithoutDoctorInput[]
+    connectOrCreate?: DoctorServiceCreateOrConnectWithoutDoctorInput | DoctorServiceCreateOrConnectWithoutDoctorInput[]
+    createMany?: DoctorServiceCreateManyDoctorInputEnvelope
+    connect?: DoctorServiceWhereUniqueInput | DoctorServiceWhereUniqueInput[]
+  }
+
+  export type DoctorLeaveRequestCreateNestedManyWithoutDoctorInput = {
+    create?: XOR<DoctorLeaveRequestCreateWithoutDoctorInput, DoctorLeaveRequestUncheckedCreateWithoutDoctorInput> | DoctorLeaveRequestCreateWithoutDoctorInput[] | DoctorLeaveRequestUncheckedCreateWithoutDoctorInput[]
+    connectOrCreate?: DoctorLeaveRequestCreateOrConnectWithoutDoctorInput | DoctorLeaveRequestCreateOrConnectWithoutDoctorInput[]
+    createMany?: DoctorLeaveRequestCreateManyDoctorInputEnvelope
+    connect?: DoctorLeaveRequestWhereUniqueInput | DoctorLeaveRequestWhereUniqueInput[]
+  }
+
   export type AppointmentUncheckedCreateNestedManyWithoutDoctorInput = {
     create?: XOR<AppointmentCreateWithoutDoctorInput, AppointmentUncheckedCreateWithoutDoctorInput> | AppointmentCreateWithoutDoctorInput[] | AppointmentUncheckedCreateWithoutDoctorInput[]
     connectOrCreate?: AppointmentCreateOrConnectWithoutDoctorInput | AppointmentCreateOrConnectWithoutDoctorInput[]
     createMany?: AppointmentCreateManyDoctorInputEnvelope
     connect?: AppointmentWhereUniqueInput | AppointmentWhereUniqueInput[]
+  }
+
+  export type UserUncheckedCreateNestedManyWithoutPrimaryDoctorInput = {
+    create?: XOR<UserCreateWithoutPrimaryDoctorInput, UserUncheckedCreateWithoutPrimaryDoctorInput> | UserCreateWithoutPrimaryDoctorInput[] | UserUncheckedCreateWithoutPrimaryDoctorInput[]
+    connectOrCreate?: UserCreateOrConnectWithoutPrimaryDoctorInput | UserCreateOrConnectWithoutPrimaryDoctorInput[]
+    createMany?: UserCreateManyPrimaryDoctorInputEnvelope
+    connect?: UserWhereUniqueInput | UserWhereUniqueInput[]
+  }
+
+  export type DoctorServiceUncheckedCreateNestedManyWithoutDoctorInput = {
+    create?: XOR<DoctorServiceCreateWithoutDoctorInput, DoctorServiceUncheckedCreateWithoutDoctorInput> | DoctorServiceCreateWithoutDoctorInput[] | DoctorServiceUncheckedCreateWithoutDoctorInput[]
+    connectOrCreate?: DoctorServiceCreateOrConnectWithoutDoctorInput | DoctorServiceCreateOrConnectWithoutDoctorInput[]
+    createMany?: DoctorServiceCreateManyDoctorInputEnvelope
+    connect?: DoctorServiceWhereUniqueInput | DoctorServiceWhereUniqueInput[]
+  }
+
+  export type DoctorLeaveRequestUncheckedCreateNestedManyWithoutDoctorInput = {
+    create?: XOR<DoctorLeaveRequestCreateWithoutDoctorInput, DoctorLeaveRequestUncheckedCreateWithoutDoctorInput> | DoctorLeaveRequestCreateWithoutDoctorInput[] | DoctorLeaveRequestUncheckedCreateWithoutDoctorInput[]
+    connectOrCreate?: DoctorLeaveRequestCreateOrConnectWithoutDoctorInput | DoctorLeaveRequestCreateOrConnectWithoutDoctorInput[]
+    createMany?: DoctorLeaveRequestCreateManyDoctorInputEnvelope
+    connect?: DoctorLeaveRequestWhereUniqueInput | DoctorLeaveRequestWhereUniqueInput[]
+  }
+
+  export type UserUpdateOneWithoutDoctorProfileNestedInput = {
+    create?: XOR<UserCreateWithoutDoctorProfileInput, UserUncheckedCreateWithoutDoctorProfileInput>
+    connectOrCreate?: UserCreateOrConnectWithoutDoctorProfileInput
+    upsert?: UserUpsertWithoutDoctorProfileInput
+    disconnect?: UserWhereInput | boolean
+    delete?: UserWhereInput | boolean
+    connect?: UserWhereUniqueInput
+    update?: XOR<XOR<UserUpdateToOneWithWhereWithoutDoctorProfileInput, UserUpdateWithoutDoctorProfileInput>, UserUncheckedUpdateWithoutDoctorProfileInput>
   }
 
   export type AppointmentUpdateManyWithoutDoctorNestedInput = {
@@ -45069,6 +48579,48 @@ export namespace Prisma {
     deleteMany?: AppointmentScalarWhereInput | AppointmentScalarWhereInput[]
   }
 
+  export type UserUpdateManyWithoutPrimaryDoctorNestedInput = {
+    create?: XOR<UserCreateWithoutPrimaryDoctorInput, UserUncheckedCreateWithoutPrimaryDoctorInput> | UserCreateWithoutPrimaryDoctorInput[] | UserUncheckedCreateWithoutPrimaryDoctorInput[]
+    connectOrCreate?: UserCreateOrConnectWithoutPrimaryDoctorInput | UserCreateOrConnectWithoutPrimaryDoctorInput[]
+    upsert?: UserUpsertWithWhereUniqueWithoutPrimaryDoctorInput | UserUpsertWithWhereUniqueWithoutPrimaryDoctorInput[]
+    createMany?: UserCreateManyPrimaryDoctorInputEnvelope
+    set?: UserWhereUniqueInput | UserWhereUniqueInput[]
+    disconnect?: UserWhereUniqueInput | UserWhereUniqueInput[]
+    delete?: UserWhereUniqueInput | UserWhereUniqueInput[]
+    connect?: UserWhereUniqueInput | UserWhereUniqueInput[]
+    update?: UserUpdateWithWhereUniqueWithoutPrimaryDoctorInput | UserUpdateWithWhereUniqueWithoutPrimaryDoctorInput[]
+    updateMany?: UserUpdateManyWithWhereWithoutPrimaryDoctorInput | UserUpdateManyWithWhereWithoutPrimaryDoctorInput[]
+    deleteMany?: UserScalarWhereInput | UserScalarWhereInput[]
+  }
+
+  export type DoctorServiceUpdateManyWithoutDoctorNestedInput = {
+    create?: XOR<DoctorServiceCreateWithoutDoctorInput, DoctorServiceUncheckedCreateWithoutDoctorInput> | DoctorServiceCreateWithoutDoctorInput[] | DoctorServiceUncheckedCreateWithoutDoctorInput[]
+    connectOrCreate?: DoctorServiceCreateOrConnectWithoutDoctorInput | DoctorServiceCreateOrConnectWithoutDoctorInput[]
+    upsert?: DoctorServiceUpsertWithWhereUniqueWithoutDoctorInput | DoctorServiceUpsertWithWhereUniqueWithoutDoctorInput[]
+    createMany?: DoctorServiceCreateManyDoctorInputEnvelope
+    set?: DoctorServiceWhereUniqueInput | DoctorServiceWhereUniqueInput[]
+    disconnect?: DoctorServiceWhereUniqueInput | DoctorServiceWhereUniqueInput[]
+    delete?: DoctorServiceWhereUniqueInput | DoctorServiceWhereUniqueInput[]
+    connect?: DoctorServiceWhereUniqueInput | DoctorServiceWhereUniqueInput[]
+    update?: DoctorServiceUpdateWithWhereUniqueWithoutDoctorInput | DoctorServiceUpdateWithWhereUniqueWithoutDoctorInput[]
+    updateMany?: DoctorServiceUpdateManyWithWhereWithoutDoctorInput | DoctorServiceUpdateManyWithWhereWithoutDoctorInput[]
+    deleteMany?: DoctorServiceScalarWhereInput | DoctorServiceScalarWhereInput[]
+  }
+
+  export type DoctorLeaveRequestUpdateManyWithoutDoctorNestedInput = {
+    create?: XOR<DoctorLeaveRequestCreateWithoutDoctorInput, DoctorLeaveRequestUncheckedCreateWithoutDoctorInput> | DoctorLeaveRequestCreateWithoutDoctorInput[] | DoctorLeaveRequestUncheckedCreateWithoutDoctorInput[]
+    connectOrCreate?: DoctorLeaveRequestCreateOrConnectWithoutDoctorInput | DoctorLeaveRequestCreateOrConnectWithoutDoctorInput[]
+    upsert?: DoctorLeaveRequestUpsertWithWhereUniqueWithoutDoctorInput | DoctorLeaveRequestUpsertWithWhereUniqueWithoutDoctorInput[]
+    createMany?: DoctorLeaveRequestCreateManyDoctorInputEnvelope
+    set?: DoctorLeaveRequestWhereUniqueInput | DoctorLeaveRequestWhereUniqueInput[]
+    disconnect?: DoctorLeaveRequestWhereUniqueInput | DoctorLeaveRequestWhereUniqueInput[]
+    delete?: DoctorLeaveRequestWhereUniqueInput | DoctorLeaveRequestWhereUniqueInput[]
+    connect?: DoctorLeaveRequestWhereUniqueInput | DoctorLeaveRequestWhereUniqueInput[]
+    update?: DoctorLeaveRequestUpdateWithWhereUniqueWithoutDoctorInput | DoctorLeaveRequestUpdateWithWhereUniqueWithoutDoctorInput[]
+    updateMany?: DoctorLeaveRequestUpdateManyWithWhereWithoutDoctorInput | DoctorLeaveRequestUpdateManyWithWhereWithoutDoctorInput[]
+    deleteMany?: DoctorLeaveRequestScalarWhereInput | DoctorLeaveRequestScalarWhereInput[]
+  }
+
   export type AppointmentUncheckedUpdateManyWithoutDoctorNestedInput = {
     create?: XOR<AppointmentCreateWithoutDoctorInput, AppointmentUncheckedCreateWithoutDoctorInput> | AppointmentCreateWithoutDoctorInput[] | AppointmentUncheckedCreateWithoutDoctorInput[]
     connectOrCreate?: AppointmentCreateOrConnectWithoutDoctorInput | AppointmentCreateOrConnectWithoutDoctorInput[]
@@ -45081,6 +48633,94 @@ export namespace Prisma {
     update?: AppointmentUpdateWithWhereUniqueWithoutDoctorInput | AppointmentUpdateWithWhereUniqueWithoutDoctorInput[]
     updateMany?: AppointmentUpdateManyWithWhereWithoutDoctorInput | AppointmentUpdateManyWithWhereWithoutDoctorInput[]
     deleteMany?: AppointmentScalarWhereInput | AppointmentScalarWhereInput[]
+  }
+
+  export type UserUncheckedUpdateManyWithoutPrimaryDoctorNestedInput = {
+    create?: XOR<UserCreateWithoutPrimaryDoctorInput, UserUncheckedCreateWithoutPrimaryDoctorInput> | UserCreateWithoutPrimaryDoctorInput[] | UserUncheckedCreateWithoutPrimaryDoctorInput[]
+    connectOrCreate?: UserCreateOrConnectWithoutPrimaryDoctorInput | UserCreateOrConnectWithoutPrimaryDoctorInput[]
+    upsert?: UserUpsertWithWhereUniqueWithoutPrimaryDoctorInput | UserUpsertWithWhereUniqueWithoutPrimaryDoctorInput[]
+    createMany?: UserCreateManyPrimaryDoctorInputEnvelope
+    set?: UserWhereUniqueInput | UserWhereUniqueInput[]
+    disconnect?: UserWhereUniqueInput | UserWhereUniqueInput[]
+    delete?: UserWhereUniqueInput | UserWhereUniqueInput[]
+    connect?: UserWhereUniqueInput | UserWhereUniqueInput[]
+    update?: UserUpdateWithWhereUniqueWithoutPrimaryDoctorInput | UserUpdateWithWhereUniqueWithoutPrimaryDoctorInput[]
+    updateMany?: UserUpdateManyWithWhereWithoutPrimaryDoctorInput | UserUpdateManyWithWhereWithoutPrimaryDoctorInput[]
+    deleteMany?: UserScalarWhereInput | UserScalarWhereInput[]
+  }
+
+  export type DoctorServiceUncheckedUpdateManyWithoutDoctorNestedInput = {
+    create?: XOR<DoctorServiceCreateWithoutDoctorInput, DoctorServiceUncheckedCreateWithoutDoctorInput> | DoctorServiceCreateWithoutDoctorInput[] | DoctorServiceUncheckedCreateWithoutDoctorInput[]
+    connectOrCreate?: DoctorServiceCreateOrConnectWithoutDoctorInput | DoctorServiceCreateOrConnectWithoutDoctorInput[]
+    upsert?: DoctorServiceUpsertWithWhereUniqueWithoutDoctorInput | DoctorServiceUpsertWithWhereUniqueWithoutDoctorInput[]
+    createMany?: DoctorServiceCreateManyDoctorInputEnvelope
+    set?: DoctorServiceWhereUniqueInput | DoctorServiceWhereUniqueInput[]
+    disconnect?: DoctorServiceWhereUniqueInput | DoctorServiceWhereUniqueInput[]
+    delete?: DoctorServiceWhereUniqueInput | DoctorServiceWhereUniqueInput[]
+    connect?: DoctorServiceWhereUniqueInput | DoctorServiceWhereUniqueInput[]
+    update?: DoctorServiceUpdateWithWhereUniqueWithoutDoctorInput | DoctorServiceUpdateWithWhereUniqueWithoutDoctorInput[]
+    updateMany?: DoctorServiceUpdateManyWithWhereWithoutDoctorInput | DoctorServiceUpdateManyWithWhereWithoutDoctorInput[]
+    deleteMany?: DoctorServiceScalarWhereInput | DoctorServiceScalarWhereInput[]
+  }
+
+  export type DoctorLeaveRequestUncheckedUpdateManyWithoutDoctorNestedInput = {
+    create?: XOR<DoctorLeaveRequestCreateWithoutDoctorInput, DoctorLeaveRequestUncheckedCreateWithoutDoctorInput> | DoctorLeaveRequestCreateWithoutDoctorInput[] | DoctorLeaveRequestUncheckedCreateWithoutDoctorInput[]
+    connectOrCreate?: DoctorLeaveRequestCreateOrConnectWithoutDoctorInput | DoctorLeaveRequestCreateOrConnectWithoutDoctorInput[]
+    upsert?: DoctorLeaveRequestUpsertWithWhereUniqueWithoutDoctorInput | DoctorLeaveRequestUpsertWithWhereUniqueWithoutDoctorInput[]
+    createMany?: DoctorLeaveRequestCreateManyDoctorInputEnvelope
+    set?: DoctorLeaveRequestWhereUniqueInput | DoctorLeaveRequestWhereUniqueInput[]
+    disconnect?: DoctorLeaveRequestWhereUniqueInput | DoctorLeaveRequestWhereUniqueInput[]
+    delete?: DoctorLeaveRequestWhereUniqueInput | DoctorLeaveRequestWhereUniqueInput[]
+    connect?: DoctorLeaveRequestWhereUniqueInput | DoctorLeaveRequestWhereUniqueInput[]
+    update?: DoctorLeaveRequestUpdateWithWhereUniqueWithoutDoctorInput | DoctorLeaveRequestUpdateWithWhereUniqueWithoutDoctorInput[]
+    updateMany?: DoctorLeaveRequestUpdateManyWithWhereWithoutDoctorInput | DoctorLeaveRequestUpdateManyWithWhereWithoutDoctorInput[]
+    deleteMany?: DoctorLeaveRequestScalarWhereInput | DoctorLeaveRequestScalarWhereInput[]
+  }
+
+  export type DoctorCreateNestedOneWithoutLeaveRequestsInput = {
+    create?: XOR<DoctorCreateWithoutLeaveRequestsInput, DoctorUncheckedCreateWithoutLeaveRequestsInput>
+    connectOrCreate?: DoctorCreateOrConnectWithoutLeaveRequestsInput
+    connect?: DoctorWhereUniqueInput
+  }
+
+  export type EnumLeaveRequestStatusFieldUpdateOperationsInput = {
+    set?: $Enums.LeaveRequestStatus
+  }
+
+  export type DoctorUpdateOneRequiredWithoutLeaveRequestsNestedInput = {
+    create?: XOR<DoctorCreateWithoutLeaveRequestsInput, DoctorUncheckedCreateWithoutLeaveRequestsInput>
+    connectOrCreate?: DoctorCreateOrConnectWithoutLeaveRequestsInput
+    upsert?: DoctorUpsertWithoutLeaveRequestsInput
+    connect?: DoctorWhereUniqueInput
+    update?: XOR<XOR<DoctorUpdateToOneWithWhereWithoutLeaveRequestsInput, DoctorUpdateWithoutLeaveRequestsInput>, DoctorUncheckedUpdateWithoutLeaveRequestsInput>
+  }
+
+  export type DoctorCreateNestedOneWithoutAssignedServicesInput = {
+    create?: XOR<DoctorCreateWithoutAssignedServicesInput, DoctorUncheckedCreateWithoutAssignedServicesInput>
+    connectOrCreate?: DoctorCreateOrConnectWithoutAssignedServicesInput
+    connect?: DoctorWhereUniqueInput
+  }
+
+  export type TreatmentCreateNestedOneWithoutDoctorServicesInput = {
+    create?: XOR<TreatmentCreateWithoutDoctorServicesInput, TreatmentUncheckedCreateWithoutDoctorServicesInput>
+    connectOrCreate?: TreatmentCreateOrConnectWithoutDoctorServicesInput
+    connect?: TreatmentWhereUniqueInput
+  }
+
+  export type DoctorUpdateOneRequiredWithoutAssignedServicesNestedInput = {
+    create?: XOR<DoctorCreateWithoutAssignedServicesInput, DoctorUncheckedCreateWithoutAssignedServicesInput>
+    connectOrCreate?: DoctorCreateOrConnectWithoutAssignedServicesInput
+    upsert?: DoctorUpsertWithoutAssignedServicesInput
+    connect?: DoctorWhereUniqueInput
+    update?: XOR<XOR<DoctorUpdateToOneWithWhereWithoutAssignedServicesInput, DoctorUpdateWithoutAssignedServicesInput>, DoctorUncheckedUpdateWithoutAssignedServicesInput>
+  }
+
+  export type TreatmentUpdateOneRequiredWithoutDoctorServicesNestedInput = {
+    create?: XOR<TreatmentCreateWithoutDoctorServicesInput, TreatmentUncheckedCreateWithoutDoctorServicesInput>
+    connectOrCreate?: TreatmentCreateOrConnectWithoutDoctorServicesInput
+    upsert?: TreatmentUpsertWithoutDoctorServicesInput
+    connect?: TreatmentWhereUniqueInput
+    update?: XOR<XOR<TreatmentUpdateToOneWithWhereWithoutDoctorServicesInput, TreatmentUpdateWithoutDoctorServicesInput>, TreatmentUncheckedUpdateWithoutDoctorServicesInput>
   }
 
   export type UserCreateNestedOneWithoutAuditLogsInput = {
@@ -45635,6 +49275,157 @@ export namespace Prisma {
     _max?: NestedEnumFeedbackSourceFilter<$PrismaModel>
   }
 
+  export type NestedEnumLeaveRequestStatusFilter<$PrismaModel = never> = {
+    equals?: $Enums.LeaveRequestStatus | EnumLeaveRequestStatusFieldRefInput<$PrismaModel>
+    in?: $Enums.LeaveRequestStatus[] | ListEnumLeaveRequestStatusFieldRefInput<$PrismaModel>
+    notIn?: $Enums.LeaveRequestStatus[] | ListEnumLeaveRequestStatusFieldRefInput<$PrismaModel>
+    not?: NestedEnumLeaveRequestStatusFilter<$PrismaModel> | $Enums.LeaveRequestStatus
+  }
+
+  export type NestedEnumLeaveRequestStatusWithAggregatesFilter<$PrismaModel = never> = {
+    equals?: $Enums.LeaveRequestStatus | EnumLeaveRequestStatusFieldRefInput<$PrismaModel>
+    in?: $Enums.LeaveRequestStatus[] | ListEnumLeaveRequestStatusFieldRefInput<$PrismaModel>
+    notIn?: $Enums.LeaveRequestStatus[] | ListEnumLeaveRequestStatusFieldRefInput<$PrismaModel>
+    not?: NestedEnumLeaveRequestStatusWithAggregatesFilter<$PrismaModel> | $Enums.LeaveRequestStatus
+    _count?: NestedIntFilter<$PrismaModel>
+    _min?: NestedEnumLeaveRequestStatusFilter<$PrismaModel>
+    _max?: NestedEnumLeaveRequestStatusFilter<$PrismaModel>
+  }
+
+  export type DoctorCreateWithoutPrimaryPatientsInput = {
+    id?: string
+    name: string
+    role: string
+    pmdcReg: string
+    qualifications: string
+    experience: string
+    specialty: string
+    operatory: string
+    schedule: string
+    consultationFee?: number
+    patientsThisMonth?: number
+    image?: string | null
+    isLead?: boolean
+    isActive?: boolean
+    workingDays?: string
+    workStart?: string
+    workEnd?: string
+    breakStart?: string | null
+    breakEnd?: string | null
+    unavailableFrom?: Date | string | null
+    unavailableTo?: Date | string | null
+    unavailableReason?: string | null
+    createdAt?: Date | string
+    updatedAt?: Date | string
+    user?: UserCreateNestedOneWithoutDoctorProfileInput
+    appointments?: AppointmentCreateNestedManyWithoutDoctorInput
+    assignedServices?: DoctorServiceCreateNestedManyWithoutDoctorInput
+    leaveRequests?: DoctorLeaveRequestCreateNestedManyWithoutDoctorInput
+  }
+
+  export type DoctorUncheckedCreateWithoutPrimaryPatientsInput = {
+    id?: string
+    userId?: string | null
+    name: string
+    role: string
+    pmdcReg: string
+    qualifications: string
+    experience: string
+    specialty: string
+    operatory: string
+    schedule: string
+    consultationFee?: number
+    patientsThisMonth?: number
+    image?: string | null
+    isLead?: boolean
+    isActive?: boolean
+    workingDays?: string
+    workStart?: string
+    workEnd?: string
+    breakStart?: string | null
+    breakEnd?: string | null
+    unavailableFrom?: Date | string | null
+    unavailableTo?: Date | string | null
+    unavailableReason?: string | null
+    createdAt?: Date | string
+    updatedAt?: Date | string
+    appointments?: AppointmentUncheckedCreateNestedManyWithoutDoctorInput
+    assignedServices?: DoctorServiceUncheckedCreateNestedManyWithoutDoctorInput
+    leaveRequests?: DoctorLeaveRequestUncheckedCreateNestedManyWithoutDoctorInput
+  }
+
+  export type DoctorCreateOrConnectWithoutPrimaryPatientsInput = {
+    where: DoctorWhereUniqueInput
+    create: XOR<DoctorCreateWithoutPrimaryPatientsInput, DoctorUncheckedCreateWithoutPrimaryPatientsInput>
+  }
+
+  export type DoctorCreateWithoutUserInput = {
+    id?: string
+    name: string
+    role: string
+    pmdcReg: string
+    qualifications: string
+    experience: string
+    specialty: string
+    operatory: string
+    schedule: string
+    consultationFee?: number
+    patientsThisMonth?: number
+    image?: string | null
+    isLead?: boolean
+    isActive?: boolean
+    workingDays?: string
+    workStart?: string
+    workEnd?: string
+    breakStart?: string | null
+    breakEnd?: string | null
+    unavailableFrom?: Date | string | null
+    unavailableTo?: Date | string | null
+    unavailableReason?: string | null
+    createdAt?: Date | string
+    updatedAt?: Date | string
+    appointments?: AppointmentCreateNestedManyWithoutDoctorInput
+    primaryPatients?: UserCreateNestedManyWithoutPrimaryDoctorInput
+    assignedServices?: DoctorServiceCreateNestedManyWithoutDoctorInput
+    leaveRequests?: DoctorLeaveRequestCreateNestedManyWithoutDoctorInput
+  }
+
+  export type DoctorUncheckedCreateWithoutUserInput = {
+    id?: string
+    name: string
+    role: string
+    pmdcReg: string
+    qualifications: string
+    experience: string
+    specialty: string
+    operatory: string
+    schedule: string
+    consultationFee?: number
+    patientsThisMonth?: number
+    image?: string | null
+    isLead?: boolean
+    isActive?: boolean
+    workingDays?: string
+    workStart?: string
+    workEnd?: string
+    breakStart?: string | null
+    breakEnd?: string | null
+    unavailableFrom?: Date | string | null
+    unavailableTo?: Date | string | null
+    unavailableReason?: string | null
+    createdAt?: Date | string
+    updatedAt?: Date | string
+    appointments?: AppointmentUncheckedCreateNestedManyWithoutDoctorInput
+    primaryPatients?: UserUncheckedCreateNestedManyWithoutPrimaryDoctorInput
+    assignedServices?: DoctorServiceUncheckedCreateNestedManyWithoutDoctorInput
+    leaveRequests?: DoctorLeaveRequestUncheckedCreateNestedManyWithoutDoctorInput
+  }
+
+  export type DoctorCreateOrConnectWithoutUserInput = {
+    where: DoctorWhereUniqueInput
+    create: XOR<DoctorCreateWithoutUserInput, DoctorUncheckedCreateWithoutUserInput>
+  }
+
   export type AppointmentCreateWithoutPatientInput = {
     id?: string
     startTime: Date | string
@@ -45785,20 +49576,28 @@ export namespace Prisma {
 
   export type AuditLogCreateWithoutUserInput = {
     id?: string
+    role?: string | null
     action: string
     entity: string
     entityId?: string | null
+    oldValue?: NullableJsonNullValueInput | InputJsonValue
+    newValue?: NullableJsonNullValueInput | InputJsonValue
     details?: NullableJsonNullValueInput | InputJsonValue
+    ip?: string | null
     ipAddress?: string | null
     createdAt?: Date | string
   }
 
   export type AuditLogUncheckedCreateWithoutUserInput = {
     id?: string
+    role?: string | null
     action: string
     entity: string
     entityId?: string | null
+    oldValue?: NullableJsonNullValueInput | InputJsonValue
+    newValue?: NullableJsonNullValueInput | InputJsonValue
     details?: NullableJsonNullValueInput | InputJsonValue
+    ip?: string | null
     ipAddress?: string | null
     createdAt?: Date | string
   }
@@ -46691,6 +50490,152 @@ export namespace Prisma {
     skipDuplicates?: boolean
   }
 
+  export type DoctorUpsertWithoutPrimaryPatientsInput = {
+    update: XOR<DoctorUpdateWithoutPrimaryPatientsInput, DoctorUncheckedUpdateWithoutPrimaryPatientsInput>
+    create: XOR<DoctorCreateWithoutPrimaryPatientsInput, DoctorUncheckedCreateWithoutPrimaryPatientsInput>
+    where?: DoctorWhereInput
+  }
+
+  export type DoctorUpdateToOneWithWhereWithoutPrimaryPatientsInput = {
+    where?: DoctorWhereInput
+    data: XOR<DoctorUpdateWithoutPrimaryPatientsInput, DoctorUncheckedUpdateWithoutPrimaryPatientsInput>
+  }
+
+  export type DoctorUpdateWithoutPrimaryPatientsInput = {
+    id?: StringFieldUpdateOperationsInput | string
+    name?: StringFieldUpdateOperationsInput | string
+    role?: StringFieldUpdateOperationsInput | string
+    pmdcReg?: StringFieldUpdateOperationsInput | string
+    qualifications?: StringFieldUpdateOperationsInput | string
+    experience?: StringFieldUpdateOperationsInput | string
+    specialty?: StringFieldUpdateOperationsInput | string
+    operatory?: StringFieldUpdateOperationsInput | string
+    schedule?: StringFieldUpdateOperationsInput | string
+    consultationFee?: IntFieldUpdateOperationsInput | number
+    patientsThisMonth?: IntFieldUpdateOperationsInput | number
+    image?: NullableStringFieldUpdateOperationsInput | string | null
+    isLead?: BoolFieldUpdateOperationsInput | boolean
+    isActive?: BoolFieldUpdateOperationsInput | boolean
+    workingDays?: StringFieldUpdateOperationsInput | string
+    workStart?: StringFieldUpdateOperationsInput | string
+    workEnd?: StringFieldUpdateOperationsInput | string
+    breakStart?: NullableStringFieldUpdateOperationsInput | string | null
+    breakEnd?: NullableStringFieldUpdateOperationsInput | string | null
+    unavailableFrom?: NullableDateTimeFieldUpdateOperationsInput | Date | string | null
+    unavailableTo?: NullableDateTimeFieldUpdateOperationsInput | Date | string | null
+    unavailableReason?: NullableStringFieldUpdateOperationsInput | string | null
+    createdAt?: DateTimeFieldUpdateOperationsInput | Date | string
+    updatedAt?: DateTimeFieldUpdateOperationsInput | Date | string
+    user?: UserUpdateOneWithoutDoctorProfileNestedInput
+    appointments?: AppointmentUpdateManyWithoutDoctorNestedInput
+    assignedServices?: DoctorServiceUpdateManyWithoutDoctorNestedInput
+    leaveRequests?: DoctorLeaveRequestUpdateManyWithoutDoctorNestedInput
+  }
+
+  export type DoctorUncheckedUpdateWithoutPrimaryPatientsInput = {
+    id?: StringFieldUpdateOperationsInput | string
+    userId?: NullableStringFieldUpdateOperationsInput | string | null
+    name?: StringFieldUpdateOperationsInput | string
+    role?: StringFieldUpdateOperationsInput | string
+    pmdcReg?: StringFieldUpdateOperationsInput | string
+    qualifications?: StringFieldUpdateOperationsInput | string
+    experience?: StringFieldUpdateOperationsInput | string
+    specialty?: StringFieldUpdateOperationsInput | string
+    operatory?: StringFieldUpdateOperationsInput | string
+    schedule?: StringFieldUpdateOperationsInput | string
+    consultationFee?: IntFieldUpdateOperationsInput | number
+    patientsThisMonth?: IntFieldUpdateOperationsInput | number
+    image?: NullableStringFieldUpdateOperationsInput | string | null
+    isLead?: BoolFieldUpdateOperationsInput | boolean
+    isActive?: BoolFieldUpdateOperationsInput | boolean
+    workingDays?: StringFieldUpdateOperationsInput | string
+    workStart?: StringFieldUpdateOperationsInput | string
+    workEnd?: StringFieldUpdateOperationsInput | string
+    breakStart?: NullableStringFieldUpdateOperationsInput | string | null
+    breakEnd?: NullableStringFieldUpdateOperationsInput | string | null
+    unavailableFrom?: NullableDateTimeFieldUpdateOperationsInput | Date | string | null
+    unavailableTo?: NullableDateTimeFieldUpdateOperationsInput | Date | string | null
+    unavailableReason?: NullableStringFieldUpdateOperationsInput | string | null
+    createdAt?: DateTimeFieldUpdateOperationsInput | Date | string
+    updatedAt?: DateTimeFieldUpdateOperationsInput | Date | string
+    appointments?: AppointmentUncheckedUpdateManyWithoutDoctorNestedInput
+    assignedServices?: DoctorServiceUncheckedUpdateManyWithoutDoctorNestedInput
+    leaveRequests?: DoctorLeaveRequestUncheckedUpdateManyWithoutDoctorNestedInput
+  }
+
+  export type DoctorUpsertWithoutUserInput = {
+    update: XOR<DoctorUpdateWithoutUserInput, DoctorUncheckedUpdateWithoutUserInput>
+    create: XOR<DoctorCreateWithoutUserInput, DoctorUncheckedCreateWithoutUserInput>
+    where?: DoctorWhereInput
+  }
+
+  export type DoctorUpdateToOneWithWhereWithoutUserInput = {
+    where?: DoctorWhereInput
+    data: XOR<DoctorUpdateWithoutUserInput, DoctorUncheckedUpdateWithoutUserInput>
+  }
+
+  export type DoctorUpdateWithoutUserInput = {
+    id?: StringFieldUpdateOperationsInput | string
+    name?: StringFieldUpdateOperationsInput | string
+    role?: StringFieldUpdateOperationsInput | string
+    pmdcReg?: StringFieldUpdateOperationsInput | string
+    qualifications?: StringFieldUpdateOperationsInput | string
+    experience?: StringFieldUpdateOperationsInput | string
+    specialty?: StringFieldUpdateOperationsInput | string
+    operatory?: StringFieldUpdateOperationsInput | string
+    schedule?: StringFieldUpdateOperationsInput | string
+    consultationFee?: IntFieldUpdateOperationsInput | number
+    patientsThisMonth?: IntFieldUpdateOperationsInput | number
+    image?: NullableStringFieldUpdateOperationsInput | string | null
+    isLead?: BoolFieldUpdateOperationsInput | boolean
+    isActive?: BoolFieldUpdateOperationsInput | boolean
+    workingDays?: StringFieldUpdateOperationsInput | string
+    workStart?: StringFieldUpdateOperationsInput | string
+    workEnd?: StringFieldUpdateOperationsInput | string
+    breakStart?: NullableStringFieldUpdateOperationsInput | string | null
+    breakEnd?: NullableStringFieldUpdateOperationsInput | string | null
+    unavailableFrom?: NullableDateTimeFieldUpdateOperationsInput | Date | string | null
+    unavailableTo?: NullableDateTimeFieldUpdateOperationsInput | Date | string | null
+    unavailableReason?: NullableStringFieldUpdateOperationsInput | string | null
+    createdAt?: DateTimeFieldUpdateOperationsInput | Date | string
+    updatedAt?: DateTimeFieldUpdateOperationsInput | Date | string
+    appointments?: AppointmentUpdateManyWithoutDoctorNestedInput
+    primaryPatients?: UserUpdateManyWithoutPrimaryDoctorNestedInput
+    assignedServices?: DoctorServiceUpdateManyWithoutDoctorNestedInput
+    leaveRequests?: DoctorLeaveRequestUpdateManyWithoutDoctorNestedInput
+  }
+
+  export type DoctorUncheckedUpdateWithoutUserInput = {
+    id?: StringFieldUpdateOperationsInput | string
+    name?: StringFieldUpdateOperationsInput | string
+    role?: StringFieldUpdateOperationsInput | string
+    pmdcReg?: StringFieldUpdateOperationsInput | string
+    qualifications?: StringFieldUpdateOperationsInput | string
+    experience?: StringFieldUpdateOperationsInput | string
+    specialty?: StringFieldUpdateOperationsInput | string
+    operatory?: StringFieldUpdateOperationsInput | string
+    schedule?: StringFieldUpdateOperationsInput | string
+    consultationFee?: IntFieldUpdateOperationsInput | number
+    patientsThisMonth?: IntFieldUpdateOperationsInput | number
+    image?: NullableStringFieldUpdateOperationsInput | string | null
+    isLead?: BoolFieldUpdateOperationsInput | boolean
+    isActive?: BoolFieldUpdateOperationsInput | boolean
+    workingDays?: StringFieldUpdateOperationsInput | string
+    workStart?: StringFieldUpdateOperationsInput | string
+    workEnd?: StringFieldUpdateOperationsInput | string
+    breakStart?: NullableStringFieldUpdateOperationsInput | string | null
+    breakEnd?: NullableStringFieldUpdateOperationsInput | string | null
+    unavailableFrom?: NullableDateTimeFieldUpdateOperationsInput | Date | string | null
+    unavailableTo?: NullableDateTimeFieldUpdateOperationsInput | Date | string | null
+    unavailableReason?: NullableStringFieldUpdateOperationsInput | string | null
+    createdAt?: DateTimeFieldUpdateOperationsInput | Date | string
+    updatedAt?: DateTimeFieldUpdateOperationsInput | Date | string
+    appointments?: AppointmentUncheckedUpdateManyWithoutDoctorNestedInput
+    primaryPatients?: UserUncheckedUpdateManyWithoutPrimaryDoctorNestedInput
+    assignedServices?: DoctorServiceUncheckedUpdateManyWithoutDoctorNestedInput
+    leaveRequests?: DoctorLeaveRequestUncheckedUpdateManyWithoutDoctorNestedInput
+  }
+
   export type AppointmentUpsertWithWhereUniqueWithoutPatientInput = {
     where: AppointmentWhereUniqueInput
     update: XOR<AppointmentUpdateWithoutPatientInput, AppointmentUncheckedUpdateWithoutPatientInput>
@@ -46821,10 +50766,14 @@ export namespace Prisma {
     NOT?: AuditLogScalarWhereInput | AuditLogScalarWhereInput[]
     id?: StringFilter<"AuditLog"> | string
     userId?: StringNullableFilter<"AuditLog"> | string | null
+    role?: StringNullableFilter<"AuditLog"> | string | null
     action?: StringFilter<"AuditLog"> | string
     entity?: StringFilter<"AuditLog"> | string
     entityId?: StringNullableFilter<"AuditLog"> | string | null
+    oldValue?: JsonNullableFilter<"AuditLog">
+    newValue?: JsonNullableFilter<"AuditLog">
     details?: JsonNullableFilter<"AuditLog">
+    ip?: StringNullableFilter<"AuditLog"> | string | null
     ipAddress?: StringNullableFilter<"AuditLog"> | string | null
     createdAt?: DateTimeFilter<"AuditLog"> | Date | string
   }
@@ -47398,6 +51347,8 @@ export namespace Prisma {
     googleCalendarConnected?: boolean
     resetToken?: string | null
     resetTokenExpiry?: Date | string | null
+    primaryDoctor?: DoctorCreateNestedOneWithoutPrimaryPatientsInput
+    doctorProfile?: DoctorCreateNestedOneWithoutUserInput
     patientTreatments?: PatientTreatmentCreateNestedManyWithoutPatientInput
     planChangeLogs?: PlanChangeLogCreateNestedManyWithoutChangedByUserInput
     auditLogs?: AuditLogCreateNestedManyWithoutUserInput
@@ -47443,11 +51394,13 @@ export namespace Prisma {
     medicalAlerts?: string | null
     allergies?: NullableJsonNullValueInput | InputJsonValue
     medications?: NullableJsonNullValueInput | InputJsonValue
+    primaryDoctorId?: string | null
     googleCalendarToken?: string | null
     googleCalendarRefreshToken?: string | null
     googleCalendarConnected?: boolean
     resetToken?: string | null
     resetTokenExpiry?: Date | string | null
+    doctorProfile?: DoctorUncheckedCreateNestedOneWithoutUserInput
     patientTreatments?: PatientTreatmentUncheckedCreateNestedManyWithoutPatientInput
     planChangeLogs?: PlanChangeLogUncheckedCreateNestedManyWithoutChangedByUserInput
     auditLogs?: AuditLogUncheckedCreateNestedManyWithoutUserInput
@@ -47496,6 +51449,7 @@ export namespace Prisma {
     beforeAfterPhotos?: BeforeAfterPhotoCreateNestedManyWithoutTreatmentInput
     waitlistEntries?: WaitlistEntryCreateNestedManyWithoutTreatmentInput
     recallReminders?: RecallReminderCreateNestedManyWithoutTreatmentInput
+    doctorServices?: DoctorServiceCreateNestedManyWithoutTreatmentInput
   }
 
   export type TreatmentUncheckedCreateWithoutAppointmentsInput = {
@@ -47517,6 +51471,7 @@ export namespace Prisma {
     beforeAfterPhotos?: BeforeAfterPhotoUncheckedCreateNestedManyWithoutTreatmentInput
     waitlistEntries?: WaitlistEntryUncheckedCreateNestedManyWithoutTreatmentInput
     recallReminders?: RecallReminderUncheckedCreateNestedManyWithoutTreatmentInput
+    doctorServices?: DoctorServiceUncheckedCreateNestedManyWithoutTreatmentInput
   }
 
   export type TreatmentCreateOrConnectWithoutAppointmentsInput = {
@@ -47539,15 +51494,25 @@ export namespace Prisma {
     image?: string | null
     isLead?: boolean
     isActive?: boolean
+    workingDays?: string
+    workStart?: string
+    workEnd?: string
+    breakStart?: string | null
+    breakEnd?: string | null
     unavailableFrom?: Date | string | null
     unavailableTo?: Date | string | null
     unavailableReason?: string | null
     createdAt?: Date | string
     updatedAt?: Date | string
+    user?: UserCreateNestedOneWithoutDoctorProfileInput
+    primaryPatients?: UserCreateNestedManyWithoutPrimaryDoctorInput
+    assignedServices?: DoctorServiceCreateNestedManyWithoutDoctorInput
+    leaveRequests?: DoctorLeaveRequestCreateNestedManyWithoutDoctorInput
   }
 
   export type DoctorUncheckedCreateWithoutAppointmentsInput = {
     id?: string
+    userId?: string | null
     name: string
     role: string
     pmdcReg: string
@@ -47561,11 +51526,19 @@ export namespace Prisma {
     image?: string | null
     isLead?: boolean
     isActive?: boolean
+    workingDays?: string
+    workStart?: string
+    workEnd?: string
+    breakStart?: string | null
+    breakEnd?: string | null
     unavailableFrom?: Date | string | null
     unavailableTo?: Date | string | null
     unavailableReason?: string | null
     createdAt?: Date | string
     updatedAt?: Date | string
+    primaryPatients?: UserUncheckedCreateNestedManyWithoutPrimaryDoctorInput
+    assignedServices?: DoctorServiceUncheckedCreateNestedManyWithoutDoctorInput
+    leaveRequests?: DoctorLeaveRequestUncheckedCreateNestedManyWithoutDoctorInput
   }
 
   export type DoctorCreateOrConnectWithoutAppointmentsInput = {
@@ -47959,6 +51932,8 @@ export namespace Prisma {
     googleCalendarConnected?: BoolFieldUpdateOperationsInput | boolean
     resetToken?: NullableStringFieldUpdateOperationsInput | string | null
     resetTokenExpiry?: NullableDateTimeFieldUpdateOperationsInput | Date | string | null
+    primaryDoctor?: DoctorUpdateOneWithoutPrimaryPatientsNestedInput
+    doctorProfile?: DoctorUpdateOneWithoutUserNestedInput
     patientTreatments?: PatientTreatmentUpdateManyWithoutPatientNestedInput
     planChangeLogs?: PlanChangeLogUpdateManyWithoutChangedByUserNestedInput
     auditLogs?: AuditLogUpdateManyWithoutUserNestedInput
@@ -48004,11 +51979,13 @@ export namespace Prisma {
     medicalAlerts?: NullableStringFieldUpdateOperationsInput | string | null
     allergies?: NullableJsonNullValueInput | InputJsonValue
     medications?: NullableJsonNullValueInput | InputJsonValue
+    primaryDoctorId?: NullableStringFieldUpdateOperationsInput | string | null
     googleCalendarToken?: NullableStringFieldUpdateOperationsInput | string | null
     googleCalendarRefreshToken?: NullableStringFieldUpdateOperationsInput | string | null
     googleCalendarConnected?: BoolFieldUpdateOperationsInput | boolean
     resetToken?: NullableStringFieldUpdateOperationsInput | string | null
     resetTokenExpiry?: NullableDateTimeFieldUpdateOperationsInput | Date | string | null
+    doctorProfile?: DoctorUncheckedUpdateOneWithoutUserNestedInput
     patientTreatments?: PatientTreatmentUncheckedUpdateManyWithoutPatientNestedInput
     planChangeLogs?: PlanChangeLogUncheckedUpdateManyWithoutChangedByUserNestedInput
     auditLogs?: AuditLogUncheckedUpdateManyWithoutUserNestedInput
@@ -48063,6 +52040,7 @@ export namespace Prisma {
     beforeAfterPhotos?: BeforeAfterPhotoUpdateManyWithoutTreatmentNestedInput
     waitlistEntries?: WaitlistEntryUpdateManyWithoutTreatmentNestedInput
     recallReminders?: RecallReminderUpdateManyWithoutTreatmentNestedInput
+    doctorServices?: DoctorServiceUpdateManyWithoutTreatmentNestedInput
   }
 
   export type TreatmentUncheckedUpdateWithoutAppointmentsInput = {
@@ -48084,6 +52062,7 @@ export namespace Prisma {
     beforeAfterPhotos?: BeforeAfterPhotoUncheckedUpdateManyWithoutTreatmentNestedInput
     waitlistEntries?: WaitlistEntryUncheckedUpdateManyWithoutTreatmentNestedInput
     recallReminders?: RecallReminderUncheckedUpdateManyWithoutTreatmentNestedInput
+    doctorServices?: DoctorServiceUncheckedUpdateManyWithoutTreatmentNestedInput
   }
 
   export type DoctorUpsertWithoutAppointmentsInput = {
@@ -48112,15 +52091,25 @@ export namespace Prisma {
     image?: NullableStringFieldUpdateOperationsInput | string | null
     isLead?: BoolFieldUpdateOperationsInput | boolean
     isActive?: BoolFieldUpdateOperationsInput | boolean
+    workingDays?: StringFieldUpdateOperationsInput | string
+    workStart?: StringFieldUpdateOperationsInput | string
+    workEnd?: StringFieldUpdateOperationsInput | string
+    breakStart?: NullableStringFieldUpdateOperationsInput | string | null
+    breakEnd?: NullableStringFieldUpdateOperationsInput | string | null
     unavailableFrom?: NullableDateTimeFieldUpdateOperationsInput | Date | string | null
     unavailableTo?: NullableDateTimeFieldUpdateOperationsInput | Date | string | null
     unavailableReason?: NullableStringFieldUpdateOperationsInput | string | null
     createdAt?: DateTimeFieldUpdateOperationsInput | Date | string
     updatedAt?: DateTimeFieldUpdateOperationsInput | Date | string
+    user?: UserUpdateOneWithoutDoctorProfileNestedInput
+    primaryPatients?: UserUpdateManyWithoutPrimaryDoctorNestedInput
+    assignedServices?: DoctorServiceUpdateManyWithoutDoctorNestedInput
+    leaveRequests?: DoctorLeaveRequestUpdateManyWithoutDoctorNestedInput
   }
 
   export type DoctorUncheckedUpdateWithoutAppointmentsInput = {
     id?: StringFieldUpdateOperationsInput | string
+    userId?: NullableStringFieldUpdateOperationsInput | string | null
     name?: StringFieldUpdateOperationsInput | string
     role?: StringFieldUpdateOperationsInput | string
     pmdcReg?: StringFieldUpdateOperationsInput | string
@@ -48134,11 +52123,19 @@ export namespace Prisma {
     image?: NullableStringFieldUpdateOperationsInput | string | null
     isLead?: BoolFieldUpdateOperationsInput | boolean
     isActive?: BoolFieldUpdateOperationsInput | boolean
+    workingDays?: StringFieldUpdateOperationsInput | string
+    workStart?: StringFieldUpdateOperationsInput | string
+    workEnd?: StringFieldUpdateOperationsInput | string
+    breakStart?: NullableStringFieldUpdateOperationsInput | string | null
+    breakEnd?: NullableStringFieldUpdateOperationsInput | string | null
     unavailableFrom?: NullableDateTimeFieldUpdateOperationsInput | Date | string | null
     unavailableTo?: NullableDateTimeFieldUpdateOperationsInput | Date | string | null
     unavailableReason?: NullableStringFieldUpdateOperationsInput | string | null
     createdAt?: DateTimeFieldUpdateOperationsInput | Date | string
     updatedAt?: DateTimeFieldUpdateOperationsInput | Date | string
+    primaryPatients?: UserUncheckedUpdateManyWithoutPrimaryDoctorNestedInput
+    assignedServices?: DoctorServiceUncheckedUpdateManyWithoutDoctorNestedInput
+    leaveRequests?: DoctorLeaveRequestUncheckedUpdateManyWithoutDoctorNestedInput
   }
 
   export type ClinicalNoteUpsertWithWhereUniqueWithoutAppointmentInput = {
@@ -48715,6 +52712,26 @@ export namespace Prisma {
     skipDuplicates?: boolean
   }
 
+  export type DoctorServiceCreateWithoutTreatmentInput = {
+    id?: string
+    doctor: DoctorCreateNestedOneWithoutAssignedServicesInput
+  }
+
+  export type DoctorServiceUncheckedCreateWithoutTreatmentInput = {
+    id?: string
+    doctorId: string
+  }
+
+  export type DoctorServiceCreateOrConnectWithoutTreatmentInput = {
+    where: DoctorServiceWhereUniqueInput
+    create: XOR<DoctorServiceCreateWithoutTreatmentInput, DoctorServiceUncheckedCreateWithoutTreatmentInput>
+  }
+
+  export type DoctorServiceCreateManyTreatmentInputEnvelope = {
+    data: DoctorServiceCreateManyTreatmentInput | DoctorServiceCreateManyTreatmentInput[]
+    skipDuplicates?: boolean
+  }
+
   export type AppointmentUpsertWithWhereUniqueWithoutTreatmentInput = {
     where: AppointmentWhereUniqueInput
     update: XOR<AppointmentUpdateWithoutTreatmentInput, AppointmentUncheckedUpdateWithoutTreatmentInput>
@@ -48795,6 +52812,31 @@ export namespace Prisma {
     data: XOR<RecallReminderUpdateManyMutationInput, RecallReminderUncheckedUpdateManyWithoutTreatmentInput>
   }
 
+  export type DoctorServiceUpsertWithWhereUniqueWithoutTreatmentInput = {
+    where: DoctorServiceWhereUniqueInput
+    update: XOR<DoctorServiceUpdateWithoutTreatmentInput, DoctorServiceUncheckedUpdateWithoutTreatmentInput>
+    create: XOR<DoctorServiceCreateWithoutTreatmentInput, DoctorServiceUncheckedCreateWithoutTreatmentInput>
+  }
+
+  export type DoctorServiceUpdateWithWhereUniqueWithoutTreatmentInput = {
+    where: DoctorServiceWhereUniqueInput
+    data: XOR<DoctorServiceUpdateWithoutTreatmentInput, DoctorServiceUncheckedUpdateWithoutTreatmentInput>
+  }
+
+  export type DoctorServiceUpdateManyWithWhereWithoutTreatmentInput = {
+    where: DoctorServiceScalarWhereInput
+    data: XOR<DoctorServiceUpdateManyMutationInput, DoctorServiceUncheckedUpdateManyWithoutTreatmentInput>
+  }
+
+  export type DoctorServiceScalarWhereInput = {
+    AND?: DoctorServiceScalarWhereInput | DoctorServiceScalarWhereInput[]
+    OR?: DoctorServiceScalarWhereInput[]
+    NOT?: DoctorServiceScalarWhereInput | DoctorServiceScalarWhereInput[]
+    id?: StringFilter<"DoctorService"> | string
+    doctorId?: StringFilter<"DoctorService"> | string
+    treatmentId?: StringFilter<"DoctorService"> | string
+  }
+
   export type UserCreateWithoutPatientTreatmentsInput = {
     id?: string
     email?: string | null
@@ -48821,6 +52863,8 @@ export namespace Prisma {
     googleCalendarConnected?: boolean
     resetToken?: string | null
     resetTokenExpiry?: Date | string | null
+    primaryDoctor?: DoctorCreateNestedOneWithoutPrimaryPatientsInput
+    doctorProfile?: DoctorCreateNestedOneWithoutUserInput
     appointments?: AppointmentCreateNestedManyWithoutPatientInput
     planChangeLogs?: PlanChangeLogCreateNestedManyWithoutChangedByUserInput
     auditLogs?: AuditLogCreateNestedManyWithoutUserInput
@@ -48866,11 +52910,13 @@ export namespace Prisma {
     medicalAlerts?: string | null
     allergies?: NullableJsonNullValueInput | InputJsonValue
     medications?: NullableJsonNullValueInput | InputJsonValue
+    primaryDoctorId?: string | null
     googleCalendarToken?: string | null
     googleCalendarRefreshToken?: string | null
     googleCalendarConnected?: boolean
     resetToken?: string | null
     resetTokenExpiry?: Date | string | null
+    doctorProfile?: DoctorUncheckedCreateNestedOneWithoutUserInput
     appointments?: AppointmentUncheckedCreateNestedManyWithoutPatientInput
     planChangeLogs?: PlanChangeLogUncheckedCreateNestedManyWithoutChangedByUserInput
     auditLogs?: AuditLogUncheckedCreateNestedManyWithoutUserInput
@@ -48919,6 +52965,7 @@ export namespace Prisma {
     beforeAfterPhotos?: BeforeAfterPhotoCreateNestedManyWithoutTreatmentInput
     waitlistEntries?: WaitlistEntryCreateNestedManyWithoutTreatmentInput
     recallReminders?: RecallReminderCreateNestedManyWithoutTreatmentInput
+    doctorServices?: DoctorServiceCreateNestedManyWithoutTreatmentInput
   }
 
   export type TreatmentUncheckedCreateWithoutPatientTreatmentsInput = {
@@ -48940,6 +52987,7 @@ export namespace Prisma {
     beforeAfterPhotos?: BeforeAfterPhotoUncheckedCreateNestedManyWithoutTreatmentInput
     waitlistEntries?: WaitlistEntryUncheckedCreateNestedManyWithoutTreatmentInput
     recallReminders?: RecallReminderUncheckedCreateNestedManyWithoutTreatmentInput
+    doctorServices?: DoctorServiceUncheckedCreateNestedManyWithoutTreatmentInput
   }
 
   export type TreatmentCreateOrConnectWithoutPatientTreatmentsInput = {
@@ -49128,6 +53176,8 @@ export namespace Prisma {
     googleCalendarConnected?: BoolFieldUpdateOperationsInput | boolean
     resetToken?: NullableStringFieldUpdateOperationsInput | string | null
     resetTokenExpiry?: NullableDateTimeFieldUpdateOperationsInput | Date | string | null
+    primaryDoctor?: DoctorUpdateOneWithoutPrimaryPatientsNestedInput
+    doctorProfile?: DoctorUpdateOneWithoutUserNestedInput
     appointments?: AppointmentUpdateManyWithoutPatientNestedInput
     planChangeLogs?: PlanChangeLogUpdateManyWithoutChangedByUserNestedInput
     auditLogs?: AuditLogUpdateManyWithoutUserNestedInput
@@ -49173,11 +53223,13 @@ export namespace Prisma {
     medicalAlerts?: NullableStringFieldUpdateOperationsInput | string | null
     allergies?: NullableJsonNullValueInput | InputJsonValue
     medications?: NullableJsonNullValueInput | InputJsonValue
+    primaryDoctorId?: NullableStringFieldUpdateOperationsInput | string | null
     googleCalendarToken?: NullableStringFieldUpdateOperationsInput | string | null
     googleCalendarRefreshToken?: NullableStringFieldUpdateOperationsInput | string | null
     googleCalendarConnected?: BoolFieldUpdateOperationsInput | boolean
     resetToken?: NullableStringFieldUpdateOperationsInput | string | null
     resetTokenExpiry?: NullableDateTimeFieldUpdateOperationsInput | Date | string | null
+    doctorProfile?: DoctorUncheckedUpdateOneWithoutUserNestedInput
     appointments?: AppointmentUncheckedUpdateManyWithoutPatientNestedInput
     planChangeLogs?: PlanChangeLogUncheckedUpdateManyWithoutChangedByUserNestedInput
     auditLogs?: AuditLogUncheckedUpdateManyWithoutUserNestedInput
@@ -49232,6 +53284,7 @@ export namespace Prisma {
     beforeAfterPhotos?: BeforeAfterPhotoUpdateManyWithoutTreatmentNestedInput
     waitlistEntries?: WaitlistEntryUpdateManyWithoutTreatmentNestedInput
     recallReminders?: RecallReminderUpdateManyWithoutTreatmentNestedInput
+    doctorServices?: DoctorServiceUpdateManyWithoutTreatmentNestedInput
   }
 
   export type TreatmentUncheckedUpdateWithoutPatientTreatmentsInput = {
@@ -49253,6 +53306,7 @@ export namespace Prisma {
     beforeAfterPhotos?: BeforeAfterPhotoUncheckedUpdateManyWithoutTreatmentNestedInput
     waitlistEntries?: WaitlistEntryUncheckedUpdateManyWithoutTreatmentNestedInput
     recallReminders?: RecallReminderUncheckedUpdateManyWithoutTreatmentNestedInput
+    doctorServices?: DoctorServiceUncheckedUpdateManyWithoutTreatmentNestedInput
   }
 
   export type AppointmentUpsertWithWhereUniqueWithoutPatientTreatmentInput = {
@@ -49364,6 +53418,8 @@ export namespace Prisma {
     googleCalendarConnected?: boolean
     resetToken?: string | null
     resetTokenExpiry?: Date | string | null
+    primaryDoctor?: DoctorCreateNestedOneWithoutPrimaryPatientsInput
+    doctorProfile?: DoctorCreateNestedOneWithoutUserInput
     appointments?: AppointmentCreateNestedManyWithoutPatientInput
     patientTreatments?: PatientTreatmentCreateNestedManyWithoutPatientInput
     auditLogs?: AuditLogCreateNestedManyWithoutUserInput
@@ -49409,11 +53465,13 @@ export namespace Prisma {
     medicalAlerts?: string | null
     allergies?: NullableJsonNullValueInput | InputJsonValue
     medications?: NullableJsonNullValueInput | InputJsonValue
+    primaryDoctorId?: string | null
     googleCalendarToken?: string | null
     googleCalendarRefreshToken?: string | null
     googleCalendarConnected?: boolean
     resetToken?: string | null
     resetTokenExpiry?: Date | string | null
+    doctorProfile?: DoctorUncheckedCreateNestedOneWithoutUserInput
     appointments?: AppointmentUncheckedCreateNestedManyWithoutPatientInput
     patientTreatments?: PatientTreatmentUncheckedCreateNestedManyWithoutPatientInput
     auditLogs?: AuditLogUncheckedCreateNestedManyWithoutUserInput
@@ -49521,6 +53579,8 @@ export namespace Prisma {
     googleCalendarConnected?: BoolFieldUpdateOperationsInput | boolean
     resetToken?: NullableStringFieldUpdateOperationsInput | string | null
     resetTokenExpiry?: NullableDateTimeFieldUpdateOperationsInput | Date | string | null
+    primaryDoctor?: DoctorUpdateOneWithoutPrimaryPatientsNestedInput
+    doctorProfile?: DoctorUpdateOneWithoutUserNestedInput
     appointments?: AppointmentUpdateManyWithoutPatientNestedInput
     patientTreatments?: PatientTreatmentUpdateManyWithoutPatientNestedInput
     auditLogs?: AuditLogUpdateManyWithoutUserNestedInput
@@ -49566,11 +53626,13 @@ export namespace Prisma {
     medicalAlerts?: NullableStringFieldUpdateOperationsInput | string | null
     allergies?: NullableJsonNullValueInput | InputJsonValue
     medications?: NullableJsonNullValueInput | InputJsonValue
+    primaryDoctorId?: NullableStringFieldUpdateOperationsInput | string | null
     googleCalendarToken?: NullableStringFieldUpdateOperationsInput | string | null
     googleCalendarRefreshToken?: NullableStringFieldUpdateOperationsInput | string | null
     googleCalendarConnected?: BoolFieldUpdateOperationsInput | boolean
     resetToken?: NullableStringFieldUpdateOperationsInput | string | null
     resetTokenExpiry?: NullableDateTimeFieldUpdateOperationsInput | Date | string | null
+    doctorProfile?: DoctorUncheckedUpdateOneWithoutUserNestedInput
     appointments?: AppointmentUncheckedUpdateManyWithoutPatientNestedInput
     patientTreatments?: PatientTreatmentUncheckedUpdateManyWithoutPatientNestedInput
     auditLogs?: AuditLogUncheckedUpdateManyWithoutUserNestedInput
@@ -49688,6 +53750,8 @@ export namespace Prisma {
     googleCalendarConnected?: boolean
     resetToken?: string | null
     resetTokenExpiry?: Date | string | null
+    primaryDoctor?: DoctorCreateNestedOneWithoutPrimaryPatientsInput
+    doctorProfile?: DoctorCreateNestedOneWithoutUserInput
     appointments?: AppointmentCreateNestedManyWithoutPatientInput
     patientTreatments?: PatientTreatmentCreateNestedManyWithoutPatientInput
     planChangeLogs?: PlanChangeLogCreateNestedManyWithoutChangedByUserInput
@@ -49733,11 +53797,13 @@ export namespace Prisma {
     medicalAlerts?: string | null
     allergies?: NullableJsonNullValueInput | InputJsonValue
     medications?: NullableJsonNullValueInput | InputJsonValue
+    primaryDoctorId?: string | null
     googleCalendarToken?: string | null
     googleCalendarRefreshToken?: string | null
     googleCalendarConnected?: boolean
     resetToken?: string | null
     resetTokenExpiry?: Date | string | null
+    doctorProfile?: DoctorUncheckedCreateNestedOneWithoutUserInput
     appointments?: AppointmentUncheckedCreateNestedManyWithoutPatientInput
     patientTreatments?: PatientTreatmentUncheckedCreateNestedManyWithoutPatientInput
     planChangeLogs?: PlanChangeLogUncheckedCreateNestedManyWithoutChangedByUserInput
@@ -49967,6 +54033,8 @@ export namespace Prisma {
     googleCalendarConnected?: BoolFieldUpdateOperationsInput | boolean
     resetToken?: NullableStringFieldUpdateOperationsInput | string | null
     resetTokenExpiry?: NullableDateTimeFieldUpdateOperationsInput | Date | string | null
+    primaryDoctor?: DoctorUpdateOneWithoutPrimaryPatientsNestedInput
+    doctorProfile?: DoctorUpdateOneWithoutUserNestedInput
     appointments?: AppointmentUpdateManyWithoutPatientNestedInput
     patientTreatments?: PatientTreatmentUpdateManyWithoutPatientNestedInput
     planChangeLogs?: PlanChangeLogUpdateManyWithoutChangedByUserNestedInput
@@ -50012,11 +54080,13 @@ export namespace Prisma {
     medicalAlerts?: NullableStringFieldUpdateOperationsInput | string | null
     allergies?: NullableJsonNullValueInput | InputJsonValue
     medications?: NullableJsonNullValueInput | InputJsonValue
+    primaryDoctorId?: NullableStringFieldUpdateOperationsInput | string | null
     googleCalendarToken?: NullableStringFieldUpdateOperationsInput | string | null
     googleCalendarRefreshToken?: NullableStringFieldUpdateOperationsInput | string | null
     googleCalendarConnected?: BoolFieldUpdateOperationsInput | boolean
     resetToken?: NullableStringFieldUpdateOperationsInput | string | null
     resetTokenExpiry?: NullableDateTimeFieldUpdateOperationsInput | Date | string | null
+    doctorProfile?: DoctorUncheckedUpdateOneWithoutUserNestedInput
     appointments?: AppointmentUncheckedUpdateManyWithoutPatientNestedInput
     patientTreatments?: PatientTreatmentUncheckedUpdateManyWithoutPatientNestedInput
     planChangeLogs?: PlanChangeLogUncheckedUpdateManyWithoutChangedByUserNestedInput
@@ -50189,6 +54259,8 @@ export namespace Prisma {
     googleCalendarConnected?: boolean
     resetToken?: string | null
     resetTokenExpiry?: Date | string | null
+    primaryDoctor?: DoctorCreateNestedOneWithoutPrimaryPatientsInput
+    doctorProfile?: DoctorCreateNestedOneWithoutUserInput
     appointments?: AppointmentCreateNestedManyWithoutPatientInput
     patientTreatments?: PatientTreatmentCreateNestedManyWithoutPatientInput
     planChangeLogs?: PlanChangeLogCreateNestedManyWithoutChangedByUserInput
@@ -50234,11 +54306,13 @@ export namespace Prisma {
     medicalAlerts?: string | null
     allergies?: NullableJsonNullValueInput | InputJsonValue
     medications?: NullableJsonNullValueInput | InputJsonValue
+    primaryDoctorId?: string | null
     googleCalendarToken?: string | null
     googleCalendarRefreshToken?: string | null
     googleCalendarConnected?: boolean
     resetToken?: string | null
     resetTokenExpiry?: Date | string | null
+    doctorProfile?: DoctorUncheckedCreateNestedOneWithoutUserInput
     appointments?: AppointmentUncheckedCreateNestedManyWithoutPatientInput
     patientTreatments?: PatientTreatmentUncheckedCreateNestedManyWithoutPatientInput
     planChangeLogs?: PlanChangeLogUncheckedCreateNestedManyWithoutChangedByUserInput
@@ -50305,6 +54379,8 @@ export namespace Prisma {
     googleCalendarConnected?: BoolFieldUpdateOperationsInput | boolean
     resetToken?: NullableStringFieldUpdateOperationsInput | string | null
     resetTokenExpiry?: NullableDateTimeFieldUpdateOperationsInput | Date | string | null
+    primaryDoctor?: DoctorUpdateOneWithoutPrimaryPatientsNestedInput
+    doctorProfile?: DoctorUpdateOneWithoutUserNestedInput
     appointments?: AppointmentUpdateManyWithoutPatientNestedInput
     patientTreatments?: PatientTreatmentUpdateManyWithoutPatientNestedInput
     planChangeLogs?: PlanChangeLogUpdateManyWithoutChangedByUserNestedInput
@@ -50350,11 +54426,13 @@ export namespace Prisma {
     medicalAlerts?: NullableStringFieldUpdateOperationsInput | string | null
     allergies?: NullableJsonNullValueInput | InputJsonValue
     medications?: NullableJsonNullValueInput | InputJsonValue
+    primaryDoctorId?: NullableStringFieldUpdateOperationsInput | string | null
     googleCalendarToken?: NullableStringFieldUpdateOperationsInput | string | null
     googleCalendarRefreshToken?: NullableStringFieldUpdateOperationsInput | string | null
     googleCalendarConnected?: BoolFieldUpdateOperationsInput | boolean
     resetToken?: NullableStringFieldUpdateOperationsInput | string | null
     resetTokenExpiry?: NullableDateTimeFieldUpdateOperationsInput | Date | string | null
+    doctorProfile?: DoctorUncheckedUpdateOneWithoutUserNestedInput
     appointments?: AppointmentUncheckedUpdateManyWithoutPatientNestedInput
     patientTreatments?: PatientTreatmentUncheckedUpdateManyWithoutPatientNestedInput
     planChangeLogs?: PlanChangeLogUncheckedUpdateManyWithoutChangedByUserNestedInput
@@ -50405,6 +54483,8 @@ export namespace Prisma {
     googleCalendarConnected?: boolean
     resetToken?: string | null
     resetTokenExpiry?: Date | string | null
+    primaryDoctor?: DoctorCreateNestedOneWithoutPrimaryPatientsInput
+    doctorProfile?: DoctorCreateNestedOneWithoutUserInput
     appointments?: AppointmentCreateNestedManyWithoutPatientInput
     patientTreatments?: PatientTreatmentCreateNestedManyWithoutPatientInput
     planChangeLogs?: PlanChangeLogCreateNestedManyWithoutChangedByUserInput
@@ -50450,11 +54530,13 @@ export namespace Prisma {
     medicalAlerts?: string | null
     allergies?: NullableJsonNullValueInput | InputJsonValue
     medications?: NullableJsonNullValueInput | InputJsonValue
+    primaryDoctorId?: string | null
     googleCalendarToken?: string | null
     googleCalendarRefreshToken?: string | null
     googleCalendarConnected?: boolean
     resetToken?: string | null
     resetTokenExpiry?: Date | string | null
+    doctorProfile?: DoctorUncheckedCreateNestedOneWithoutUserInput
     appointments?: AppointmentUncheckedCreateNestedManyWithoutPatientInput
     patientTreatments?: PatientTreatmentUncheckedCreateNestedManyWithoutPatientInput
     planChangeLogs?: PlanChangeLogUncheckedCreateNestedManyWithoutChangedByUserInput
@@ -50510,6 +54592,8 @@ export namespace Prisma {
     googleCalendarConnected?: boolean
     resetToken?: string | null
     resetTokenExpiry?: Date | string | null
+    primaryDoctor?: DoctorCreateNestedOneWithoutPrimaryPatientsInput
+    doctorProfile?: DoctorCreateNestedOneWithoutUserInput
     appointments?: AppointmentCreateNestedManyWithoutPatientInput
     patientTreatments?: PatientTreatmentCreateNestedManyWithoutPatientInput
     planChangeLogs?: PlanChangeLogCreateNestedManyWithoutChangedByUserInput
@@ -50555,11 +54639,13 @@ export namespace Prisma {
     medicalAlerts?: string | null
     allergies?: NullableJsonNullValueInput | InputJsonValue
     medications?: NullableJsonNullValueInput | InputJsonValue
+    primaryDoctorId?: string | null
     googleCalendarToken?: string | null
     googleCalendarRefreshToken?: string | null
     googleCalendarConnected?: boolean
     resetToken?: string | null
     resetTokenExpiry?: Date | string | null
+    doctorProfile?: DoctorUncheckedCreateNestedOneWithoutUserInput
     appointments?: AppointmentUncheckedCreateNestedManyWithoutPatientInput
     patientTreatments?: PatientTreatmentUncheckedCreateNestedManyWithoutPatientInput
     planChangeLogs?: PlanChangeLogUncheckedCreateNestedManyWithoutChangedByUserInput
@@ -50615,6 +54701,8 @@ export namespace Prisma {
     googleCalendarConnected?: boolean
     resetToken?: string | null
     resetTokenExpiry?: Date | string | null
+    primaryDoctor?: DoctorCreateNestedOneWithoutPrimaryPatientsInput
+    doctorProfile?: DoctorCreateNestedOneWithoutUserInput
     appointments?: AppointmentCreateNestedManyWithoutPatientInput
     patientTreatments?: PatientTreatmentCreateNestedManyWithoutPatientInput
     planChangeLogs?: PlanChangeLogCreateNestedManyWithoutChangedByUserInput
@@ -50660,11 +54748,13 @@ export namespace Prisma {
     medicalAlerts?: string | null
     allergies?: NullableJsonNullValueInput | InputJsonValue
     medications?: NullableJsonNullValueInput | InputJsonValue
+    primaryDoctorId?: string | null
     googleCalendarToken?: string | null
     googleCalendarRefreshToken?: string | null
     googleCalendarConnected?: boolean
     resetToken?: string | null
     resetTokenExpiry?: Date | string | null
+    doctorProfile?: DoctorUncheckedCreateNestedOneWithoutUserInput
     appointments?: AppointmentUncheckedCreateNestedManyWithoutPatientInput
     patientTreatments?: PatientTreatmentUncheckedCreateNestedManyWithoutPatientInput
     planChangeLogs?: PlanChangeLogUncheckedCreateNestedManyWithoutChangedByUserInput
@@ -50720,6 +54810,8 @@ export namespace Prisma {
     googleCalendarConnected?: boolean
     resetToken?: string | null
     resetTokenExpiry?: Date | string | null
+    primaryDoctor?: DoctorCreateNestedOneWithoutPrimaryPatientsInput
+    doctorProfile?: DoctorCreateNestedOneWithoutUserInput
     appointments?: AppointmentCreateNestedManyWithoutPatientInput
     patientTreatments?: PatientTreatmentCreateNestedManyWithoutPatientInput
     planChangeLogs?: PlanChangeLogCreateNestedManyWithoutChangedByUserInput
@@ -50765,11 +54857,13 @@ export namespace Prisma {
     medicalAlerts?: string | null
     allergies?: NullableJsonNullValueInput | InputJsonValue
     medications?: NullableJsonNullValueInput | InputJsonValue
+    primaryDoctorId?: string | null
     googleCalendarToken?: string | null
     googleCalendarRefreshToken?: string | null
     googleCalendarConnected?: boolean
     resetToken?: string | null
     resetTokenExpiry?: Date | string | null
+    doctorProfile?: DoctorUncheckedCreateNestedOneWithoutUserInput
     appointments?: AppointmentUncheckedCreateNestedManyWithoutPatientInput
     patientTreatments?: PatientTreatmentUncheckedCreateNestedManyWithoutPatientInput
     planChangeLogs?: PlanChangeLogUncheckedCreateNestedManyWithoutChangedByUserInput
@@ -50836,6 +54930,8 @@ export namespace Prisma {
     googleCalendarConnected?: BoolFieldUpdateOperationsInput | boolean
     resetToken?: NullableStringFieldUpdateOperationsInput | string | null
     resetTokenExpiry?: NullableDateTimeFieldUpdateOperationsInput | Date | string | null
+    primaryDoctor?: DoctorUpdateOneWithoutPrimaryPatientsNestedInput
+    doctorProfile?: DoctorUpdateOneWithoutUserNestedInput
     appointments?: AppointmentUpdateManyWithoutPatientNestedInput
     patientTreatments?: PatientTreatmentUpdateManyWithoutPatientNestedInput
     planChangeLogs?: PlanChangeLogUpdateManyWithoutChangedByUserNestedInput
@@ -50881,11 +54977,13 @@ export namespace Prisma {
     medicalAlerts?: NullableStringFieldUpdateOperationsInput | string | null
     allergies?: NullableJsonNullValueInput | InputJsonValue
     medications?: NullableJsonNullValueInput | InputJsonValue
+    primaryDoctorId?: NullableStringFieldUpdateOperationsInput | string | null
     googleCalendarToken?: NullableStringFieldUpdateOperationsInput | string | null
     googleCalendarRefreshToken?: NullableStringFieldUpdateOperationsInput | string | null
     googleCalendarConnected?: BoolFieldUpdateOperationsInput | boolean
     resetToken?: NullableStringFieldUpdateOperationsInput | string | null
     resetTokenExpiry?: NullableDateTimeFieldUpdateOperationsInput | Date | string | null
+    doctorProfile?: DoctorUncheckedUpdateOneWithoutUserNestedInput
     appointments?: AppointmentUncheckedUpdateManyWithoutPatientNestedInput
     patientTreatments?: PatientTreatmentUncheckedUpdateManyWithoutPatientNestedInput
     planChangeLogs?: PlanChangeLogUncheckedUpdateManyWithoutChangedByUserNestedInput
@@ -50947,6 +55045,8 @@ export namespace Prisma {
     googleCalendarConnected?: BoolFieldUpdateOperationsInput | boolean
     resetToken?: NullableStringFieldUpdateOperationsInput | string | null
     resetTokenExpiry?: NullableDateTimeFieldUpdateOperationsInput | Date | string | null
+    primaryDoctor?: DoctorUpdateOneWithoutPrimaryPatientsNestedInput
+    doctorProfile?: DoctorUpdateOneWithoutUserNestedInput
     appointments?: AppointmentUpdateManyWithoutPatientNestedInput
     patientTreatments?: PatientTreatmentUpdateManyWithoutPatientNestedInput
     planChangeLogs?: PlanChangeLogUpdateManyWithoutChangedByUserNestedInput
@@ -50992,11 +55092,13 @@ export namespace Prisma {
     medicalAlerts?: NullableStringFieldUpdateOperationsInput | string | null
     allergies?: NullableJsonNullValueInput | InputJsonValue
     medications?: NullableJsonNullValueInput | InputJsonValue
+    primaryDoctorId?: NullableStringFieldUpdateOperationsInput | string | null
     googleCalendarToken?: NullableStringFieldUpdateOperationsInput | string | null
     googleCalendarRefreshToken?: NullableStringFieldUpdateOperationsInput | string | null
     googleCalendarConnected?: BoolFieldUpdateOperationsInput | boolean
     resetToken?: NullableStringFieldUpdateOperationsInput | string | null
     resetTokenExpiry?: NullableDateTimeFieldUpdateOperationsInput | Date | string | null
+    doctorProfile?: DoctorUncheckedUpdateOneWithoutUserNestedInput
     appointments?: AppointmentUncheckedUpdateManyWithoutPatientNestedInput
     patientTreatments?: PatientTreatmentUncheckedUpdateManyWithoutPatientNestedInput
     planChangeLogs?: PlanChangeLogUncheckedUpdateManyWithoutChangedByUserNestedInput
@@ -51058,6 +55160,8 @@ export namespace Prisma {
     googleCalendarConnected?: BoolFieldUpdateOperationsInput | boolean
     resetToken?: NullableStringFieldUpdateOperationsInput | string | null
     resetTokenExpiry?: NullableDateTimeFieldUpdateOperationsInput | Date | string | null
+    primaryDoctor?: DoctorUpdateOneWithoutPrimaryPatientsNestedInput
+    doctorProfile?: DoctorUpdateOneWithoutUserNestedInput
     appointments?: AppointmentUpdateManyWithoutPatientNestedInput
     patientTreatments?: PatientTreatmentUpdateManyWithoutPatientNestedInput
     planChangeLogs?: PlanChangeLogUpdateManyWithoutChangedByUserNestedInput
@@ -51103,11 +55207,13 @@ export namespace Prisma {
     medicalAlerts?: NullableStringFieldUpdateOperationsInput | string | null
     allergies?: NullableJsonNullValueInput | InputJsonValue
     medications?: NullableJsonNullValueInput | InputJsonValue
+    primaryDoctorId?: NullableStringFieldUpdateOperationsInput | string | null
     googleCalendarToken?: NullableStringFieldUpdateOperationsInput | string | null
     googleCalendarRefreshToken?: NullableStringFieldUpdateOperationsInput | string | null
     googleCalendarConnected?: BoolFieldUpdateOperationsInput | boolean
     resetToken?: NullableStringFieldUpdateOperationsInput | string | null
     resetTokenExpiry?: NullableDateTimeFieldUpdateOperationsInput | Date | string | null
+    doctorProfile?: DoctorUncheckedUpdateOneWithoutUserNestedInput
     appointments?: AppointmentUncheckedUpdateManyWithoutPatientNestedInput
     patientTreatments?: PatientTreatmentUncheckedUpdateManyWithoutPatientNestedInput
     planChangeLogs?: PlanChangeLogUncheckedUpdateManyWithoutChangedByUserNestedInput
@@ -51169,6 +55275,8 @@ export namespace Prisma {
     googleCalendarConnected?: BoolFieldUpdateOperationsInput | boolean
     resetToken?: NullableStringFieldUpdateOperationsInput | string | null
     resetTokenExpiry?: NullableDateTimeFieldUpdateOperationsInput | Date | string | null
+    primaryDoctor?: DoctorUpdateOneWithoutPrimaryPatientsNestedInput
+    doctorProfile?: DoctorUpdateOneWithoutUserNestedInput
     appointments?: AppointmentUpdateManyWithoutPatientNestedInput
     patientTreatments?: PatientTreatmentUpdateManyWithoutPatientNestedInput
     planChangeLogs?: PlanChangeLogUpdateManyWithoutChangedByUserNestedInput
@@ -51214,11 +55322,13 @@ export namespace Prisma {
     medicalAlerts?: NullableStringFieldUpdateOperationsInput | string | null
     allergies?: NullableJsonNullValueInput | InputJsonValue
     medications?: NullableJsonNullValueInput | InputJsonValue
+    primaryDoctorId?: NullableStringFieldUpdateOperationsInput | string | null
     googleCalendarToken?: NullableStringFieldUpdateOperationsInput | string | null
     googleCalendarRefreshToken?: NullableStringFieldUpdateOperationsInput | string | null
     googleCalendarConnected?: BoolFieldUpdateOperationsInput | boolean
     resetToken?: NullableStringFieldUpdateOperationsInput | string | null
     resetTokenExpiry?: NullableDateTimeFieldUpdateOperationsInput | Date | string | null
+    doctorProfile?: DoctorUncheckedUpdateOneWithoutUserNestedInput
     appointments?: AppointmentUncheckedUpdateManyWithoutPatientNestedInput
     patientTreatments?: PatientTreatmentUncheckedUpdateManyWithoutPatientNestedInput
     planChangeLogs?: PlanChangeLogUncheckedUpdateManyWithoutChangedByUserNestedInput
@@ -51269,6 +55379,8 @@ export namespace Prisma {
     googleCalendarConnected?: boolean
     resetToken?: string | null
     resetTokenExpiry?: Date | string | null
+    primaryDoctor?: DoctorCreateNestedOneWithoutPrimaryPatientsInput
+    doctorProfile?: DoctorCreateNestedOneWithoutUserInput
     appointments?: AppointmentCreateNestedManyWithoutPatientInput
     patientTreatments?: PatientTreatmentCreateNestedManyWithoutPatientInput
     planChangeLogs?: PlanChangeLogCreateNestedManyWithoutChangedByUserInput
@@ -51314,11 +55426,13 @@ export namespace Prisma {
     medicalAlerts?: string | null
     allergies?: NullableJsonNullValueInput | InputJsonValue
     medications?: NullableJsonNullValueInput | InputJsonValue
+    primaryDoctorId?: string | null
     googleCalendarToken?: string | null
     googleCalendarRefreshToken?: string | null
     googleCalendarConnected?: boolean
     resetToken?: string | null
     resetTokenExpiry?: Date | string | null
+    doctorProfile?: DoctorUncheckedCreateNestedOneWithoutUserInput
     appointments?: AppointmentUncheckedCreateNestedManyWithoutPatientInput
     patientTreatments?: PatientTreatmentUncheckedCreateNestedManyWithoutPatientInput
     planChangeLogs?: PlanChangeLogUncheckedCreateNestedManyWithoutChangedByUserInput
@@ -51460,6 +55574,8 @@ export namespace Prisma {
     googleCalendarConnected?: BoolFieldUpdateOperationsInput | boolean
     resetToken?: NullableStringFieldUpdateOperationsInput | string | null
     resetTokenExpiry?: NullableDateTimeFieldUpdateOperationsInput | Date | string | null
+    primaryDoctor?: DoctorUpdateOneWithoutPrimaryPatientsNestedInput
+    doctorProfile?: DoctorUpdateOneWithoutUserNestedInput
     appointments?: AppointmentUpdateManyWithoutPatientNestedInput
     patientTreatments?: PatientTreatmentUpdateManyWithoutPatientNestedInput
     planChangeLogs?: PlanChangeLogUpdateManyWithoutChangedByUserNestedInput
@@ -51505,11 +55621,13 @@ export namespace Prisma {
     medicalAlerts?: NullableStringFieldUpdateOperationsInput | string | null
     allergies?: NullableJsonNullValueInput | InputJsonValue
     medications?: NullableJsonNullValueInput | InputJsonValue
+    primaryDoctorId?: NullableStringFieldUpdateOperationsInput | string | null
     googleCalendarToken?: NullableStringFieldUpdateOperationsInput | string | null
     googleCalendarRefreshToken?: NullableStringFieldUpdateOperationsInput | string | null
     googleCalendarConnected?: BoolFieldUpdateOperationsInput | boolean
     resetToken?: NullableStringFieldUpdateOperationsInput | string | null
     resetTokenExpiry?: NullableDateTimeFieldUpdateOperationsInput | Date | string | null
+    doctorProfile?: DoctorUncheckedUpdateOneWithoutUserNestedInput
     appointments?: AppointmentUncheckedUpdateManyWithoutPatientNestedInput
     patientTreatments?: PatientTreatmentUncheckedUpdateManyWithoutPatientNestedInput
     planChangeLogs?: PlanChangeLogUncheckedUpdateManyWithoutChangedByUserNestedInput
@@ -51641,6 +55759,8 @@ export namespace Prisma {
     googleCalendarConnected?: boolean
     resetToken?: string | null
     resetTokenExpiry?: Date | string | null
+    primaryDoctor?: DoctorCreateNestedOneWithoutPrimaryPatientsInput
+    doctorProfile?: DoctorCreateNestedOneWithoutUserInput
     appointments?: AppointmentCreateNestedManyWithoutPatientInput
     patientTreatments?: PatientTreatmentCreateNestedManyWithoutPatientInput
     planChangeLogs?: PlanChangeLogCreateNestedManyWithoutChangedByUserInput
@@ -51686,11 +55806,13 @@ export namespace Prisma {
     medicalAlerts?: string | null
     allergies?: NullableJsonNullValueInput | InputJsonValue
     medications?: NullableJsonNullValueInput | InputJsonValue
+    primaryDoctorId?: string | null
     googleCalendarToken?: string | null
     googleCalendarRefreshToken?: string | null
     googleCalendarConnected?: boolean
     resetToken?: string | null
     resetTokenExpiry?: Date | string | null
+    doctorProfile?: DoctorUncheckedCreateNestedOneWithoutUserInput
     appointments?: AppointmentUncheckedCreateNestedManyWithoutPatientInput
     patientTreatments?: PatientTreatmentUncheckedCreateNestedManyWithoutPatientInput
     planChangeLogs?: PlanChangeLogUncheckedCreateNestedManyWithoutChangedByUserInput
@@ -51904,6 +56026,8 @@ export namespace Prisma {
     googleCalendarConnected?: boolean
     resetToken?: string | null
     resetTokenExpiry?: Date | string | null
+    primaryDoctor?: DoctorCreateNestedOneWithoutPrimaryPatientsInput
+    doctorProfile?: DoctorCreateNestedOneWithoutUserInput
     appointments?: AppointmentCreateNestedManyWithoutPatientInput
     patientTreatments?: PatientTreatmentCreateNestedManyWithoutPatientInput
     planChangeLogs?: PlanChangeLogCreateNestedManyWithoutChangedByUserInput
@@ -51949,11 +56073,13 @@ export namespace Prisma {
     medicalAlerts?: string | null
     allergies?: NullableJsonNullValueInput | InputJsonValue
     medications?: NullableJsonNullValueInput | InputJsonValue
+    primaryDoctorId?: string | null
     googleCalendarToken?: string | null
     googleCalendarRefreshToken?: string | null
     googleCalendarConnected?: boolean
     resetToken?: string | null
     resetTokenExpiry?: Date | string | null
+    doctorProfile?: DoctorUncheckedCreateNestedOneWithoutUserInput
     appointments?: AppointmentUncheckedCreateNestedManyWithoutPatientInput
     patientTreatments?: PatientTreatmentUncheckedCreateNestedManyWithoutPatientInput
     planChangeLogs?: PlanChangeLogUncheckedCreateNestedManyWithoutChangedByUserInput
@@ -52020,6 +56146,8 @@ export namespace Prisma {
     googleCalendarConnected?: BoolFieldUpdateOperationsInput | boolean
     resetToken?: NullableStringFieldUpdateOperationsInput | string | null
     resetTokenExpiry?: NullableDateTimeFieldUpdateOperationsInput | Date | string | null
+    primaryDoctor?: DoctorUpdateOneWithoutPrimaryPatientsNestedInput
+    doctorProfile?: DoctorUpdateOneWithoutUserNestedInput
     appointments?: AppointmentUpdateManyWithoutPatientNestedInput
     patientTreatments?: PatientTreatmentUpdateManyWithoutPatientNestedInput
     planChangeLogs?: PlanChangeLogUpdateManyWithoutChangedByUserNestedInput
@@ -52065,11 +56193,13 @@ export namespace Prisma {
     medicalAlerts?: NullableStringFieldUpdateOperationsInput | string | null
     allergies?: NullableJsonNullValueInput | InputJsonValue
     medications?: NullableJsonNullValueInput | InputJsonValue
+    primaryDoctorId?: NullableStringFieldUpdateOperationsInput | string | null
     googleCalendarToken?: NullableStringFieldUpdateOperationsInput | string | null
     googleCalendarRefreshToken?: NullableStringFieldUpdateOperationsInput | string | null
     googleCalendarConnected?: BoolFieldUpdateOperationsInput | boolean
     resetToken?: NullableStringFieldUpdateOperationsInput | string | null
     resetTokenExpiry?: NullableDateTimeFieldUpdateOperationsInput | Date | string | null
+    doctorProfile?: DoctorUncheckedUpdateOneWithoutUserNestedInput
     appointments?: AppointmentUncheckedUpdateManyWithoutPatientNestedInput
     patientTreatments?: PatientTreatmentUncheckedUpdateManyWithoutPatientNestedInput
     planChangeLogs?: PlanChangeLogUncheckedUpdateManyWithoutChangedByUserNestedInput
@@ -52273,6 +56403,8 @@ export namespace Prisma {
     googleCalendarConnected?: BoolFieldUpdateOperationsInput | boolean
     resetToken?: NullableStringFieldUpdateOperationsInput | string | null
     resetTokenExpiry?: NullableDateTimeFieldUpdateOperationsInput | Date | string | null
+    primaryDoctor?: DoctorUpdateOneWithoutPrimaryPatientsNestedInput
+    doctorProfile?: DoctorUpdateOneWithoutUserNestedInput
     appointments?: AppointmentUpdateManyWithoutPatientNestedInput
     patientTreatments?: PatientTreatmentUpdateManyWithoutPatientNestedInput
     planChangeLogs?: PlanChangeLogUpdateManyWithoutChangedByUserNestedInput
@@ -52318,11 +56450,13 @@ export namespace Prisma {
     medicalAlerts?: NullableStringFieldUpdateOperationsInput | string | null
     allergies?: NullableJsonNullValueInput | InputJsonValue
     medications?: NullableJsonNullValueInput | InputJsonValue
+    primaryDoctorId?: NullableStringFieldUpdateOperationsInput | string | null
     googleCalendarToken?: NullableStringFieldUpdateOperationsInput | string | null
     googleCalendarRefreshToken?: NullableStringFieldUpdateOperationsInput | string | null
     googleCalendarConnected?: BoolFieldUpdateOperationsInput | boolean
     resetToken?: NullableStringFieldUpdateOperationsInput | string | null
     resetTokenExpiry?: NullableDateTimeFieldUpdateOperationsInput | Date | string | null
+    doctorProfile?: DoctorUncheckedUpdateOneWithoutUserNestedInput
     appointments?: AppointmentUncheckedUpdateManyWithoutPatientNestedInput
     patientTreatments?: PatientTreatmentUncheckedUpdateManyWithoutPatientNestedInput
     planChangeLogs?: PlanChangeLogUncheckedUpdateManyWithoutChangedByUserNestedInput
@@ -52373,6 +56507,8 @@ export namespace Prisma {
     googleCalendarConnected?: boolean
     resetToken?: string | null
     resetTokenExpiry?: Date | string | null
+    primaryDoctor?: DoctorCreateNestedOneWithoutPrimaryPatientsInput
+    doctorProfile?: DoctorCreateNestedOneWithoutUserInput
     appointments?: AppointmentCreateNestedManyWithoutPatientInput
     patientTreatments?: PatientTreatmentCreateNestedManyWithoutPatientInput
     planChangeLogs?: PlanChangeLogCreateNestedManyWithoutChangedByUserInput
@@ -52418,11 +56554,13 @@ export namespace Prisma {
     medicalAlerts?: string | null
     allergies?: NullableJsonNullValueInput | InputJsonValue
     medications?: NullableJsonNullValueInput | InputJsonValue
+    primaryDoctorId?: string | null
     googleCalendarToken?: string | null
     googleCalendarRefreshToken?: string | null
     googleCalendarConnected?: boolean
     resetToken?: string | null
     resetTokenExpiry?: Date | string | null
+    doctorProfile?: DoctorUncheckedCreateNestedOneWithoutUserInput
     appointments?: AppointmentUncheckedCreateNestedManyWithoutPatientInput
     patientTreatments?: PatientTreatmentUncheckedCreateNestedManyWithoutPatientInput
     planChangeLogs?: PlanChangeLogUncheckedCreateNestedManyWithoutChangedByUserInput
@@ -52553,6 +56691,8 @@ export namespace Prisma {
     googleCalendarConnected?: boolean
     resetToken?: string | null
     resetTokenExpiry?: Date | string | null
+    primaryDoctor?: DoctorCreateNestedOneWithoutPrimaryPatientsInput
+    doctorProfile?: DoctorCreateNestedOneWithoutUserInput
     appointments?: AppointmentCreateNestedManyWithoutPatientInput
     patientTreatments?: PatientTreatmentCreateNestedManyWithoutPatientInput
     planChangeLogs?: PlanChangeLogCreateNestedManyWithoutChangedByUserInput
@@ -52598,11 +56738,13 @@ export namespace Prisma {
     medicalAlerts?: string | null
     allergies?: NullableJsonNullValueInput | InputJsonValue
     medications?: NullableJsonNullValueInput | InputJsonValue
+    primaryDoctorId?: string | null
     googleCalendarToken?: string | null
     googleCalendarRefreshToken?: string | null
     googleCalendarConnected?: boolean
     resetToken?: string | null
     resetTokenExpiry?: Date | string | null
+    doctorProfile?: DoctorUncheckedCreateNestedOneWithoutUserInput
     appointments?: AppointmentUncheckedCreateNestedManyWithoutPatientInput
     patientTreatments?: PatientTreatmentUncheckedCreateNestedManyWithoutPatientInput
     planChangeLogs?: PlanChangeLogUncheckedCreateNestedManyWithoutChangedByUserInput
@@ -52669,6 +56811,8 @@ export namespace Prisma {
     googleCalendarConnected?: BoolFieldUpdateOperationsInput | boolean
     resetToken?: NullableStringFieldUpdateOperationsInput | string | null
     resetTokenExpiry?: NullableDateTimeFieldUpdateOperationsInput | Date | string | null
+    primaryDoctor?: DoctorUpdateOneWithoutPrimaryPatientsNestedInput
+    doctorProfile?: DoctorUpdateOneWithoutUserNestedInput
     appointments?: AppointmentUpdateManyWithoutPatientNestedInput
     patientTreatments?: PatientTreatmentUpdateManyWithoutPatientNestedInput
     planChangeLogs?: PlanChangeLogUpdateManyWithoutChangedByUserNestedInput
@@ -52714,11 +56858,13 @@ export namespace Prisma {
     medicalAlerts?: NullableStringFieldUpdateOperationsInput | string | null
     allergies?: NullableJsonNullValueInput | InputJsonValue
     medications?: NullableJsonNullValueInput | InputJsonValue
+    primaryDoctorId?: NullableStringFieldUpdateOperationsInput | string | null
     googleCalendarToken?: NullableStringFieldUpdateOperationsInput | string | null
     googleCalendarRefreshToken?: NullableStringFieldUpdateOperationsInput | string | null
     googleCalendarConnected?: BoolFieldUpdateOperationsInput | boolean
     resetToken?: NullableStringFieldUpdateOperationsInput | string | null
     resetTokenExpiry?: NullableDateTimeFieldUpdateOperationsInput | Date | string | null
+    doctorProfile?: DoctorUncheckedUpdateOneWithoutUserNestedInput
     appointments?: AppointmentUncheckedUpdateManyWithoutPatientNestedInput
     patientTreatments?: PatientTreatmentUncheckedUpdateManyWithoutPatientNestedInput
     planChangeLogs?: PlanChangeLogUncheckedUpdateManyWithoutChangedByUserNestedInput
@@ -52861,6 +57007,8 @@ export namespace Prisma {
     googleCalendarConnected?: BoolFieldUpdateOperationsInput | boolean
     resetToken?: NullableStringFieldUpdateOperationsInput | string | null
     resetTokenExpiry?: NullableDateTimeFieldUpdateOperationsInput | Date | string | null
+    primaryDoctor?: DoctorUpdateOneWithoutPrimaryPatientsNestedInput
+    doctorProfile?: DoctorUpdateOneWithoutUserNestedInput
     appointments?: AppointmentUpdateManyWithoutPatientNestedInput
     patientTreatments?: PatientTreatmentUpdateManyWithoutPatientNestedInput
     planChangeLogs?: PlanChangeLogUpdateManyWithoutChangedByUserNestedInput
@@ -52906,11 +57054,13 @@ export namespace Prisma {
     medicalAlerts?: NullableStringFieldUpdateOperationsInput | string | null
     allergies?: NullableJsonNullValueInput | InputJsonValue
     medications?: NullableJsonNullValueInput | InputJsonValue
+    primaryDoctorId?: NullableStringFieldUpdateOperationsInput | string | null
     googleCalendarToken?: NullableStringFieldUpdateOperationsInput | string | null
     googleCalendarRefreshToken?: NullableStringFieldUpdateOperationsInput | string | null
     googleCalendarConnected?: BoolFieldUpdateOperationsInput | boolean
     resetToken?: NullableStringFieldUpdateOperationsInput | string | null
     resetTokenExpiry?: NullableDateTimeFieldUpdateOperationsInput | Date | string | null
+    doctorProfile?: DoctorUncheckedUpdateOneWithoutUserNestedInput
     appointments?: AppointmentUncheckedUpdateManyWithoutPatientNestedInput
     patientTreatments?: PatientTreatmentUncheckedUpdateManyWithoutPatientNestedInput
     planChangeLogs?: PlanChangeLogUncheckedUpdateManyWithoutChangedByUserNestedInput
@@ -52961,6 +57111,8 @@ export namespace Prisma {
     googleCalendarConnected?: boolean
     resetToken?: string | null
     resetTokenExpiry?: Date | string | null
+    primaryDoctor?: DoctorCreateNestedOneWithoutPrimaryPatientsInput
+    doctorProfile?: DoctorCreateNestedOneWithoutUserInput
     appointments?: AppointmentCreateNestedManyWithoutPatientInput
     patientTreatments?: PatientTreatmentCreateNestedManyWithoutPatientInput
     planChangeLogs?: PlanChangeLogCreateNestedManyWithoutChangedByUserInput
@@ -53006,11 +57158,13 @@ export namespace Prisma {
     medicalAlerts?: string | null
     allergies?: NullableJsonNullValueInput | InputJsonValue
     medications?: NullableJsonNullValueInput | InputJsonValue
+    primaryDoctorId?: string | null
     googleCalendarToken?: string | null
     googleCalendarRefreshToken?: string | null
     googleCalendarConnected?: boolean
     resetToken?: string | null
     resetTokenExpiry?: Date | string | null
+    doctorProfile?: DoctorUncheckedCreateNestedOneWithoutUserInput
     appointments?: AppointmentUncheckedCreateNestedManyWithoutPatientInput
     patientTreatments?: PatientTreatmentUncheckedCreateNestedManyWithoutPatientInput
     planChangeLogs?: PlanChangeLogUncheckedCreateNestedManyWithoutChangedByUserInput
@@ -53059,6 +57213,7 @@ export namespace Prisma {
     patientTreatments?: PatientTreatmentCreateNestedManyWithoutTreatmentInput
     waitlistEntries?: WaitlistEntryCreateNestedManyWithoutTreatmentInput
     recallReminders?: RecallReminderCreateNestedManyWithoutTreatmentInput
+    doctorServices?: DoctorServiceCreateNestedManyWithoutTreatmentInput
   }
 
   export type TreatmentUncheckedCreateWithoutBeforeAfterPhotosInput = {
@@ -53080,6 +57235,7 @@ export namespace Prisma {
     patientTreatments?: PatientTreatmentUncheckedCreateNestedManyWithoutTreatmentInput
     waitlistEntries?: WaitlistEntryUncheckedCreateNestedManyWithoutTreatmentInput
     recallReminders?: RecallReminderUncheckedCreateNestedManyWithoutTreatmentInput
+    doctorServices?: DoctorServiceUncheckedCreateNestedManyWithoutTreatmentInput
   }
 
   export type TreatmentCreateOrConnectWithoutBeforeAfterPhotosInput = {
@@ -53113,6 +57269,8 @@ export namespace Prisma {
     googleCalendarConnected?: boolean
     resetToken?: string | null
     resetTokenExpiry?: Date | string | null
+    primaryDoctor?: DoctorCreateNestedOneWithoutPrimaryPatientsInput
+    doctorProfile?: DoctorCreateNestedOneWithoutUserInput
     appointments?: AppointmentCreateNestedManyWithoutPatientInput
     patientTreatments?: PatientTreatmentCreateNestedManyWithoutPatientInput
     planChangeLogs?: PlanChangeLogCreateNestedManyWithoutChangedByUserInput
@@ -53158,11 +57316,13 @@ export namespace Prisma {
     medicalAlerts?: string | null
     allergies?: NullableJsonNullValueInput | InputJsonValue
     medications?: NullableJsonNullValueInput | InputJsonValue
+    primaryDoctorId?: string | null
     googleCalendarToken?: string | null
     googleCalendarRefreshToken?: string | null
     googleCalendarConnected?: boolean
     resetToken?: string | null
     resetTokenExpiry?: Date | string | null
+    doctorProfile?: DoctorUncheckedCreateNestedOneWithoutUserInput
     appointments?: AppointmentUncheckedCreateNestedManyWithoutPatientInput
     patientTreatments?: PatientTreatmentUncheckedCreateNestedManyWithoutPatientInput
     planChangeLogs?: PlanChangeLogUncheckedCreateNestedManyWithoutChangedByUserInput
@@ -53229,6 +57389,8 @@ export namespace Prisma {
     googleCalendarConnected?: BoolFieldUpdateOperationsInput | boolean
     resetToken?: NullableStringFieldUpdateOperationsInput | string | null
     resetTokenExpiry?: NullableDateTimeFieldUpdateOperationsInput | Date | string | null
+    primaryDoctor?: DoctorUpdateOneWithoutPrimaryPatientsNestedInput
+    doctorProfile?: DoctorUpdateOneWithoutUserNestedInput
     appointments?: AppointmentUpdateManyWithoutPatientNestedInput
     patientTreatments?: PatientTreatmentUpdateManyWithoutPatientNestedInput
     planChangeLogs?: PlanChangeLogUpdateManyWithoutChangedByUserNestedInput
@@ -53274,11 +57436,13 @@ export namespace Prisma {
     medicalAlerts?: NullableStringFieldUpdateOperationsInput | string | null
     allergies?: NullableJsonNullValueInput | InputJsonValue
     medications?: NullableJsonNullValueInput | InputJsonValue
+    primaryDoctorId?: NullableStringFieldUpdateOperationsInput | string | null
     googleCalendarToken?: NullableStringFieldUpdateOperationsInput | string | null
     googleCalendarRefreshToken?: NullableStringFieldUpdateOperationsInput | string | null
     googleCalendarConnected?: BoolFieldUpdateOperationsInput | boolean
     resetToken?: NullableStringFieldUpdateOperationsInput | string | null
     resetTokenExpiry?: NullableDateTimeFieldUpdateOperationsInput | Date | string | null
+    doctorProfile?: DoctorUncheckedUpdateOneWithoutUserNestedInput
     appointments?: AppointmentUncheckedUpdateManyWithoutPatientNestedInput
     patientTreatments?: PatientTreatmentUncheckedUpdateManyWithoutPatientNestedInput
     planChangeLogs?: PlanChangeLogUncheckedUpdateManyWithoutChangedByUserNestedInput
@@ -53333,6 +57497,7 @@ export namespace Prisma {
     patientTreatments?: PatientTreatmentUpdateManyWithoutTreatmentNestedInput
     waitlistEntries?: WaitlistEntryUpdateManyWithoutTreatmentNestedInput
     recallReminders?: RecallReminderUpdateManyWithoutTreatmentNestedInput
+    doctorServices?: DoctorServiceUpdateManyWithoutTreatmentNestedInput
   }
 
   export type TreatmentUncheckedUpdateWithoutBeforeAfterPhotosInput = {
@@ -53354,6 +57519,7 @@ export namespace Prisma {
     patientTreatments?: PatientTreatmentUncheckedUpdateManyWithoutTreatmentNestedInput
     waitlistEntries?: WaitlistEntryUncheckedUpdateManyWithoutTreatmentNestedInput
     recallReminders?: RecallReminderUncheckedUpdateManyWithoutTreatmentNestedInput
+    doctorServices?: DoctorServiceUncheckedUpdateManyWithoutTreatmentNestedInput
   }
 
   export type UserUpsertWithoutCreatedBeforeAfterPhotosInput = {
@@ -53393,6 +57559,8 @@ export namespace Prisma {
     googleCalendarConnected?: BoolFieldUpdateOperationsInput | boolean
     resetToken?: NullableStringFieldUpdateOperationsInput | string | null
     resetTokenExpiry?: NullableDateTimeFieldUpdateOperationsInput | Date | string | null
+    primaryDoctor?: DoctorUpdateOneWithoutPrimaryPatientsNestedInput
+    doctorProfile?: DoctorUpdateOneWithoutUserNestedInput
     appointments?: AppointmentUpdateManyWithoutPatientNestedInput
     patientTreatments?: PatientTreatmentUpdateManyWithoutPatientNestedInput
     planChangeLogs?: PlanChangeLogUpdateManyWithoutChangedByUserNestedInput
@@ -53438,11 +57606,13 @@ export namespace Prisma {
     medicalAlerts?: NullableStringFieldUpdateOperationsInput | string | null
     allergies?: NullableJsonNullValueInput | InputJsonValue
     medications?: NullableJsonNullValueInput | InputJsonValue
+    primaryDoctorId?: NullableStringFieldUpdateOperationsInput | string | null
     googleCalendarToken?: NullableStringFieldUpdateOperationsInput | string | null
     googleCalendarRefreshToken?: NullableStringFieldUpdateOperationsInput | string | null
     googleCalendarConnected?: BoolFieldUpdateOperationsInput | boolean
     resetToken?: NullableStringFieldUpdateOperationsInput | string | null
     resetTokenExpiry?: NullableDateTimeFieldUpdateOperationsInput | Date | string | null
+    doctorProfile?: DoctorUncheckedUpdateOneWithoutUserNestedInput
     appointments?: AppointmentUncheckedUpdateManyWithoutPatientNestedInput
     patientTreatments?: PatientTreatmentUncheckedUpdateManyWithoutPatientNestedInput
     planChangeLogs?: PlanChangeLogUncheckedUpdateManyWithoutChangedByUserNestedInput
@@ -53493,6 +57663,8 @@ export namespace Prisma {
     googleCalendarConnected?: boolean
     resetToken?: string | null
     resetTokenExpiry?: Date | string | null
+    primaryDoctor?: DoctorCreateNestedOneWithoutPrimaryPatientsInput
+    doctorProfile?: DoctorCreateNestedOneWithoutUserInput
     appointments?: AppointmentCreateNestedManyWithoutPatientInput
     patientTreatments?: PatientTreatmentCreateNestedManyWithoutPatientInput
     planChangeLogs?: PlanChangeLogCreateNestedManyWithoutChangedByUserInput
@@ -53538,11 +57710,13 @@ export namespace Prisma {
     medicalAlerts?: string | null
     allergies?: NullableJsonNullValueInput | InputJsonValue
     medications?: NullableJsonNullValueInput | InputJsonValue
+    primaryDoctorId?: string | null
     googleCalendarToken?: string | null
     googleCalendarRefreshToken?: string | null
     googleCalendarConnected?: boolean
     resetToken?: string | null
     resetTokenExpiry?: Date | string | null
+    doctorProfile?: DoctorUncheckedCreateNestedOneWithoutUserInput
     appointments?: AppointmentUncheckedCreateNestedManyWithoutPatientInput
     patientTreatments?: PatientTreatmentUncheckedCreateNestedManyWithoutPatientInput
     planChangeLogs?: PlanChangeLogUncheckedCreateNestedManyWithoutChangedByUserInput
@@ -53673,6 +57847,8 @@ export namespace Prisma {
     googleCalendarConnected?: boolean
     resetToken?: string | null
     resetTokenExpiry?: Date | string | null
+    primaryDoctor?: DoctorCreateNestedOneWithoutPrimaryPatientsInput
+    doctorProfile?: DoctorCreateNestedOneWithoutUserInput
     appointments?: AppointmentCreateNestedManyWithoutPatientInput
     patientTreatments?: PatientTreatmentCreateNestedManyWithoutPatientInput
     planChangeLogs?: PlanChangeLogCreateNestedManyWithoutChangedByUserInput
@@ -53718,11 +57894,13 @@ export namespace Prisma {
     medicalAlerts?: string | null
     allergies?: NullableJsonNullValueInput | InputJsonValue
     medications?: NullableJsonNullValueInput | InputJsonValue
+    primaryDoctorId?: string | null
     googleCalendarToken?: string | null
     googleCalendarRefreshToken?: string | null
     googleCalendarConnected?: boolean
     resetToken?: string | null
     resetTokenExpiry?: Date | string | null
+    doctorProfile?: DoctorUncheckedCreateNestedOneWithoutUserInput
     appointments?: AppointmentUncheckedCreateNestedManyWithoutPatientInput
     patientTreatments?: PatientTreatmentUncheckedCreateNestedManyWithoutPatientInput
     planChangeLogs?: PlanChangeLogUncheckedCreateNestedManyWithoutChangedByUserInput
@@ -53789,6 +57967,8 @@ export namespace Prisma {
     googleCalendarConnected?: BoolFieldUpdateOperationsInput | boolean
     resetToken?: NullableStringFieldUpdateOperationsInput | string | null
     resetTokenExpiry?: NullableDateTimeFieldUpdateOperationsInput | Date | string | null
+    primaryDoctor?: DoctorUpdateOneWithoutPrimaryPatientsNestedInput
+    doctorProfile?: DoctorUpdateOneWithoutUserNestedInput
     appointments?: AppointmentUpdateManyWithoutPatientNestedInput
     patientTreatments?: PatientTreatmentUpdateManyWithoutPatientNestedInput
     planChangeLogs?: PlanChangeLogUpdateManyWithoutChangedByUserNestedInput
@@ -53834,11 +58014,13 @@ export namespace Prisma {
     medicalAlerts?: NullableStringFieldUpdateOperationsInput | string | null
     allergies?: NullableJsonNullValueInput | InputJsonValue
     medications?: NullableJsonNullValueInput | InputJsonValue
+    primaryDoctorId?: NullableStringFieldUpdateOperationsInput | string | null
     googleCalendarToken?: NullableStringFieldUpdateOperationsInput | string | null
     googleCalendarRefreshToken?: NullableStringFieldUpdateOperationsInput | string | null
     googleCalendarConnected?: BoolFieldUpdateOperationsInput | boolean
     resetToken?: NullableStringFieldUpdateOperationsInput | string | null
     resetTokenExpiry?: NullableDateTimeFieldUpdateOperationsInput | Date | string | null
+    doctorProfile?: DoctorUncheckedUpdateOneWithoutUserNestedInput
     appointments?: AppointmentUncheckedUpdateManyWithoutPatientNestedInput
     patientTreatments?: PatientTreatmentUncheckedUpdateManyWithoutPatientNestedInput
     planChangeLogs?: PlanChangeLogUncheckedUpdateManyWithoutChangedByUserNestedInput
@@ -53981,6 +58163,8 @@ export namespace Prisma {
     googleCalendarConnected?: BoolFieldUpdateOperationsInput | boolean
     resetToken?: NullableStringFieldUpdateOperationsInput | string | null
     resetTokenExpiry?: NullableDateTimeFieldUpdateOperationsInput | Date | string | null
+    primaryDoctor?: DoctorUpdateOneWithoutPrimaryPatientsNestedInput
+    doctorProfile?: DoctorUpdateOneWithoutUserNestedInput
     appointments?: AppointmentUpdateManyWithoutPatientNestedInput
     patientTreatments?: PatientTreatmentUpdateManyWithoutPatientNestedInput
     planChangeLogs?: PlanChangeLogUpdateManyWithoutChangedByUserNestedInput
@@ -54026,11 +58210,13 @@ export namespace Prisma {
     medicalAlerts?: NullableStringFieldUpdateOperationsInput | string | null
     allergies?: NullableJsonNullValueInput | InputJsonValue
     medications?: NullableJsonNullValueInput | InputJsonValue
+    primaryDoctorId?: NullableStringFieldUpdateOperationsInput | string | null
     googleCalendarToken?: NullableStringFieldUpdateOperationsInput | string | null
     googleCalendarRefreshToken?: NullableStringFieldUpdateOperationsInput | string | null
     googleCalendarConnected?: BoolFieldUpdateOperationsInput | boolean
     resetToken?: NullableStringFieldUpdateOperationsInput | string | null
     resetTokenExpiry?: NullableDateTimeFieldUpdateOperationsInput | Date | string | null
+    doctorProfile?: DoctorUncheckedUpdateOneWithoutUserNestedInput
     appointments?: AppointmentUncheckedUpdateManyWithoutPatientNestedInput
     patientTreatments?: PatientTreatmentUncheckedUpdateManyWithoutPatientNestedInput
     planChangeLogs?: PlanChangeLogUncheckedUpdateManyWithoutChangedByUserNestedInput
@@ -54081,6 +58267,8 @@ export namespace Prisma {
     googleCalendarConnected?: boolean
     resetToken?: string | null
     resetTokenExpiry?: Date | string | null
+    primaryDoctor?: DoctorCreateNestedOneWithoutPrimaryPatientsInput
+    doctorProfile?: DoctorCreateNestedOneWithoutUserInput
     appointments?: AppointmentCreateNestedManyWithoutPatientInput
     patientTreatments?: PatientTreatmentCreateNestedManyWithoutPatientInput
     planChangeLogs?: PlanChangeLogCreateNestedManyWithoutChangedByUserInput
@@ -54126,11 +58314,13 @@ export namespace Prisma {
     medicalAlerts?: string | null
     allergies?: NullableJsonNullValueInput | InputJsonValue
     medications?: NullableJsonNullValueInput | InputJsonValue
+    primaryDoctorId?: string | null
     googleCalendarToken?: string | null
     googleCalendarRefreshToken?: string | null
     googleCalendarConnected?: boolean
     resetToken?: string | null
     resetTokenExpiry?: Date | string | null
+    doctorProfile?: DoctorUncheckedCreateNestedOneWithoutUserInput
     appointments?: AppointmentUncheckedCreateNestedManyWithoutPatientInput
     patientTreatments?: PatientTreatmentUncheckedCreateNestedManyWithoutPatientInput
     planChangeLogs?: PlanChangeLogUncheckedCreateNestedManyWithoutChangedByUserInput
@@ -54179,6 +58369,7 @@ export namespace Prisma {
     patientTreatments?: PatientTreatmentCreateNestedManyWithoutTreatmentInput
     beforeAfterPhotos?: BeforeAfterPhotoCreateNestedManyWithoutTreatmentInput
     recallReminders?: RecallReminderCreateNestedManyWithoutTreatmentInput
+    doctorServices?: DoctorServiceCreateNestedManyWithoutTreatmentInput
   }
 
   export type TreatmentUncheckedCreateWithoutWaitlistEntriesInput = {
@@ -54200,6 +58391,7 @@ export namespace Prisma {
     patientTreatments?: PatientTreatmentUncheckedCreateNestedManyWithoutTreatmentInput
     beforeAfterPhotos?: BeforeAfterPhotoUncheckedCreateNestedManyWithoutTreatmentInput
     recallReminders?: RecallReminderUncheckedCreateNestedManyWithoutTreatmentInput
+    doctorServices?: DoctorServiceUncheckedCreateNestedManyWithoutTreatmentInput
   }
 
   export type TreatmentCreateOrConnectWithoutWaitlistEntriesInput = {
@@ -54244,6 +58436,8 @@ export namespace Prisma {
     googleCalendarConnected?: BoolFieldUpdateOperationsInput | boolean
     resetToken?: NullableStringFieldUpdateOperationsInput | string | null
     resetTokenExpiry?: NullableDateTimeFieldUpdateOperationsInput | Date | string | null
+    primaryDoctor?: DoctorUpdateOneWithoutPrimaryPatientsNestedInput
+    doctorProfile?: DoctorUpdateOneWithoutUserNestedInput
     appointments?: AppointmentUpdateManyWithoutPatientNestedInput
     patientTreatments?: PatientTreatmentUpdateManyWithoutPatientNestedInput
     planChangeLogs?: PlanChangeLogUpdateManyWithoutChangedByUserNestedInput
@@ -54289,11 +58483,13 @@ export namespace Prisma {
     medicalAlerts?: NullableStringFieldUpdateOperationsInput | string | null
     allergies?: NullableJsonNullValueInput | InputJsonValue
     medications?: NullableJsonNullValueInput | InputJsonValue
+    primaryDoctorId?: NullableStringFieldUpdateOperationsInput | string | null
     googleCalendarToken?: NullableStringFieldUpdateOperationsInput | string | null
     googleCalendarRefreshToken?: NullableStringFieldUpdateOperationsInput | string | null
     googleCalendarConnected?: BoolFieldUpdateOperationsInput | boolean
     resetToken?: NullableStringFieldUpdateOperationsInput | string | null
     resetTokenExpiry?: NullableDateTimeFieldUpdateOperationsInput | Date | string | null
+    doctorProfile?: DoctorUncheckedUpdateOneWithoutUserNestedInput
     appointments?: AppointmentUncheckedUpdateManyWithoutPatientNestedInput
     patientTreatments?: PatientTreatmentUncheckedUpdateManyWithoutPatientNestedInput
     planChangeLogs?: PlanChangeLogUncheckedUpdateManyWithoutChangedByUserNestedInput
@@ -54348,6 +58544,7 @@ export namespace Prisma {
     patientTreatments?: PatientTreatmentUpdateManyWithoutTreatmentNestedInput
     beforeAfterPhotos?: BeforeAfterPhotoUpdateManyWithoutTreatmentNestedInput
     recallReminders?: RecallReminderUpdateManyWithoutTreatmentNestedInput
+    doctorServices?: DoctorServiceUpdateManyWithoutTreatmentNestedInput
   }
 
   export type TreatmentUncheckedUpdateWithoutWaitlistEntriesInput = {
@@ -54369,6 +58566,7 @@ export namespace Prisma {
     patientTreatments?: PatientTreatmentUncheckedUpdateManyWithoutTreatmentNestedInput
     beforeAfterPhotos?: BeforeAfterPhotoUncheckedUpdateManyWithoutTreatmentNestedInput
     recallReminders?: RecallReminderUncheckedUpdateManyWithoutTreatmentNestedInput
+    doctorServices?: DoctorServiceUncheckedUpdateManyWithoutTreatmentNestedInput
   }
 
   export type UserCreateWithoutRecallRemindersInput = {
@@ -54397,6 +58595,8 @@ export namespace Prisma {
     googleCalendarConnected?: boolean
     resetToken?: string | null
     resetTokenExpiry?: Date | string | null
+    primaryDoctor?: DoctorCreateNestedOneWithoutPrimaryPatientsInput
+    doctorProfile?: DoctorCreateNestedOneWithoutUserInput
     appointments?: AppointmentCreateNestedManyWithoutPatientInput
     patientTreatments?: PatientTreatmentCreateNestedManyWithoutPatientInput
     planChangeLogs?: PlanChangeLogCreateNestedManyWithoutChangedByUserInput
@@ -54442,11 +58642,13 @@ export namespace Prisma {
     medicalAlerts?: string | null
     allergies?: NullableJsonNullValueInput | InputJsonValue
     medications?: NullableJsonNullValueInput | InputJsonValue
+    primaryDoctorId?: string | null
     googleCalendarToken?: string | null
     googleCalendarRefreshToken?: string | null
     googleCalendarConnected?: boolean
     resetToken?: string | null
     resetTokenExpiry?: Date | string | null
+    doctorProfile?: DoctorUncheckedCreateNestedOneWithoutUserInput
     appointments?: AppointmentUncheckedCreateNestedManyWithoutPatientInput
     patientTreatments?: PatientTreatmentUncheckedCreateNestedManyWithoutPatientInput
     planChangeLogs?: PlanChangeLogUncheckedCreateNestedManyWithoutChangedByUserInput
@@ -54495,6 +58697,7 @@ export namespace Prisma {
     patientTreatments?: PatientTreatmentCreateNestedManyWithoutTreatmentInput
     beforeAfterPhotos?: BeforeAfterPhotoCreateNestedManyWithoutTreatmentInput
     waitlistEntries?: WaitlistEntryCreateNestedManyWithoutTreatmentInput
+    doctorServices?: DoctorServiceCreateNestedManyWithoutTreatmentInput
   }
 
   export type TreatmentUncheckedCreateWithoutRecallRemindersInput = {
@@ -54516,6 +58719,7 @@ export namespace Prisma {
     patientTreatments?: PatientTreatmentUncheckedCreateNestedManyWithoutTreatmentInput
     beforeAfterPhotos?: BeforeAfterPhotoUncheckedCreateNestedManyWithoutTreatmentInput
     waitlistEntries?: WaitlistEntryUncheckedCreateNestedManyWithoutTreatmentInput
+    doctorServices?: DoctorServiceUncheckedCreateNestedManyWithoutTreatmentInput
   }
 
   export type TreatmentCreateOrConnectWithoutRecallRemindersInput = {
@@ -54560,6 +58764,8 @@ export namespace Prisma {
     googleCalendarConnected?: BoolFieldUpdateOperationsInput | boolean
     resetToken?: NullableStringFieldUpdateOperationsInput | string | null
     resetTokenExpiry?: NullableDateTimeFieldUpdateOperationsInput | Date | string | null
+    primaryDoctor?: DoctorUpdateOneWithoutPrimaryPatientsNestedInput
+    doctorProfile?: DoctorUpdateOneWithoutUserNestedInput
     appointments?: AppointmentUpdateManyWithoutPatientNestedInput
     patientTreatments?: PatientTreatmentUpdateManyWithoutPatientNestedInput
     planChangeLogs?: PlanChangeLogUpdateManyWithoutChangedByUserNestedInput
@@ -54605,11 +58811,13 @@ export namespace Prisma {
     medicalAlerts?: NullableStringFieldUpdateOperationsInput | string | null
     allergies?: NullableJsonNullValueInput | InputJsonValue
     medications?: NullableJsonNullValueInput | InputJsonValue
+    primaryDoctorId?: NullableStringFieldUpdateOperationsInput | string | null
     googleCalendarToken?: NullableStringFieldUpdateOperationsInput | string | null
     googleCalendarRefreshToken?: NullableStringFieldUpdateOperationsInput | string | null
     googleCalendarConnected?: BoolFieldUpdateOperationsInput | boolean
     resetToken?: NullableStringFieldUpdateOperationsInput | string | null
     resetTokenExpiry?: NullableDateTimeFieldUpdateOperationsInput | Date | string | null
+    doctorProfile?: DoctorUncheckedUpdateOneWithoutUserNestedInput
     appointments?: AppointmentUncheckedUpdateManyWithoutPatientNestedInput
     patientTreatments?: PatientTreatmentUncheckedUpdateManyWithoutPatientNestedInput
     planChangeLogs?: PlanChangeLogUncheckedUpdateManyWithoutChangedByUserNestedInput
@@ -54664,6 +58872,7 @@ export namespace Prisma {
     patientTreatments?: PatientTreatmentUpdateManyWithoutTreatmentNestedInput
     beforeAfterPhotos?: BeforeAfterPhotoUpdateManyWithoutTreatmentNestedInput
     waitlistEntries?: WaitlistEntryUpdateManyWithoutTreatmentNestedInput
+    doctorServices?: DoctorServiceUpdateManyWithoutTreatmentNestedInput
   }
 
   export type TreatmentUncheckedUpdateWithoutRecallRemindersInput = {
@@ -54685,6 +58894,7 @@ export namespace Prisma {
     patientTreatments?: PatientTreatmentUncheckedUpdateManyWithoutTreatmentNestedInput
     beforeAfterPhotos?: BeforeAfterPhotoUncheckedUpdateManyWithoutTreatmentNestedInput
     waitlistEntries?: WaitlistEntryUncheckedUpdateManyWithoutTreatmentNestedInput
+    doctorServices?: DoctorServiceUncheckedUpdateManyWithoutTreatmentNestedInput
   }
 
   export type UserCreateWithoutNotificationLogsInput = {
@@ -54713,6 +58923,8 @@ export namespace Prisma {
     googleCalendarConnected?: boolean
     resetToken?: string | null
     resetTokenExpiry?: Date | string | null
+    primaryDoctor?: DoctorCreateNestedOneWithoutPrimaryPatientsInput
+    doctorProfile?: DoctorCreateNestedOneWithoutUserInput
     appointments?: AppointmentCreateNestedManyWithoutPatientInput
     patientTreatments?: PatientTreatmentCreateNestedManyWithoutPatientInput
     planChangeLogs?: PlanChangeLogCreateNestedManyWithoutChangedByUserInput
@@ -54758,11 +58970,13 @@ export namespace Prisma {
     medicalAlerts?: string | null
     allergies?: NullableJsonNullValueInput | InputJsonValue
     medications?: NullableJsonNullValueInput | InputJsonValue
+    primaryDoctorId?: string | null
     googleCalendarToken?: string | null
     googleCalendarRefreshToken?: string | null
     googleCalendarConnected?: boolean
     resetToken?: string | null
     resetTokenExpiry?: Date | string | null
+    doctorProfile?: DoctorUncheckedCreateNestedOneWithoutUserInput
     appointments?: AppointmentUncheckedCreateNestedManyWithoutPatientInput
     patientTreatments?: PatientTreatmentUncheckedCreateNestedManyWithoutPatientInput
     planChangeLogs?: PlanChangeLogUncheckedCreateNestedManyWithoutChangedByUserInput
@@ -54904,6 +59118,8 @@ export namespace Prisma {
     googleCalendarConnected?: BoolFieldUpdateOperationsInput | boolean
     resetToken?: NullableStringFieldUpdateOperationsInput | string | null
     resetTokenExpiry?: NullableDateTimeFieldUpdateOperationsInput | Date | string | null
+    primaryDoctor?: DoctorUpdateOneWithoutPrimaryPatientsNestedInput
+    doctorProfile?: DoctorUpdateOneWithoutUserNestedInput
     appointments?: AppointmentUpdateManyWithoutPatientNestedInput
     patientTreatments?: PatientTreatmentUpdateManyWithoutPatientNestedInput
     planChangeLogs?: PlanChangeLogUpdateManyWithoutChangedByUserNestedInput
@@ -54949,11 +59165,13 @@ export namespace Prisma {
     medicalAlerts?: NullableStringFieldUpdateOperationsInput | string | null
     allergies?: NullableJsonNullValueInput | InputJsonValue
     medications?: NullableJsonNullValueInput | InputJsonValue
+    primaryDoctorId?: NullableStringFieldUpdateOperationsInput | string | null
     googleCalendarToken?: NullableStringFieldUpdateOperationsInput | string | null
     googleCalendarRefreshToken?: NullableStringFieldUpdateOperationsInput | string | null
     googleCalendarConnected?: BoolFieldUpdateOperationsInput | boolean
     resetToken?: NullableStringFieldUpdateOperationsInput | string | null
     resetTokenExpiry?: NullableDateTimeFieldUpdateOperationsInput | Date | string | null
+    doctorProfile?: DoctorUncheckedUpdateOneWithoutUserNestedInput
     appointments?: AppointmentUncheckedUpdateManyWithoutPatientNestedInput
     patientTreatments?: PatientTreatmentUncheckedUpdateManyWithoutPatientNestedInput
     planChangeLogs?: PlanChangeLogUncheckedUpdateManyWithoutChangedByUserNestedInput
@@ -55160,6 +59378,8 @@ export namespace Prisma {
     googleCalendarConnected?: boolean
     resetToken?: string | null
     resetTokenExpiry?: Date | string | null
+    primaryDoctor?: DoctorCreateNestedOneWithoutPrimaryPatientsInput
+    doctorProfile?: DoctorCreateNestedOneWithoutUserInput
     appointments?: AppointmentCreateNestedManyWithoutPatientInput
     patientTreatments?: PatientTreatmentCreateNestedManyWithoutPatientInput
     planChangeLogs?: PlanChangeLogCreateNestedManyWithoutChangedByUserInput
@@ -55205,11 +59425,13 @@ export namespace Prisma {
     medicalAlerts?: string | null
     allergies?: NullableJsonNullValueInput | InputJsonValue
     medications?: NullableJsonNullValueInput | InputJsonValue
+    primaryDoctorId?: string | null
     googleCalendarToken?: string | null
     googleCalendarRefreshToken?: string | null
     googleCalendarConnected?: boolean
     resetToken?: string | null
     resetTokenExpiry?: Date | string | null
+    doctorProfile?: DoctorUncheckedCreateNestedOneWithoutUserInput
     appointments?: AppointmentUncheckedCreateNestedManyWithoutPatientInput
     patientTreatments?: PatientTreatmentUncheckedCreateNestedManyWithoutPatientInput
     planChangeLogs?: PlanChangeLogUncheckedCreateNestedManyWithoutChangedByUserInput
@@ -55357,6 +59579,8 @@ export namespace Prisma {
     googleCalendarConnected?: BoolFieldUpdateOperationsInput | boolean
     resetToken?: NullableStringFieldUpdateOperationsInput | string | null
     resetTokenExpiry?: NullableDateTimeFieldUpdateOperationsInput | Date | string | null
+    primaryDoctor?: DoctorUpdateOneWithoutPrimaryPatientsNestedInput
+    doctorProfile?: DoctorUpdateOneWithoutUserNestedInput
     appointments?: AppointmentUpdateManyWithoutPatientNestedInput
     patientTreatments?: PatientTreatmentUpdateManyWithoutPatientNestedInput
     planChangeLogs?: PlanChangeLogUpdateManyWithoutChangedByUserNestedInput
@@ -55402,11 +59626,13 @@ export namespace Prisma {
     medicalAlerts?: NullableStringFieldUpdateOperationsInput | string | null
     allergies?: NullableJsonNullValueInput | InputJsonValue
     medications?: NullableJsonNullValueInput | InputJsonValue
+    primaryDoctorId?: NullableStringFieldUpdateOperationsInput | string | null
     googleCalendarToken?: NullableStringFieldUpdateOperationsInput | string | null
     googleCalendarRefreshToken?: NullableStringFieldUpdateOperationsInput | string | null
     googleCalendarConnected?: BoolFieldUpdateOperationsInput | boolean
     resetToken?: NullableStringFieldUpdateOperationsInput | string | null
     resetTokenExpiry?: NullableDateTimeFieldUpdateOperationsInput | Date | string | null
+    doctorProfile?: DoctorUncheckedUpdateOneWithoutUserNestedInput
     appointments?: AppointmentUncheckedUpdateManyWithoutPatientNestedInput
     patientTreatments?: PatientTreatmentUncheckedUpdateManyWithoutPatientNestedInput
     planChangeLogs?: PlanChangeLogUncheckedUpdateManyWithoutChangedByUserNestedInput
@@ -55429,6 +59655,115 @@ export namespace Prisma {
     waitlistEntries?: WaitlistEntryUncheckedUpdateManyWithoutPatientNestedInput
     recallReminders?: RecallReminderUncheckedUpdateManyWithoutPatientNestedInput
     notificationLogs?: NotificationLogUncheckedUpdateManyWithoutPatientNestedInput
+  }
+
+  export type UserCreateWithoutDoctorProfileInput = {
+    id?: string
+    email?: string | null
+    phone?: string | null
+    password?: string | null
+    name: string
+    role?: $Enums.Role
+    patientCode?: number | null
+    noShowCount?: number
+    isActive?: boolean
+    deletedAt?: Date | string | null
+    tokenVersion?: number
+    mustChangePassword?: boolean
+    recallOptOut?: boolean
+    createdAt?: Date | string
+    dateOfBirth?: Date | string | null
+    gender?: string | null
+    address?: string | null
+    medicalAlerts?: string | null
+    allergies?: NullableJsonNullValueInput | InputJsonValue
+    medications?: NullableJsonNullValueInput | InputJsonValue
+    googleCalendarToken?: string | null
+    googleCalendarRefreshToken?: string | null
+    googleCalendarConnected?: boolean
+    resetToken?: string | null
+    resetTokenExpiry?: Date | string | null
+    primaryDoctor?: DoctorCreateNestedOneWithoutPrimaryPatientsInput
+    appointments?: AppointmentCreateNestedManyWithoutPatientInput
+    patientTreatments?: PatientTreatmentCreateNestedManyWithoutPatientInput
+    planChangeLogs?: PlanChangeLogCreateNestedManyWithoutChangedByUserInput
+    auditLogs?: AuditLogCreateNestedManyWithoutUserInput
+    expensesRecorded?: ExpenseCreateNestedManyWithoutRecordedByInput
+    dailyClosings?: DailyClosingCreateNestedManyWithoutClosedByInput
+    submittedClosings?: DailyClosingCreateNestedManyWithoutSubmittedByInput
+    approvedClosings?: DailyClosingCreateNestedManyWithoutApprovedByInput
+    reopenedClosings?: DailyClosingCreateNestedManyWithoutReopenedByInput
+    recordedPayments?: PaymentCreateNestedManyWithoutRecordedByInput
+    labOrders?: LabOrderCreateNestedManyWithoutPatientInput
+    consentForms?: ConsentFormCreateNestedManyWithoutPatientInput
+    consentsWitnessed?: ConsentFormCreateNestedManyWithoutCreatedByInput
+    patientFiles?: PatientFileCreateNestedManyWithoutPatientInput
+    uploadedFiles?: PatientFileCreateNestedManyWithoutUploadedByInput
+    beforeAfterPhotos?: BeforeAfterPhotoCreateNestedManyWithoutPatientInput
+    createdBeforeAfterPhotos?: BeforeAfterPhotoCreateNestedManyWithoutCreatedByInput
+    prescriptions?: PrescriptionCreateNestedManyWithoutPatientInput
+    prescriptionsIssued?: PrescriptionCreateNestedManyWithoutPrescribedByInput
+    waitlistEntries?: WaitlistEntryCreateNestedManyWithoutPatientInput
+    recallReminders?: RecallReminderCreateNestedManyWithoutPatientInput
+    notificationLogs?: NotificationLogCreateNestedManyWithoutPatientInput
+    feedbacks?: FeedbackCreateNestedManyWithoutPatientInput
+  }
+
+  export type UserUncheckedCreateWithoutDoctorProfileInput = {
+    id?: string
+    email?: string | null
+    phone?: string | null
+    password?: string | null
+    name: string
+    role?: $Enums.Role
+    patientCode?: number | null
+    noShowCount?: number
+    isActive?: boolean
+    deletedAt?: Date | string | null
+    tokenVersion?: number
+    mustChangePassword?: boolean
+    recallOptOut?: boolean
+    createdAt?: Date | string
+    dateOfBirth?: Date | string | null
+    gender?: string | null
+    address?: string | null
+    medicalAlerts?: string | null
+    allergies?: NullableJsonNullValueInput | InputJsonValue
+    medications?: NullableJsonNullValueInput | InputJsonValue
+    primaryDoctorId?: string | null
+    googleCalendarToken?: string | null
+    googleCalendarRefreshToken?: string | null
+    googleCalendarConnected?: boolean
+    resetToken?: string | null
+    resetTokenExpiry?: Date | string | null
+    appointments?: AppointmentUncheckedCreateNestedManyWithoutPatientInput
+    patientTreatments?: PatientTreatmentUncheckedCreateNestedManyWithoutPatientInput
+    planChangeLogs?: PlanChangeLogUncheckedCreateNestedManyWithoutChangedByUserInput
+    auditLogs?: AuditLogUncheckedCreateNestedManyWithoutUserInput
+    expensesRecorded?: ExpenseUncheckedCreateNestedManyWithoutRecordedByInput
+    dailyClosings?: DailyClosingUncheckedCreateNestedManyWithoutClosedByInput
+    submittedClosings?: DailyClosingUncheckedCreateNestedManyWithoutSubmittedByInput
+    approvedClosings?: DailyClosingUncheckedCreateNestedManyWithoutApprovedByInput
+    reopenedClosings?: DailyClosingUncheckedCreateNestedManyWithoutReopenedByInput
+    recordedPayments?: PaymentUncheckedCreateNestedManyWithoutRecordedByInput
+    labOrders?: LabOrderUncheckedCreateNestedManyWithoutPatientInput
+    consentForms?: ConsentFormUncheckedCreateNestedManyWithoutPatientInput
+    consentsWitnessed?: ConsentFormUncheckedCreateNestedManyWithoutCreatedByInput
+    patientFiles?: PatientFileUncheckedCreateNestedManyWithoutPatientInput
+    uploadedFiles?: PatientFileUncheckedCreateNestedManyWithoutUploadedByInput
+    beforeAfterPhotos?: BeforeAfterPhotoUncheckedCreateNestedManyWithoutPatientInput
+    createdBeforeAfterPhotos?: BeforeAfterPhotoUncheckedCreateNestedManyWithoutCreatedByInput
+    prescriptions?: PrescriptionUncheckedCreateNestedManyWithoutPatientInput
+    prescriptionsIssued?: PrescriptionUncheckedCreateNestedManyWithoutPrescribedByInput
+    waitlistEntries?: WaitlistEntryUncheckedCreateNestedManyWithoutPatientInput
+    recallReminders?: RecallReminderUncheckedCreateNestedManyWithoutPatientInput
+    notificationLogs?: NotificationLogUncheckedCreateNestedManyWithoutPatientInput
+    feedbacks?: FeedbackUncheckedCreateNestedManyWithoutPatientInput
+  }
+
+  export type UserCreateOrConnectWithoutDoctorProfileInput = {
+    where: UserWhereUniqueInput
+    create: XOR<UserCreateWithoutDoctorProfileInput, UserUncheckedCreateWithoutDoctorProfileInput>
   }
 
   export type AppointmentCreateWithoutDoctorInput = {
@@ -55511,6 +59846,289 @@ export namespace Prisma {
     skipDuplicates?: boolean
   }
 
+  export type UserCreateWithoutPrimaryDoctorInput = {
+    id?: string
+    email?: string | null
+    phone?: string | null
+    password?: string | null
+    name: string
+    role?: $Enums.Role
+    patientCode?: number | null
+    noShowCount?: number
+    isActive?: boolean
+    deletedAt?: Date | string | null
+    tokenVersion?: number
+    mustChangePassword?: boolean
+    recallOptOut?: boolean
+    createdAt?: Date | string
+    dateOfBirth?: Date | string | null
+    gender?: string | null
+    address?: string | null
+    medicalAlerts?: string | null
+    allergies?: NullableJsonNullValueInput | InputJsonValue
+    medications?: NullableJsonNullValueInput | InputJsonValue
+    googleCalendarToken?: string | null
+    googleCalendarRefreshToken?: string | null
+    googleCalendarConnected?: boolean
+    resetToken?: string | null
+    resetTokenExpiry?: Date | string | null
+    doctorProfile?: DoctorCreateNestedOneWithoutUserInput
+    appointments?: AppointmentCreateNestedManyWithoutPatientInput
+    patientTreatments?: PatientTreatmentCreateNestedManyWithoutPatientInput
+    planChangeLogs?: PlanChangeLogCreateNestedManyWithoutChangedByUserInput
+    auditLogs?: AuditLogCreateNestedManyWithoutUserInput
+    expensesRecorded?: ExpenseCreateNestedManyWithoutRecordedByInput
+    dailyClosings?: DailyClosingCreateNestedManyWithoutClosedByInput
+    submittedClosings?: DailyClosingCreateNestedManyWithoutSubmittedByInput
+    approvedClosings?: DailyClosingCreateNestedManyWithoutApprovedByInput
+    reopenedClosings?: DailyClosingCreateNestedManyWithoutReopenedByInput
+    recordedPayments?: PaymentCreateNestedManyWithoutRecordedByInput
+    labOrders?: LabOrderCreateNestedManyWithoutPatientInput
+    consentForms?: ConsentFormCreateNestedManyWithoutPatientInput
+    consentsWitnessed?: ConsentFormCreateNestedManyWithoutCreatedByInput
+    patientFiles?: PatientFileCreateNestedManyWithoutPatientInput
+    uploadedFiles?: PatientFileCreateNestedManyWithoutUploadedByInput
+    beforeAfterPhotos?: BeforeAfterPhotoCreateNestedManyWithoutPatientInput
+    createdBeforeAfterPhotos?: BeforeAfterPhotoCreateNestedManyWithoutCreatedByInput
+    prescriptions?: PrescriptionCreateNestedManyWithoutPatientInput
+    prescriptionsIssued?: PrescriptionCreateNestedManyWithoutPrescribedByInput
+    waitlistEntries?: WaitlistEntryCreateNestedManyWithoutPatientInput
+    recallReminders?: RecallReminderCreateNestedManyWithoutPatientInput
+    notificationLogs?: NotificationLogCreateNestedManyWithoutPatientInput
+    feedbacks?: FeedbackCreateNestedManyWithoutPatientInput
+  }
+
+  export type UserUncheckedCreateWithoutPrimaryDoctorInput = {
+    id?: string
+    email?: string | null
+    phone?: string | null
+    password?: string | null
+    name: string
+    role?: $Enums.Role
+    patientCode?: number | null
+    noShowCount?: number
+    isActive?: boolean
+    deletedAt?: Date | string | null
+    tokenVersion?: number
+    mustChangePassword?: boolean
+    recallOptOut?: boolean
+    createdAt?: Date | string
+    dateOfBirth?: Date | string | null
+    gender?: string | null
+    address?: string | null
+    medicalAlerts?: string | null
+    allergies?: NullableJsonNullValueInput | InputJsonValue
+    medications?: NullableJsonNullValueInput | InputJsonValue
+    googleCalendarToken?: string | null
+    googleCalendarRefreshToken?: string | null
+    googleCalendarConnected?: boolean
+    resetToken?: string | null
+    resetTokenExpiry?: Date | string | null
+    doctorProfile?: DoctorUncheckedCreateNestedOneWithoutUserInput
+    appointments?: AppointmentUncheckedCreateNestedManyWithoutPatientInput
+    patientTreatments?: PatientTreatmentUncheckedCreateNestedManyWithoutPatientInput
+    planChangeLogs?: PlanChangeLogUncheckedCreateNestedManyWithoutChangedByUserInput
+    auditLogs?: AuditLogUncheckedCreateNestedManyWithoutUserInput
+    expensesRecorded?: ExpenseUncheckedCreateNestedManyWithoutRecordedByInput
+    dailyClosings?: DailyClosingUncheckedCreateNestedManyWithoutClosedByInput
+    submittedClosings?: DailyClosingUncheckedCreateNestedManyWithoutSubmittedByInput
+    approvedClosings?: DailyClosingUncheckedCreateNestedManyWithoutApprovedByInput
+    reopenedClosings?: DailyClosingUncheckedCreateNestedManyWithoutReopenedByInput
+    recordedPayments?: PaymentUncheckedCreateNestedManyWithoutRecordedByInput
+    labOrders?: LabOrderUncheckedCreateNestedManyWithoutPatientInput
+    consentForms?: ConsentFormUncheckedCreateNestedManyWithoutPatientInput
+    consentsWitnessed?: ConsentFormUncheckedCreateNestedManyWithoutCreatedByInput
+    patientFiles?: PatientFileUncheckedCreateNestedManyWithoutPatientInput
+    uploadedFiles?: PatientFileUncheckedCreateNestedManyWithoutUploadedByInput
+    beforeAfterPhotos?: BeforeAfterPhotoUncheckedCreateNestedManyWithoutPatientInput
+    createdBeforeAfterPhotos?: BeforeAfterPhotoUncheckedCreateNestedManyWithoutCreatedByInput
+    prescriptions?: PrescriptionUncheckedCreateNestedManyWithoutPatientInput
+    prescriptionsIssued?: PrescriptionUncheckedCreateNestedManyWithoutPrescribedByInput
+    waitlistEntries?: WaitlistEntryUncheckedCreateNestedManyWithoutPatientInput
+    recallReminders?: RecallReminderUncheckedCreateNestedManyWithoutPatientInput
+    notificationLogs?: NotificationLogUncheckedCreateNestedManyWithoutPatientInput
+    feedbacks?: FeedbackUncheckedCreateNestedManyWithoutPatientInput
+  }
+
+  export type UserCreateOrConnectWithoutPrimaryDoctorInput = {
+    where: UserWhereUniqueInput
+    create: XOR<UserCreateWithoutPrimaryDoctorInput, UserUncheckedCreateWithoutPrimaryDoctorInput>
+  }
+
+  export type UserCreateManyPrimaryDoctorInputEnvelope = {
+    data: UserCreateManyPrimaryDoctorInput | UserCreateManyPrimaryDoctorInput[]
+    skipDuplicates?: boolean
+  }
+
+  export type DoctorServiceCreateWithoutDoctorInput = {
+    id?: string
+    treatment: TreatmentCreateNestedOneWithoutDoctorServicesInput
+  }
+
+  export type DoctorServiceUncheckedCreateWithoutDoctorInput = {
+    id?: string
+    treatmentId: string
+  }
+
+  export type DoctorServiceCreateOrConnectWithoutDoctorInput = {
+    where: DoctorServiceWhereUniqueInput
+    create: XOR<DoctorServiceCreateWithoutDoctorInput, DoctorServiceUncheckedCreateWithoutDoctorInput>
+  }
+
+  export type DoctorServiceCreateManyDoctorInputEnvelope = {
+    data: DoctorServiceCreateManyDoctorInput | DoctorServiceCreateManyDoctorInput[]
+    skipDuplicates?: boolean
+  }
+
+  export type DoctorLeaveRequestCreateWithoutDoctorInput = {
+    id?: string
+    startDate: Date | string
+    endDate: Date | string
+    reason: string
+    status?: $Enums.LeaveRequestStatus
+    reviewedById?: string | null
+    reviewedAt?: Date | string | null
+    createdAt?: Date | string
+    updatedAt?: Date | string
+  }
+
+  export type DoctorLeaveRequestUncheckedCreateWithoutDoctorInput = {
+    id?: string
+    startDate: Date | string
+    endDate: Date | string
+    reason: string
+    status?: $Enums.LeaveRequestStatus
+    reviewedById?: string | null
+    reviewedAt?: Date | string | null
+    createdAt?: Date | string
+    updatedAt?: Date | string
+  }
+
+  export type DoctorLeaveRequestCreateOrConnectWithoutDoctorInput = {
+    where: DoctorLeaveRequestWhereUniqueInput
+    create: XOR<DoctorLeaveRequestCreateWithoutDoctorInput, DoctorLeaveRequestUncheckedCreateWithoutDoctorInput>
+  }
+
+  export type DoctorLeaveRequestCreateManyDoctorInputEnvelope = {
+    data: DoctorLeaveRequestCreateManyDoctorInput | DoctorLeaveRequestCreateManyDoctorInput[]
+    skipDuplicates?: boolean
+  }
+
+  export type UserUpsertWithoutDoctorProfileInput = {
+    update: XOR<UserUpdateWithoutDoctorProfileInput, UserUncheckedUpdateWithoutDoctorProfileInput>
+    create: XOR<UserCreateWithoutDoctorProfileInput, UserUncheckedCreateWithoutDoctorProfileInput>
+    where?: UserWhereInput
+  }
+
+  export type UserUpdateToOneWithWhereWithoutDoctorProfileInput = {
+    where?: UserWhereInput
+    data: XOR<UserUpdateWithoutDoctorProfileInput, UserUncheckedUpdateWithoutDoctorProfileInput>
+  }
+
+  export type UserUpdateWithoutDoctorProfileInput = {
+    id?: StringFieldUpdateOperationsInput | string
+    email?: NullableStringFieldUpdateOperationsInput | string | null
+    phone?: NullableStringFieldUpdateOperationsInput | string | null
+    password?: NullableStringFieldUpdateOperationsInput | string | null
+    name?: StringFieldUpdateOperationsInput | string
+    role?: EnumRoleFieldUpdateOperationsInput | $Enums.Role
+    patientCode?: NullableIntFieldUpdateOperationsInput | number | null
+    noShowCount?: IntFieldUpdateOperationsInput | number
+    isActive?: BoolFieldUpdateOperationsInput | boolean
+    deletedAt?: NullableDateTimeFieldUpdateOperationsInput | Date | string | null
+    tokenVersion?: IntFieldUpdateOperationsInput | number
+    mustChangePassword?: BoolFieldUpdateOperationsInput | boolean
+    recallOptOut?: BoolFieldUpdateOperationsInput | boolean
+    createdAt?: DateTimeFieldUpdateOperationsInput | Date | string
+    dateOfBirth?: NullableDateTimeFieldUpdateOperationsInput | Date | string | null
+    gender?: NullableStringFieldUpdateOperationsInput | string | null
+    address?: NullableStringFieldUpdateOperationsInput | string | null
+    medicalAlerts?: NullableStringFieldUpdateOperationsInput | string | null
+    allergies?: NullableJsonNullValueInput | InputJsonValue
+    medications?: NullableJsonNullValueInput | InputJsonValue
+    googleCalendarToken?: NullableStringFieldUpdateOperationsInput | string | null
+    googleCalendarRefreshToken?: NullableStringFieldUpdateOperationsInput | string | null
+    googleCalendarConnected?: BoolFieldUpdateOperationsInput | boolean
+    resetToken?: NullableStringFieldUpdateOperationsInput | string | null
+    resetTokenExpiry?: NullableDateTimeFieldUpdateOperationsInput | Date | string | null
+    primaryDoctor?: DoctorUpdateOneWithoutPrimaryPatientsNestedInput
+    appointments?: AppointmentUpdateManyWithoutPatientNestedInput
+    patientTreatments?: PatientTreatmentUpdateManyWithoutPatientNestedInput
+    planChangeLogs?: PlanChangeLogUpdateManyWithoutChangedByUserNestedInput
+    auditLogs?: AuditLogUpdateManyWithoutUserNestedInput
+    expensesRecorded?: ExpenseUpdateManyWithoutRecordedByNestedInput
+    dailyClosings?: DailyClosingUpdateManyWithoutClosedByNestedInput
+    submittedClosings?: DailyClosingUpdateManyWithoutSubmittedByNestedInput
+    approvedClosings?: DailyClosingUpdateManyWithoutApprovedByNestedInput
+    reopenedClosings?: DailyClosingUpdateManyWithoutReopenedByNestedInput
+    recordedPayments?: PaymentUpdateManyWithoutRecordedByNestedInput
+    labOrders?: LabOrderUpdateManyWithoutPatientNestedInput
+    consentForms?: ConsentFormUpdateManyWithoutPatientNestedInput
+    consentsWitnessed?: ConsentFormUpdateManyWithoutCreatedByNestedInput
+    patientFiles?: PatientFileUpdateManyWithoutPatientNestedInput
+    uploadedFiles?: PatientFileUpdateManyWithoutUploadedByNestedInput
+    beforeAfterPhotos?: BeforeAfterPhotoUpdateManyWithoutPatientNestedInput
+    createdBeforeAfterPhotos?: BeforeAfterPhotoUpdateManyWithoutCreatedByNestedInput
+    prescriptions?: PrescriptionUpdateManyWithoutPatientNestedInput
+    prescriptionsIssued?: PrescriptionUpdateManyWithoutPrescribedByNestedInput
+    waitlistEntries?: WaitlistEntryUpdateManyWithoutPatientNestedInput
+    recallReminders?: RecallReminderUpdateManyWithoutPatientNestedInput
+    notificationLogs?: NotificationLogUpdateManyWithoutPatientNestedInput
+    feedbacks?: FeedbackUpdateManyWithoutPatientNestedInput
+  }
+
+  export type UserUncheckedUpdateWithoutDoctorProfileInput = {
+    id?: StringFieldUpdateOperationsInput | string
+    email?: NullableStringFieldUpdateOperationsInput | string | null
+    phone?: NullableStringFieldUpdateOperationsInput | string | null
+    password?: NullableStringFieldUpdateOperationsInput | string | null
+    name?: StringFieldUpdateOperationsInput | string
+    role?: EnumRoleFieldUpdateOperationsInput | $Enums.Role
+    patientCode?: NullableIntFieldUpdateOperationsInput | number | null
+    noShowCount?: IntFieldUpdateOperationsInput | number
+    isActive?: BoolFieldUpdateOperationsInput | boolean
+    deletedAt?: NullableDateTimeFieldUpdateOperationsInput | Date | string | null
+    tokenVersion?: IntFieldUpdateOperationsInput | number
+    mustChangePassword?: BoolFieldUpdateOperationsInput | boolean
+    recallOptOut?: BoolFieldUpdateOperationsInput | boolean
+    createdAt?: DateTimeFieldUpdateOperationsInput | Date | string
+    dateOfBirth?: NullableDateTimeFieldUpdateOperationsInput | Date | string | null
+    gender?: NullableStringFieldUpdateOperationsInput | string | null
+    address?: NullableStringFieldUpdateOperationsInput | string | null
+    medicalAlerts?: NullableStringFieldUpdateOperationsInput | string | null
+    allergies?: NullableJsonNullValueInput | InputJsonValue
+    medications?: NullableJsonNullValueInput | InputJsonValue
+    primaryDoctorId?: NullableStringFieldUpdateOperationsInput | string | null
+    googleCalendarToken?: NullableStringFieldUpdateOperationsInput | string | null
+    googleCalendarRefreshToken?: NullableStringFieldUpdateOperationsInput | string | null
+    googleCalendarConnected?: BoolFieldUpdateOperationsInput | boolean
+    resetToken?: NullableStringFieldUpdateOperationsInput | string | null
+    resetTokenExpiry?: NullableDateTimeFieldUpdateOperationsInput | Date | string | null
+    appointments?: AppointmentUncheckedUpdateManyWithoutPatientNestedInput
+    patientTreatments?: PatientTreatmentUncheckedUpdateManyWithoutPatientNestedInput
+    planChangeLogs?: PlanChangeLogUncheckedUpdateManyWithoutChangedByUserNestedInput
+    auditLogs?: AuditLogUncheckedUpdateManyWithoutUserNestedInput
+    expensesRecorded?: ExpenseUncheckedUpdateManyWithoutRecordedByNestedInput
+    dailyClosings?: DailyClosingUncheckedUpdateManyWithoutClosedByNestedInput
+    submittedClosings?: DailyClosingUncheckedUpdateManyWithoutSubmittedByNestedInput
+    approvedClosings?: DailyClosingUncheckedUpdateManyWithoutApprovedByNestedInput
+    reopenedClosings?: DailyClosingUncheckedUpdateManyWithoutReopenedByNestedInput
+    recordedPayments?: PaymentUncheckedUpdateManyWithoutRecordedByNestedInput
+    labOrders?: LabOrderUncheckedUpdateManyWithoutPatientNestedInput
+    consentForms?: ConsentFormUncheckedUpdateManyWithoutPatientNestedInput
+    consentsWitnessed?: ConsentFormUncheckedUpdateManyWithoutCreatedByNestedInput
+    patientFiles?: PatientFileUncheckedUpdateManyWithoutPatientNestedInput
+    uploadedFiles?: PatientFileUncheckedUpdateManyWithoutUploadedByNestedInput
+    beforeAfterPhotos?: BeforeAfterPhotoUncheckedUpdateManyWithoutPatientNestedInput
+    createdBeforeAfterPhotos?: BeforeAfterPhotoUncheckedUpdateManyWithoutCreatedByNestedInput
+    prescriptions?: PrescriptionUncheckedUpdateManyWithoutPatientNestedInput
+    prescriptionsIssued?: PrescriptionUncheckedUpdateManyWithoutPrescribedByNestedInput
+    waitlistEntries?: WaitlistEntryUncheckedUpdateManyWithoutPatientNestedInput
+    recallReminders?: RecallReminderUncheckedUpdateManyWithoutPatientNestedInput
+    notificationLogs?: NotificationLogUncheckedUpdateManyWithoutPatientNestedInput
+    feedbacks?: FeedbackUncheckedUpdateManyWithoutPatientNestedInput
+  }
+
   export type AppointmentUpsertWithWhereUniqueWithoutDoctorInput = {
     where: AppointmentWhereUniqueInput
     update: XOR<AppointmentUpdateWithoutDoctorInput, AppointmentUncheckedUpdateWithoutDoctorInput>
@@ -55525,6 +60143,486 @@ export namespace Prisma {
   export type AppointmentUpdateManyWithWhereWithoutDoctorInput = {
     where: AppointmentScalarWhereInput
     data: XOR<AppointmentUpdateManyMutationInput, AppointmentUncheckedUpdateManyWithoutDoctorInput>
+  }
+
+  export type UserUpsertWithWhereUniqueWithoutPrimaryDoctorInput = {
+    where: UserWhereUniqueInput
+    update: XOR<UserUpdateWithoutPrimaryDoctorInput, UserUncheckedUpdateWithoutPrimaryDoctorInput>
+    create: XOR<UserCreateWithoutPrimaryDoctorInput, UserUncheckedCreateWithoutPrimaryDoctorInput>
+  }
+
+  export type UserUpdateWithWhereUniqueWithoutPrimaryDoctorInput = {
+    where: UserWhereUniqueInput
+    data: XOR<UserUpdateWithoutPrimaryDoctorInput, UserUncheckedUpdateWithoutPrimaryDoctorInput>
+  }
+
+  export type UserUpdateManyWithWhereWithoutPrimaryDoctorInput = {
+    where: UserScalarWhereInput
+    data: XOR<UserUpdateManyMutationInput, UserUncheckedUpdateManyWithoutPrimaryDoctorInput>
+  }
+
+  export type UserScalarWhereInput = {
+    AND?: UserScalarWhereInput | UserScalarWhereInput[]
+    OR?: UserScalarWhereInput[]
+    NOT?: UserScalarWhereInput | UserScalarWhereInput[]
+    id?: StringFilter<"User"> | string
+    email?: StringNullableFilter<"User"> | string | null
+    phone?: StringNullableFilter<"User"> | string | null
+    password?: StringNullableFilter<"User"> | string | null
+    name?: StringFilter<"User"> | string
+    role?: EnumRoleFilter<"User"> | $Enums.Role
+    patientCode?: IntNullableFilter<"User"> | number | null
+    noShowCount?: IntFilter<"User"> | number
+    isActive?: BoolFilter<"User"> | boolean
+    deletedAt?: DateTimeNullableFilter<"User"> | Date | string | null
+    tokenVersion?: IntFilter<"User"> | number
+    mustChangePassword?: BoolFilter<"User"> | boolean
+    recallOptOut?: BoolFilter<"User"> | boolean
+    createdAt?: DateTimeFilter<"User"> | Date | string
+    dateOfBirth?: DateTimeNullableFilter<"User"> | Date | string | null
+    gender?: StringNullableFilter<"User"> | string | null
+    address?: StringNullableFilter<"User"> | string | null
+    medicalAlerts?: StringNullableFilter<"User"> | string | null
+    allergies?: JsonNullableFilter<"User">
+    medications?: JsonNullableFilter<"User">
+    primaryDoctorId?: StringNullableFilter<"User"> | string | null
+    googleCalendarToken?: StringNullableFilter<"User"> | string | null
+    googleCalendarRefreshToken?: StringNullableFilter<"User"> | string | null
+    googleCalendarConnected?: BoolFilter<"User"> | boolean
+    resetToken?: StringNullableFilter<"User"> | string | null
+    resetTokenExpiry?: DateTimeNullableFilter<"User"> | Date | string | null
+  }
+
+  export type DoctorServiceUpsertWithWhereUniqueWithoutDoctorInput = {
+    where: DoctorServiceWhereUniqueInput
+    update: XOR<DoctorServiceUpdateWithoutDoctorInput, DoctorServiceUncheckedUpdateWithoutDoctorInput>
+    create: XOR<DoctorServiceCreateWithoutDoctorInput, DoctorServiceUncheckedCreateWithoutDoctorInput>
+  }
+
+  export type DoctorServiceUpdateWithWhereUniqueWithoutDoctorInput = {
+    where: DoctorServiceWhereUniqueInput
+    data: XOR<DoctorServiceUpdateWithoutDoctorInput, DoctorServiceUncheckedUpdateWithoutDoctorInput>
+  }
+
+  export type DoctorServiceUpdateManyWithWhereWithoutDoctorInput = {
+    where: DoctorServiceScalarWhereInput
+    data: XOR<DoctorServiceUpdateManyMutationInput, DoctorServiceUncheckedUpdateManyWithoutDoctorInput>
+  }
+
+  export type DoctorLeaveRequestUpsertWithWhereUniqueWithoutDoctorInput = {
+    where: DoctorLeaveRequestWhereUniqueInput
+    update: XOR<DoctorLeaveRequestUpdateWithoutDoctorInput, DoctorLeaveRequestUncheckedUpdateWithoutDoctorInput>
+    create: XOR<DoctorLeaveRequestCreateWithoutDoctorInput, DoctorLeaveRequestUncheckedCreateWithoutDoctorInput>
+  }
+
+  export type DoctorLeaveRequestUpdateWithWhereUniqueWithoutDoctorInput = {
+    where: DoctorLeaveRequestWhereUniqueInput
+    data: XOR<DoctorLeaveRequestUpdateWithoutDoctorInput, DoctorLeaveRequestUncheckedUpdateWithoutDoctorInput>
+  }
+
+  export type DoctorLeaveRequestUpdateManyWithWhereWithoutDoctorInput = {
+    where: DoctorLeaveRequestScalarWhereInput
+    data: XOR<DoctorLeaveRequestUpdateManyMutationInput, DoctorLeaveRequestUncheckedUpdateManyWithoutDoctorInput>
+  }
+
+  export type DoctorLeaveRequestScalarWhereInput = {
+    AND?: DoctorLeaveRequestScalarWhereInput | DoctorLeaveRequestScalarWhereInput[]
+    OR?: DoctorLeaveRequestScalarWhereInput[]
+    NOT?: DoctorLeaveRequestScalarWhereInput | DoctorLeaveRequestScalarWhereInput[]
+    id?: StringFilter<"DoctorLeaveRequest"> | string
+    doctorId?: StringFilter<"DoctorLeaveRequest"> | string
+    startDate?: DateTimeFilter<"DoctorLeaveRequest"> | Date | string
+    endDate?: DateTimeFilter<"DoctorLeaveRequest"> | Date | string
+    reason?: StringFilter<"DoctorLeaveRequest"> | string
+    status?: EnumLeaveRequestStatusFilter<"DoctorLeaveRequest"> | $Enums.LeaveRequestStatus
+    reviewedById?: StringNullableFilter<"DoctorLeaveRequest"> | string | null
+    reviewedAt?: DateTimeNullableFilter<"DoctorLeaveRequest"> | Date | string | null
+    createdAt?: DateTimeFilter<"DoctorLeaveRequest"> | Date | string
+    updatedAt?: DateTimeFilter<"DoctorLeaveRequest"> | Date | string
+  }
+
+  export type DoctorCreateWithoutLeaveRequestsInput = {
+    id?: string
+    name: string
+    role: string
+    pmdcReg: string
+    qualifications: string
+    experience: string
+    specialty: string
+    operatory: string
+    schedule: string
+    consultationFee?: number
+    patientsThisMonth?: number
+    image?: string | null
+    isLead?: boolean
+    isActive?: boolean
+    workingDays?: string
+    workStart?: string
+    workEnd?: string
+    breakStart?: string | null
+    breakEnd?: string | null
+    unavailableFrom?: Date | string | null
+    unavailableTo?: Date | string | null
+    unavailableReason?: string | null
+    createdAt?: Date | string
+    updatedAt?: Date | string
+    user?: UserCreateNestedOneWithoutDoctorProfileInput
+    appointments?: AppointmentCreateNestedManyWithoutDoctorInput
+    primaryPatients?: UserCreateNestedManyWithoutPrimaryDoctorInput
+    assignedServices?: DoctorServiceCreateNestedManyWithoutDoctorInput
+  }
+
+  export type DoctorUncheckedCreateWithoutLeaveRequestsInput = {
+    id?: string
+    userId?: string | null
+    name: string
+    role: string
+    pmdcReg: string
+    qualifications: string
+    experience: string
+    specialty: string
+    operatory: string
+    schedule: string
+    consultationFee?: number
+    patientsThisMonth?: number
+    image?: string | null
+    isLead?: boolean
+    isActive?: boolean
+    workingDays?: string
+    workStart?: string
+    workEnd?: string
+    breakStart?: string | null
+    breakEnd?: string | null
+    unavailableFrom?: Date | string | null
+    unavailableTo?: Date | string | null
+    unavailableReason?: string | null
+    createdAt?: Date | string
+    updatedAt?: Date | string
+    appointments?: AppointmentUncheckedCreateNestedManyWithoutDoctorInput
+    primaryPatients?: UserUncheckedCreateNestedManyWithoutPrimaryDoctorInput
+    assignedServices?: DoctorServiceUncheckedCreateNestedManyWithoutDoctorInput
+  }
+
+  export type DoctorCreateOrConnectWithoutLeaveRequestsInput = {
+    where: DoctorWhereUniqueInput
+    create: XOR<DoctorCreateWithoutLeaveRequestsInput, DoctorUncheckedCreateWithoutLeaveRequestsInput>
+  }
+
+  export type DoctorUpsertWithoutLeaveRequestsInput = {
+    update: XOR<DoctorUpdateWithoutLeaveRequestsInput, DoctorUncheckedUpdateWithoutLeaveRequestsInput>
+    create: XOR<DoctorCreateWithoutLeaveRequestsInput, DoctorUncheckedCreateWithoutLeaveRequestsInput>
+    where?: DoctorWhereInput
+  }
+
+  export type DoctorUpdateToOneWithWhereWithoutLeaveRequestsInput = {
+    where?: DoctorWhereInput
+    data: XOR<DoctorUpdateWithoutLeaveRequestsInput, DoctorUncheckedUpdateWithoutLeaveRequestsInput>
+  }
+
+  export type DoctorUpdateWithoutLeaveRequestsInput = {
+    id?: StringFieldUpdateOperationsInput | string
+    name?: StringFieldUpdateOperationsInput | string
+    role?: StringFieldUpdateOperationsInput | string
+    pmdcReg?: StringFieldUpdateOperationsInput | string
+    qualifications?: StringFieldUpdateOperationsInput | string
+    experience?: StringFieldUpdateOperationsInput | string
+    specialty?: StringFieldUpdateOperationsInput | string
+    operatory?: StringFieldUpdateOperationsInput | string
+    schedule?: StringFieldUpdateOperationsInput | string
+    consultationFee?: IntFieldUpdateOperationsInput | number
+    patientsThisMonth?: IntFieldUpdateOperationsInput | number
+    image?: NullableStringFieldUpdateOperationsInput | string | null
+    isLead?: BoolFieldUpdateOperationsInput | boolean
+    isActive?: BoolFieldUpdateOperationsInput | boolean
+    workingDays?: StringFieldUpdateOperationsInput | string
+    workStart?: StringFieldUpdateOperationsInput | string
+    workEnd?: StringFieldUpdateOperationsInput | string
+    breakStart?: NullableStringFieldUpdateOperationsInput | string | null
+    breakEnd?: NullableStringFieldUpdateOperationsInput | string | null
+    unavailableFrom?: NullableDateTimeFieldUpdateOperationsInput | Date | string | null
+    unavailableTo?: NullableDateTimeFieldUpdateOperationsInput | Date | string | null
+    unavailableReason?: NullableStringFieldUpdateOperationsInput | string | null
+    createdAt?: DateTimeFieldUpdateOperationsInput | Date | string
+    updatedAt?: DateTimeFieldUpdateOperationsInput | Date | string
+    user?: UserUpdateOneWithoutDoctorProfileNestedInput
+    appointments?: AppointmentUpdateManyWithoutDoctorNestedInput
+    primaryPatients?: UserUpdateManyWithoutPrimaryDoctorNestedInput
+    assignedServices?: DoctorServiceUpdateManyWithoutDoctorNestedInput
+  }
+
+  export type DoctorUncheckedUpdateWithoutLeaveRequestsInput = {
+    id?: StringFieldUpdateOperationsInput | string
+    userId?: NullableStringFieldUpdateOperationsInput | string | null
+    name?: StringFieldUpdateOperationsInput | string
+    role?: StringFieldUpdateOperationsInput | string
+    pmdcReg?: StringFieldUpdateOperationsInput | string
+    qualifications?: StringFieldUpdateOperationsInput | string
+    experience?: StringFieldUpdateOperationsInput | string
+    specialty?: StringFieldUpdateOperationsInput | string
+    operatory?: StringFieldUpdateOperationsInput | string
+    schedule?: StringFieldUpdateOperationsInput | string
+    consultationFee?: IntFieldUpdateOperationsInput | number
+    patientsThisMonth?: IntFieldUpdateOperationsInput | number
+    image?: NullableStringFieldUpdateOperationsInput | string | null
+    isLead?: BoolFieldUpdateOperationsInput | boolean
+    isActive?: BoolFieldUpdateOperationsInput | boolean
+    workingDays?: StringFieldUpdateOperationsInput | string
+    workStart?: StringFieldUpdateOperationsInput | string
+    workEnd?: StringFieldUpdateOperationsInput | string
+    breakStart?: NullableStringFieldUpdateOperationsInput | string | null
+    breakEnd?: NullableStringFieldUpdateOperationsInput | string | null
+    unavailableFrom?: NullableDateTimeFieldUpdateOperationsInput | Date | string | null
+    unavailableTo?: NullableDateTimeFieldUpdateOperationsInput | Date | string | null
+    unavailableReason?: NullableStringFieldUpdateOperationsInput | string | null
+    createdAt?: DateTimeFieldUpdateOperationsInput | Date | string
+    updatedAt?: DateTimeFieldUpdateOperationsInput | Date | string
+    appointments?: AppointmentUncheckedUpdateManyWithoutDoctorNestedInput
+    primaryPatients?: UserUncheckedUpdateManyWithoutPrimaryDoctorNestedInput
+    assignedServices?: DoctorServiceUncheckedUpdateManyWithoutDoctorNestedInput
+  }
+
+  export type DoctorCreateWithoutAssignedServicesInput = {
+    id?: string
+    name: string
+    role: string
+    pmdcReg: string
+    qualifications: string
+    experience: string
+    specialty: string
+    operatory: string
+    schedule: string
+    consultationFee?: number
+    patientsThisMonth?: number
+    image?: string | null
+    isLead?: boolean
+    isActive?: boolean
+    workingDays?: string
+    workStart?: string
+    workEnd?: string
+    breakStart?: string | null
+    breakEnd?: string | null
+    unavailableFrom?: Date | string | null
+    unavailableTo?: Date | string | null
+    unavailableReason?: string | null
+    createdAt?: Date | string
+    updatedAt?: Date | string
+    user?: UserCreateNestedOneWithoutDoctorProfileInput
+    appointments?: AppointmentCreateNestedManyWithoutDoctorInput
+    primaryPatients?: UserCreateNestedManyWithoutPrimaryDoctorInput
+    leaveRequests?: DoctorLeaveRequestCreateNestedManyWithoutDoctorInput
+  }
+
+  export type DoctorUncheckedCreateWithoutAssignedServicesInput = {
+    id?: string
+    userId?: string | null
+    name: string
+    role: string
+    pmdcReg: string
+    qualifications: string
+    experience: string
+    specialty: string
+    operatory: string
+    schedule: string
+    consultationFee?: number
+    patientsThisMonth?: number
+    image?: string | null
+    isLead?: boolean
+    isActive?: boolean
+    workingDays?: string
+    workStart?: string
+    workEnd?: string
+    breakStart?: string | null
+    breakEnd?: string | null
+    unavailableFrom?: Date | string | null
+    unavailableTo?: Date | string | null
+    unavailableReason?: string | null
+    createdAt?: Date | string
+    updatedAt?: Date | string
+    appointments?: AppointmentUncheckedCreateNestedManyWithoutDoctorInput
+    primaryPatients?: UserUncheckedCreateNestedManyWithoutPrimaryDoctorInput
+    leaveRequests?: DoctorLeaveRequestUncheckedCreateNestedManyWithoutDoctorInput
+  }
+
+  export type DoctorCreateOrConnectWithoutAssignedServicesInput = {
+    where: DoctorWhereUniqueInput
+    create: XOR<DoctorCreateWithoutAssignedServicesInput, DoctorUncheckedCreateWithoutAssignedServicesInput>
+  }
+
+  export type TreatmentCreateWithoutDoctorServicesInput = {
+    id?: string
+    name: string
+    durationMin: number
+    price: number
+    discountedPrice?: number | null
+    description?: string | null
+    instructions?: string | null
+    isActive?: boolean
+    showOnWeb?: boolean
+    deletedAt?: Date | string | null
+    imageUrl?: string | null
+    category?: string
+    isMultiSession?: boolean
+    defaultSessions?: number
+    appointments?: AppointmentCreateNestedManyWithoutTreatmentInput
+    patientTreatments?: PatientTreatmentCreateNestedManyWithoutTreatmentInput
+    beforeAfterPhotos?: BeforeAfterPhotoCreateNestedManyWithoutTreatmentInput
+    waitlistEntries?: WaitlistEntryCreateNestedManyWithoutTreatmentInput
+    recallReminders?: RecallReminderCreateNestedManyWithoutTreatmentInput
+  }
+
+  export type TreatmentUncheckedCreateWithoutDoctorServicesInput = {
+    id?: string
+    name: string
+    durationMin: number
+    price: number
+    discountedPrice?: number | null
+    description?: string | null
+    instructions?: string | null
+    isActive?: boolean
+    showOnWeb?: boolean
+    deletedAt?: Date | string | null
+    imageUrl?: string | null
+    category?: string
+    isMultiSession?: boolean
+    defaultSessions?: number
+    appointments?: AppointmentUncheckedCreateNestedManyWithoutTreatmentInput
+    patientTreatments?: PatientTreatmentUncheckedCreateNestedManyWithoutTreatmentInput
+    beforeAfterPhotos?: BeforeAfterPhotoUncheckedCreateNestedManyWithoutTreatmentInput
+    waitlistEntries?: WaitlistEntryUncheckedCreateNestedManyWithoutTreatmentInput
+    recallReminders?: RecallReminderUncheckedCreateNestedManyWithoutTreatmentInput
+  }
+
+  export type TreatmentCreateOrConnectWithoutDoctorServicesInput = {
+    where: TreatmentWhereUniqueInput
+    create: XOR<TreatmentCreateWithoutDoctorServicesInput, TreatmentUncheckedCreateWithoutDoctorServicesInput>
+  }
+
+  export type DoctorUpsertWithoutAssignedServicesInput = {
+    update: XOR<DoctorUpdateWithoutAssignedServicesInput, DoctorUncheckedUpdateWithoutAssignedServicesInput>
+    create: XOR<DoctorCreateWithoutAssignedServicesInput, DoctorUncheckedCreateWithoutAssignedServicesInput>
+    where?: DoctorWhereInput
+  }
+
+  export type DoctorUpdateToOneWithWhereWithoutAssignedServicesInput = {
+    where?: DoctorWhereInput
+    data: XOR<DoctorUpdateWithoutAssignedServicesInput, DoctorUncheckedUpdateWithoutAssignedServicesInput>
+  }
+
+  export type DoctorUpdateWithoutAssignedServicesInput = {
+    id?: StringFieldUpdateOperationsInput | string
+    name?: StringFieldUpdateOperationsInput | string
+    role?: StringFieldUpdateOperationsInput | string
+    pmdcReg?: StringFieldUpdateOperationsInput | string
+    qualifications?: StringFieldUpdateOperationsInput | string
+    experience?: StringFieldUpdateOperationsInput | string
+    specialty?: StringFieldUpdateOperationsInput | string
+    operatory?: StringFieldUpdateOperationsInput | string
+    schedule?: StringFieldUpdateOperationsInput | string
+    consultationFee?: IntFieldUpdateOperationsInput | number
+    patientsThisMonth?: IntFieldUpdateOperationsInput | number
+    image?: NullableStringFieldUpdateOperationsInput | string | null
+    isLead?: BoolFieldUpdateOperationsInput | boolean
+    isActive?: BoolFieldUpdateOperationsInput | boolean
+    workingDays?: StringFieldUpdateOperationsInput | string
+    workStart?: StringFieldUpdateOperationsInput | string
+    workEnd?: StringFieldUpdateOperationsInput | string
+    breakStart?: NullableStringFieldUpdateOperationsInput | string | null
+    breakEnd?: NullableStringFieldUpdateOperationsInput | string | null
+    unavailableFrom?: NullableDateTimeFieldUpdateOperationsInput | Date | string | null
+    unavailableTo?: NullableDateTimeFieldUpdateOperationsInput | Date | string | null
+    unavailableReason?: NullableStringFieldUpdateOperationsInput | string | null
+    createdAt?: DateTimeFieldUpdateOperationsInput | Date | string
+    updatedAt?: DateTimeFieldUpdateOperationsInput | Date | string
+    user?: UserUpdateOneWithoutDoctorProfileNestedInput
+    appointments?: AppointmentUpdateManyWithoutDoctorNestedInput
+    primaryPatients?: UserUpdateManyWithoutPrimaryDoctorNestedInput
+    leaveRequests?: DoctorLeaveRequestUpdateManyWithoutDoctorNestedInput
+  }
+
+  export type DoctorUncheckedUpdateWithoutAssignedServicesInput = {
+    id?: StringFieldUpdateOperationsInput | string
+    userId?: NullableStringFieldUpdateOperationsInput | string | null
+    name?: StringFieldUpdateOperationsInput | string
+    role?: StringFieldUpdateOperationsInput | string
+    pmdcReg?: StringFieldUpdateOperationsInput | string
+    qualifications?: StringFieldUpdateOperationsInput | string
+    experience?: StringFieldUpdateOperationsInput | string
+    specialty?: StringFieldUpdateOperationsInput | string
+    operatory?: StringFieldUpdateOperationsInput | string
+    schedule?: StringFieldUpdateOperationsInput | string
+    consultationFee?: IntFieldUpdateOperationsInput | number
+    patientsThisMonth?: IntFieldUpdateOperationsInput | number
+    image?: NullableStringFieldUpdateOperationsInput | string | null
+    isLead?: BoolFieldUpdateOperationsInput | boolean
+    isActive?: BoolFieldUpdateOperationsInput | boolean
+    workingDays?: StringFieldUpdateOperationsInput | string
+    workStart?: StringFieldUpdateOperationsInput | string
+    workEnd?: StringFieldUpdateOperationsInput | string
+    breakStart?: NullableStringFieldUpdateOperationsInput | string | null
+    breakEnd?: NullableStringFieldUpdateOperationsInput | string | null
+    unavailableFrom?: NullableDateTimeFieldUpdateOperationsInput | Date | string | null
+    unavailableTo?: NullableDateTimeFieldUpdateOperationsInput | Date | string | null
+    unavailableReason?: NullableStringFieldUpdateOperationsInput | string | null
+    createdAt?: DateTimeFieldUpdateOperationsInput | Date | string
+    updatedAt?: DateTimeFieldUpdateOperationsInput | Date | string
+    appointments?: AppointmentUncheckedUpdateManyWithoutDoctorNestedInput
+    primaryPatients?: UserUncheckedUpdateManyWithoutPrimaryDoctorNestedInput
+    leaveRequests?: DoctorLeaveRequestUncheckedUpdateManyWithoutDoctorNestedInput
+  }
+
+  export type TreatmentUpsertWithoutDoctorServicesInput = {
+    update: XOR<TreatmentUpdateWithoutDoctorServicesInput, TreatmentUncheckedUpdateWithoutDoctorServicesInput>
+    create: XOR<TreatmentCreateWithoutDoctorServicesInput, TreatmentUncheckedCreateWithoutDoctorServicesInput>
+    where?: TreatmentWhereInput
+  }
+
+  export type TreatmentUpdateToOneWithWhereWithoutDoctorServicesInput = {
+    where?: TreatmentWhereInput
+    data: XOR<TreatmentUpdateWithoutDoctorServicesInput, TreatmentUncheckedUpdateWithoutDoctorServicesInput>
+  }
+
+  export type TreatmentUpdateWithoutDoctorServicesInput = {
+    id?: StringFieldUpdateOperationsInput | string
+    name?: StringFieldUpdateOperationsInput | string
+    durationMin?: IntFieldUpdateOperationsInput | number
+    price?: IntFieldUpdateOperationsInput | number
+    discountedPrice?: NullableIntFieldUpdateOperationsInput | number | null
+    description?: NullableStringFieldUpdateOperationsInput | string | null
+    instructions?: NullableStringFieldUpdateOperationsInput | string | null
+    isActive?: BoolFieldUpdateOperationsInput | boolean
+    showOnWeb?: BoolFieldUpdateOperationsInput | boolean
+    deletedAt?: NullableDateTimeFieldUpdateOperationsInput | Date | string | null
+    imageUrl?: NullableStringFieldUpdateOperationsInput | string | null
+    category?: StringFieldUpdateOperationsInput | string
+    isMultiSession?: BoolFieldUpdateOperationsInput | boolean
+    defaultSessions?: IntFieldUpdateOperationsInput | number
+    appointments?: AppointmentUpdateManyWithoutTreatmentNestedInput
+    patientTreatments?: PatientTreatmentUpdateManyWithoutTreatmentNestedInput
+    beforeAfterPhotos?: BeforeAfterPhotoUpdateManyWithoutTreatmentNestedInput
+    waitlistEntries?: WaitlistEntryUpdateManyWithoutTreatmentNestedInput
+    recallReminders?: RecallReminderUpdateManyWithoutTreatmentNestedInput
+  }
+
+  export type TreatmentUncheckedUpdateWithoutDoctorServicesInput = {
+    id?: StringFieldUpdateOperationsInput | string
+    name?: StringFieldUpdateOperationsInput | string
+    durationMin?: IntFieldUpdateOperationsInput | number
+    price?: IntFieldUpdateOperationsInput | number
+    discountedPrice?: NullableIntFieldUpdateOperationsInput | number | null
+    description?: NullableStringFieldUpdateOperationsInput | string | null
+    instructions?: NullableStringFieldUpdateOperationsInput | string | null
+    isActive?: BoolFieldUpdateOperationsInput | boolean
+    showOnWeb?: BoolFieldUpdateOperationsInput | boolean
+    deletedAt?: NullableDateTimeFieldUpdateOperationsInput | Date | string | null
+    imageUrl?: NullableStringFieldUpdateOperationsInput | string | null
+    category?: StringFieldUpdateOperationsInput | string
+    isMultiSession?: BoolFieldUpdateOperationsInput | boolean
+    defaultSessions?: IntFieldUpdateOperationsInput | number
+    appointments?: AppointmentUncheckedUpdateManyWithoutTreatmentNestedInput
+    patientTreatments?: PatientTreatmentUncheckedUpdateManyWithoutTreatmentNestedInput
+    beforeAfterPhotos?: BeforeAfterPhotoUncheckedUpdateManyWithoutTreatmentNestedInput
+    waitlistEntries?: WaitlistEntryUncheckedUpdateManyWithoutTreatmentNestedInput
+    recallReminders?: RecallReminderUncheckedUpdateManyWithoutTreatmentNestedInput
   }
 
   export type UserCreateWithoutAuditLogsInput = {
@@ -55553,6 +60651,8 @@ export namespace Prisma {
     googleCalendarConnected?: boolean
     resetToken?: string | null
     resetTokenExpiry?: Date | string | null
+    primaryDoctor?: DoctorCreateNestedOneWithoutPrimaryPatientsInput
+    doctorProfile?: DoctorCreateNestedOneWithoutUserInput
     appointments?: AppointmentCreateNestedManyWithoutPatientInput
     patientTreatments?: PatientTreatmentCreateNestedManyWithoutPatientInput
     planChangeLogs?: PlanChangeLogCreateNestedManyWithoutChangedByUserInput
@@ -55598,11 +60698,13 @@ export namespace Prisma {
     medicalAlerts?: string | null
     allergies?: NullableJsonNullValueInput | InputJsonValue
     medications?: NullableJsonNullValueInput | InputJsonValue
+    primaryDoctorId?: string | null
     googleCalendarToken?: string | null
     googleCalendarRefreshToken?: string | null
     googleCalendarConnected?: boolean
     resetToken?: string | null
     resetTokenExpiry?: Date | string | null
+    doctorProfile?: DoctorUncheckedCreateNestedOneWithoutUserInput
     appointments?: AppointmentUncheckedCreateNestedManyWithoutPatientInput
     patientTreatments?: PatientTreatmentUncheckedCreateNestedManyWithoutPatientInput
     planChangeLogs?: PlanChangeLogUncheckedCreateNestedManyWithoutChangedByUserInput
@@ -55669,6 +60771,8 @@ export namespace Prisma {
     googleCalendarConnected?: BoolFieldUpdateOperationsInput | boolean
     resetToken?: NullableStringFieldUpdateOperationsInput | string | null
     resetTokenExpiry?: NullableDateTimeFieldUpdateOperationsInput | Date | string | null
+    primaryDoctor?: DoctorUpdateOneWithoutPrimaryPatientsNestedInput
+    doctorProfile?: DoctorUpdateOneWithoutUserNestedInput
     appointments?: AppointmentUpdateManyWithoutPatientNestedInput
     patientTreatments?: PatientTreatmentUpdateManyWithoutPatientNestedInput
     planChangeLogs?: PlanChangeLogUpdateManyWithoutChangedByUserNestedInput
@@ -55714,11 +60818,13 @@ export namespace Prisma {
     medicalAlerts?: NullableStringFieldUpdateOperationsInput | string | null
     allergies?: NullableJsonNullValueInput | InputJsonValue
     medications?: NullableJsonNullValueInput | InputJsonValue
+    primaryDoctorId?: NullableStringFieldUpdateOperationsInput | string | null
     googleCalendarToken?: NullableStringFieldUpdateOperationsInput | string | null
     googleCalendarRefreshToken?: NullableStringFieldUpdateOperationsInput | string | null
     googleCalendarConnected?: BoolFieldUpdateOperationsInput | boolean
     resetToken?: NullableStringFieldUpdateOperationsInput | string | null
     resetTokenExpiry?: NullableDateTimeFieldUpdateOperationsInput | Date | string | null
+    doctorProfile?: DoctorUncheckedUpdateOneWithoutUserNestedInput
     appointments?: AppointmentUncheckedUpdateManyWithoutPatientNestedInput
     patientTreatments?: PatientTreatmentUncheckedUpdateManyWithoutPatientNestedInput
     planChangeLogs?: PlanChangeLogUncheckedUpdateManyWithoutChangedByUserNestedInput
@@ -55793,10 +60899,14 @@ export namespace Prisma {
 
   export type AuditLogCreateManyUserInput = {
     id?: string
+    role?: string | null
     action: string
     entity: string
     entityId?: string | null
+    oldValue?: NullableJsonNullValueInput | InputJsonValue
+    newValue?: NullableJsonNullValueInput | InputJsonValue
     details?: NullableJsonNullValueInput | InputJsonValue
+    ip?: string | null
     ipAddress?: string | null
     createdAt?: Date | string
   }
@@ -56310,30 +61420,42 @@ export namespace Prisma {
 
   export type AuditLogUpdateWithoutUserInput = {
     id?: StringFieldUpdateOperationsInput | string
+    role?: NullableStringFieldUpdateOperationsInput | string | null
     action?: StringFieldUpdateOperationsInput | string
     entity?: StringFieldUpdateOperationsInput | string
     entityId?: NullableStringFieldUpdateOperationsInput | string | null
+    oldValue?: NullableJsonNullValueInput | InputJsonValue
+    newValue?: NullableJsonNullValueInput | InputJsonValue
     details?: NullableJsonNullValueInput | InputJsonValue
+    ip?: NullableStringFieldUpdateOperationsInput | string | null
     ipAddress?: NullableStringFieldUpdateOperationsInput | string | null
     createdAt?: DateTimeFieldUpdateOperationsInput | Date | string
   }
 
   export type AuditLogUncheckedUpdateWithoutUserInput = {
     id?: StringFieldUpdateOperationsInput | string
+    role?: NullableStringFieldUpdateOperationsInput | string | null
     action?: StringFieldUpdateOperationsInput | string
     entity?: StringFieldUpdateOperationsInput | string
     entityId?: NullableStringFieldUpdateOperationsInput | string | null
+    oldValue?: NullableJsonNullValueInput | InputJsonValue
+    newValue?: NullableJsonNullValueInput | InputJsonValue
     details?: NullableJsonNullValueInput | InputJsonValue
+    ip?: NullableStringFieldUpdateOperationsInput | string | null
     ipAddress?: NullableStringFieldUpdateOperationsInput | string | null
     createdAt?: DateTimeFieldUpdateOperationsInput | Date | string
   }
 
   export type AuditLogUncheckedUpdateManyWithoutUserInput = {
     id?: StringFieldUpdateOperationsInput | string
+    role?: NullableStringFieldUpdateOperationsInput | string | null
     action?: StringFieldUpdateOperationsInput | string
     entity?: StringFieldUpdateOperationsInput | string
     entityId?: NullableStringFieldUpdateOperationsInput | string | null
+    oldValue?: NullableJsonNullValueInput | InputJsonValue
+    newValue?: NullableJsonNullValueInput | InputJsonValue
     details?: NullableJsonNullValueInput | InputJsonValue
+    ip?: NullableStringFieldUpdateOperationsInput | string | null
     ipAddress?: NullableStringFieldUpdateOperationsInput | string | null
     createdAt?: DateTimeFieldUpdateOperationsInput | Date | string
   }
@@ -57912,6 +63034,11 @@ export namespace Prisma {
     updatedAt?: Date | string
   }
 
+  export type DoctorServiceCreateManyTreatmentInput = {
+    id?: string
+    doctorId: string
+  }
+
   export type AppointmentUpdateWithoutTreatmentInput = {
     id?: StringFieldUpdateOperationsInput | string
     startTime?: DateTimeFieldUpdateOperationsInput | Date | string
@@ -58175,6 +63302,21 @@ export namespace Prisma {
     notes?: NullableStringFieldUpdateOperationsInput | string | null
     createdAt?: DateTimeFieldUpdateOperationsInput | Date | string
     updatedAt?: DateTimeFieldUpdateOperationsInput | Date | string
+  }
+
+  export type DoctorServiceUpdateWithoutTreatmentInput = {
+    id?: StringFieldUpdateOperationsInput | string
+    doctor?: DoctorUpdateOneRequiredWithoutAssignedServicesNestedInput
+  }
+
+  export type DoctorServiceUncheckedUpdateWithoutTreatmentInput = {
+    id?: StringFieldUpdateOperationsInput | string
+    doctorId?: StringFieldUpdateOperationsInput | string
+  }
+
+  export type DoctorServiceUncheckedUpdateManyWithoutTreatmentInput = {
+    id?: StringFieldUpdateOperationsInput | string
+    doctorId?: StringFieldUpdateOperationsInput | string
   }
 
   export type AppointmentCreateManyPatientTreatmentInput = {
@@ -58530,6 +63672,51 @@ export namespace Prisma {
     plannedFee?: number | null
   }
 
+  export type UserCreateManyPrimaryDoctorInput = {
+    id?: string
+    email?: string | null
+    phone?: string | null
+    password?: string | null
+    name: string
+    role?: $Enums.Role
+    patientCode?: number | null
+    noShowCount?: number
+    isActive?: boolean
+    deletedAt?: Date | string | null
+    tokenVersion?: number
+    mustChangePassword?: boolean
+    recallOptOut?: boolean
+    createdAt?: Date | string
+    dateOfBirth?: Date | string | null
+    gender?: string | null
+    address?: string | null
+    medicalAlerts?: string | null
+    allergies?: NullableJsonNullValueInput | InputJsonValue
+    medications?: NullableJsonNullValueInput | InputJsonValue
+    googleCalendarToken?: string | null
+    googleCalendarRefreshToken?: string | null
+    googleCalendarConnected?: boolean
+    resetToken?: string | null
+    resetTokenExpiry?: Date | string | null
+  }
+
+  export type DoctorServiceCreateManyDoctorInput = {
+    id?: string
+    treatmentId: string
+  }
+
+  export type DoctorLeaveRequestCreateManyDoctorInput = {
+    id?: string
+    startDate: Date | string
+    endDate: Date | string
+    reason: string
+    status?: $Enums.LeaveRequestStatus
+    reviewedById?: string | null
+    reviewedAt?: Date | string | null
+    createdAt?: Date | string
+    updatedAt?: Date | string
+  }
+
   export type AppointmentUpdateWithoutDoctorInput = {
     id?: StringFieldUpdateOperationsInput | string
     startTime?: DateTimeFieldUpdateOperationsInput | Date | string
@@ -58625,6 +63812,189 @@ export namespace Prisma {
     sessionNumber?: NullableIntFieldUpdateOperationsInput | number | null
     sessionLabel?: NullableStringFieldUpdateOperationsInput | string | null
     plannedFee?: NullableIntFieldUpdateOperationsInput | number | null
+  }
+
+  export type UserUpdateWithoutPrimaryDoctorInput = {
+    id?: StringFieldUpdateOperationsInput | string
+    email?: NullableStringFieldUpdateOperationsInput | string | null
+    phone?: NullableStringFieldUpdateOperationsInput | string | null
+    password?: NullableStringFieldUpdateOperationsInput | string | null
+    name?: StringFieldUpdateOperationsInput | string
+    role?: EnumRoleFieldUpdateOperationsInput | $Enums.Role
+    patientCode?: NullableIntFieldUpdateOperationsInput | number | null
+    noShowCount?: IntFieldUpdateOperationsInput | number
+    isActive?: BoolFieldUpdateOperationsInput | boolean
+    deletedAt?: NullableDateTimeFieldUpdateOperationsInput | Date | string | null
+    tokenVersion?: IntFieldUpdateOperationsInput | number
+    mustChangePassword?: BoolFieldUpdateOperationsInput | boolean
+    recallOptOut?: BoolFieldUpdateOperationsInput | boolean
+    createdAt?: DateTimeFieldUpdateOperationsInput | Date | string
+    dateOfBirth?: NullableDateTimeFieldUpdateOperationsInput | Date | string | null
+    gender?: NullableStringFieldUpdateOperationsInput | string | null
+    address?: NullableStringFieldUpdateOperationsInput | string | null
+    medicalAlerts?: NullableStringFieldUpdateOperationsInput | string | null
+    allergies?: NullableJsonNullValueInput | InputJsonValue
+    medications?: NullableJsonNullValueInput | InputJsonValue
+    googleCalendarToken?: NullableStringFieldUpdateOperationsInput | string | null
+    googleCalendarRefreshToken?: NullableStringFieldUpdateOperationsInput | string | null
+    googleCalendarConnected?: BoolFieldUpdateOperationsInput | boolean
+    resetToken?: NullableStringFieldUpdateOperationsInput | string | null
+    resetTokenExpiry?: NullableDateTimeFieldUpdateOperationsInput | Date | string | null
+    doctorProfile?: DoctorUpdateOneWithoutUserNestedInput
+    appointments?: AppointmentUpdateManyWithoutPatientNestedInput
+    patientTreatments?: PatientTreatmentUpdateManyWithoutPatientNestedInput
+    planChangeLogs?: PlanChangeLogUpdateManyWithoutChangedByUserNestedInput
+    auditLogs?: AuditLogUpdateManyWithoutUserNestedInput
+    expensesRecorded?: ExpenseUpdateManyWithoutRecordedByNestedInput
+    dailyClosings?: DailyClosingUpdateManyWithoutClosedByNestedInput
+    submittedClosings?: DailyClosingUpdateManyWithoutSubmittedByNestedInput
+    approvedClosings?: DailyClosingUpdateManyWithoutApprovedByNestedInput
+    reopenedClosings?: DailyClosingUpdateManyWithoutReopenedByNestedInput
+    recordedPayments?: PaymentUpdateManyWithoutRecordedByNestedInput
+    labOrders?: LabOrderUpdateManyWithoutPatientNestedInput
+    consentForms?: ConsentFormUpdateManyWithoutPatientNestedInput
+    consentsWitnessed?: ConsentFormUpdateManyWithoutCreatedByNestedInput
+    patientFiles?: PatientFileUpdateManyWithoutPatientNestedInput
+    uploadedFiles?: PatientFileUpdateManyWithoutUploadedByNestedInput
+    beforeAfterPhotos?: BeforeAfterPhotoUpdateManyWithoutPatientNestedInput
+    createdBeforeAfterPhotos?: BeforeAfterPhotoUpdateManyWithoutCreatedByNestedInput
+    prescriptions?: PrescriptionUpdateManyWithoutPatientNestedInput
+    prescriptionsIssued?: PrescriptionUpdateManyWithoutPrescribedByNestedInput
+    waitlistEntries?: WaitlistEntryUpdateManyWithoutPatientNestedInput
+    recallReminders?: RecallReminderUpdateManyWithoutPatientNestedInput
+    notificationLogs?: NotificationLogUpdateManyWithoutPatientNestedInput
+    feedbacks?: FeedbackUpdateManyWithoutPatientNestedInput
+  }
+
+  export type UserUncheckedUpdateWithoutPrimaryDoctorInput = {
+    id?: StringFieldUpdateOperationsInput | string
+    email?: NullableStringFieldUpdateOperationsInput | string | null
+    phone?: NullableStringFieldUpdateOperationsInput | string | null
+    password?: NullableStringFieldUpdateOperationsInput | string | null
+    name?: StringFieldUpdateOperationsInput | string
+    role?: EnumRoleFieldUpdateOperationsInput | $Enums.Role
+    patientCode?: NullableIntFieldUpdateOperationsInput | number | null
+    noShowCount?: IntFieldUpdateOperationsInput | number
+    isActive?: BoolFieldUpdateOperationsInput | boolean
+    deletedAt?: NullableDateTimeFieldUpdateOperationsInput | Date | string | null
+    tokenVersion?: IntFieldUpdateOperationsInput | number
+    mustChangePassword?: BoolFieldUpdateOperationsInput | boolean
+    recallOptOut?: BoolFieldUpdateOperationsInput | boolean
+    createdAt?: DateTimeFieldUpdateOperationsInput | Date | string
+    dateOfBirth?: NullableDateTimeFieldUpdateOperationsInput | Date | string | null
+    gender?: NullableStringFieldUpdateOperationsInput | string | null
+    address?: NullableStringFieldUpdateOperationsInput | string | null
+    medicalAlerts?: NullableStringFieldUpdateOperationsInput | string | null
+    allergies?: NullableJsonNullValueInput | InputJsonValue
+    medications?: NullableJsonNullValueInput | InputJsonValue
+    googleCalendarToken?: NullableStringFieldUpdateOperationsInput | string | null
+    googleCalendarRefreshToken?: NullableStringFieldUpdateOperationsInput | string | null
+    googleCalendarConnected?: BoolFieldUpdateOperationsInput | boolean
+    resetToken?: NullableStringFieldUpdateOperationsInput | string | null
+    resetTokenExpiry?: NullableDateTimeFieldUpdateOperationsInput | Date | string | null
+    doctorProfile?: DoctorUncheckedUpdateOneWithoutUserNestedInput
+    appointments?: AppointmentUncheckedUpdateManyWithoutPatientNestedInput
+    patientTreatments?: PatientTreatmentUncheckedUpdateManyWithoutPatientNestedInput
+    planChangeLogs?: PlanChangeLogUncheckedUpdateManyWithoutChangedByUserNestedInput
+    auditLogs?: AuditLogUncheckedUpdateManyWithoutUserNestedInput
+    expensesRecorded?: ExpenseUncheckedUpdateManyWithoutRecordedByNestedInput
+    dailyClosings?: DailyClosingUncheckedUpdateManyWithoutClosedByNestedInput
+    submittedClosings?: DailyClosingUncheckedUpdateManyWithoutSubmittedByNestedInput
+    approvedClosings?: DailyClosingUncheckedUpdateManyWithoutApprovedByNestedInput
+    reopenedClosings?: DailyClosingUncheckedUpdateManyWithoutReopenedByNestedInput
+    recordedPayments?: PaymentUncheckedUpdateManyWithoutRecordedByNestedInput
+    labOrders?: LabOrderUncheckedUpdateManyWithoutPatientNestedInput
+    consentForms?: ConsentFormUncheckedUpdateManyWithoutPatientNestedInput
+    consentsWitnessed?: ConsentFormUncheckedUpdateManyWithoutCreatedByNestedInput
+    patientFiles?: PatientFileUncheckedUpdateManyWithoutPatientNestedInput
+    uploadedFiles?: PatientFileUncheckedUpdateManyWithoutUploadedByNestedInput
+    beforeAfterPhotos?: BeforeAfterPhotoUncheckedUpdateManyWithoutPatientNestedInput
+    createdBeforeAfterPhotos?: BeforeAfterPhotoUncheckedUpdateManyWithoutCreatedByNestedInput
+    prescriptions?: PrescriptionUncheckedUpdateManyWithoutPatientNestedInput
+    prescriptionsIssued?: PrescriptionUncheckedUpdateManyWithoutPrescribedByNestedInput
+    waitlistEntries?: WaitlistEntryUncheckedUpdateManyWithoutPatientNestedInput
+    recallReminders?: RecallReminderUncheckedUpdateManyWithoutPatientNestedInput
+    notificationLogs?: NotificationLogUncheckedUpdateManyWithoutPatientNestedInput
+    feedbacks?: FeedbackUncheckedUpdateManyWithoutPatientNestedInput
+  }
+
+  export type UserUncheckedUpdateManyWithoutPrimaryDoctorInput = {
+    id?: StringFieldUpdateOperationsInput | string
+    email?: NullableStringFieldUpdateOperationsInput | string | null
+    phone?: NullableStringFieldUpdateOperationsInput | string | null
+    password?: NullableStringFieldUpdateOperationsInput | string | null
+    name?: StringFieldUpdateOperationsInput | string
+    role?: EnumRoleFieldUpdateOperationsInput | $Enums.Role
+    patientCode?: NullableIntFieldUpdateOperationsInput | number | null
+    noShowCount?: IntFieldUpdateOperationsInput | number
+    isActive?: BoolFieldUpdateOperationsInput | boolean
+    deletedAt?: NullableDateTimeFieldUpdateOperationsInput | Date | string | null
+    tokenVersion?: IntFieldUpdateOperationsInput | number
+    mustChangePassword?: BoolFieldUpdateOperationsInput | boolean
+    recallOptOut?: BoolFieldUpdateOperationsInput | boolean
+    createdAt?: DateTimeFieldUpdateOperationsInput | Date | string
+    dateOfBirth?: NullableDateTimeFieldUpdateOperationsInput | Date | string | null
+    gender?: NullableStringFieldUpdateOperationsInput | string | null
+    address?: NullableStringFieldUpdateOperationsInput | string | null
+    medicalAlerts?: NullableStringFieldUpdateOperationsInput | string | null
+    allergies?: NullableJsonNullValueInput | InputJsonValue
+    medications?: NullableJsonNullValueInput | InputJsonValue
+    googleCalendarToken?: NullableStringFieldUpdateOperationsInput | string | null
+    googleCalendarRefreshToken?: NullableStringFieldUpdateOperationsInput | string | null
+    googleCalendarConnected?: BoolFieldUpdateOperationsInput | boolean
+    resetToken?: NullableStringFieldUpdateOperationsInput | string | null
+    resetTokenExpiry?: NullableDateTimeFieldUpdateOperationsInput | Date | string | null
+  }
+
+  export type DoctorServiceUpdateWithoutDoctorInput = {
+    id?: StringFieldUpdateOperationsInput | string
+    treatment?: TreatmentUpdateOneRequiredWithoutDoctorServicesNestedInput
+  }
+
+  export type DoctorServiceUncheckedUpdateWithoutDoctorInput = {
+    id?: StringFieldUpdateOperationsInput | string
+    treatmentId?: StringFieldUpdateOperationsInput | string
+  }
+
+  export type DoctorServiceUncheckedUpdateManyWithoutDoctorInput = {
+    id?: StringFieldUpdateOperationsInput | string
+    treatmentId?: StringFieldUpdateOperationsInput | string
+  }
+
+  export type DoctorLeaveRequestUpdateWithoutDoctorInput = {
+    id?: StringFieldUpdateOperationsInput | string
+    startDate?: DateTimeFieldUpdateOperationsInput | Date | string
+    endDate?: DateTimeFieldUpdateOperationsInput | Date | string
+    reason?: StringFieldUpdateOperationsInput | string
+    status?: EnumLeaveRequestStatusFieldUpdateOperationsInput | $Enums.LeaveRequestStatus
+    reviewedById?: NullableStringFieldUpdateOperationsInput | string | null
+    reviewedAt?: NullableDateTimeFieldUpdateOperationsInput | Date | string | null
+    createdAt?: DateTimeFieldUpdateOperationsInput | Date | string
+    updatedAt?: DateTimeFieldUpdateOperationsInput | Date | string
+  }
+
+  export type DoctorLeaveRequestUncheckedUpdateWithoutDoctorInput = {
+    id?: StringFieldUpdateOperationsInput | string
+    startDate?: DateTimeFieldUpdateOperationsInput | Date | string
+    endDate?: DateTimeFieldUpdateOperationsInput | Date | string
+    reason?: StringFieldUpdateOperationsInput | string
+    status?: EnumLeaveRequestStatusFieldUpdateOperationsInput | $Enums.LeaveRequestStatus
+    reviewedById?: NullableStringFieldUpdateOperationsInput | string | null
+    reviewedAt?: NullableDateTimeFieldUpdateOperationsInput | Date | string | null
+    createdAt?: DateTimeFieldUpdateOperationsInput | Date | string
+    updatedAt?: DateTimeFieldUpdateOperationsInput | Date | string
+  }
+
+  export type DoctorLeaveRequestUncheckedUpdateManyWithoutDoctorInput = {
+    id?: StringFieldUpdateOperationsInput | string
+    startDate?: DateTimeFieldUpdateOperationsInput | Date | string
+    endDate?: DateTimeFieldUpdateOperationsInput | Date | string
+    reason?: StringFieldUpdateOperationsInput | string
+    status?: EnumLeaveRequestStatusFieldUpdateOperationsInput | $Enums.LeaveRequestStatus
+    reviewedById?: NullableStringFieldUpdateOperationsInput | string | null
+    reviewedAt?: NullableDateTimeFieldUpdateOperationsInput | Date | string | null
+    createdAt?: DateTimeFieldUpdateOperationsInput | Date | string
+    updatedAt?: DateTimeFieldUpdateOperationsInput | Date | string
   }
 
 
