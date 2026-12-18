@@ -782,7 +782,7 @@ router.patch('/:id/status', requireAuth, requireRole('ADMIN', 'STAFF'), async (r
 router.patch('/:id/reschedule', requireAuth, requireRole('ADMIN', 'STAFF'), async (req: Request, res: Response) => {
     try {
         const { id } = req.params;
-        const { date, time, cancel } = req.body;
+        const { date, time, cancel, doctorId } = req.body;
 
         const existingApt = await prisma.appointment.findUnique({
             where: { id },
@@ -852,7 +852,9 @@ router.patch('/:id/reschedule', requireAuth, requireRole('ADMIN', 'STAFF'), asyn
             return res.status(400).json({ error: 'Cannot reschedule a cancelled appointment' });
         }
 
-        const docCheck = await checkDoctorAvailability(date, existingApt.doctorId);
+        const targetDoctorId = doctorId && doctorId !== 'any' ? String(doctorId) : existingApt.doctorId;
+
+        const docCheck = await checkDoctorAvailability(date, targetDoctorId);
         if (!docCheck.available) {
             return res.status(400).json({ error: docCheck.reason || 'Doctor is unavailable on this date' });
         }
@@ -867,7 +869,7 @@ router.patch('/:id/reschedule', requireAuth, requireRole('ADMIN', 'STAFF'), asyn
         const conflict = await prisma.appointment.findFirst({
             where: {
                 id: { not: id },
-                ...(existingApt.doctorId ? { doctorId: existingApt.doctorId } : {}),
+                ...(targetDoctorId ? { doctorId: targetDoctorId } : {}),
                 status: { notIn: ['CANCELLED'] },
                 AND: [
                     { startTime: { lt: newEndTime } },
@@ -889,6 +891,7 @@ router.patch('/:id/reschedule', requireAuth, requireRole('ADMIN', 'STAFF'), asyn
                 startTime: newStartTime,
                 endTime: newEndTime,
                 status: 'RESCHEDULED',
+                ...(targetDoctorId ? { doctorId: targetDoctorId } : {}),
             },
             include: {
                 treatment: { select: { name: true, durationMin: true } },
@@ -953,12 +956,23 @@ router.patch('/:id/reschedule', requireAuth, requireRole('ADMIN', 'STAFF'), asyn
         if (req.user) {
             await logAudit({
                 userId: req.user.id,
+                role: req.user.role,
                 action: 'RESCHEDULE_APPOINTMENT',
                 entity: 'Appointment',
                 entityId: id,
+                oldValue: {
+                    startTime: existingApt.startTime.toISOString(),
+                    doctorId: existingApt.doctorId,
+                },
+                newValue: {
+                    startTime: newStartTime.toISOString(),
+                    doctorId: targetDoctorId,
+                },
                 details: {
                     previousStartTime: existingApt.startTime.toISOString(),
                     newStartTime: newStartTime.toISOString(),
+                    previousDoctorId: existingApt.doctorId,
+                    newDoctorId: targetDoctorId,
                 },
                 ipAddress: (req.headers['x-forwarded-for'] as string | undefined)?.split(',')[0]?.trim() || req.ip,
             });

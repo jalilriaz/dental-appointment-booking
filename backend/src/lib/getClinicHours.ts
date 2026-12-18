@@ -1,4 +1,4 @@
-import prisma from "@/lib/prisma";
+import prisma from "./prisma";
 
 /**
  * Fetch clinic working hours from the database and return a formatted string.

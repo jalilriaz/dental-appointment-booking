@@ -1,6 +1,6 @@
 import { SignJWT, jwtVerify } from "jose";
 import bcrypt from "bcryptjs";
-import prisma from "@/lib/prisma";
+import prisma from "./prisma";
 
 function resolveSecretKey(): Uint8Array {
   const secretKey = process.env.JWT_SECRET_KEY || process.env.JWT_SECRET;

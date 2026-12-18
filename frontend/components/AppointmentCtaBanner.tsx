@@ -52,8 +52,8 @@ export default function AppointmentCtaBanner({ treatments }: AppointmentCtaBanne
                 needs.
               </p>
 
-              {/* Action Button: Direct WhatsApp Booking */}
-              <div className="pt-2">
+              {/* Action Buttons: WhatsApp + Direct Online Booking Modal */}
+              <div className="pt-2 flex flex-wrap items-center gap-3">
                 <a
                   href={getWhatsAppBookingUrl()}
                   target="_blank"
@@ -66,13 +66,21 @@ export default function AppointmentCtaBanner({ treatments }: AppointmentCtaBanne
                     <ArrowForward sx={{ fontSize: 18 }} />
                   </div>
                 </a>
+                <button
+                  type="button"
+                  onClick={() => setIsDialogOpen(true)}
+                  className="inline-flex items-center gap-2 bg-white/10 hover:bg-white/20 text-white border border-white/25 font-bold text-sm px-5 py-3 rounded-full transition-all cursor-pointer"
+                >
+                  <CalendarMonthOutlined sx={{ fontSize: 18 }} />
+                  <span>Book Online</span>
+                </button>
               </div>
 
               {/* Trust Badges */}
               <div className="flex flex-wrap items-center gap-4 pt-4 text-xs font-semibold text-teal-100/80">
                 <div className="flex items-center gap-1.5">
                   <VerifiedOutlined sx={{ fontSize: 16, color: "#34D399" }} />
-                  <span>Instant SMS Confirmation</span>
+                  <span>Instant WhatsApp Confirmation</span>
                 </div>
                 <div className="flex items-center gap-1.5">
                   <CalendarMonthOutlined sx={{ fontSize: 16, color: "#38BDF8" }} />

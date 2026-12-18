@@ -39,8 +39,8 @@ export async function GET(req: Request) {
     } else {
         const profit = await getProfitReport(start, end);
         csv = buildCsvDocument(
-            ["Date", "Type", "Method", "Patient", "Treatment", "Amount PKR", "Notes"],
-            profit.recentPayments.map((p) => [p.date.slice(0, 10), p.type, p.method, p.patientName, p.treatmentName, p.amount, p.notes || ""])
+            ["Date", "Type", "Method", "Patient", "Doctor", "Treatment", "Amount PKR", "Notes"],
+            profit.recentPayments.map((p) => [p.date.slice(0, 10), p.type, p.method, p.patientName, p.doctorName || "Unassigned", p.treatmentName, p.amount, p.notes || ""])
         );
     }
 

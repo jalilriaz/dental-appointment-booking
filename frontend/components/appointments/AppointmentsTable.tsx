@@ -107,6 +107,7 @@ export default function AppointmentsTable({
     const [dateFrom, setDateFrom] = useState("");
     const [dateTo, setDateTo] = useState("");
     const [treatmentFilter, setTreatmentFilter] = useState("");
+    const [doctorFilter, setDoctorFilter] = useState("");
     const [page, setPage] = useState(1);
     const [timelineFilter, setTimelineFilter] = useState<"all_active" | "today" | "tomorrow" | "upcoming" | "past" | "all">(
         initialSearch ? "all" : "all_active"
@@ -224,6 +225,14 @@ export default function AppointmentsTable({
         return Array.from(names).sort();
     }, [appointments]);
 
+    const uniqueDoctors = useMemo(() => {
+        const names = new Set<string>();
+        appointments.forEach((a) => {
+            if (a.doctor?.name) names.add(a.doctor.name);
+        });
+        return Array.from(names).sort();
+    }, [appointments]);
+
     const filtered = useMemo(() => {
         return appointments.filter((a) => {
             const q = search.toLowerCase();
@@ -240,6 +249,7 @@ export default function AppointmentsTable({
             const matchDateFrom = !dateFrom || aptDate >= new Date(dateFrom + "T00:00:00");
             const matchDateTo = !dateTo || aptDate <= new Date(dateTo + "T23:59:59");
             const matchTreatment = !treatmentFilter || a.treatment.name === treatmentFilter;
+            const matchDoctor = !doctorFilter || a.doctor?.name === doctorFilter;
 
             // Timeline filter
             const bucket = getAptBucket(a.startTime);
@@ -250,9 +260,9 @@ export default function AppointmentsTable({
             else if (timelineFilter === "past") matchTimeline = bucket === "past";
             else if (timelineFilter === "all_active") matchTimeline = bucket !== "past" || a.status === "SCHEDULED" || a.status === "RESCHEDULED";
 
-            return matchSearch && matchStatus && matchDateFrom && matchDateTo && matchTreatment && matchTimeline;
+            return matchSearch && matchStatus && matchDateFrom && matchDateTo && matchTreatment && matchDoctor && matchTimeline;
         });
-    }, [appointments, search, statusFilter, dateFrom, dateTo, treatmentFilter, timelineFilter, getAptBucket]);
+    }, [appointments, search, statusFilter, dateFrom, dateTo, treatmentFilter, doctorFilter, timelineFilter, getAptBucket]);
 
     // Strict chronological sequence:
     // Today comes first (sorted by 2 PM, then 3 PM, etc.)
@@ -364,7 +374,7 @@ export default function AppointmentsTable({
         }
     }
 
-    const hasActiveFilters = search || statusFilter.length > 0 || dateFrom || dateTo || treatmentFilter || timelineFilter !== "all_active";
+    const hasActiveFilters = search || statusFilter.length > 0 || dateFrom || dateTo || treatmentFilter || doctorFilter || timelineFilter !== "all_active";
 
     function clearAllFilters() {
         setSearch("");
@@ -372,6 +382,7 @@ export default function AppointmentsTable({
         setDateFrom("");
         setDateTo("");
         setTreatmentFilter("");
+        setDoctorFilter("");
         setTimelineFilter("all_active");
         setPage(1);
     }
@@ -627,7 +638,7 @@ export default function AppointmentsTable({
                     </div>
 
                     {/* Treatment Selector */}
-                    <div className="md:col-span-5">
+                    <div className="md:col-span-3">
                         <Select
                             value={treatmentFilter || "ALL"}
                             onValueChange={(val) => { setTreatmentFilter(val === "ALL" ? "" : val); setPage(1); }}
@@ -639,6 +650,24 @@ export default function AppointmentsTable({
                                 <SelectItem value="ALL">All Procedures &amp; Treatments</SelectItem>
                                 {uniqueTreatments.map((t) => (
                                     <SelectItem key={t} value={t}>{t}</SelectItem>
+                                ))}
+                            </SelectContent>
+                        </Select>
+                    </div>
+
+                    {/* Doctor Filter */}
+                    <div className="md:col-span-2">
+                        <Select
+                            value={doctorFilter || "ALL"}
+                            onValueChange={(val) => { setDoctorFilter(val === "ALL" ? "" : val); setPage(1); }}
+                        >
+                            <SelectTrigger className="w-full truncate">
+                                <SelectValue placeholder="All Doctors" />
+                            </SelectTrigger>
+                            <SelectContent position="popper" align="start" className="max-h-72">
+                                <SelectItem value="ALL">All Doctors</SelectItem>
+                                {uniqueDoctors.map((d) => (
+                                    <SelectItem key={d} value={d}>{d}</SelectItem>
                                 ))}
                             </SelectContent>
                         </Select>
@@ -834,7 +863,7 @@ export default function AppointmentsTable({
                                             >
                                                 <div className="flex items-center gap-1.5">
 
-                                                    {(apt.status === "SCHEDULED" || apt.status === "RESCHEDULED") && (
+                                                    {(apt.status === "SCHEDULED" || apt.status === "RESCHEDULED" || apt.status === "ARRIVED" || apt.status === "IN_PROGRESS") && (
                                                         <>
                                                             {(!isPastDate || userRole === "ADMIN") && (
                                                                 <button
@@ -855,6 +884,21 @@ export default function AppointmentsTable({
                                                                 </button>
                                                             )}
                                                         </>
+                                                    )}
+
+                                                    {apt.status === "COMPLETED" && (!apt.amountPaid || apt.amountPaid === 0) && (
+                                                        <button
+                                                            onClick={() => {
+                                                                setCheckoutApt(apt);
+                                                                setAmountValue("");
+                                                                setDiscountPercent("0");
+                                                            }}
+                                                            className="inline-flex items-center gap-1 px-3 py-1.5 rounded-xl bg-amber-600 hover:bg-amber-700 text-white text-xs font-bold shadow-xs transition-all active:scale-95 cursor-pointer disabled:opacity-50"
+                                                            disabled={checkingOutId === apt.id}
+                                                        >
+                                                            <CheckCircleOutlineOutlinedIcon sx={{ fontSize: 13 }} />
+                                                            <span>Collect Payment</span>
+                                                        </button>
                                                     )}
 
                                                     {apt.status === "COMPLETED" && (
@@ -1073,7 +1117,7 @@ export default function AppointmentsTable({
                                                         className="inline-flex items-center justify-end gap-1.5"
                                                     >
 
-                                                        {(apt.status === "SCHEDULED" || apt.status === "RESCHEDULED") && (
+                                                        {(apt.status === "SCHEDULED" || apt.status === "RESCHEDULED" || apt.status === "ARRIVED" || apt.status === "IN_PROGRESS") && (
                                                             <>
                                                                 {(!isPastDate || userRole === "ADMIN") && (
                                                                     <button
@@ -1095,6 +1139,22 @@ export default function AppointmentsTable({
                                                                     </button>
                                                                 )}
                                                             </>
+                                                        )}
+
+                                                        {apt.status === "COMPLETED" && (!apt.amountPaid || apt.amountPaid === 0) && (
+                                                            <button
+                                                                onClick={() => {
+                                                                    setCheckoutApt(apt);
+                                                                    setAmountValue("");
+                                                                    setDiscountPercent("0");
+                                                                }}
+                                                                className="inline-flex items-center gap-1 px-2.5 py-1 rounded-xl bg-amber-600 hover:bg-amber-700 text-white text-xs font-bold shadow-xs transition-all active:scale-95 cursor-pointer disabled:opacity-50"
+                                                                title="Doctor completed visit — collect payment & print receipt"
+                                                                disabled={checkingOutId === apt.id}
+                                                            >
+                                                                <CheckCircleOutlineOutlinedIcon sx={{ fontSize: 13 }} />
+                                                                <span>Collect Payment</span>
+                                                            </button>
                                                         )}
 
                                                         {apt.status === "COMPLETED" && (

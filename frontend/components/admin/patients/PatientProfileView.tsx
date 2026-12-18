@@ -164,7 +164,8 @@ export default function PatientProfileView({
     const [scheduleOpen, setScheduleOpen] = useState(false);
     const [selectedPlanForBooking, setSelectedPlanForBooking] = useState<PlanBookingContext | null>(null);
     const [refundTarget, setRefundTarget] = useState<RefundTargetPayment | null>(null);
-    const isAdmin = baseRoute === "/admin" || baseRoute === "/doctor";
+    const isDoctorView = baseRoute === "/doctor";
+    const isAdmin = baseRoute === "/admin" || isDoctorView;
     const sumNet = (items: Array<{ amount: number; type?: string }>) =>
         Math.max(0, items.reduce((sum, p) => sum + (p.type === "REFUND" ? -p.amount : p.amount), 0));
 
@@ -772,23 +773,25 @@ export default function PatientProfileView({
                     </span>
                 </button>
 
-                <button
-                    type="button"
-                    onClick={() => setActiveTab("PAYMENTS")}
-                    className={`px-4 py-2 rounded-2xl text-xs font-bold transition-all cursor-pointer inline-flex items-center gap-2 ${activeTab === "PAYMENTS"
-                        ? "bg-[#0B1528] text-white shadow-xs"
-                        : "bg-white text-slate-600 hover:bg-slate-100 border border-slate-200/80"
-                        }`}
-                >
-                    <ReceiptLongOutlined sx={{ fontSize: 15 }} />
-                    <span>Payment Ledger & Receipts</span>
-                    <span
-                        className={`size-5 rounded-full text-[10px] font-black inline-flex items-center justify-center ${activeTab === "PAYMENTS" ? "bg-teal-500 text-white" : "bg-slate-200 text-slate-700"
+                {!isDoctorView && (
+                    <button
+                        type="button"
+                        onClick={() => setActiveTab("PAYMENTS")}
+                        className={`px-4 py-2 rounded-2xl text-xs font-bold transition-all cursor-pointer inline-flex items-center gap-2 ${activeTab === "PAYMENTS"
+                            ? "bg-[#0B1528] text-white shadow-xs"
+                            : "bg-white text-slate-600 hover:bg-slate-100 border border-slate-200/80"
                             }`}
                     >
-                        {allLedgerPayments.length}
-                    </span>
-                </button>
+                        <ReceiptLongOutlined sx={{ fontSize: 15 }} />
+                        <span>Payment Ledger & Receipts</span>
+                        <span
+                            className={`size-5 rounded-full text-[10px] font-black inline-flex items-center justify-center ${activeTab === "PAYMENTS" ? "bg-teal-500 text-white" : "bg-slate-200 text-slate-700"
+                                }`}
+                        >
+                            {allLedgerPayments.length}
+                        </span>
+                    </button>
+                )}
 
                 {clinicalBundle && (
                     <button
@@ -1272,7 +1275,7 @@ export default function PatientProfileView({
             {/* ═══════════════════════════════════════════════════════════════
                 TAB 3: FINANCIAL LEDGER & INVOICES
             ═══════════════════════════════════════════════════════════════ */}
-            {activeTab === "PAYMENTS" && (
+            {!isDoctorView && activeTab === "PAYMENTS" && (
                 <div className="space-y-4">
                     {allLedgerPayments.length === 0 ? (
                         <div className="bg-white rounded-3xl border border-slate-200/90 p-10 text-center shadow-2xs">

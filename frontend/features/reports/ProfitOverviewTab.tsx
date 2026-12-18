@@ -71,6 +71,58 @@ export default function ProfitOverviewTab({ data, onRefunded }: ProfitOverviewTa
 
             <div className="bg-white rounded-2xl border border-slate-200/80 overflow-hidden">
                 <div className="px-4 py-3 border-b border-slate-100 flex items-center justify-between">
+                    <div>
+                        <h3 className="text-sm font-bold text-slate-900">Revenue by doctor</h3>
+                        <p className="text-[11px] text-slate-500">Attributed via appointment doctor, falling back to patient primary doctor</p>
+                    </div>
+                    <span className="text-xs font-semibold text-teal-700 bg-teal-50 px-2.5 py-1 rounded-full">
+                        {data.doctorBreakdown.length} {data.doctorBreakdown.length === 1 ? "doctor" : "doctors"}
+                    </span>
+                </div>
+                <div className="overflow-x-auto">
+                    <table className="w-full text-xs text-left">
+                        <thead className="bg-slate-50 border-b border-slate-200 text-slate-500 font-semibold">
+                            <tr>
+                                <th className="px-4 py-2.5">Doctor</th>
+                                <th className="px-4 py-2.5 text-right">Completed visits</th>
+                                <th className="px-4 py-2.5 text-right">Collected</th>
+                                <th className="px-4 py-2.5 text-right">Refunded</th>
+                                <th className="px-4 py-2.5 text-right">Net revenue</th>
+                                <th className="px-4 py-2.5 text-right">Share</th>
+                            </tr>
+                        </thead>
+                        <tbody className="divide-y divide-slate-100">
+                            {data.doctorBreakdown.length === 0 ? (
+                                <tr><td colSpan={6} className="py-8 text-center text-slate-500">No doctor activity in this period.</td></tr>
+                            ) : (
+                                data.doctorBreakdown.map((d) => {
+                                    const share = data.netRevenue > 0 ? Math.max(0, Math.round((d.net / data.netRevenue) * 100)) : 0;
+                                    return (
+                                        <tr key={d.doctorId ?? "unassigned"} className="hover:bg-slate-50/60">
+                                            <td className="px-4 py-2.5">
+                                                <div className="font-semibold text-slate-900">{d.doctorName}</div>
+                                                <div className="text-[11px] text-slate-500">{d.specialty}</div>
+                                            </td>
+                                            <td className="px-4 py-2.5 text-right font-medium text-slate-700">{d.completedVisits}</td>
+                                            <td className="px-4 py-2.5 text-right text-slate-700">{formatPKR(d.payments)}</td>
+                                            <td className="px-4 py-2.5 text-right text-rose-700">{formatPKR(d.refunds)}</td>
+                                            <td className="px-4 py-2.5 text-right font-bold text-slate-900">{formatPKR(d.net)}</td>
+                                            <td className="px-4 py-2.5 text-right">
+                                                <span className="inline-flex items-center px-2 py-0.5 rounded-full bg-slate-100 text-slate-700 font-semibold">
+                                                    {share}%
+                                                </span>
+                                            </td>
+                                        </tr>
+                                    );
+                                })
+                            )}
+                        </tbody>
+                    </table>
+                </div>
+            </div>
+
+            <div className="bg-white rounded-2xl border border-slate-200/80 overflow-hidden">
+                <div className="px-4 py-3 border-b border-slate-100 flex items-center justify-between">
                     <h3 className="text-sm font-bold text-slate-900">Recent payments &amp; refunds ({data.recentPayments.length})</h3>
                 </div>
                 <div className="overflow-x-auto">
@@ -88,7 +140,11 @@ export default function ProfitOverviewTab({ data, onRefunded }: ProfitOverviewTa
                                     <tr key={p.id} className="hover:bg-slate-50/60">
                                         <td className="px-4 py-2.5 whitespace-nowrap text-slate-600">{formatKarachiDate(p.date, "medium")}</td>
                                         <td className="px-4 py-2.5 font-semibold text-slate-900">{p.patientName}</td>
-                                        <td className="px-4 py-2.5 text-slate-700">{p.treatmentName}{p.notes ? <span className="block text-[11px] text-slate-400 truncate max-w-xs">{p.notes}</span> : null}</td>
+                                        <td className="px-4 py-2.5 text-slate-700">
+                                            <div>{p.treatmentName}</div>
+                                            {p.doctorName ? <span className="inline-block text-[10px] font-semibold text-teal-700 bg-teal-50 px-1.5 py-0.5 rounded mt-0.5">{p.doctorName}</span> : null}
+                                            {p.notes ? <span className="block text-[11px] text-slate-400 truncate max-w-xs">{p.notes}</span> : null}
+                                        </td>
                                         <td className="px-4 py-2.5">{getPaymentMethodLabel(p.method)}{isRef ? <span className="ml-1.5 px-1.5 py-0.5 rounded bg-rose-50 text-rose-700 text-[10px] font-semibold">Refund</span> : null}</td>
                                         <td className={`px-4 py-2.5 text-right font-bold whitespace-nowrap ${isRef ? "text-rose-700" : "text-slate-900"}`}>{isRef ? "− " : ""}{formatPKR(p.amount)}</td>
                                         <td className="px-4 py-2.5 text-right no-print">

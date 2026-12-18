@@ -1,4 +1,4 @@
-import prisma from "@/lib/prisma";
+import prisma from "./prisma";
 
 /**
  * Generate the next patient code.

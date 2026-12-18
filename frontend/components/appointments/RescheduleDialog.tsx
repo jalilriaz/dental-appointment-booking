@@ -5,6 +5,7 @@ import { toast } from "sonner";
 import { Button } from "@/components/ui/button";
 import { Label } from "@/components/ui/label";
 import { DatePicker } from "@/components/ui/date-picker";
+import { DoctorSelector } from "@/components/ui/doctor-selector";
 import { PremiumLoader } from "@/components/ui/premium-loader";
 import { fetchApi } from "@/lib/api-client";
 import { formatDate, formatTime } from "@/lib/utils";
@@ -35,6 +36,7 @@ export default function RescheduleDialog({
 }: RescheduleDialogProps) {
     const [selectedDate, setSelectedDate] = useState("");
     const [selectedTime, setSelectedTime] = useState("");
+    const [selectedDoctorId, setSelectedDoctorId] = useState(appointment.doctor?.id || "any");
     const [slots, setSlots] = useState<TimeSlot[]>([]);
     const [loadingSlots, setLoadingSlots] = useState(false);
     const [dayOff, setDayOff] = useState(false);
@@ -61,6 +63,9 @@ export default function RescheduleDialog({
                 treatmentId: appointment.treatment?.id || "",
                 excludeAppointmentId: appointment.id,
             });
+            if (selectedDoctorId && selectedDoctorId !== "any") {
+                params.set("doctorId", selectedDoctorId);
+            }
             const res = await fetchApi(`/api/appointments/availability?${params}`);
             const data = await res.json();
             if (data.dayOff) {
@@ -74,7 +79,7 @@ export default function RescheduleDialog({
         } finally {
             setLoadingSlots(false);
         }
-    }, [selectedDate, appointment.treatment.id, appointment.id]);
+    }, [selectedDate, selectedDoctorId, appointment.treatment.id, appointment.id]);
 
     useEffect(() => {
         if (selectedDate) fetchSlots();
@@ -85,11 +90,12 @@ export default function RescheduleDialog({
         if (open) {
             setSelectedDate("");
             setSelectedTime("");
+            setSelectedDoctorId(appointment.doctor?.id || "any");
             setSlots([]);
             setError("");
             setDayOff(false);
         }
-    }, [open]);
+    }, [open, appointment.doctor?.id]);
 
     function handleDateChange(value: string) {
         const [y, m, d] = value.split("-").map(Number);
@@ -110,7 +116,11 @@ export default function RescheduleDialog({
         try {
             const res = await fetchApi(`/api/appointments/${appointment.id}/reschedule`, {
                 method: "PATCH",
-                body: JSON.stringify({ date: selectedDate, time: selectedTime }),
+                body: JSON.stringify({
+                    date: selectedDate,
+                    time: selectedTime,
+                    ...(selectedDoctorId && selectedDoctorId !== "any" ? { doctorId: selectedDoctorId } : {}),
+                }),
             });
             const data = await res.json();
             if (res.ok && data.success) {
@@ -159,6 +169,17 @@ export default function RescheduleDialog({
                             </div>
                         </div>
                     </div>
+
+                    {/* Attending Doctor (optional reassignment during reschedule) */}
+                    <DoctorSelector
+                        value={selectedDoctorId}
+                        onChange={(val) => {
+                            setSelectedDoctorId(val);
+                            setSelectedTime("");
+                        }}
+                        label="Attending Doctor"
+                        anyLabel="Keep Current / Any Available"
+                    />
 
                     {/* New date picker */}
                     <div>

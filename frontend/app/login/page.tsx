@@ -349,39 +349,6 @@ function LoginForm() {
                 )}
               </Button>
             </form>
-
-            {/* Click to Auto-fill Credentials for Testing */}
-            <div className="mt-6 p-4 bg-slate-50 rounded-2xl border border-slate-200">
-              <p className="text-[11px] font-extrabold uppercase tracking-wider text-slate-500 mb-2.5 text-center">
-                Click to Auto-Fill Credentials:
-              </p>
-              <div className="grid grid-cols-1 sm:grid-cols-2 gap-2.5">
-                <button
-                  type="button"
-                  onClick={() => {
-                    setEmail("admin@elitedental.com");
-                    setPassword("admin123");
-                  }}
-                  className="p-3 text-left rounded-xl bg-white hover:bg-teal-50 border border-slate-200 hover:border-teal-300 transition-all text-xs group cursor-pointer shadow-2xs"
-                >
-                  <div className="font-extrabold text-[#0B1528] group-hover:text-teal-800">Admin Account</div>
-                  <div className="text-[11px] text-teal-700 font-mono mt-0.5">admin@elitedental.com</div>
-                  <div className="text-[10px] text-slate-400 font-mono">Pass: admin123</div>
-                </button>
-                <button
-                  type="button"
-                  onClick={() => {
-                    setEmail("staff1@elitedental.com");
-                    setPassword("staff123");
-                  }}
-                  className="p-3 text-left rounded-xl bg-white hover:bg-teal-50 border border-slate-200 hover:border-teal-300 transition-all text-xs group cursor-pointer shadow-2xs"
-                >
-                  <div className="font-extrabold text-[#0B1528] group-hover:text-teal-800">Receptionist Account</div>
-                  <div className="text-[11px] text-teal-700 font-mono mt-0.5">staff1@elitedental.com</div>
-                  <div className="text-[10px] text-slate-400 font-mono">Pass: staff123</div>
-                </button>
-              </div>
-            </div>
           </div>
         </div>
       </div>

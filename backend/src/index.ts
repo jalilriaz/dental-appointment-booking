@@ -24,6 +24,7 @@ import feedbackRoutes from './routes/feedback.routes';
 import medicalRecordsRoutes from './routes/medical-records.routes';
 import uploadRoutes from './routes/upload.routes';
 import doctorsRoutes from './routes/doctors.routes';
+import contactRoutes from './routes/contact.routes';
 
 const app = express();
 const port = parseInt(process.env.PORT || '4000', 10);
@@ -41,10 +42,12 @@ const allowedOrigins = [
 app.use(
     cors({
         origin: (origin, callback) => {
-            if (!origin || allowedOrigins.includes(origin) || allowedOrigins.includes('*')) {
+            if (!origin || allowedOrigins.includes(origin)) {
                 callback(null, true);
+            } else if (process.env.NODE_ENV !== 'production') {
+                callback(null, true); // Allow arbitrary origins in local dev only
             } else {
-                callback(null, true); // Allow during dev, credentials enabled
+                callback(new Error('Not allowed by CORS'));
             }
         },
         credentials: true,
@@ -89,6 +92,7 @@ app.use('/api/feedback', feedbackRoutes);
 app.use('/api/medical-records', medicalRecordsRoutes);
 app.use('/api/upload', uploadRoutes);
 app.use('/api/doctors', doctorsRoutes);
+app.use('/api/contact', contactRoutes);
 
 // Centralized error handler
 app.use(errorHandler);

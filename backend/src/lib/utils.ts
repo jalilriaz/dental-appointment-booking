@@ -1,9 +1,7 @@
-import { clsx, type ClassValue } from "clsx"
-import { twMerge } from "tailwind-merge"
-import type { StatusConfig } from "@/lib/types"
+import type { StatusConfig } from "./types"
 
-export function cn(...inputs: ClassValue[]) {
-  return twMerge(clsx(inputs))
+export function cn(...inputs: unknown[]) {
+  return inputs.filter(Boolean).join(" ");
 }
 
 export function formatPKR(amount: number) {

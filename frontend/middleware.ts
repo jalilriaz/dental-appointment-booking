@@ -132,7 +132,9 @@ export default async function middleware(request: NextRequest) {
         return applySecurityHeaders(response);
     }
 
-    const isProtectedUI = protectedUIRoutes.some((route) => pathname.startsWith(route));
+    const isProtectedUI = protectedUIRoutes.some(
+        (route) => pathname === route || pathname.startsWith(`${route}/`)
+    );
     const isProtectedApi = isApiRoute && !isPublicApiRoute(pathname, request.method);
     const isAuthPage = pathname === "/login";
     
@@ -237,7 +239,8 @@ export default async function middleware(request: NextRequest) {
         }
 
         // Doctor panel (Doctor or Admin)
-        if (pathname.startsWith("/doctor") && role !== "DOCTOR" && role !== "ADMIN") {
+        const isDoctorPanel = pathname === "/doctor" || pathname.startsWith("/doctor/");
+        if (isDoctorPanel && role !== "DOCTOR" && role !== "ADMIN") {
             return applySecurityHeaders(NextResponse.redirect(new URL("/login", request.url)));
         }
 

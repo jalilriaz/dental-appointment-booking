@@ -63,6 +63,7 @@ export interface StaffBookAppointmentModalProps {
   open: boolean;
   onOpenChange: (open: boolean) => void;
   defaultMode?: BookingMode;
+  initialDoctorId?: string;
   onSuccess?: () => void;
 }
 
@@ -70,6 +71,7 @@ export default function StaffBookAppointmentModal({
   open,
   onOpenChange,
   defaultMode = "existing",
+  initialDoctorId,
   onSuccess,
 }: StaffBookAppointmentModalProps) {
   const router = useRouter();
@@ -116,7 +118,7 @@ export default function StaffBookAppointmentModal({
       setPlanChoice("continue");
       setSelectedPlanId("");
       setTreatmentId(treatments[0]?.id || "");
-      setDoctorId("any");
+      setDoctorId(initialDoctorId || "any");
       setDate(todayStr);
       setTime("");
       setNotes("");
@@ -140,7 +142,7 @@ export default function StaffBookAppointmentModal({
           setTreatmentId((prev) => prev || data.treatments[0].id);
         }
       })
-      .catch(() => {});
+      .catch(() => { });
   }, [open]);
 
   // Search existing patients when in "existing" mode
@@ -431,11 +433,10 @@ export default function StaffBookAppointmentModal({
 
             {/* n8n WhatsApp Confirmation Status */}
             <div
-              className={`p-3.5 rounded-2xl border flex items-start gap-2.5 text-xs ${
-                confirmation.whatsappSent
+              className={`p-3.5 rounded-2xl border flex items-start gap-2.5 text-xs ${confirmation.whatsappSent
                   ? "bg-emerald-50 border-emerald-200 text-emerald-900"
                   : "bg-amber-50 border-amber-200 text-amber-900"
-              }`}
+                }`}
             >
               {confirmation.whatsappSent ? (
                 <WhatsApp sx={{ fontSize: 18 }} className="text-emerald-600 shrink-0 mt-0.5" />
@@ -452,7 +453,7 @@ export default function StaffBookAppointmentModal({
                   {confirmation.whatsappSent
                     ? "Patient received their appointment details via the n8n WhatsApp workflow."
                     : confirmation.whatsappError ||
-                      "Appointment is booked, but n8n webhook did not respond."}
+                    "Appointment is booked, but n8n webhook did not respond."}
                 </p>
               </div>
             </div>
@@ -486,11 +487,10 @@ export default function StaffBookAppointmentModal({
                   setError(null);
                   setTime("");
                 }}
-                className={`py-2 px-3 rounded-xl text-xs font-extrabold transition-all flex items-center justify-center gap-1.5 cursor-pointer ${
-                  mode === "existing"
+                className={`py-2 px-3 rounded-xl text-xs font-extrabold transition-all flex items-center justify-center gap-1.5 cursor-pointer ${mode === "existing"
                     ? "bg-white text-teal-800 shadow-xs border border-slate-200/80"
                     : "text-slate-600 hover:text-slate-900"
-                }`}
+                  }`}
               >
                 <SearchOutlined sx={{ fontSize: 16 }} />
                 <span>Existing Patient</span>
@@ -503,11 +503,10 @@ export default function StaffBookAppointmentModal({
                   setTime("");
                   setTreatmentId(treatments[0]?.id || "");
                 }}
-                className={`py-2 px-3 rounded-xl text-xs font-extrabold transition-all flex items-center justify-center gap-1.5 cursor-pointer ${
-                  mode === "new"
+                className={`py-2 px-3 rounded-xl text-xs font-extrabold transition-all flex items-center justify-center gap-1.5 cursor-pointer ${mode === "new"
                     ? "bg-white text-teal-800 shadow-xs border border-slate-200/80"
                     : "text-slate-600 hover:text-slate-900"
-                }`}
+                  }`}
               >
                 <PersonAddAlt1Outlined sx={{ fontSize: 16 }} />
                 <span>New Walk-In Patient</span>
@@ -665,11 +664,10 @@ export default function StaffBookAppointmentModal({
                             <button
                               type="button"
                               onClick={() => handlePlanChoiceChange("continue")}
-                              className={`p-2.5 rounded-xl text-left border transition-all cursor-pointer ${
-                                planChoice === "continue"
+                              className={`p-2.5 rounded-xl text-left border transition-all cursor-pointer ${planChoice === "continue"
                                   ? "bg-white border-teal-500 shadow-2xs"
                                   : "bg-white/60 border-teal-200/70 hover:bg-white"
-                              }`}
+                                }`}
                             >
                               <p className="text-xs font-black text-slate-900">
                                 Continue Ongoing Treatment
@@ -681,11 +679,10 @@ export default function StaffBookAppointmentModal({
                             <button
                               type="button"
                               onClick={() => handlePlanChoiceChange("separate")}
-                              className={`p-2.5 rounded-xl text-left border transition-all cursor-pointer ${
-                                planChoice === "separate"
+                              className={`p-2.5 rounded-xl text-left border transition-all cursor-pointer ${planChoice === "separate"
                                   ? "bg-white border-teal-500 shadow-2xs"
                                   : "bg-white/60 border-teal-200/70 hover:bg-white"
-                              }`}
+                                }`}
                             >
                               <p className="text-xs font-black text-slate-900">
                                 Book Separate Procedure

@@ -1,24 +1,24 @@
-import prisma from "@/lib/prisma";
-import { createCalendarEvent } from "@/lib/googleCalendar";
-import { generatePatientCode } from "@/lib/patientCode";
-import { normalizePhone } from "@/lib/phone";
-import { isSundayInKarachi, parseKarachiDateTime } from "@/lib/timezone";
-import { generateRandomPatientPasswordHash } from "@/lib/security";
-import { ALL_TREATMENTS } from "@/lib/treatmentsData";
-import { sendAppointmentConfirmationEmail } from "@/lib/email";
-import { dispatchN8nBookingWebhook } from "@/lib/n8n";
+import prisma from "./prisma";
+import { createCalendarEvent } from "./googleCalendar";
+import { generatePatientCode } from "./patientCode";
+import { normalizePhone } from "./phone";
+import { isSundayInKarachi, parseKarachiDateTime } from "./timezone";
+import { generateRandomPatientPasswordHash } from "./security";
+import { ALL_TREATMENTS } from "./treatmentsData";
+import { sendAppointmentConfirmationEmail } from "./email";
+import { dispatchN8nBookingWebhook } from "./n8n";
 import {
     checkDoctorAvailability,
     getEligibleDoctorsForBooking,
     isDoctorOnLeave,
     isDoctorWorkingOnDate,
-} from "@/lib/doctorAvailability";
+} from "./doctorAvailability";
 import {
     exceedsMaxBookingHorizon,
     isOverlappingBreak,
     violatesAdvanceNotice,
-} from "@/lib/bookingRules";
-import { formatTime, formatDate } from "@/lib/utils";
+} from "./bookingRules";
+import { formatTime, formatDate } from "./utils";
 
 const revalidatePath = (..._args: any[]) => {};
 

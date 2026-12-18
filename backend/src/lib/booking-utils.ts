@@ -1,4 +1,4 @@
-import prisma from "@/lib/prisma";
+import prisma from "./prisma";
 
 /**
  * Validates if a time slot is available for a requested appointment.

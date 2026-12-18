@@ -342,7 +342,7 @@ export default function BookingForm({
         </div>
 
         <div className="mt-4 p-3 rounded-xl bg-teal-50 border border-teal-200/60 max-w-sm text-[12px] text-teal-800 font-medium">
-          A confirmation SMS and WhatsApp message has been dispatched to your phone number.
+          A confirmation WhatsApp &amp; email notification has been dispatched for your appointment.
         </div>
 
         <Button
@@ -655,7 +655,7 @@ export default function BookingForm({
               Patient Contact Information
             </h3>
             <p className="text-xs text-slate-500 mt-0.5">
-              Confirmations & reminders will be sent via SMS & WhatsApp
+              Confirmations &amp; reminders will be sent via WhatsApp &amp; Email
             </p>
           </div>
 

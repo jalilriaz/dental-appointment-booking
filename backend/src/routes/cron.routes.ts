@@ -1,3 +1,4 @@
+import crypto from 'crypto';
 import { Router, Request, Response } from 'express';
 import { expirePastAppointments } from '../lib/appointment-status';
 import { decrypt } from '../lib/auth';
@@ -5,21 +6,28 @@ import { extractToken } from '../middleware/auth.middleware';
 
 const router = Router();
 
+function safeEqual(a: string, b: string): boolean {
+    if (!a || !b) return false;
+    const bufA = Buffer.from(a);
+    const bufB = Buffer.from(b);
+    return bufA.length === bufB.length && crypto.timingSafeEqual(bufA, bufB);
+}
+
 async function isCronAuthorized(req: Request): Promise<boolean> {
     const authHeader = req.headers.authorization;
-    const configuredSecret = (process.env.N8N_SECRET_KEY || 'elite-dental-n8n-bot-secret-key-2026').trim();
-    const fallbackSecret = 'elite-dental-n8n-bot-secret-key-2026';
+    const configuredSecret = (process.env.N8N_SECRET_KEY || '').trim();
     const cronSecret = (process.env.CRON_SECRET || '').trim();
+    const validSecrets = [configuredSecret, cronSecret].filter(Boolean);
 
     if (authHeader && authHeader.toLowerCase().startsWith('bearer ')) {
         const token = authHeader.substring(7).trim();
-        if (token === configuredSecret || token === fallbackSecret || (cronSecret && token === cronSecret)) {
+        if (validSecrets.some((sec) => safeEqual(token, sec))) {
             return true;
         }
     }
 
-    const querySecret = req.query.secret as string;
-    if (querySecret && (querySecret === configuredSecret || querySecret === fallbackSecret || (cronSecret && querySecret === cronSecret))) {
+    const querySecret = typeof req.query.secret === 'string' ? req.query.secret.trim() : '';
+    if (querySecret && validSecrets.some((sec) => safeEqual(querySecret, sec))) {
         return true;
     }
 

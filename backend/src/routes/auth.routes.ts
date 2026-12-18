@@ -332,26 +332,24 @@ router.post('/forgot-password', async (req: Request, res: Response) => {
         const resetLink = `${appUrl}/reset-password?token=${resetToken}`;
 
         const hasSmtp = Boolean(process.env.SMTP_USER && process.env.SMTP_PASS);
+        const isProd = process.env.NODE_ENV === 'production';
         if (hasSmtp) {
             try {
                 await sendPasswordResetEmail(user.email || email, resetLink);
             } catch (emailErr) {
                 console.error('[FORGOT PASSWORD] Failed to send email via SMTP:', emailErr);
             }
-        } else {
+        } else if (!isProd) {
             console.log('\n======================================================');
-            console.log(`[AUTH DEMO] Password reset link for ${user.email || email}:`);
+            console.log(`[AUTH DEV] Password reset link for ${user.email || email}:`);
             console.log(`${resetLink}`);
             console.log('======================================================\n');
         }
 
         return res.json({
             success: true,
-            message: hasSmtp
-                ? 'A secure reset link has been sent to your registered email address.'
-                : 'Reset token generated. In demo mode (SMTP not configured), click the button below to proceed.',
-            resetLink: hasSmtp ? undefined : resetLink,
-            demoMode: !hasSmtp,
+            message: 'If an account exists, a reset link has been sent to the registered email address.',
+            ...(isProd || hasSmtp ? {} : { resetLink, demoMode: true }),
         });
     } catch (error) {
         return res.status(500).json({ error: 'Something went wrong' });

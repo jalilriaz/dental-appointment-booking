@@ -1,5 +1,5 @@
 import { google } from "googleapis";
-import prisma from "@/lib/prisma";
+import prisma from "./prisma";
 
 /**
  * Get an authenticated Google Calendar client using the Admin's stored tokens.

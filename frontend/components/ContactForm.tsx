@@ -22,6 +22,8 @@ import {
   SupportAgentOutlined,
 } from "@mui/icons-material";
 import { clinicInfo } from "@/app/constants/mockData";
+import { fetchApi } from "@/lib/api-client";
+import { toast } from "sonner";
 import Navbar from "@/components/Navbar";
 import Footer from "@/components/Footer";
 import FaqSection from "@/components/FaqSection";
@@ -47,6 +49,8 @@ const QUICK_SYMPTOMS = [
 
 export default function ContactForm({ workingHours, treatments }: ContactFormProps) {
   const [formSubmitted, setFormSubmitted] = useState(false);
+  const [submitting, setSubmitting] = useState(false);
+  const [submitError, setSubmitError] = useState("");
   const [selectedSymptom, setSelectedSymptom] = useState<string>("Acute Tooth Pain / Emergency");
   const [urgency, setUrgency] = useState<"urgent" | "soon" | "flexible">("urgent");
   const [contactMethod, setContactMethod] = useState<"whatsapp" | "phone">("whatsapp");
@@ -90,9 +94,36 @@ export default function ContactForm({ workingHours, treatments }: ContactFormPro
     setTimeout(() => setCopied(false), 2500);
   };
 
-  const handleSubmit = (e: React.FormEvent) => {
+  const handleSubmit = async (e: React.FormEvent) => {
     e.preventDefault();
-    setFormSubmitted(true);
+    setSubmitError("");
+    setSubmitting(true);
+    try {
+      const res = await fetchApi("/api/contact", {
+        method: "POST",
+        headers: { "Content-Type": "application/json" },
+        body: JSON.stringify({
+          fullName,
+          phone,
+          symptom: selectedSymptom,
+          urgency,
+          contactMethod,
+          notes,
+        }),
+      });
+      const data = await res.json();
+      if (!res.ok) {
+        throw new Error(data.error || "Unable to submit inquiry.");
+      }
+      toast.success("Inquiry received! Our reception team will contact you shortly.");
+      setFormSubmitted(true);
+    } catch (err) {
+      const msg = err instanceof Error ? err.message : "Failed to submit inquiry.";
+      setSubmitError(msg);
+      toast.error(msg);
+    } finally {
+      setSubmitting(false);
+    }
   };
 
   const contactFaqs = [
@@ -433,6 +464,11 @@ export default function ContactForm({ workingHours, treatments }: ContactFormPro
                 </div>
               ) : (
                 <form onSubmit={handleSubmit} className="mt-8 space-y-6">
+                  {submitError && (
+                    <div className="p-3 rounded-xl bg-rose-50 border border-rose-200 text-rose-700 text-xs font-semibold">
+                      {submitError}
+                    </div>
+                  )}
                   {/* Step 1: Quick Symptom Chips */}
                   <div>
                     <label className="block text-xs font-extrabold text-slate-800 uppercase tracking-wider mb-2.5">

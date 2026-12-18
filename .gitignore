@@ -13,9 +13,13 @@
 # testing
 /coverage
 
-# next.js
+# next.js & build outputs
 /.next/
+/frontend/.next/
 /out/
+.turbo/
+**/.turbo/
+/backend/dist/
 
 # production
 /build

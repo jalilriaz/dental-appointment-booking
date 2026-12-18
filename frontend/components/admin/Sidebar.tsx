@@ -22,6 +22,7 @@ import {
   StarOutlineOutlined,
   LocalHospitalOutlined,
   HistoryOutlined,
+  Inventory2Outlined,
 } from "@mui/icons-material";
 
 const navSections = [
@@ -42,6 +43,7 @@ const navSections = [
       { label: "Services & Pricing", href: "/admin/services", icon: MedicalServicesOutlined },
       { label: "Reports & Profit", href: "/admin/revenue", icon: AttachMoneyOutlined },
       { label: "Expenses", href: "/admin/expenses", icon: ReceiptLongOutlined },
+      { label: "Inventory", href: "/admin/inventory", icon: Inventory2Outlined },
       { label: "Daily Closing", href: "/admin/closing", icon: PointOfSaleOutlined },
     ],
   },

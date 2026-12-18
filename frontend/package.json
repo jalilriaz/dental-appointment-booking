@@ -5,7 +5,7 @@
   "scripts": {
     "dev": "next dev --webpack",
     "dev:turbo": "next dev --turbo",
-    "build": "next build --webpack",
+    "build": "NODE_OPTIONS='--max-old-space-size=4096' next build --webpack",
     "build:turbo": "next build",
     "start": "next start",
     "prisma:generate": "pnpm --filter backend run prisma:generate",

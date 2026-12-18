@@ -1,5 +1,5 @@
-import prisma from "@/lib/prisma";
-import { deleteCalendarEvent } from "@/lib/googleCalendar";
+import prisma from "./prisma";
+import { deleteCalendarEvent } from "./googleCalendar";
 const revalidatePath = (..._args: any[]) => { };
 
 /**
