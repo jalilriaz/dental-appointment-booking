@@ -103,6 +103,8 @@ export default function Header({
   const profileRef = useRef<HTMLDivElement>(null);
   const notifRef = useRef<HTMLDivElement>(null);
 
+  const [notifPollingBlocked, setNotifPollingBlocked] = useState(false);
+
   const { data: currentUser } = useQuery<AuthUser | null>({
     queryKey: ["auth-me"],
     queryFn: async () => {
@@ -112,18 +114,30 @@ export default function Header({
       return data?.user ?? null;
     },
     staleTime: 5 * 60 * 1000,
+    retry: false,
   });
 
   const { data: notifications = [] } = useQuery<HeaderNotification[]>({
     queryKey: ["header-notifications"],
-    enabled: Boolean(currentUser && (currentUser.role === "ADMIN" || currentUser.role === "STAFF")),
+    enabled:
+      !notifPollingBlocked &&
+      Boolean(currentUser && (currentUser.role === "ADMIN" || currentUser.role === "STAFF")),
     queryFn: async () => {
       const res = await fetchApi("/api/notifications");
+      if (res.status === 401 || res.status === 403) {
+        setNotifPollingBlocked(true);
+        if (res.status === 401) {
+          queryClient.setQueryData(["auth-me"], null);
+        }
+        return [];
+      }
       if (!res.ok) return [];
       const data = await res.json();
       return Array.isArray(data?.notifications) ? data.notifications : [];
     },
-    refetchInterval: 30000,
+    refetchInterval: notifPollingBlocked ? false : 30000,
+    refetchOnWindowFocus: false,
+    retry: false,
   });
 
   const { data: clinicProfile } = useQuery<{

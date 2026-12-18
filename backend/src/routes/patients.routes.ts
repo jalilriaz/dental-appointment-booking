@@ -78,6 +78,7 @@ router.get('/:id/history', requireAuth, requireRole('ADMIN', 'STAFF'), async (re
                 email: true,
                 phone: true,
                 patientCode: true,
+                medicalAlerts: true,
                 createdAt: true,
             },
         });

@@ -56,6 +56,7 @@ export default async function DoctorDashboardPage() {
 
     return (
         <DoctorDashboardClient
+            doctorId={user.doctorId}
             doctorName={doctor.name}
             todayAppointments={serialized}
             stats={{

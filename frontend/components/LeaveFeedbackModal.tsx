@@ -91,7 +91,7 @@ export default function LeaveFeedbackModal({
       }
 
       setSuccess(true);
-      if (data.feedback) {
+      if (data.feedback && !data.pendingApproval) {
         onFeedbackSubmitted(data.feedback);
       }
 
@@ -102,7 +102,7 @@ export default function LeaveFeedbackModal({
         setComment("");
         setRating(5);
         onClose();
-      }, 1600);
+      }, 2400);
     } catch (err: unknown) {
       const msg = err instanceof Error ? err.message : "Submission failed. Please try again.";
       setError(msg);
@@ -147,7 +147,7 @@ export default function LeaveFeedbackModal({
             </div>
             <h4 className="text-lg font-bold text-[#0B1528]">Thank You For Your Review!</h4>
             <p className="text-sm text-slate-600 max-w-sm">
-              Your valuable feedback has been submitted and shared with our clinical staff.
+              Your feedback has been submitted for review and will appear on our website once approved by our clinic.
             </p>
           </div>
         ) : (

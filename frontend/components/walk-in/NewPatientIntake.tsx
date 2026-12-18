@@ -16,6 +16,7 @@ import ErrorOutlineOutlinedIcon from "@mui/icons-material/ErrorOutlineOutlined";
 import { DatePicker } from "@/components/ui/date-picker";
 import { TimeSlotSelector } from "@/components/ui/time-slot-selector";
 import { DoctorSelector } from "@/components/ui/doctor-selector";
+import MedicalHistoryInput from "@/components/shared/MedicalHistoryInput";
 import {
   Select,
   SelectContent,
@@ -40,7 +41,11 @@ const initialNew: NewPatientForm = {
     age: "",
     date: "",
     time: "",
+    durationMin: 10,
+    doctorId: undefined,
+    isEmergency: false,
     treatmentId: "",
+    medicalAlerts: "",
     notes: "",
 };
 
@@ -94,7 +99,11 @@ export default function NewPatientIntake({
                     age: parseInt(formData.age, 10),
                     date: formData.date,
                     time: formData.time,
+                    durationMin: formData.durationMin ?? 10,
+                    doctorId: formData.doctorId || undefined,
+                    isEmergency: Boolean(formData.isEmergency),
                     treatmentId: formData.treatmentId,
+                    medicalAlerts: formData.medicalAlerts || "",
                     notes: formData.notes || undefined,
                 }),
             });
@@ -315,6 +324,11 @@ export default function NewPatientIntake({
                             doctorId={formData.doctorId}
                             value={formData.time}
                             onChange={(val) => setFormData((p) => ({ ...p, time: val }))}
+                            allowCustomSlot
+                            durationMin={formData.durationMin ?? 10}
+                            onDurationChange={(mins) => setFormData((p) => ({ ...p, durationMin: mins }))}
+                            isEmergency={Boolean(formData.isEmergency)}
+                            onEmergencyChange={(val) => setFormData((p) => ({ ...p, isEmergency: val }))}
                         />
                         <input type="text" name="time" value={formData.time} required className="sr-only" readOnly tabIndex={-1} />
                     </div>
@@ -326,13 +340,19 @@ export default function NewPatientIntake({
                                 <span className="size-2 rounded-full bg-teal-600" />
                                 <span>{selectedTreatment.name}</span>
                                 <span className="text-slate-400">·</span>
-                                <span className="text-slate-500">{selectedTreatment.durationMin} min duration</span>
+                                <span className="text-slate-500">{formData.durationMin ?? 10} min duration</span>
                             </div>
                             <span className="font-black text-teal-900 text-sm">
                                 Rs. {selectedTreatment.price.toLocaleString()}
                             </span>
                         </div>
                     )}
+
+                    {/* Medical History / Conditions */}
+                    <MedicalHistoryInput
+                        value={formData.medicalAlerts || ""}
+                        onChange={(val) => setFormData((p) => ({ ...p, medicalAlerts: val }))}
+                    />
 
                     {/* Notes */}
                     <div className="space-y-1.5">

@@ -7,6 +7,7 @@ export interface PatientHistory {
         phone: string | null;
         email: string | null;
         patientCode?: number | null;
+        medicalAlerts?: string | null;
     };
     plans?: {
         id: string;
@@ -50,8 +51,10 @@ export interface PatientHistory {
 export interface BookingForm {
     date: string;
     time: string;
+    durationMin?: number;
     treatmentId: string;
     notes: string;
+    medicalAlerts?: string;
     patientTreatmentId?: string;
     doctorId?: string;
     isEmergency?: boolean;

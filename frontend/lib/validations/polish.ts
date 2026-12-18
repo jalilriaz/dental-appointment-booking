@@ -63,6 +63,7 @@ export const publicContentSchema = z.object({
 });
 
 export const feedbackAdminUpdateSchema = z.object({
+    status: z.enum(["PENDING", "APPROVED", "REJECTED"]).optional(),
     isPublished: z.boolean().optional(),
     clinicResponse: z.string().trim().max(800).optional().nullable(),
 });

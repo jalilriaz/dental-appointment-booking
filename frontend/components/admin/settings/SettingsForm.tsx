@@ -148,11 +148,17 @@ export default function SettingsForm({
             "Thank you for trusting Elite Dental & Aesthetic Centre. Valid for clinical record & tax submission.",
         workingHoursStart: initialSettings?.workingHoursStart || "12:00",
         workingHoursEnd: initialSettings?.workingHoursEnd || "20:00",
-        slotDurationMin: initialSettings?.slotDurationMin || 30,
+        slotDurationMin: initialSettings?.slotDurationMin || 10,
         weeklyWorkingDays:
             initialSettings?.weeklyWorkingDays ||
             "Monday,Tuesday,Wednesday,Thursday,Friday,Saturday",
     });
+
+    // Custom Slot Duration toggle
+    const SLOT_PRESETS = [10, 15, 20, 30, 45, 60];
+    const [useCustomSlotDuration, setUseCustomSlotDuration] = useState<boolean>(
+        () => !SLOT_PRESETS.includes(Number(initialSettings?.slotDurationMin || 10))
+    );
 
     // Holidays State
     const [holidays, setHolidays] = useState<ClinicHolidayItem[]>(initialHolidays);
@@ -344,7 +350,7 @@ export default function SettingsForm({
                     receiptFooter: formData.receiptFooter.trim(),
                     workDayStart: formData.workingHoursStart,
                     workDayEnd: formData.workingHoursEnd,
-                    slotDurationMin: Number(formData.slotDurationMin) || 30,
+                    slotDurationMin: Math.min(180, Math.max(5, Number(formData.slotDurationMin) || 10)),
                     weeklyWorkingDays: formData.weeklyWorkingDays,
                 }),
             });
@@ -546,7 +552,7 @@ export default function SettingsForm({
         const [eH, eM] = formData.workingHoursEnd.split(":").map(Number);
         const diff = eH * 60 + eM - (sH * 60 + sM);
         if (diff <= 0) return 0;
-        const inc = Number(formData.slotDurationMin) || 30;
+        const inc = Math.max(5, Number(formData.slotDurationMin) || 10);
         return Math.floor(diff / inc);
     };
 
@@ -1030,22 +1036,59 @@ export default function SettingsForm({
                             </div>
 
                             {/* Slot Duration */}
-                            <div className="space-y-1.5">
+                            <div className="space-y-2">
                                 <Label className="text-xs font-bold text-slate-700">
-                                    Appointment Slot Duration
+                                    Default Appointment Slot Duration
                                 </Label>
-                                <select
-                                    name="slotDurationMin"
-                                    value={formData.slotDurationMin}
-                                    onChange={handleChange}
-                                    className="w-full h-10 px-3 rounded-xl border border-slate-200 text-xs font-bold text-slate-800 bg-white focus:border-teal-500 outline-none"
-                                >
-                                    <option value="15">15 minutes (Quick triage / Consult)</option>
-                                    <option value="20">20 minutes</option>
-                                    <option value="30">30 minutes (Standard clinic slot)</option>
-                                    <option value="45">45 minutes (Comprehensive visit)</option>
-                                    <option value="60">60 minutes (Surgical / Procedure block)</option>
-                                </select>
+                                <div className="flex flex-col sm:flex-row gap-2">
+                                    <select
+                                        name="slotDurationPreset"
+                                        value={useCustomSlotDuration ? "custom" : String(formData.slotDurationMin)}
+                                        onChange={(e) => {
+                                            const val = e.target.value;
+                                            if (val === "custom") {
+                                                setUseCustomSlotDuration(true);
+                                            } else {
+                                                setUseCustomSlotDuration(false);
+                                                setFormData((prev) => ({ ...prev, slotDurationMin: Number(val) }));
+                                            }
+                                        }}
+                                        className="flex-1 h-10 px-3 rounded-xl border border-slate-200 text-xs font-bold text-slate-800 bg-white focus:border-teal-500 outline-none"
+                                    >
+                                        <option value="10">10 minutes (Standard default slot)</option>
+                                        <option value="15">15 minutes (Quick triage / Consult)</option>
+                                        <option value="20">20 minutes</option>
+                                        <option value="30">30 minutes</option>
+                                        <option value="45">45 minutes (Comprehensive visit)</option>
+                                        <option value="60">60 minutes (Surgical / Procedure block)</option>
+                                        <option value="custom">Custom duration (minutes)...</option>
+                                    </select>
+                                    {useCustomSlotDuration && (
+                                        <div className="flex items-center gap-1.5 sm:w-40">
+                                            <Input
+                                                type="number"
+                                                name="slotDurationMin"
+                                                min={5}
+                                                max={180}
+                                                step={1}
+                                                value={formData.slotDurationMin}
+                                                onChange={(e) =>
+                                                    setFormData((prev) => ({
+                                                        ...prev,
+                                                        slotDurationMin: Number(e.target.value) || 10,
+                                                    }))
+                                                }
+                                                className="h-10 rounded-xl border-slate-200 text-xs font-bold"
+                                                placeholder="e.g. 25"
+                                                required
+                                            />
+                                            <span className="text-xs font-bold text-slate-500 shrink-0">min</span>
+                                        </div>
+                                    )}
+                                </div>
+                                <p className="text-[11px] text-slate-500 font-medium">
+                                    Controls the default slot length &amp; grid interval (5–180 min). Staff &amp; Admin can still override duration or time per booking.
+                                </p>
                             </div>
 
                             {/* Weekly Working Days */}

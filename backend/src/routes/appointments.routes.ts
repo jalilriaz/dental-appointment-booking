@@ -87,7 +87,10 @@ const bookingSchema = z.object({
     doctorId: z.string().optional(),
     date: z.string().regex(/^\d{4}-\d{2}-\d{2}$/, 'Invalid date format (YYYY-MM-DD)'),
     time: z.string().regex(/^\d{2}:\d{2}$/, 'Invalid time format (HH:MM)'),
+    durationMin: z.coerce.number().int().min(5).max(240).optional(),
+    isEmergency: z.boolean().optional(),
     notes: z.string().optional(),
+    medicalAlerts: z.string().max(1000).optional(),
     patientId: z.string().optional(),
     newPatient: z.object({
         name: z.string().min(1, 'Name is required'),
@@ -113,11 +116,12 @@ const bookingSchema = z.object({
 // GET /api/appointments/availability
 router.get('/availability', optionalAuth, async (req: Request, res: Response) => {
     try {
-        const { date, treatmentId, doctorId, excludeAppointmentId } = req.query as {
+        const { date, treatmentId, doctorId, excludeAppointmentId, durationMin } = req.query as {
             date?: string;
             treatmentId?: string;
             doctorId?: string;
             excludeAppointmentId?: string;
+            durationMin?: string;
         };
 
         if (!date) {
@@ -180,16 +184,22 @@ router.get('/availability', optionalAuth, async (req: Request, res: Response) =>
             });
         }
 
-        let treatmentDuration = 30;
+        const isInternal = Boolean(req.user && ['ADMIN', 'STAFF', 'DOCTOR'].includes(req.user.role));
+        const slotIncrement = settings?.slotDurationMin || 10;
+        const parsedCustomDur = durationMin ? Number(durationMin) : NaN;
+        const effectiveDuration =
+            isInternal && Number.isFinite(parsedCustomDur) && parsedCustomDur >= 5 && parsedCustomDur <= 240
+                ? Math.round(parsedCustomDur)
+                : slotIncrement;
+
         let resolvedTreatmentId: string | undefined = undefined;
         if (treatmentId) {
-            const publicOnly = !req.user || (req.user.role !== 'ADMIN' && req.user.role !== 'STAFF');
+            const publicOnly = !isInternal;
             const treatment = await resolveTreatment(treatmentId, publicOnly);
             if (!treatment) {
                 return res.status(404).json({ error: 'Selected treatment is not available' });
             }
             resolvedTreatmentId = treatment.id;
-            if (treatment.durationMin) treatmentDuration = treatment.durationMin;
         }
 
         const eligibleDoctors = (await getEligibleDoctorsForBooking(resolvedTreatmentId, doctorId)).filter(
@@ -199,11 +209,12 @@ router.get('/availability', optionalAuth, async (req: Request, res: Response) =>
             return res.json({
                 slots: [],
                 dayOff: true,
+                slotDurationMin: slotIncrement,
+                effectiveDurationMin: effectiveDuration,
                 reason: 'No doctors are available for this service on the selected date.',
             });
         }
 
-        const slotIncrement = settings?.slotDurationMin || 30;
         const eligibleIds = eligibleDoctors.map((d) => d.id);
 
         const whereClause: any = {
@@ -240,18 +251,17 @@ router.get('/availability', optionalAuth, async (req: Request, res: Response) =>
 
         const slots = [];
         const now = new Date();
-        const isInternal = Boolean(req.user && ['ADMIN', 'STAFF'].includes(req.user.role));
         const bufferMin = settings?.bufferMin ?? 0;
         const advanceNoticeMin = settings?.advanceNoticeMin ?? 60;
 
         for (let min = workStartMin; min < workEndMin; min += slotIncrement) {
             const slotH = Math.floor(min / 60);
             const slotM = min % 60;
-            const slotEndMin = min + treatmentDuration;
+            const slotEndMin = min + effectiveDuration;
 
             const timeStr = `${slotH.toString().padStart(2, '0')}:${slotM.toString().padStart(2, '0')}`;
             const slotStartTime = parseKarachiDateTime(date, timeStr);
-            const slotEndTime = new Date(slotStartTime.getTime() + treatmentDuration * 60000);
+            const slotEndTime = new Date(slotStartTime.getTime() + effectiveDuration * 60000);
 
             const withinAnyDoctorShift = doctorWindows.some(
                 (w) =>
@@ -290,7 +300,12 @@ router.get('/availability', optionalAuth, async (req: Request, res: Response) =>
             });
         }
 
-        return res.json({ slots, dayOff: false });
+        return res.json({
+            slots,
+            dayOff: false,
+            slotDurationMin: slotIncrement,
+            effectiveDurationMin: effectiveDuration,
+        });
     } catch (error) {
         console.error('Availability check error:', error);
         return res.status(500).json({ error: 'Failed to check availability' });
@@ -525,7 +540,7 @@ router.post('/', optionalAuth, async (req: Request, res: Response) => {
             });
         }
 
-        const { treatmentId, date, time, notes, newPatient, guestName, guestPhone, guestEmail, guestDob } =
+        const { treatmentId, date, time, durationMin, isEmergency, notes, medicalAlerts, newPatient, guestName, guestPhone, guestEmail, guestDob } =
             validationResult.data;
 
         if (
@@ -556,12 +571,14 @@ router.post('/', optionalAuth, async (req: Request, res: Response) => {
             bookedBy = body.bookedBy || 'WALK_IN';
         }
 
+        const isStaffOrAdmin = bookerRole === 'STAFF' || bookerRole === 'ADMIN';
         const bookingResult = await createAppointment({
             patientId,
             patientName: newPatient?.name || guestName,
             phone: newPatient?.phone || guestPhone,
             email: newPatient?.email || guestEmail,
             dateOfBirth: newPatient?.dateOfBirth || guestDob,
+            medicalAlerts,
             guestName,
             guestPhone,
             guestEmail,
@@ -570,9 +587,10 @@ router.post('/', optionalAuth, async (req: Request, res: Response) => {
             doctorId: body.doctorId,
             date,
             time,
+            durationMin: isStaffOrAdmin ? durationMin : undefined,
             bookedBy,
             notes,
-            isEmergency: (bookerRole === 'STAFF' || bookerRole === 'ADMIN') ? Boolean(body.isEmergency) : false,
+            isEmergency: isStaffOrAdmin ? Boolean(isEmergency ?? body.isEmergency) : false,
         });
 
         if (!bookingResult.success) {
@@ -607,6 +625,112 @@ router.post('/', optionalAuth, async (req: Request, res: Response) => {
     } catch (error) {
         logger.error({ err: error, body }, 'Failed to book appointment');
         return res.status(500).json({ error: 'Failed to book appointment' });
+    }
+});
+
+// POST /api/appointments/doctor-book - Doctor schedules a follow-up for their own patient under their own schedule
+const doctorBookSchema = z.object({
+    patientId: z.string().min(1, 'Patient ID is required'),
+    treatmentId: z.string().min(1, 'Treatment ID is required'),
+    date: z.string().regex(/^\d{4}-\d{2}-\d{2}$/, 'Invalid date format (YYYY-MM-DD)'),
+    time: z.string().regex(/^\d{2}:\d{2}$/, 'Invalid time format (HH:MM)'),
+    durationMin: z.coerce.number().int().min(5).max(240).optional(),
+    isEmergency: z.boolean().optional(),
+    patientTreatmentId: z.string().optional(),
+    notes: z.string().max(1000).optional(),
+});
+
+router.post('/doctor-book', requireAuth, requireRole('DOCTOR'), async (req: Request, res: Response) => {
+    try {
+        const parsed = doctorBookSchema.safeParse(req.body);
+        if (!parsed.success) {
+            return res.status(400).json({
+                error: parsed.error.issues[0]?.message || 'Invalid booking details',
+                details: parsed.error.format(),
+            });
+        }
+
+        const doctor = await prisma.doctor.findUnique({
+            where: { userId: req.user!.id },
+            select: { id: true, name: true, isActive: true },
+        });
+        if (!doctor || !doctor.isActive) {
+            return res.status(403).json({ error: 'Forbidden: Active doctor profile required.' });
+        }
+
+        const { patientId, treatmentId, date, time, durationMin, isEmergency, patientTreatmentId, notes } = parsed.data;
+
+        // Enforce strict cross-doctor isolation: doctor may only schedule for their own patients
+        const ownedPatient = await prisma.user.findFirst({
+            where: {
+                id: patientId,
+                role: 'PATIENT',
+                deletedAt: null,
+                OR: [
+                    { primaryDoctorId: doctor.id },
+                    { appointments: { some: { doctorId: doctor.id } } },
+                ],
+            },
+            select: { id: true },
+        });
+        if (!ownedPatient) {
+            return res.status(403).json({
+                error: 'Forbidden: You can only schedule appointments for your own patients.',
+            });
+        }
+
+        // Always lock doctorId to the authenticated doctor's own schedule
+        const bookingResult = await createAppointment({
+            patientId,
+            treatmentId,
+            doctorId: doctor.id,
+            date,
+            time,
+            durationMin,
+            isEmergency: Boolean(isEmergency),
+            patientTreatmentId,
+            notes,
+            bookedBy: 'WALK_IN',
+        });
+
+        if (!bookingResult.success) {
+            return res.status(bookingResult.status || 400).json({
+                error: bookingResult.error || 'Failed to schedule appointment',
+                code: bookingResult.status === 409 ? 'DOUBLE_BOOKING' : undefined,
+            });
+        }
+
+        await logAudit({
+            userId: req.user!.id,
+            role: 'DOCTOR',
+            action: 'DOCTOR_BOOK_APPOINTMENT',
+            entity: 'Appointment',
+            entityId: bookingResult.appointment?.id || null,
+            newValue: {
+                doctorId: doctor.id,
+                patientId,
+                treatmentId,
+                date,
+                time,
+                durationMin: durationMin ?? null,
+                isEmergency: Boolean(isEmergency),
+            },
+            ipAddress: (req.headers['x-forwarded-for'] as string | undefined)?.split(',')[0]?.trim() || req.ip,
+        });
+
+        return res.status(201).json({
+            success: true,
+            appointment: bookingResult.appointment,
+            patientCode: bookingResult.patientCode,
+            isMultiSession: bookingResult.isMultiSession,
+            sessionNumber: bookingResult.sessionNumber,
+            sessionLabel: bookingResult.sessionLabel,
+            whatsappConfirmation: bookingResult.whatsappConfirmation,
+            message: `Appointment scheduled under ${doctor.name}'s schedule!`,
+        });
+    } catch (error) {
+        logger.error({ err: error }, 'Doctor self-scheduling failed');
+        return res.status(500).json({ error: 'Failed to schedule appointment' });
     }
 });
 
@@ -782,7 +906,7 @@ router.patch('/:id/status', requireAuth, requireRole('ADMIN', 'STAFF'), async (r
 router.patch('/:id/reschedule', requireAuth, requireRole('ADMIN', 'STAFF'), async (req: Request, res: Response) => {
     try {
         const { id } = req.params;
-        const { date, time, cancel, doctorId } = req.body;
+        const { date, time, cancel, doctorId, durationMin, isEmergency } = req.body;
 
         const existingApt = await prisma.appointment.findUnique({
             where: { id },
@@ -859,30 +983,38 @@ router.patch('/:id/reschedule', requireAuth, requireRole('ADMIN', 'STAFF'), asyn
             return res.status(400).json({ error: docCheck.reason || 'Doctor is unavailable on this date' });
         }
 
-        const [timeH, timeM] = time.split(':').map(Number);
-        const newStartTime = new Date(date);
-        newStartTime.setHours(timeH, timeM, 0, 0);
+        const emergencyOverride = Boolean(isEmergency);
+        const newStartTime = parseKarachiDateTime(date, time);
+        const existingDurationMin = Math.max(
+            5,
+            Math.round((existingApt.endTime.getTime() - existingApt.startTime.getTime()) / 60000)
+        );
+        const parsedRescheduleDur = durationMin !== undefined && durationMin !== null && durationMin !== '' ? Number(durationMin) : NaN;
+        const resolvedDurationMin =
+            Number.isFinite(parsedRescheduleDur) && parsedRescheduleDur >= 5 && parsedRescheduleDur <= 240
+                ? Math.round(parsedRescheduleDur)
+                : existingDurationMin;
+        const newEndTime = new Date(newStartTime.getTime() + resolvedDurationMin * 60000);
 
-        const newEndTime = new Date(newStartTime);
-        newEndTime.setMinutes(newEndTime.getMinutes() + existingApt.treatment.durationMin);
-
-        const conflict = await prisma.appointment.findFirst({
-            where: {
-                id: { not: id },
-                ...(targetDoctorId ? { doctorId: targetDoctorId } : {}),
-                status: { notIn: ['CANCELLED'] },
-                AND: [
-                    { startTime: { lt: newEndTime } },
-                    { endTime: { gt: newStartTime } },
-                ],
-            },
-        });
-
-        if (conflict) {
-            return res.status(409).json({
-                error: 'This time slot is no longer available. Please select another time.',
-                code: 'DOUBLE_BOOKING',
+        if (!emergencyOverride) {
+            const conflict = await prisma.appointment.findFirst({
+                where: {
+                    id: { not: id },
+                    ...(targetDoctorId ? { doctorId: targetDoctorId } : {}),
+                    status: { notIn: ['CANCELLED'] },
+                    AND: [
+                        { startTime: { lt: newEndTime } },
+                        { endTime: { gt: newStartTime } },
+                    ],
+                },
             });
+
+            if (conflict) {
+                return res.status(409).json({
+                    error: 'This time slot overlaps an existing appointment for this doctor. Please select another time or enable Emergency Override.',
+                    code: 'DOUBLE_BOOKING',
+                });
+            }
         }
 
         const updatedApt = await prisma.appointment.update({
@@ -891,6 +1023,7 @@ router.patch('/:id/reschedule', requireAuth, requireRole('ADMIN', 'STAFF'), asyn
                 startTime: newStartTime,
                 endTime: newEndTime,
                 status: 'RESCHEDULED',
+                isEmergency: emergencyOverride ? true : existingApt.isEmergency,
                 ...(targetDoctorId ? { doctorId: targetDoctorId } : {}),
             },
             include: {
@@ -906,7 +1039,7 @@ router.patch('/:id/reschedule', requireAuth, requireRole('ADMIN', 'STAFF'), asyn
                     await updateCalendarEvent({
                         eventId: updatedApt.googleEventId,
                         summary: `${updatedApt.treatment.name} — ${updatedApt.patient.name} (Rescheduled)`,
-                        description: `Treatment: ${updatedApt.treatment.name}\nDuration: ${updatedApt.treatment.durationMin} min\nStatus: RESCHEDULED`,
+                        description: `Treatment: ${updatedApt.treatment.name}\nDuration: ${resolvedDurationMin} min\nStatus: RESCHEDULED`,
                         startTime: newStartTime,
                         endTime: newEndTime,
                         patientName: updatedApt.patient.name || 'Patient',
@@ -914,7 +1047,7 @@ router.patch('/:id/reschedule', requireAuth, requireRole('ADMIN', 'STAFF'), asyn
                 } else {
                     const newEventId = await createCalendarEvent({
                         summary: `${updatedApt.treatment.name} — ${updatedApt.patient.name} (Rescheduled)`,
-                        description: `Treatment: ${updatedApt.treatment.name}\nDuration: ${updatedApt.treatment.durationMin} min\nStatus: RESCHEDULED`,
+                        description: `Treatment: ${updatedApt.treatment.name}\nDuration: ${resolvedDurationMin} min\nStatus: RESCHEDULED`,
                         startTime: newStartTime,
                         endTime: newEndTime,
                         patientName: updatedApt.patient.name || 'Patient',
@@ -962,10 +1095,14 @@ router.patch('/:id/reschedule', requireAuth, requireRole('ADMIN', 'STAFF'), asyn
                 entityId: id,
                 oldValue: {
                     startTime: existingApt.startTime.toISOString(),
+                    endTime: existingApt.endTime.toISOString(),
                     doctorId: existingApt.doctorId,
                 },
                 newValue: {
                     startTime: newStartTime.toISOString(),
+                    endTime: newEndTime.toISOString(),
+                    durationMin: resolvedDurationMin,
+                    isEmergency: emergencyOverride,
                     doctorId: targetDoctorId,
                 },
                 details: {

@@ -463,6 +463,7 @@ exports.Prisma.FeedbackScalarFieldEnum = {
   rating: 'rating',
   comment: 'comment',
   source: 'source',
+  status: 'status',
   isPublished: 'isPublished',
   clinicResponse: 'clinicResponse',
   respondedAt: 'respondedAt',
@@ -699,6 +700,12 @@ exports.FeedbackSource = exports.$Enums.FeedbackSource = {
   WEBSITE: 'WEBSITE',
   GOOGLE: 'GOOGLE',
   VERIFIED_PATIENT: 'VERIFIED_PATIENT'
+};
+
+exports.FeedbackStatus = exports.$Enums.FeedbackStatus = {
+  PENDING: 'PENDING',
+  APPROVED: 'APPROVED',
+  REJECTED: 'REJECTED'
 };
 
 exports.LeaveRequestStatus = exports.$Enums.LeaveRequestStatus = {

@@ -9,6 +9,7 @@ import AutorenewOutlinedIcon from "@mui/icons-material/AutorenewOutlined";
 import { DatePicker } from "@/components/ui/date-picker";
 import { TimeSlotSelector } from "@/components/ui/time-slot-selector";
 import { DoctorSelector } from "@/components/ui/doctor-selector";
+import MedicalHistoryInput from "@/components/shared/MedicalHistoryInput";
 import {
     Select,
     SelectContent,
@@ -136,6 +137,11 @@ export default function WalkInBookingForm({
                         doctorId={bookingForm.doctorId}
                         value={bookingForm.time}
                         onChange={(val: string) => setBookingForm((p) => ({ ...p, time: val }))}
+                        allowCustomSlot
+                        durationMin={bookingForm.durationMin ?? 10}
+                        onDurationChange={(mins) => setBookingForm((p) => ({ ...p, durationMin: mins }))}
+                        isEmergency={Boolean(bookingForm.isEmergency)}
+                        onEmergencyChange={(val) => setBookingForm((p) => ({ ...p, isEmergency: val }))}
                     />
                     <input type="text" name="time" value={bookingForm.time} required className="sr-only" readOnly tabIndex={-1} />
                 </div>
@@ -147,13 +153,19 @@ export default function WalkInBookingForm({
                             <span className="size-2 rounded-full bg-teal-600" />
                             <span>{selectedTreatment.name}</span>
                             <span className="text-slate-400">·</span>
-                            <span className="text-slate-500">{selectedTreatment.durationMin} min duration</span>
+                            <span className="text-slate-500">{bookingForm.durationMin ?? 10} min duration</span>
                         </div>
                         <span className="font-black text-teal-900 text-sm">
                             Rs. {selectedTreatment.price.toLocaleString()}
                         </span>
                     </div>
                 )}
+
+                {/* Medical History / Conditions */}
+                <MedicalHistoryInput
+                    value={bookingForm.medicalAlerts || ""}
+                    onChange={(val) => setBookingForm((p) => ({ ...p, medicalAlerts: val }))}
+                />
 
                 {/* Optional Receptionist Notes */}
                 <div className="space-y-1.5">
@@ -167,14 +179,6 @@ export default function WalkInBookingForm({
                         placeholder="e.g., Patient prefers afternoon slot, medical alert check..."
                         className="w-full px-3.5 py-2.5 bg-white border border-slate-200 rounded-xl text-xs sm:text-sm text-slate-900 placeholder:text-slate-400 focus:outline-none focus:border-teal-500 focus:ring-2 focus:ring-teal-500/20 transition-all resize-none font-medium"
                     />
-                    <label className="inline-flex items-center gap-2 pt-1 text-xs font-semibold text-rose-800 cursor-pointer">
-                        <input
-                            type="checkbox"
-                            checked={Boolean(bookingForm.isEmergency)}
-                            onChange={(e) => setBookingForm((p) => ({ ...p, isEmergency: e.target.checked }))}
-                        />
-                        <span>Mark as Emergency / urgent pain visit</span>
-                    </label>
                 </div>
 
                 {/* Submit Action */}

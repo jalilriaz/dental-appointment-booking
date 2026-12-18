@@ -33,23 +33,15 @@ export interface WaitlistRow {
 export interface FeedbackReviewRow {
     id: string;
     patientName: string;
+    patientEmail: string | null;
     treatmentName: string;
     rating: number;
     comment: string;
     source: string;
+    status: "PENDING" | "APPROVED" | "REJECTED";
     isPublished: boolean;
     clinicResponse: string | null;
     createdAt: string;
-}
-
-export interface PendingFeedbackRow {
-    appointmentId: string;
-    patientId: string;
-    patientName: string;
-    patientPhone: string | null;
-    patientEmail: string | null;
-    treatmentName: string;
-    visitDate: string;
 }
 
 export interface BookingRulesState {

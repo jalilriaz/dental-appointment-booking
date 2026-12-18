@@ -17,7 +17,7 @@ const DEFAULT_PUBLIC_SETTINGS = {
     pmdcRegNumber: '',
     workDayStart: '12:00',
     workDayEnd: '20:00',
-    slotDurationMin: 30,
+    slotDurationMin: 10,
     weeklyWorkingDays: 'Monday,Tuesday,Wednesday,Thursday,Friday,Saturday',
 };
 
@@ -65,7 +65,7 @@ const settingsSchema = z.object({
     receiptFooter: z.string().max(500).optional(),
     workDayStart: z.string().regex(/^\d{2}:\d{2}$/, 'Invalid time format').optional(),
     workDayEnd: z.string().regex(/^\d{2}:\d{2}$/, 'Invalid time format').optional(),
-    slotDurationMin: z.number().int().min(5).max(120).optional().or(z.string().regex(/^\d+$/).transform(Number).optional()),
+    slotDurationMin: z.number().int().min(5).max(180).optional().or(z.string().regex(/^\d+$/).transform(Number).optional()),
     weeklyWorkingDays: z.string().optional(),
     breakStart: z.string().regex(/^\d{2}:\d{2}$/).optional().or(z.literal('')).nullable(),
     breakEnd: z.string().regex(/^\d{2}:\d{2}$/).optional().or(z.literal('')).nullable(),
@@ -206,7 +206,7 @@ router.put('/', requireAuth, requireRole('ADMIN'), async (req: Request, res: Res
                 receiptFooter: data.receiptFooter || 'Thank you for trusting Elite Dental & Aesthetic Centre. Valid for clinical record & tax submission.',
                 workDayStart: data.workDayStart || '12:00',
                 workDayEnd: data.workDayEnd || '20:00',
-                slotDurationMin: data.slotDurationMin ? Number(data.slotDurationMin) : 30,
+                slotDurationMin: data.slotDurationMin ? Number(data.slotDurationMin) : 10,
                 weeklyWorkingDays: data.weeklyWorkingDays || 'Monday,Tuesday,Wednesday,Thursday,Friday,Saturday',
             },
         });

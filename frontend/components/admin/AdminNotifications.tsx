@@ -25,25 +25,34 @@ export default function AdminNotifications() {
 
     const [mounted, setMounted] = useState(false);
 
-    const fetchNotifications = async () => {
-        try {
-            const res = await fetchApi("/api/notifications", { credentials: "include" });
-            if (res.ok) {
-                const data = await res.json();
-                setNotifications(data.notifications || []);
-                setUnreadCount((data.notifications || []).filter((n: Notification) => !n.read).length);
-            }
-        } catch (error) {
-            console.error("Failed to fetch notifications", error);
-        }
-    };
-
     useEffect(() => {
         setMounted(true);
-        fetchNotifications();
-        // Poll every 30 seconds
-        const interval = setInterval(fetchNotifications, 30000);
-        return () => clearInterval(interval);
+        let cancelled = false;
+        let interval: ReturnType<typeof setInterval> | null = null;
+
+        const load = async () => {
+            try {
+                const res = await fetchApi("/api/notifications", { credentials: "include" });
+                if (res.status === 401 || res.status === 403) {
+                    if (interval) clearInterval(interval);
+                    return;
+                }
+                if (res.ok && !cancelled) {
+                    const data = await res.json();
+                    setNotifications(data.notifications || []);
+                    setUnreadCount((data.notifications || []).filter((n: Notification) => !n.read).length);
+                }
+            } catch (error) {
+                console.error("Failed to fetch notifications", error);
+            }
+        };
+
+        load();
+        interval = setInterval(load, 30000);
+        return () => {
+            cancelled = true;
+            if (interval) clearInterval(interval);
+        };
     }, []);
 
     const markAsRead = async (id: string) => {

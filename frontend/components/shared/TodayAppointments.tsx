@@ -275,7 +275,7 @@ export default function TodayAppointments({
                     <p className="text-sm font-extrabold text-slate-900">
                       {formatTime(time)}
                     </p>
-                    <p className="text-[10px] text-slate-500 font-medium">{apt.treatment.durationMin} min</p>
+                    <p className="text-[10px] text-slate-500 font-medium">{apt.endTime ? Math.max(5, Math.round((new Date(apt.endTime).getTime() - new Date(apt.startTime).getTime()) / 60000)) : apt.treatment.durationMin} min</p>
                   </div>
 
                   {/* Divider */}
@@ -297,7 +297,7 @@ export default function TodayAppointments({
                     <span className="text-xs font-bold text-slate-800 bg-slate-100 px-2 py-1 rounded">
                       {formatTime(time)}
                     </span>
-                    <span className="text-[10px] text-slate-500 font-medium">{apt.treatment.durationMin} min</span>
+                    <span className="text-[10px] text-slate-500 font-medium">{apt.endTime ? Math.max(5, Math.round((new Date(apt.endTime).getTime() - new Date(apt.startTime).getTime()) / 60000)) : apt.treatment.durationMin} min</span>
                   </div>
 
                   {/* Patient + Treatment */}

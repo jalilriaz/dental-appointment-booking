@@ -5,6 +5,8 @@ import Link from "next/link";
 import { useRouter } from "next/navigation";
 import { toast } from "sonner";
 import { PageHeader } from "@/components/admin/shared";
+import MedicalAlertBanner, { isDiabeticAlert } from "@/components/shared/MedicalAlertBanner";
+import SchedulePatientSessionDialog from "@/components/shared/SchedulePatientSessionDialog";
 
 interface DoctorAppointmentRow {
     id: string;
@@ -17,10 +19,12 @@ interface DoctorAppointmentRow {
 }
 
 export default function DoctorDashboardClient({
+    doctorId,
     doctorName,
     todayAppointments,
     stats,
 }: {
+    doctorId: string;
     doctorName: string;
     todayAppointments: DoctorAppointmentRow[];
     stats: { totalToday: number; completedToday: number; remainingToday: number; totalPatients: number };
@@ -28,6 +32,7 @@ export default function DoctorDashboardClient({
     const router = useRouter();
     const [busyId, setBusyId] = useState<string | null>(null);
     const [noteApt, setNoteApt] = useState<DoctorAppointmentRow | null>(null);
+    const [schedulePatient, setSchedulePatient] = useState<DoctorAppointmentRow["patient"] | null>(null);
     const [diagnosis, setDiagnosis] = useState("");
     const [treatmentDone, setTreatmentDone] = useState("");
     const [remarks, setRemarks] = useState("");
@@ -111,13 +116,20 @@ export default function DoctorDashboardClient({
                             {new Date(nextPatient.startTime).toLocaleTimeString([], { hour: "2-digit", minute: "2-digit" })} · Status: {nextPatient.status}
                         </p>
                         {nextPatient.patient.medicalAlerts && (
-                            <p className="text-xs font-bold text-rose-700 mt-1">Alert: {nextPatient.patient.medicalAlerts}</p>
+                            <MedicalAlertBanner variant="badge" alerts={nextPatient.patient.medicalAlerts} className="mt-1.5" />
                         )}
                     </div>
                     <div className="flex flex-wrap gap-2">
                         <Link href={`/doctor/patients/${nextPatient.patient.id}`} className="px-3.5 py-2 rounded-xl bg-white border border-teal-200 text-xs font-bold text-teal-800">
                             Open Chart
                         </Link>
+                        <button
+                            type="button"
+                            onClick={() => setSchedulePatient(nextPatient.patient)}
+                            className="px-3.5 py-2 rounded-xl bg-white border border-teal-300 text-xs font-bold text-teal-800 hover:bg-teal-100/50 cursor-pointer"
+                        >
+                            + Follow-Up
+                        </button>
                         {nextPatient.status !== "IN_PROGRESS" && nextPatient.status !== "COMPLETED" && (
                             <button
                                 type="button"
@@ -153,20 +165,37 @@ export default function DoctorDashboardClient({
                     <p className="p-6 text-xs text-slate-500 text-center">No appointments scheduled for today.</p>
                 ) : (
                     <div className="divide-y divide-slate-100">
-                        {todayAppointments.map((apt) => (
-                            <div key={apt.id} className="p-4 flex flex-wrap items-center justify-between gap-3 text-xs">
-                                <div>
+                        {todayAppointments.map((apt) => {
+                            const bookedMins = apt.endTime
+                                ? Math.max(5, Math.round((new Date(apt.endTime).getTime() - new Date(apt.startTime).getTime()) / 60000))
+                                : apt.treatment.durationMin;
+                            return (
+                            <div
+                                key={apt.id}
+                                className={`p-4 flex flex-wrap items-center justify-between gap-3 text-xs ${isDiabeticAlert(apt.patient.medicalAlerts) ? "border-l-4 border-l-red-600 bg-red-50/25" : ""}`}
+                            >
+                                <div className="space-y-1">
                                     <div className="font-bold text-slate-900">
                                         {new Date(apt.startTime).toLocaleTimeString([], { hour: "2-digit", minute: "2-digit" })} — {apt.patient.name}
                                     </div>
                                     <div className="text-slate-500">
-                                        {apt.treatment.name} ({apt.treatment.durationMin} min) · <span className="font-semibold">{apt.status}</span>
+                                        {apt.treatment.name} ({bookedMins} min) · <span className="font-semibold">{apt.status}</span>
                                     </div>
+                                    {apt.patient.medicalAlerts && (
+                                        <MedicalAlertBanner variant="badge" alerts={apt.patient.medicalAlerts} />
+                                    )}
                                 </div>
                                 <div className="flex flex-wrap gap-2">
                                     <Link href={`/doctor/patients/${apt.patient.id}`} className="px-3 py-1.5 rounded-lg border border-slate-200 font-semibold text-slate-700 hover:bg-slate-50">
                                         Patient Chart
                                     </Link>
+                                    <button
+                                        type="button"
+                                        onClick={() => setSchedulePatient(apt.patient)}
+                                        className="px-3 py-1.5 rounded-lg border border-teal-200 bg-white font-semibold text-teal-800 hover:bg-teal-50 cursor-pointer"
+                                    >
+                                        + Follow-Up
+                                    </button>
                                     <button
                                         type="button"
                                         onClick={() => {
@@ -199,7 +228,8 @@ export default function DoctorDashboardClient({
                                     )}
                                 </div>
                             </div>
-                        ))}
+                            );
+                        })}
                     </div>
                 )}
             </div>
@@ -231,6 +261,26 @@ export default function DoctorDashboardClient({
                         </div>
                     </form>
                 </div>
+            )}
+            {schedulePatient && (
+                <SchedulePatientSessionDialog
+                    open={Boolean(schedulePatient)}
+                    onOpenChange={(open) => {
+                        if (!open) setSchedulePatient(null);
+                    }}
+                    patient={{
+                        id: schedulePatient.id,
+                        name: schedulePatient.name,
+                        phone: schedulePatient.phone || "",
+                        patientCode: schedulePatient.patientCode,
+                    }}
+                    lockedDoctorId={doctorId}
+                    lockedDoctorName={doctorName}
+                    onSuccess={() => {
+                        setSchedulePatient(null);
+                        router.refresh();
+                    }}
+                />
             )}
         </div>
     );

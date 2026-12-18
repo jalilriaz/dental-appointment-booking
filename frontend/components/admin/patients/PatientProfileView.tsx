@@ -141,6 +141,8 @@ export interface PatientProfileViewProps {
     }>;
     clinicalBundle?: PatientClinicalBundle;
     baseRoute?: "/staff" | "/admin" | "/doctor";
+    lockedDoctorId?: string;
+    lockedDoctorName?: string;
 }
 
 type TabType = "PLANS" | "ENCOUNTERS" | "PAYMENTS" | "CLINICAL";
@@ -150,6 +152,8 @@ export default function PatientProfileView({
     availableTreatments,
     clinicalBundle,
     baseRoute = "/staff",
+    lockedDoctorId,
+    lockedDoctorName,
 }: PatientProfileViewProps) {
     const router = useRouter();
     const [activeTab, setActiveTab] = useState<TabType>("PLANS");
@@ -1432,6 +1436,8 @@ export default function PatientProfileView({
                 }}
                 plan={selectedPlanForBooking}
                 availableTreatments={availableTreatments}
+                lockedDoctorId={isDoctorView ? lockedDoctorId : undefined}
+                lockedDoctorName={isDoctorView ? lockedDoctorName : undefined}
                 onSuccess={() => {
                     router.refresh();
                 }}

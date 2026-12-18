@@ -253,7 +253,7 @@ async function main() {
       data: {
         name: t.name,
         price: t.price,
-        durationMin: t.durationMin,
+        durationMin: 10,
         description: t.description,
         instructions: t.instructions || null,
       },
@@ -268,7 +268,7 @@ async function main() {
       clinicName: 'Elite Dental Centre',
       workDayStart: '12:00',
       workDayEnd: '20:00',
-      slotDurationMin: 30,
+      slotDurationMin: 10,
     },
   });
   console.log('✅ Created System Settings');

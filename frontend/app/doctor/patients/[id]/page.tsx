@@ -1,4 +1,5 @@
 import { notFound, redirect } from "next/navigation";
+import prisma from "@/lib/prisma";
 import { requireRole } from "@/lib/auth/permissions";
 import { doctorCanAccessPatient } from "@/lib/auth/doctorScope";
 import { loadPatientProfileBundle } from "@/lib/data/patientClinicalData";
@@ -18,7 +19,10 @@ export default async function DoctorPatientProfilePage({
     const allowed = await doctorCanAccessPatient(user.doctorId, id);
     if (!allowed) return notFound();
 
-    const bundle = await loadPatientProfileBundle(id, "ADMIN");
+    const [bundle, doctor] = await Promise.all([
+        loadPatientProfileBundle(id, "ADMIN"),
+        prisma.doctor.findUnique({ where: { id: user.doctorId }, select: { name: true } }),
+    ]);
     if (!bundle) return notFound();
 
     return (
@@ -27,6 +31,8 @@ export default async function DoctorPatientProfilePage({
             availableTreatments={bundle.treatments}
             clinicalBundle={bundle.clinicalBundle}
             baseRoute="/doctor"
+            lockedDoctorId={user.doctorId}
+            lockedDoctorName={doctor?.name}
         />
     );
 }

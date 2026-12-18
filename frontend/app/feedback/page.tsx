@@ -46,7 +46,7 @@ function FeedbackFormInner() {
             <div className="max-w-md mx-auto rounded-2xl border border-emerald-200 bg-white p-8 text-center space-y-2 shadow-sm">
                 <CheckCircleOutlineOutlined className="text-emerald-600 mx-auto" sx={{ fontSize: 36 }} />
                 <h1 className="text-lg font-bold text-slate-900">Thank you for your feedback!</h1>
-                <p className="text-xs text-slate-600">Your verified review helps us continue improving dental care.</p>
+                <p className="text-xs text-slate-600">Your review has been submitted and will be published on our website once approved by our clinic.</p>
             </div>
         );
     }

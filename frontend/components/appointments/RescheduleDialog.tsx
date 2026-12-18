@@ -1,11 +1,12 @@
 "use client";
 
-import { useState, useCallback, useEffect } from "react";
+import { useState, useEffect, useMemo } from "react";
 import { toast } from "sonner";
 import { Button } from "@/components/ui/button";
 import { Label } from "@/components/ui/label";
 import { DatePicker } from "@/components/ui/date-picker";
 import { DoctorSelector } from "@/components/ui/doctor-selector";
+import { TimeSlotSelector } from "@/components/ui/time-slot-selector";
 import { PremiumLoader } from "@/components/ui/premium-loader";
 import { fetchApi } from "@/lib/api-client";
 import { formatDate, formatTime } from "@/lib/utils";
@@ -19,7 +20,7 @@ import RefreshOutlinedIcon from "@mui/icons-material/RefreshOutlined";
 import CalendarTodayOutlinedIcon from "@mui/icons-material/CalendarTodayOutlined";
 import AccessTimeOutlinedIcon from "@mui/icons-material/AccessTimeOutlined";
 import AutorenewOutlinedIcon from "@mui/icons-material/AutorenewOutlined";
-import type { Appointment, TimeSlot } from "@/lib/types";
+import type { Appointment } from "@/lib/types";
 
 interface RescheduleDialogProps {
     appointment: Appointment;
@@ -28,18 +29,29 @@ interface RescheduleDialogProps {
     onSuccess: () => void;
 }
 
+function getBookedDurationMin(apt: Appointment): number {
+    if (apt.startTime && apt.endTime) {
+        const diff = Math.round(
+            (new Date(apt.endTime).getTime() - new Date(apt.startTime).getTime()) / 60000
+        );
+        if (Number.isFinite(diff) && diff >= 5 && diff <= 240) return diff;
+    }
+    return apt.treatment?.durationMin || 10;
+}
+
 export default function RescheduleDialog({
     appointment,
     open,
     onOpenChange,
     onSuccess,
 }: RescheduleDialogProps) {
+    const initialDuration = useMemo(() => getBookedDurationMin(appointment), [appointment]);
+
     const [selectedDate, setSelectedDate] = useState("");
     const [selectedTime, setSelectedTime] = useState("");
     const [selectedDoctorId, setSelectedDoctorId] = useState(appointment.doctor?.id || "any");
-    const [slots, setSlots] = useState<TimeSlot[]>([]);
-    const [loadingSlots, setLoadingSlots] = useState(false);
-    const [dayOff, setDayOff] = useState(false);
+    const [durationMin, setDurationMin] = useState<number>(initialDuration);
+    const [isEmergency, setIsEmergency] = useState(false);
     const [submitting, setSubmitting] = useState(false);
     const [error, setError] = useState("");
 
@@ -48,56 +60,24 @@ export default function RescheduleDialog({
     maxDate.setDate(maxDate.getDate() + 90);
     const maxDateStr = maxDate.toISOString().split("T")[0];
 
-    const selectedSlot = slots.find((s) => s.value === selectedTime);
-
-    const fetchSlots = useCallback(async () => {
-        if (!selectedDate) return;
-        setLoadingSlots(true);
-        setSlots([]);
-        setSelectedTime("");
-        setDayOff(false);
-        setError("");
-        try {
-            const params = new URLSearchParams({
-                date: selectedDate,
-                treatmentId: appointment.treatment?.id || "",
-                excludeAppointmentId: appointment.id,
-            });
-            if (selectedDoctorId && selectedDoctorId !== "any") {
-                params.set("doctorId", selectedDoctorId);
-            }
-            const res = await fetchApi(`/api/appointments/availability?${params}`);
-            const data = await res.json();
-            if (data.dayOff) {
-                setDayOff(true);
-                setSlots([]);
-            } else {
-                setSlots(data.slots || []);
-            }
-        } catch {
-            setError("Failed to load available time slots");
-        } finally {
-            setLoadingSlots(false);
-        }
-    }, [selectedDate, selectedDoctorId, appointment.treatment.id, appointment.id]);
-
-    useEffect(() => {
-        if (selectedDate) fetchSlots();
-    }, [selectedDate, fetchSlots]);
-
     // Reset state when dialog opens
     useEffect(() => {
         if (open) {
             setSelectedDate("");
             setSelectedTime("");
             setSelectedDoctorId(appointment.doctor?.id || "any");
-            setSlots([]);
+            setDurationMin(getBookedDurationMin(appointment));
+            setIsEmergency(false);
             setError("");
-            setDayOff(false);
         }
-    }, [open, appointment.doctor?.id]);
+    }, [open, appointment]);
 
     function handleDateChange(value: string) {
+        if (!value) {
+            setSelectedDate("");
+            setSelectedTime("");
+            return;
+        }
         const [y, m, d] = value.split("-").map(Number);
         const date = new Date(y, m - 1, d);
         if (date.getDay() === 0) {
@@ -119,6 +99,8 @@ export default function RescheduleDialog({
                 body: JSON.stringify({
                     date: selectedDate,
                     time: selectedTime,
+                    durationMin,
+                    isEmergency,
                     ...(selectedDoctorId && selectedDoctorId !== "any" ? { doctorId: selectedDoctorId } : {}),
                 }),
             });
@@ -129,7 +111,6 @@ export default function RescheduleDialog({
                 onSuccess();
             } else {
                 setError(data.error || "Failed to reschedule appointment");
-                if (data.code === "DOUBLE_BOOKING") fetchSlots();
             }
         } catch {
             setError("Something went wrong. Please try again.");
@@ -140,7 +121,7 @@ export default function RescheduleDialog({
 
     return (
         <Dialog open={open} onOpenChange={onOpenChange}>
-            <DialogContent className="sm:max-w-lg bg-white border-slate-200 text-slate-900 shadow-2xl">
+            <DialogContent className="sm:max-w-lg max-h-[92vh] overflow-y-auto bg-white border-slate-200 text-slate-900 shadow-2xl">
                 <DialogHeader>
                     <DialogTitle className="flex items-center gap-2 text-slate-900">
                         <RefreshOutlinedIcon className="size-5 text-teal-600" />
@@ -164,7 +145,7 @@ export default function RescheduleDialog({
                             <div>
                                 <span className="text-slate-500">Time:</span>{" "}
                                 <span className="font-semibold text-slate-900">
-                                    {formatTime(appointment.startTime)}
+                                    {formatTime(appointment.startTime)} ({initialDuration} min)
                                 </span>
                             </div>
                         </div>
@@ -197,58 +178,26 @@ export default function RescheduleDialog({
                         />
                     </div>
 
-                    {/* Time slots */}
+                    {/* Time slots & custom duration/time */}
                     {selectedDate && (
-                        <div>
-                            <Label className="text-sm font-semibold text-slate-700 mb-2 block">
+                        <div className="space-y-2">
+                            <Label className="text-sm font-semibold text-slate-700 block">
                                 <AccessTimeOutlinedIcon className="size-4 inline mr-1 text-teal-600" />
-                                Select New Time
-                                <span className="font-normal text-slate-500 ml-2">
-                                    ({appointment.treatment.durationMin} min appointment)
-                                </span>
+                                Select New Time &amp; Duration
                             </Label>
-
-                            {loadingSlots ? (
-                                <div className="flex items-center justify-center py-6">
-                                    <AutorenewOutlinedIcon className="size-5 animate-spin text-teal-600" />
-                                    <span className="ml-2 text-sm text-slate-500">Loading slots...</span>
-                                </div>
-                            ) : dayOff ? (
-                                <div className="p-3 bg-amber-50 border border-amber-200 rounded-lg text-amber-800 text-sm">
-                                    ⚠️ Sunday is a clinic off day. Please select another date.
-                                </div>
-                            ) : slots.length === 0 ? (
-                                <div className="p-3 bg-slate-50 border border-slate-200 rounded-lg text-slate-600 text-sm">
-                                    No available slots for this date.
-                                </div>
-                            ) : (
-                                <div className="grid grid-cols-3 sm:grid-cols-4 gap-2 max-h-48 overflow-y-auto">
-                                    {slots.map((slot) => (
-                                        <button
-                                            key={slot.value}
-                                            type="button"
-                                            disabled={!slot.available}
-                                            onClick={() => setSelectedTime(slot.value)}
-                                            className={`p-2.5 rounded-lg border-2 text-center transition-premium text-xs ${!slot.available
-                                                ? "border-slate-100 bg-slate-50 text-slate-400 cursor-not-allowed line-through"
-                                                : selectedTime === slot.value
-                                                    ? "border-teal-600 bg-teal-50 text-teal-800 ring-1 ring-teal-500 font-semibold"
-                                                    : "border-slate-200 text-slate-700 hover:border-teal-500 hover:bg-teal-50/50"
-                                                }`}
-                                        >
-                                            {slot.label}
-                                        </button>
-                                    ))}
-                                </div>
-                            )}
-
-                            {selectedTime && selectedSlot && (
-                                <div className="mt-3 p-3 bg-teal-50 border border-teal-200 rounded-lg">
-                                    <p className="text-sm text-teal-900 font-medium">
-                                        ⏰ New time: <strong className="text-teal-950">{selectedSlot.label} – {selectedSlot.endLabel}</strong> ({appointment.treatment.durationMin} min)
-                                    </p>
-                                </div>
-                            )}
+                            <TimeSlotSelector
+                                date={selectedDate}
+                                treatmentId={appointment.treatment?.id || ""}
+                                doctorId={selectedDoctorId}
+                                excludeAppointmentId={appointment.id}
+                                value={selectedTime}
+                                onChange={setSelectedTime}
+                                allowCustomSlot
+                                durationMin={durationMin}
+                                onDurationChange={setDurationMin}
+                                isEmergency={isEmergency}
+                                onEmergencyChange={setIsEmergency}
+                            />
                         </div>
                     )}
 

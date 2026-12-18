@@ -30,6 +30,82 @@ const router = Router();
 router.use(botAuthMiddleware);
 
 /**
+ * Normalizes 12-hour ("2:30 PM", "4 PM") or 24-hour ("14:30", "9:00") time strings to strict "HH:MM".
+ * Returns null if the string cannot be parsed.
+ */
+export function normalizeBotTime(raw: unknown): string | null {
+    if (typeof raw !== 'string') return null;
+    const trimmed = raw.trim();
+    const match24 = trimmed.match(/^(\d{1,2}):(\d{2})$/);
+    if (match24) {
+        const h = Number(match24[1]);
+        const m = Number(match24[2]);
+        if (h >= 0 && h <= 23 && m >= 0 && m <= 59) {
+            return `${String(h).padStart(2, '0')}:${String(m).padStart(2, '0')}`;
+        }
+        return null;
+    }
+    const match12 = trimmed.match(/^(\d{1,2})(?::(\d{2}))?\s*(AM|PM)$/i);
+    if (match12) {
+        let h = Number(match12[1]);
+        const m = match12[2] ? Number(match12[2]) : 0;
+        const period = match12[3].toUpperCase();
+        if (h < 1 || h > 12 || m < 0 || m > 59) return null;
+        if (period === 'AM') {
+            h = h === 12 ? 0 : h;
+        } else {
+            h = h === 12 ? 12 : h + 12;
+        }
+        return `${String(h).padStart(2, '0')}:${String(m).padStart(2, '0')}`;
+    }
+    return null;
+}
+
+// GET /api/bot/doctors - List all currently active doctors for AI bot doctor selection
+router.get('/doctors', async (_req: Request, res: Response) => {
+    try {
+        const doctors = await prisma.doctor.findMany({
+            where: { isActive: true },
+            orderBy: [{ isLead: 'desc' }, { createdAt: 'asc' }],
+            select: {
+                id: true,
+                name: true,
+                role: true,
+                specialty: true,
+                workingDays: true,
+                workStart: true,
+                workEnd: true,
+                breakStart: true,
+                breakEnd: true,
+                isLead: true,
+                assignedServices: {
+                    select: {
+                        treatment: { select: { name: true } },
+                    },
+                },
+            },
+        });
+
+        return res.json({
+            count: doctors.length,
+            doctors: doctors.map((d) => ({
+                id: d.id,
+                name: d.name,
+                role: d.role,
+                specialty: d.specialty,
+                workingDays: d.workingDays,
+                workHours: `${d.workStart} - ${d.workEnd}`,
+                isLead: d.isLead,
+                services: d.assignedServices.map((s) => s.treatment.name),
+            })),
+        });
+    } catch (error) {
+        console.error('Bot fetch doctors error:', error);
+        return res.status(500).json({ message: 'Failed to load active doctors.' });
+    }
+});
+
+/**
  * Resolves patient-supplied service string or treatmentId to canonical Treatment record.
  */
 export async function resolveCanonicalTreatment(serviceType?: string, treatmentId?: string) {
@@ -121,9 +197,13 @@ export async function resolveCanonicalTreatment(serviceType?: string, treatmentI
 // POST /api/bot/check-availability
 router.post('/check-availability', async (req: Request, res: Response) => {
     try {
-        const { date, time, serviceType, treatmentId, doctorId, doctorName } = req.body;
-        if (!date || !time) {
+        const { date, time: rawTime, serviceType, treatmentId, doctorId, doctorName } = req.body;
+        if (!date || !rawTime) {
             return res.status(400).json({ message: 'Missing date or time' });
+        }
+        const time = normalizeBotTime(rawTime);
+        if (!time) {
+            return res.status(400).json({ message: 'Invalid time format. Please provide time like 14:30 or 2:30 PM.' });
         }
 
         let resolvedDoctorId: string | undefined = doctorId && doctorId !== 'any' ? doctorId : undefined;
@@ -185,7 +265,7 @@ router.post('/check-availability', async (req: Request, res: Response) => {
         }
 
         const treatment = await resolveCanonicalTreatment(serviceType, treatmentId);
-        const treatmentDuration = treatment?.durationMin || 30;
+        const treatmentDuration = settings?.slotDurationMin || 10;
         const treatmentName = treatment?.name || 'General Consultation & Dental Checkup';
 
         const startTimeStamp = parseKarachiDateTime(date, time);
@@ -266,11 +346,18 @@ router.post('/check-availability', async (req: Request, res: Response) => {
 // POST /api/bot/book-appointment
 router.post('/book-appointment', async (req: Request, res: Response) => {
     try {
-        const { patientName, phone, age, date, time, serviceType, patientTreatmentId, doctorId, doctorName } = req.body;
+        const { patientName, phone, age, date, time: rawTime, serviceType, patientTreatmentId, doctorId, doctorName, medicalAlerts } = req.body;
 
-        if (!patientName || !phone || !date || !time) {
+        if (!patientName || !phone || !date || !rawTime) {
             return res.status(400).json({
                 message: 'Missing required fields: please provide patientName, phone, date, and time',
+            });
+        }
+
+        const time = normalizeBotTime(rawTime);
+        if (!time) {
+            return res.status(400).json({
+                message: 'Invalid time format. Please provide time like 14:30 or 2:30 PM.',
             });
         }
 
@@ -286,6 +373,10 @@ router.post('/book-appointment', async (req: Request, res: Response) => {
         const treatment = await resolveCanonicalTreatment(serviceType);
         const treatmentId = treatment?.id;
 
+        const cleanMedicalAlerts = typeof medicalAlerts === 'string' && medicalAlerts.trim() && !/^(none|no|nil|n\/a|-)$/i.test(medicalAlerts.trim())
+            ? medicalAlerts.trim().slice(0, 1000)
+            : undefined;
+
         const result = await createAppointment({
             patientName,
             phone,
@@ -294,6 +385,7 @@ router.post('/book-appointment', async (req: Request, res: Response) => {
             time,
             treatmentId: treatmentId as string,
             doctorId: resolvedDoctorId,
+            medicalAlerts: cleanMedicalAlerts,
             bookedBy: 'WHATSAPP_BOT',
             patientTreatmentId: patientTreatmentId || undefined,
             notes: `Booked via WhatsApp for ${patientName}. Age: ${age || 'N/A'}. Service: ${treatment?.name || serviceType || 'General Consultation & Dental Checkup'}`,
@@ -409,10 +501,16 @@ router.patch('/cancel', async (req: Request, res: Response) => {
 // PATCH /api/bot/reschedule
 router.patch('/reschedule', async (req: Request, res: Response) => {
     try {
-        const { phone, currentDate, newDate, newTime, appointmentId } = req.body;
-        if (!phone || !newDate || !newTime) {
+        const { phone, currentDate, newDate, newTime: rawNewTime, appointmentId } = req.body;
+        if (!phone || !newDate || !rawNewTime) {
             return res.status(400).json({
                 message: 'Missing required fields: please provide phone, newDate, and newTime',
+            });
+        }
+        const newTime = normalizeBotTime(rawNewTime);
+        if (!newTime) {
+            return res.status(400).json({
+                message: 'Invalid newTime format. Please provide time like 14:30 or 2:30 PM.',
             });
         }
 
@@ -476,7 +574,11 @@ router.patch('/reschedule', async (req: Request, res: Response) => {
         }
 
         const newStartTime = parseKarachiDateTime(newDate, newTime);
-        const durationMin = targetAppointment.treatment?.durationMin || 30;
+        const existingDurationMin = Math.max(
+            5,
+            Math.round((targetAppointment.endTime.getTime() - targetAppointment.startTime.getTime()) / 60000)
+        );
+        const durationMin = existingDurationMin || 10;
         const newEndTime = new Date(newStartTime.getTime() + durationMin * 60000);
 
         const conflict = await prisma.appointment.findFirst({
@@ -542,6 +644,7 @@ router.get('/daily-reminders', async (_req: Request, res: Response) => {
             include: {
                 patient: { select: { name: true, phone: true } },
                 treatment: { select: { name: true, durationMin: true } },
+                doctor: { select: { name: true } },
             },
             orderBy: { startTime: 'asc' },
         });
@@ -555,6 +658,7 @@ router.get('/daily-reminders', async (_req: Request, res: Response) => {
                 const timeString = formatTime(apt.startTime);
                 const dateString = formatDate(apt.startTime, 'medium');
                 const treatmentName = apt.treatment?.name || 'Dental Visit';
+                const doctorName = apt.doctor?.name || 'your dentist';
 
                 return {
                     appointmentId: apt.id,
@@ -562,9 +666,10 @@ router.get('/daily-reminders', async (_req: Request, res: Response) => {
                     phone,
                     startTime: apt.startTime,
                     treatmentName,
+                    doctorName,
                     timeString,
                     dateString,
-                    message: `Salam ${patientName}, this is a reminder for your dental appointment for ${treatmentName} today at ${timeString} at Elite Dental Centre. Reply CANCEL or RESCHEDULE if needed.`,
+                    message: `Salam ${patientName}, this is a reminder for your dental appointment for ${treatmentName} with ${doctorName} today at ${timeString} at Elite Dental Centre. Reply CANCEL or RESCHEDULE if needed.`,
                 };
             });
 
@@ -590,6 +695,7 @@ router.get('/reminders', async (_req: Request, res: Response) => {
             include: {
                 patient: { select: { name: true, phone: true } },
                 treatment: { select: { name: true } },
+                doctor: { select: { name: true } },
             },
         });
 
@@ -600,15 +706,17 @@ router.get('/reminders', async (_req: Request, res: Response) => {
                 hour12: true,
                 timeZone: 'Asia/Karachi',
             });
+            const doctorName = appt.doctor?.name || 'your dentist';
 
             return {
                 appointmentId: appt.id,
                 patientName: appt.patient.name,
                 phone: appt.patient.phone,
                 treatment: appt.treatment.name,
+                doctorName,
                 startTime: appt.startTime,
                 formattedTime: timeString,
-                message: `Salam ${appt.patient.name}, this is a reminder for your upcoming appointment for ${appt.treatment.name} at ${timeString} today.`,
+                message: `Salam ${appt.patient.name}, this is a reminder for your upcoming appointment for ${appt.treatment.name} with ${doctorName} at ${timeString} today.`,
             };
         });
 

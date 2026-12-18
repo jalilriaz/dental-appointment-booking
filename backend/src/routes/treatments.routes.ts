@@ -16,7 +16,7 @@ router.get('/', optionalAuth, async (req: Request, res: Response) => {
         const where =
             scope === 'admin' && role === 'ADMIN'
                 ? { deletedAt: null }
-                : scope === 'desk' && (role === 'ADMIN' || role === 'STAFF')
+                : scope === 'desk' && (role === 'ADMIN' || role === 'STAFF' || role === 'DOCTOR')
                   ? { isActive: true, deletedAt: null }
                   : { isActive: true, showOnWeb: true, deletedAt: null };
         const treatments = await prisma.treatment.findMany({
@@ -33,7 +33,7 @@ router.get('/', optionalAuth, async (req: Request, res: Response) => {
 
 router.get('/:id', optionalAuth, async (req: Request, res: Response) => {
     try {
-        const isInternal = req.user?.role === 'ADMIN' || req.user?.role === 'STAFF';
+        const isInternal = req.user?.role === 'ADMIN' || req.user?.role === 'STAFF' || req.user?.role === 'DOCTOR';
         const vis = isInternal ? { deletedAt: null } : { isActive: true, showOnWeb: true, deletedAt: null };
         let treatment = await prisma.treatment.findFirst({
             where: { id: req.params.id, ...vis },

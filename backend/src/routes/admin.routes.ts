@@ -21,10 +21,12 @@ const walkInSchema = z.object({
     age: z.number().int().min(1).max(150).optional(),
     date: z.string().regex(/^\d{4}-\d{2}-\d{2}$/, 'Invalid date format (YYYY-MM-DD)'),
     time: z.string().regex(/^\d{2}:\d{2}$/, 'Invalid time format (HH:MM)'),
+    durationMin: z.coerce.number().int().min(5).max(240).optional(),
     treatmentId: z.string().min(1, 'Treatment is required'),
     patientTreatmentId: z.string().optional(),
     skipActivePlan: z.boolean().optional(),
     notes: z.string().optional(),
+    medicalAlerts: z.string().max(1000).optional(),
     doctorId: z.string().optional(),
     isEmergency: z.boolean().optional(),
 }).superRefine((data, ctx) => {
@@ -294,17 +296,19 @@ router.post('/walk-in', requireAuth, requireRole('ADMIN', 'STAFF'), async (req: 
             });
         }
 
-        const { patientId, phone, fullName, age, date, time, treatmentId, patientTreatmentId, skipActivePlan, notes, doctorId, isEmergency } = validationResult.data;
+        const { patientId, phone, fullName, age, date, time, durationMin, treatmentId, patientTreatmentId, skipActivePlan, notes, medicalAlerts, doctorId, isEmergency } = validationResult.data;
 
         const bookingResult = await createAppointment({
             patientId,
             patientName: fullName,
             phone,
             age,
+            medicalAlerts,
             treatmentId,
             doctorId,
             date,
             time,
+            durationMin,
             bookedBy: 'WALK_IN',
             patientTreatmentId,
             skipActivePlan,

@@ -37,6 +37,7 @@ import {
 
 import { TimeSlotSelector, TimeSlot } from "@/components/ui/time-slot-selector"
 import { DoctorSelector } from "@/components/ui/doctor-selector"
+import MedicalHistoryInput from "@/components/shared/MedicalHistoryInput"
 import { DatePicker } from "@/components/ui/date-picker"
 // Price formatters removed for public patient consultation-based workflow
 import type { Treatment } from "@/lib/types"
@@ -49,6 +50,7 @@ const bookingSchema = z.object({
   date: z.string().min(1, "Please select a date"),
   time: z.string().min(1, "Please select a time slot"),
   notes: z.string().optional(),
+  medicalAlerts: z.string().max(1000).optional(),
   isGuest: z.boolean(),
   guestName: z.string().optional(),
   guestPhone: z.string().optional(),
@@ -159,6 +161,7 @@ export default function BookingForm({
       date: "",
       time: "",
       notes: "",
+      medicalAlerts: "",
       isGuest: !patientId,
       guestName: "",
       guestPhone: "",
@@ -254,6 +257,7 @@ export default function BookingForm({
         date: data.date,
         time: data.time,
         notes: data.notes || undefined,
+        medicalAlerts: data.medicalAlerts?.trim() || undefined,
       };
 
       if (data.isGuest) {
@@ -703,9 +707,22 @@ export default function BookingForm({
             {errors.guestEmail && <p className={errorClasses}>{errors.guestEmail.message}</p>}
           </div>
 
+          <Controller
+            name="medicalAlerts"
+            control={control}
+            render={({ field }) => (
+              <MedicalHistoryInput
+                value={field.value || ""}
+                onChange={field.onChange}
+                label="Medical Conditions (Optional)"
+                helperText="Let our dentist know if you have Diabetes (Sugar), High Blood Pressure, Heart Disease, Allergies, etc."
+              />
+            )}
+          />
+
           <div>
             <Label className="text-xs font-bold uppercase tracking-wider text-slate-700 mb-1.5 block">
-              Additional Notes or Medical History
+              Additional Notes (Optional)
             </Label>
             <Controller
               name="notes"

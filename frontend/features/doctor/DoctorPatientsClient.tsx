@@ -2,7 +2,10 @@
 
 import { useState } from "react";
 import Link from "next/link";
+import { useRouter } from "next/navigation";
 import { PageHeader } from "@/components/admin/shared";
+import MedicalAlertBanner, { isDiabeticAlert } from "@/components/shared/MedicalAlertBanner";
+import SchedulePatientSessionDialog from "@/components/shared/SchedulePatientSessionDialog";
 
 interface DoctorPatientRow {
     id: string;
@@ -14,8 +17,18 @@ interface DoctorPatientRow {
     lastVisit: string | null;
 }
 
-export default function DoctorPatientsClient({ patients }: { patients: DoctorPatientRow[] }) {
+export default function DoctorPatientsClient({
+    patients,
+    doctorId,
+    doctorName,
+}: {
+    patients: DoctorPatientRow[];
+    doctorId: string;
+    doctorName: string;
+}) {
+    const router = useRouter();
     const [query, setQuery] = useState("");
+    const [schedulePatient, setSchedulePatient] = useState<DoctorPatientRow | null>(null);
 
     const filtered = patients.filter((p) => {
         const q = query.trim().toLowerCase();
@@ -23,6 +36,7 @@ export default function DoctorPatientsClient({ patients }: { patients: DoctorPat
         return (
             p.name.toLowerCase().includes(q) ||
             (p.phone || "").toLowerCase().includes(q) ||
+            (p.medicalAlerts || "").toLowerCase().includes(q) ||
             String(p.patientCode || "").includes(q)
         );
     });
@@ -38,7 +52,7 @@ export default function DoctorPatientsClient({ patients }: { patients: DoctorPat
                 <input
                     value={query}
                     onChange={(e) => setQuery(e.target.value)}
-                    placeholder="Search by patient name, phone, or patient code..."
+                    placeholder="Search by patient name, phone, medical condition, or patient code..."
                     className="w-full px-3.5 py-2 rounded-xl border border-slate-200 text-xs"
                 />
             </div>
@@ -49,7 +63,7 @@ export default function DoctorPatientsClient({ patients }: { patients: DoctorPat
                         <tr>
                             <th className="px-4 py-3">Patient</th>
                             <th className="px-4 py-3">Phone</th>
-                            <th className="px-4 py-3">Medical Alerts</th>
+                            <th className="px-4 py-3">Medical History</th>
                             <th className="px-4 py-3">Visits</th>
                             <th className="px-4 py-3">Last Visit</th>
                             <th className="px-4 py-3 text-right">Chart</th>
@@ -64,7 +78,10 @@ export default function DoctorPatientsClient({ patients }: { patients: DoctorPat
                             </tr>
                         ) : (
                             filtered.map((p) => (
-                                <tr key={p.id} className="hover:bg-slate-50/70">
+                                <tr
+                                    key={p.id}
+                                    className={`hover:bg-slate-50/70 ${isDiabeticAlert(p.medicalAlerts) ? "border-l-4 border-l-red-600 bg-red-50/20" : ""}`}
+                                >
                                     <td className="px-4 py-3">
                                         <div className="font-bold text-slate-900">{p.name}</div>
                                         {p.patientCode && <div className="text-[10px] text-slate-400">#{p.patientCode}</div>}
@@ -72,7 +89,7 @@ export default function DoctorPatientsClient({ patients }: { patients: DoctorPat
                                     <td className="px-4 py-3 text-slate-600">{p.phone || "—"}</td>
                                     <td className="px-4 py-3">
                                         {p.medicalAlerts ? (
-                                            <span className="px-2 py-0.5 rounded bg-rose-50 text-rose-700 font-semibold">{p.medicalAlerts}</span>
+                                            <MedicalAlertBanner variant="badge" alerts={p.medicalAlerts} />
                                         ) : (
                                             <span className="text-slate-400">None</span>
                                         )}
@@ -82,12 +99,21 @@ export default function DoctorPatientsClient({ patients }: { patients: DoctorPat
                                         {p.lastVisit ? new Date(p.lastVisit).toLocaleDateString() : "—"}
                                     </td>
                                     <td className="px-4 py-3 text-right">
-                                        <Link
-                                            href={`/doctor/patients/${p.id}`}
-                                            className="px-3 py-1.5 rounded-lg bg-teal-600 hover:bg-teal-700 text-white font-bold"
-                                        >
-                                            Open Chart
-                                        </Link>
+                                        <div className="inline-flex items-center gap-1.5">
+                                            <button
+                                                type="button"
+                                                onClick={() => setSchedulePatient(p)}
+                                                className="px-2.5 py-1.5 rounded-lg border border-teal-200 bg-teal-50 hover:bg-teal-100 text-teal-800 font-bold cursor-pointer"
+                                            >
+                                                + Schedule
+                                            </button>
+                                            <Link
+                                                href={`/doctor/patients/${p.id}`}
+                                                className="px-3 py-1.5 rounded-lg bg-teal-600 hover:bg-teal-700 text-white font-bold"
+                                            >
+                                                Open Chart
+                                            </Link>
+                                        </div>
                                     </td>
                                 </tr>
                             ))
@@ -95,6 +121,27 @@ export default function DoctorPatientsClient({ patients }: { patients: DoctorPat
                     </tbody>
                 </table>
             </div>
+
+            {schedulePatient && (
+                <SchedulePatientSessionDialog
+                    open={Boolean(schedulePatient)}
+                    onOpenChange={(open) => {
+                        if (!open) setSchedulePatient(null);
+                    }}
+                    patient={{
+                        id: schedulePatient.id,
+                        name: schedulePatient.name,
+                        phone: schedulePatient.phone || "",
+                        patientCode: schedulePatient.patientCode,
+                    }}
+                    lockedDoctorId={doctorId}
+                    lockedDoctorName={doctorName}
+                    onSuccess={() => {
+                        setSchedulePatient(null);
+                        router.refresh();
+                    }}
+                />
+            )}
         </div>
     );
 }

@@ -38,6 +38,7 @@ import {
 import { DatePicker } from "@/components/ui/date-picker";
 import { TimeSlotSelector } from "@/components/ui/time-slot-selector";
 import { DoctorSelector } from "@/components/ui/doctor-selector";
+import MedicalHistoryInput from "@/components/shared/MedicalHistoryInput";
 import SundayWarning from "@/components/shared/SundayWarning";
 import { fetchApi } from "@/lib/api-client";
 import { isSundayInKarachi } from "@/lib/timezone";
@@ -99,6 +100,9 @@ export default function StaffBookAppointmentModal({
   const [doctorId, setDoctorId] = useState("any");
   const [date, setDate] = useState(todayStr);
   const [time, setTime] = useState("");
+  const [durationMin, setDurationMin] = useState<number>(10);
+  const [isEmergency, setIsEmergency] = useState(false);
+  const [medicalAlerts, setMedicalAlerts] = useState("");
   const [notes, setNotes] = useState("");
 
   // New Patient Fields
@@ -121,6 +125,9 @@ export default function StaffBookAppointmentModal({
       setDoctorId(initialDoctorId || "any");
       setDate(todayStr);
       setTime("");
+      setDurationMin(10);
+      setIsEmergency(false);
+      setMedicalAlerts("");
       setNotes("");
       setFullName("");
       setPhone("");
@@ -190,6 +197,7 @@ export default function StaffBookAppointmentModal({
       if (!res.ok) throw new Error("Failed to load patient clinical records");
       const data: PatientHistory = await res.json();
       setHistory(data);
+      setMedicalAlerts(data.patient?.medicalAlerts || "");
 
       const inProgress = (data.plans || []).filter(
         (p) => p.clinicalStatus === "IN_PROGRESS"
@@ -265,6 +273,8 @@ export default function StaffBookAppointmentModal({
         patientId: selectedPatient.id,
         date,
         time,
+        durationMin,
+        isEmergency,
         treatmentId: isContinuing && selectedActivePlan
           ? selectedActivePlan.treatment.id
           : treatmentId,
@@ -273,6 +283,7 @@ export default function StaffBookAppointmentModal({
           : undefined,
         skipActivePlan: !isContinuing && activePlans.length > 0 ? true : undefined,
         doctorId: doctorId !== "any" ? doctorId : undefined,
+        medicalAlerts,
         notes: notes.trim() || undefined,
       };
     } else {
@@ -302,6 +313,9 @@ export default function StaffBookAppointmentModal({
         doctorId: doctorId !== "any" ? doctorId : undefined,
         date,
         time,
+        durationMin,
+        isEmergency,
+        medicalAlerts,
         notes: notes.trim() || undefined,
       };
     }
@@ -880,7 +894,7 @@ export default function StaffBookAppointmentModal({
                     </Label>
                     {selectedTreatmentObj && !isContinuingPlan && (
                       <span className="text-[11px] font-bold text-teal-800">
-                        {selectedTreatmentObj.durationMin} min · {formatPKR(selectedTreatmentObj.price)}
+                        {durationMin} min · {formatPKR(selectedTreatmentObj.price)}
                       </span>
                     )}
                   </div>
@@ -898,8 +912,19 @@ export default function StaffBookAppointmentModal({
                     doctorId={doctorId}
                     value={time}
                     onChange={setTime}
+                    allowCustomSlot
+                    durationMin={durationMin}
+                    onDurationChange={setDurationMin}
+                    isEmergency={isEmergency}
+                    onEmergencyChange={setIsEmergency}
                   />
                 </div>
+
+                <MedicalHistoryInput
+                  value={medicalAlerts}
+                  onChange={setMedicalAlerts}
+                  compact
+                />
 
                 <div className="space-y-1.5">
                   <Label className="text-xs font-extrabold text-slate-700">

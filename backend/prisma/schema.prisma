@@ -225,7 +225,7 @@ model SystemSettings {
   workDayEnd              String   @default("20:00")
   breakStart              String?
   breakEnd                String?
-  slotDurationMin         Int      @default(30)
+  slotDurationMin         Int      @default(10)
   bufferMin               Int      @default(0)
   advanceNoticeMin        Int      @default(60)
   maxBookingDaysAhead     Int      @default(60)
@@ -651,6 +651,12 @@ model NotificationLog {
   @@index([appointmentId])
 }
 
+enum FeedbackStatus {
+  PENDING
+  APPROVED
+  REJECTED
+}
+
 model Feedback {
   id             String         @id @default(uuid())
   appointmentId  String?
@@ -663,12 +669,14 @@ model Feedback {
   rating         Int
   comment        String
   source         FeedbackSource @default(VERIFIED_PATIENT)
-  isPublished    Boolean        @default(true)
+  status         FeedbackStatus @default(PENDING)
+  isPublished    Boolean        @default(false)
   clinicResponse String?
   respondedAt    DateTime?
   createdAt      DateTime       @default(now())
   updatedAt      DateTime       @updatedAt
 
+  @@index([status, createdAt])
   @@index([isPublished, createdAt])
   @@index([appointmentId])
 }

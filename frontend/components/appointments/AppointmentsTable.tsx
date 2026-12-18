@@ -52,7 +52,7 @@ import CheckoutDialog from "@/components/shared/CheckoutDialog";
 import SendPrecautionsModal from "@/components/shared/SendPrecautionsModal";
 import { buildAppointmentReceiptData } from "@/lib/receipt";
 import StatusBadge from "@/components/shared/StatusBadge";
-import MedicalAlertBanner from "@/components/shared/MedicalAlertBanner";
+import MedicalAlertBanner, { isDiabeticAlert } from "@/components/shared/MedicalAlertBanner";
 import AppointmentsCalendar from "@/components/admin/AppointmentsCalendar";
 import {
     Dialog,
@@ -817,6 +817,9 @@ export default function AppointmentsTable({
                                                             <span className="text-[10px] text-slate-400">· via {apt.bookedBy.replace("_", " ").toLowerCase()}</span>
                                                         )}
                                                     </div>
+                                                    {apt.patient?.medicalAlerts && (
+                                                        <MedicalAlertBanner variant="badge" alerts={apt.patient.medicalAlerts} className="mt-1.5" />
+                                                    )}
                                                 </div>
                                                 <div className="shrink-0">
                                                     <StatusBadge status={apt.status} />
@@ -852,7 +855,7 @@ export default function AppointmentsTable({
                                                 <div className="flex items-center gap-1.5 font-black text-teal-950 bg-teal-50/90 border border-teal-200/90 px-2.5 py-1 rounded-xl shadow-2xs">
                                                     <AccessTimeOutlinedIcon sx={{ fontSize: 13 }} className="text-teal-700" />
                                                     <span>{formatTime(start)}</span>
-                                                    <span className="text-[10px] font-bold text-slate-500 ml-0.5">({apt.treatment.durationMin}m)</span>
+                                                    <span className="text-[10px] font-bold text-slate-500 ml-0.5">({apt.endTime ? Math.max(5, Math.round((new Date(apt.endTime).getTime() - new Date(apt.startTime).getTime()) / 60000)) : apt.treatment.durationMin}m)</span>
                                                 </div>
                                             </div>
 
@@ -962,7 +965,8 @@ export default function AppointmentsTable({
                         <table className="w-full text-sm border-collapse">
                             <thead className="bg-slate-50/95 border-b border-slate-200/90">
                                 <tr>
-                                    <th className="text-left pl-4 pr-2.5 py-3 text-[11px] font-extrabold text-slate-500 uppercase tracking-wider whitespace-nowrap w-[180px]">Patient &amp; Contact</th>
+                                    <th className="text-left pl-4 pr-2.5 py-3 text-[11px] font-extrabold text-slate-500 uppercase tracking-wider whitespace-nowrap w-[170px]">Patient &amp; Contact</th>
+                                    <th className="text-left px-2.5 py-3 text-[11px] font-extrabold text-slate-500 uppercase tracking-wider whitespace-nowrap w-[150px]">Medical History</th>
                                     <th className="text-left px-2.5 py-3 text-[11px] font-extrabold text-slate-500 uppercase tracking-wider whitespace-nowrap">Department / Treatment</th>
                                     <th className="text-left px-2.5 py-3 text-[11px] font-extrabold text-slate-500 uppercase tracking-wider whitespace-nowrap">Appt Date</th>
                                     <th className="text-left px-2.5 py-3 text-[11px] font-extrabold text-slate-500 uppercase tracking-wider whitespace-nowrap">Appt Time</th>
@@ -987,7 +991,7 @@ export default function AppointmentsTable({
                                         <Fragment key={apt.id}>
                                             {isNewDayGroup && (
                                                 <tr key={`header-${currentDateKey}`} className="bg-slate-50/90 border-y border-slate-200/90">
-                                                    <td colSpan={6} className="px-5 py-3">
+                                                    <td colSpan={7} className="px-5 py-3">
                                                         <div className="flex items-center justify-between flex-wrap gap-2">
                                                             <div className="flex items-center gap-2.5">
                                                                 {bucket === "today" ? (
@@ -1027,10 +1031,10 @@ export default function AppointmentsTable({
                                             )}
                                             <tr
                                                 onClick={() => setDetailId(apt.id)}
-                                                className="hover:bg-teal-50/40 transition-premium cursor-pointer"
+                                                className={`hover:bg-teal-50/40 transition-premium cursor-pointer ${isDiabeticAlert(apt.patient?.medicalAlerts) ? "border-l-4 border-l-red-600 bg-red-50/20" : ""}`}
                                             >
                                                 {/* 1. Patient Name & Phone (Compact Left Column) */}
-                                                <td className="pl-4 pr-2.5 py-2.5 whitespace-nowrap max-w-[185px]">
+                                                <td className="pl-4 pr-2.5 py-2.5 whitespace-nowrap max-w-[175px]">
                                                     <div className="flex flex-col min-w-0">
                                                         <div className="flex items-center gap-1.5 min-w-0">
                                                             <span
@@ -1049,8 +1053,16 @@ export default function AppointmentsTable({
                                                         <span className="text-[11px] text-slate-400 font-medium truncate">
                                                             {apt.guestPhone || apt.patient?.phone || "No phone"}
                                                         </span>
-                                                        <MedicalAlertBanner variant="badge" alerts={apt.patient?.medicalAlerts} className="mt-1" />
                                                     </div>
+                                                </td>
+
+                                                {/* 1b. Medical History / Disease Column */}
+                                                <td className="px-2.5 py-2.5 max-w-[175px]">
+                                                    {apt.patient?.medicalAlerts ? (
+                                                        <MedicalAlertBanner variant="badge" alerts={apt.patient.medicalAlerts} />
+                                                    ) : (
+                                                        <span className="text-[11px] text-slate-400 font-medium">None</span>
+                                                    )}
                                                 </td>
 
                                                 {/* 2. Department, Treatment & Price (Shifted Left) */}
@@ -1100,7 +1112,7 @@ export default function AppointmentsTable({
                                                             {formatTime(start)}
                                                         </span>
                                                         <span className="text-[10px] font-bold text-slate-500 bg-slate-100 px-1.5 py-0.5 rounded border border-slate-200">
-                                                            {apt.treatment.durationMin}m
+                                                            {apt.endTime ? Math.max(5, Math.round((new Date(apt.endTime).getTime() - new Date(apt.startTime).getTime()) / 60000)) : apt.treatment.durationMin}m
                                                         </span>
                                                     </div>
                                                 </td>
@@ -1288,7 +1300,7 @@ export default function AppointmentsTable({
                                 <div><p className="text-slate-500 text-xs font-semibold uppercase">Patient</p><p className="font-semibold text-slate-900">{selectedApt.guestName || selectedApt.patient?.name || "Unknown"}</p></div>
                                 <div><p className="text-slate-500 text-xs font-semibold uppercase">Phone</p><p className="font-semibold text-slate-900">{selectedApt.guestPhone || selectedApt.patient?.phone || "—"}</p></div>
                                 <div><p className="text-slate-500 text-xs font-semibold uppercase">Treatment</p><p className="font-semibold text-slate-900">{selectedApt.treatment.name}</p></div>
-                                <div><p className="text-slate-500 text-xs font-semibold uppercase">Duration</p><p className="font-semibold text-slate-900">{selectedApt.treatment.durationMin} minutes</p></div>
+                                <div><p className="text-slate-500 text-xs font-semibold uppercase">Duration</p><p className="font-semibold text-slate-900">{selectedApt.endTime ? Math.max(5, Math.round((new Date(selectedApt.endTime).getTime() - new Date(selectedApt.startTime).getTime()) / 60000)) : selectedApt.treatment.durationMin} minutes</p></div>
                                 <div>
                                     <p className="text-slate-500 text-xs font-semibold uppercase">Date & Time</p>
                                     <p className="font-semibold text-slate-900">

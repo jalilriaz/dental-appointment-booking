@@ -33,6 +33,7 @@ import {
 } from "@/components/ui/select";
 import { DatePicker } from "@/components/ui/date-picker";
 import { TimeSlotSelector } from "@/components/ui/time-slot-selector";
+import { DoctorSelector } from "@/components/ui/doctor-selector";
 import { fetchApi } from "@/lib/api-client";
 import { toast } from "sonner";
 import { formatPKR } from "@/lib/utils";
@@ -61,6 +62,9 @@ export interface SchedulePatientSessionDialogProps {
         price: number;
         durationMin: number;
     }>;
+    /** Doctor self-scheduling mode: locks booking to the doctor's own schedule & scoped API */
+    lockedDoctorId?: string;
+    lockedDoctorName?: string;
     onSuccess?: () => void;
 }
 
@@ -70,14 +74,20 @@ export default function SchedulePatientSessionDialog({
     patient,
     plan,
     availableTreatments: initialTreatments,
+    lockedDoctorId,
+    lockedDoctorName,
     onSuccess,
 }: SchedulePatientSessionDialogProps) {
     const todayStr = format(new Date(), "yyyy-MM-dd");
+    const isDoctorScoped = Boolean(lockedDoctorId);
 
     const [treatments, setTreatments] = useState(initialTreatments || []);
     const [selectedTreatmentId, setSelectedTreatmentId] = useState(plan?.treatmentId || "");
+    const [doctorId, setDoctorId] = useState("any");
     const [date, setDate] = useState(todayStr);
     const [time, setTime] = useState("");
+    const [durationMin, setDurationMin] = useState<number>(10);
+    const [isEmergency, setIsEmergency] = useState(false);
     const [notes, setNotes] = useState("");
     const [isSubmitting, setIsSubmitting] = useState(false);
 
@@ -134,21 +144,35 @@ export default function SchedulePatientSessionDialog({
         try {
             setIsSubmitting(true);
 
-            const payload: any = {
-                patientId: patient.id,
-                fullName: patient.name,
-                phone: patient.phone,
-                treatmentId: selectedTreatmentId,
-                date,
-                time,
-                notes: notes.trim() || undefined,
-            };
+            const endpoint = isDoctorScoped ? "/api/appointments/doctor-book" : "/api/admin/walk-in";
+            const payload: any = isDoctorScoped
+                ? {
+                      patientId: patient.id,
+                      treatmentId: selectedTreatmentId,
+                      date,
+                      time,
+                      durationMin,
+                      isEmergency,
+                      notes: notes.trim() || undefined,
+                  }
+                : {
+                      patientId: patient.id,
+                      fullName: patient.name,
+                      phone: patient.phone,
+                      treatmentId: selectedTreatmentId,
+                      doctorId: doctorId !== "any" ? doctorId : undefined,
+                      date,
+                      time,
+                      durationMin,
+                      isEmergency,
+                      notes: notes.trim() || undefined,
+                  };
 
             if (plan?.id) {
                 payload.patientTreatmentId = plan.id;
             }
 
-            const res = await fetchApi("/api/admin/walk-in", {
+            const res = await fetchApi(endpoint, {
                 method: "POST",
                 headers: { "Content-Type": "application/json" },
                 body: JSON.stringify(payload),
@@ -170,6 +194,9 @@ export default function SchedulePatientSessionDialog({
 
             // Reset form
             setTime("");
+            setDurationMin(10);
+            setIsEmergency(false);
+            setDoctorId("any");
             setNotes("");
         } catch (err: any) {
             toast.error(err.message || "An error occurred while booking.");
@@ -287,11 +314,35 @@ export default function SchedulePatientSessionDialog({
                                 12:00 PM – 8:00 PM
                             </span>
                         </div>
+                        {isDoctorScoped ? (
+                            <div className="flex items-center justify-between px-3 py-2 rounded-xl bg-teal-50/80 border border-teal-200 text-xs">
+                                <span className="font-bold text-teal-900">
+                                    Scheduling under your schedule{lockedDoctorName ? ` (${lockedDoctorName})` : ""}
+                                </span>
+                                <span className="text-[10px] font-extrabold uppercase text-teal-700 bg-white px-2 py-0.5 rounded-full border border-teal-200">
+                                    Own Calendar
+                                </span>
+                            </div>
+                        ) : (
+                            <DoctorSelector
+                                value={doctorId}
+                                onChange={(val) => {
+                                    setDoctorId(val);
+                                    setTime("");
+                                }}
+                            />
+                        )}
                         <TimeSlotSelector
                             date={date}
                             treatmentId={selectedTreatmentId}
+                            doctorId={lockedDoctorId || doctorId}
                             value={time}
                             onChange={setTime}
+                            allowCustomSlot
+                            durationMin={durationMin}
+                            onDurationChange={setDurationMin}
+                            isEmergency={isEmergency}
+                            onEmergencyChange={setIsEmergency}
                         />
                     </div>
 

@@ -24,6 +24,7 @@ import { Button } from "@/components/ui/button";
 import { Input } from "@/components/ui/input";
 import { formatDate, formatPKR } from "@/lib/utils";
 import PatientHistoryDialog from "@/components/shared/PatientHistoryDialog";
+import MedicalAlertBanner, { isDiabeticAlert } from "@/components/shared/MedicalAlertBanner";
 import RegisterPatientDialog from "@/components/admin/RegisterPatientDialog";
 import {
   Select,
@@ -121,8 +122,9 @@ export default function PatientsTable({
                 const emailMatch = (p.email || "").toLowerCase().includes(query);
                 const codeMatch = p.patientCode ? String(p.patientCode).includes(query) : false;
                 const planMatch = (p.activePlan?.treatmentName || "").toLowerCase().includes(query);
+                const alertMatch = (p.medicalAlerts || "").toLowerCase().includes(query);
 
-                return nameMatch || phoneMatch || emailMatch || codeMatch || planMatch;
+                return nameMatch || phoneMatch || emailMatch || codeMatch || planMatch || alertMatch;
             })
             .sort((a, b) => {
                 switch (sortBy) {
@@ -494,6 +496,13 @@ export default function PatientsTable({
                                         </div>
                                     )}
 
+                                    {/* Medical History */}
+                                    {p.medicalAlerts && (
+                                        <div className="pt-2 border-t border-slate-100">
+                                            <MedicalAlertBanner variant="badge" alerts={p.medicalAlerts} />
+                                        </div>
+                                    )}
+
                                     {/* Active Plan & Visits */}
                                     <div className="flex items-center justify-between gap-2 pt-2 border-t border-slate-100 text-xs">
                                         <div className="min-w-0 flex-1">
@@ -528,21 +537,22 @@ export default function PatientsTable({
 
                 {/* 2. Desktop & Laptop Table View (Hidden on mobile) */}
                 <div className="hidden md:block overflow-x-auto custom-scrollbar">
-                    <table className="w-full text-left border-collapse table-fixed min-w-[800px]">
+                    <table className="w-full text-left border-collapse table-fixed min-w-[920px]">
                         <thead>
                             <tr className="bg-slate-50/80 border-b border-slate-200/80 text-[10.5px] font-black uppercase tracking-wider text-slate-500 font-sans">
                                 <th className="py-3 px-3 w-[7%] min-w-[65px] text-center"># / ID</th>
-                                <th className="py-3 px-3.5 w-[24%] min-w-[190px]">Patient Name</th>
-                                <th className="py-3 px-3.5 w-[20%] min-w-[150px]">Contact &amp; Reach</th>
-                                <th className="py-3 px-3.5 w-[24%] min-w-[170px]">Active Clinical Plan</th>
-                                <th className="py-3 px-3.5 w-[15%] min-w-[125px] whitespace-nowrap">Visit Timeline</th>
-                                <th className="py-3 px-3 w-[10%] min-w-[85px] text-center">Actions</th>
+                                <th className="py-3 px-3.5 w-[20%] min-w-[175px]">Patient Name</th>
+                                <th className="py-3 px-3.5 w-[17%] min-w-[140px]">Contact &amp; Reach</th>
+                                <th className="py-3 px-3.5 w-[16%] min-w-[140px]">Medical History</th>
+                                <th className="py-3 px-3.5 w-[18%] min-w-[150px]">Active Clinical Plan</th>
+                                <th className="py-3 px-3.5 w-[13%] min-w-[115px] whitespace-nowrap">Visit Timeline</th>
+                                <th className="py-3 px-3 w-[9%] min-w-[85px] text-center">Actions</th>
                             </tr>
                         </thead>
                         <tbody className="divide-y divide-slate-100 text-xs">
                             {pagedPatients.length === 0 ? (
                                 <tr>
-                                    <td colSpan={6} className="py-16 text-center text-slate-500">
+                                    <td colSpan={7} className="py-16 text-center text-slate-500">
                                         <div className="size-14 rounded-full bg-slate-50 border border-slate-200 flex items-center justify-center mx-auto mb-3">
                                             <PersonOutlineOutlined sx={{ fontSize: 28, color: "#94a3b8" }} />
                                         </div>
@@ -572,7 +582,7 @@ export default function PatientsTable({
                                     return (
                                         <tr
                                             key={p.id}
-                                            className="hover:bg-slate-50/70 transition-colors group cursor-pointer"
+                                            className={`hover:bg-slate-50/70 transition-colors group cursor-pointer ${isDiabeticAlert(p.medicalAlerts) ? "border-l-4 border-l-red-600 bg-red-50/20" : ""}`}
                                             onClick={() => setDossierPatientId(p.id)}
                                         >
                                             {/* 0. Sequence & Patient ID */}
@@ -626,6 +636,15 @@ export default function PatientsTable({
                                                     </div>
                                                 ) : (
                                                     <span className="text-slate-400 font-mono text-xs">—</span>
+                                                )}
+                                            </td>
+
+                                            {/* 2b. Medical History */}
+                                            <td className="py-3.5 px-3.5">
+                                                {p.medicalAlerts ? (
+                                                    <MedicalAlertBanner variant="badge" alerts={p.medicalAlerts} />
+                                                ) : (
+                                                    <span className="text-[11px] text-slate-400 font-medium">None</span>
                                                 )}
                                             </td>
 

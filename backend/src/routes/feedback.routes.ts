@@ -19,7 +19,7 @@ router.get('/', async (_req: Request, res: Response) => {
     try {
         const [rows, settings] = await Promise.all([
             prisma.feedback.findMany({
-                where: { isPublished: true },
+                where: { status: 'APPROVED', isPublished: true },
                 orderBy: { createdAt: 'desc' },
                 take: 50,
             }),
@@ -117,19 +117,22 @@ router.post('/', async (req: Request, res: Response) => {
                 appointmentId: appointmentId || null,
                 patientId: linkedPatientId,
                 source: appointmentId ? 'VERIFIED_PATIENT' : 'WEBSITE',
-                isPublished: true,
+                status: 'PENDING',
+                isPublished: false,
             },
         });
 
         return res.status(201).json({
             success: true,
-            message: 'Thank you! Your feedback has been submitted successfully.',
+            pendingApproval: true,
+            message: 'Thank you! Your review has been submitted and will appear on our website once approved by our clinic.',
             feedback: {
                 id: created.id,
                 name: created.patientName,
                 rating: created.rating,
                 comment: created.comment,
                 treatmentName: created.treatmentName,
+                status: created.status,
                 date: created.createdAt.toLocaleDateString('en-US', { month: 'long', day: 'numeric', year: 'numeric' }),
                 source: created.source === 'VERIFIED_PATIENT' ? 'Verified Patient' : 'Website',
             },

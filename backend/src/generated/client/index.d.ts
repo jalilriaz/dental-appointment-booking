@@ -321,6 +321,15 @@ export const FinancialStatus: {
 export type FinancialStatus = (typeof FinancialStatus)[keyof typeof FinancialStatus]
 
 
+export const FeedbackStatus: {
+  PENDING: 'PENDING',
+  APPROVED: 'APPROVED',
+  REJECTED: 'REJECTED'
+};
+
+export type FeedbackStatus = (typeof FeedbackStatus)[keyof typeof FeedbackStatus]
+
+
 export const LeaveRequestStatus: {
   PENDING: 'PENDING',
   APPROVED: 'APPROVED',
@@ -398,6 +407,10 @@ export const ClinicalStatus: typeof $Enums.ClinicalStatus
 export type FinancialStatus = $Enums.FinancialStatus
 
 export const FinancialStatus: typeof $Enums.FinancialStatus
+
+export type FeedbackStatus = $Enums.FeedbackStatus
+
+export const FeedbackStatus: typeof $Enums.FeedbackStatus
 
 export type LeaveRequestStatus = $Enums.LeaveRequestStatus
 
@@ -28694,6 +28707,7 @@ export namespace Prisma {
     rating: number | null
     comment: string | null
     source: $Enums.FeedbackSource | null
+    status: $Enums.FeedbackStatus | null
     isPublished: boolean | null
     clinicResponse: string | null
     respondedAt: Date | null
@@ -28711,6 +28725,7 @@ export namespace Prisma {
     rating: number | null
     comment: string | null
     source: $Enums.FeedbackSource | null
+    status: $Enums.FeedbackStatus | null
     isPublished: boolean | null
     clinicResponse: string | null
     respondedAt: Date | null
@@ -28728,6 +28743,7 @@ export namespace Prisma {
     rating: number
     comment: number
     source: number
+    status: number
     isPublished: number
     clinicResponse: number
     respondedAt: number
@@ -28755,6 +28771,7 @@ export namespace Prisma {
     rating?: true
     comment?: true
     source?: true
+    status?: true
     isPublished?: true
     clinicResponse?: true
     respondedAt?: true
@@ -28772,6 +28789,7 @@ export namespace Prisma {
     rating?: true
     comment?: true
     source?: true
+    status?: true
     isPublished?: true
     clinicResponse?: true
     respondedAt?: true
@@ -28789,6 +28807,7 @@ export namespace Prisma {
     rating?: true
     comment?: true
     source?: true
+    status?: true
     isPublished?: true
     clinicResponse?: true
     respondedAt?: true
@@ -28893,6 +28912,7 @@ export namespace Prisma {
     rating: number
     comment: string
     source: $Enums.FeedbackSource
+    status: $Enums.FeedbackStatus
     isPublished: boolean
     clinicResponse: string | null
     respondedAt: Date | null
@@ -28929,6 +28949,7 @@ export namespace Prisma {
     rating?: boolean
     comment?: boolean
     source?: boolean
+    status?: boolean
     isPublished?: boolean
     clinicResponse?: boolean
     respondedAt?: boolean
@@ -28948,6 +28969,7 @@ export namespace Prisma {
     rating?: boolean
     comment?: boolean
     source?: boolean
+    status?: boolean
     isPublished?: boolean
     clinicResponse?: boolean
     respondedAt?: boolean
@@ -28967,6 +28989,7 @@ export namespace Prisma {
     rating?: boolean
     comment?: boolean
     source?: boolean
+    status?: boolean
     isPublished?: boolean
     clinicResponse?: boolean
     respondedAt?: boolean
@@ -28986,6 +29009,7 @@ export namespace Prisma {
     rating?: boolean
     comment?: boolean
     source?: boolean
+    status?: boolean
     isPublished?: boolean
     clinicResponse?: boolean
     respondedAt?: boolean
@@ -28993,7 +29017,7 @@ export namespace Prisma {
     updatedAt?: boolean
   }
 
-  export type FeedbackOmit<ExtArgs extends $Extensions.InternalArgs = $Extensions.DefaultArgs> = $Extensions.GetOmit<"id" | "appointmentId" | "patientId" | "patientName" | "patientEmail" | "treatmentName" | "rating" | "comment" | "source" | "isPublished" | "clinicResponse" | "respondedAt" | "createdAt" | "updatedAt", ExtArgs["result"]["feedback"]>
+  export type FeedbackOmit<ExtArgs extends $Extensions.InternalArgs = $Extensions.DefaultArgs> = $Extensions.GetOmit<"id" | "appointmentId" | "patientId" | "patientName" | "patientEmail" | "treatmentName" | "rating" | "comment" | "source" | "status" | "isPublished" | "clinicResponse" | "respondedAt" | "createdAt" | "updatedAt", ExtArgs["result"]["feedback"]>
   export type FeedbackInclude<ExtArgs extends $Extensions.InternalArgs = $Extensions.DefaultArgs> = {
     appointment?: boolean | Feedback$appointmentArgs<ExtArgs>
     patient?: boolean | Feedback$patientArgs<ExtArgs>
@@ -29023,6 +29047,7 @@ export namespace Prisma {
       rating: number
       comment: string
       source: $Enums.FeedbackSource
+      status: $Enums.FeedbackStatus
       isPublished: boolean
       clinicResponse: string | null
       respondedAt: Date | null
@@ -29462,6 +29487,7 @@ export namespace Prisma {
     readonly rating: FieldRef<"Feedback", 'Int'>
     readonly comment: FieldRef<"Feedback", 'String'>
     readonly source: FieldRef<"Feedback", 'FeedbackSource'>
+    readonly status: FieldRef<"Feedback", 'FeedbackStatus'>
     readonly isPublished: FieldRef<"Feedback", 'Boolean'>
     readonly clinicResponse: FieldRef<"Feedback", 'String'>
     readonly respondedAt: FieldRef<"Feedback", 'DateTime'>
@@ -37228,6 +37254,7 @@ export namespace Prisma {
     rating: 'rating',
     comment: 'comment',
     source: 'source',
+    status: 'status',
     isPublished: 'isPublished',
     clinicResponse: 'clinicResponse',
     respondedAt: 'respondedAt',
@@ -37687,6 +37714,20 @@ export namespace Prisma {
    * Reference to a field of type 'FeedbackSource[]'
    */
   export type ListEnumFeedbackSourceFieldRefInput<$PrismaModel> = FieldRefInputType<$PrismaModel, 'FeedbackSource[]'>
+    
+
+
+  /**
+   * Reference to a field of type 'FeedbackStatus'
+   */
+  export type EnumFeedbackStatusFieldRefInput<$PrismaModel> = FieldRefInputType<$PrismaModel, 'FeedbackStatus'>
+    
+
+
+  /**
+   * Reference to a field of type 'FeedbackStatus[]'
+   */
+  export type ListEnumFeedbackStatusFieldRefInput<$PrismaModel> = FieldRefInputType<$PrismaModel, 'FeedbackStatus[]'>
     
 
 
@@ -39895,6 +39936,7 @@ export namespace Prisma {
     rating?: IntFilter<"Feedback"> | number
     comment?: StringFilter<"Feedback"> | string
     source?: EnumFeedbackSourceFilter<"Feedback"> | $Enums.FeedbackSource
+    status?: EnumFeedbackStatusFilter<"Feedback"> | $Enums.FeedbackStatus
     isPublished?: BoolFilter<"Feedback"> | boolean
     clinicResponse?: StringNullableFilter<"Feedback"> | string | null
     respondedAt?: DateTimeNullableFilter<"Feedback"> | Date | string | null
@@ -39914,6 +39956,7 @@ export namespace Prisma {
     rating?: SortOrder
     comment?: SortOrder
     source?: SortOrder
+    status?: SortOrder
     isPublished?: SortOrder
     clinicResponse?: SortOrderInput | SortOrder
     respondedAt?: SortOrderInput | SortOrder
@@ -39936,6 +39979,7 @@ export namespace Prisma {
     rating?: IntFilter<"Feedback"> | number
     comment?: StringFilter<"Feedback"> | string
     source?: EnumFeedbackSourceFilter<"Feedback"> | $Enums.FeedbackSource
+    status?: EnumFeedbackStatusFilter<"Feedback"> | $Enums.FeedbackStatus
     isPublished?: BoolFilter<"Feedback"> | boolean
     clinicResponse?: StringNullableFilter<"Feedback"> | string | null
     respondedAt?: DateTimeNullableFilter<"Feedback"> | Date | string | null
@@ -39955,6 +39999,7 @@ export namespace Prisma {
     rating?: SortOrder
     comment?: SortOrder
     source?: SortOrder
+    status?: SortOrder
     isPublished?: SortOrder
     clinicResponse?: SortOrderInput | SortOrder
     respondedAt?: SortOrderInput | SortOrder
@@ -39980,6 +40025,7 @@ export namespace Prisma {
     rating?: IntWithAggregatesFilter<"Feedback"> | number
     comment?: StringWithAggregatesFilter<"Feedback"> | string
     source?: EnumFeedbackSourceWithAggregatesFilter<"Feedback"> | $Enums.FeedbackSource
+    status?: EnumFeedbackStatusWithAggregatesFilter<"Feedback"> | $Enums.FeedbackStatus
     isPublished?: BoolWithAggregatesFilter<"Feedback"> | boolean
     clinicResponse?: StringNullableWithAggregatesFilter<"Feedback"> | string | null
     respondedAt?: DateTimeNullableWithAggregatesFilter<"Feedback"> | Date | string | null
@@ -42957,6 +43003,7 @@ export namespace Prisma {
     rating: number
     comment: string
     source?: $Enums.FeedbackSource
+    status?: $Enums.FeedbackStatus
     isPublished?: boolean
     clinicResponse?: string | null
     respondedAt?: Date | string | null
@@ -42976,6 +43023,7 @@ export namespace Prisma {
     rating: number
     comment: string
     source?: $Enums.FeedbackSource
+    status?: $Enums.FeedbackStatus
     isPublished?: boolean
     clinicResponse?: string | null
     respondedAt?: Date | string | null
@@ -42991,6 +43039,7 @@ export namespace Prisma {
     rating?: IntFieldUpdateOperationsInput | number
     comment?: StringFieldUpdateOperationsInput | string
     source?: EnumFeedbackSourceFieldUpdateOperationsInput | $Enums.FeedbackSource
+    status?: EnumFeedbackStatusFieldUpdateOperationsInput | $Enums.FeedbackStatus
     isPublished?: BoolFieldUpdateOperationsInput | boolean
     clinicResponse?: NullableStringFieldUpdateOperationsInput | string | null
     respondedAt?: NullableDateTimeFieldUpdateOperationsInput | Date | string | null
@@ -43010,6 +43059,7 @@ export namespace Prisma {
     rating?: IntFieldUpdateOperationsInput | number
     comment?: StringFieldUpdateOperationsInput | string
     source?: EnumFeedbackSourceFieldUpdateOperationsInput | $Enums.FeedbackSource
+    status?: EnumFeedbackStatusFieldUpdateOperationsInput | $Enums.FeedbackStatus
     isPublished?: BoolFieldUpdateOperationsInput | boolean
     clinicResponse?: NullableStringFieldUpdateOperationsInput | string | null
     respondedAt?: NullableDateTimeFieldUpdateOperationsInput | Date | string | null
@@ -43027,6 +43077,7 @@ export namespace Prisma {
     rating: number
     comment: string
     source?: $Enums.FeedbackSource
+    status?: $Enums.FeedbackStatus
     isPublished?: boolean
     clinicResponse?: string | null
     respondedAt?: Date | string | null
@@ -43042,6 +43093,7 @@ export namespace Prisma {
     rating?: IntFieldUpdateOperationsInput | number
     comment?: StringFieldUpdateOperationsInput | string
     source?: EnumFeedbackSourceFieldUpdateOperationsInput | $Enums.FeedbackSource
+    status?: EnumFeedbackStatusFieldUpdateOperationsInput | $Enums.FeedbackStatus
     isPublished?: BoolFieldUpdateOperationsInput | boolean
     clinicResponse?: NullableStringFieldUpdateOperationsInput | string | null
     respondedAt?: NullableDateTimeFieldUpdateOperationsInput | Date | string | null
@@ -43059,6 +43111,7 @@ export namespace Prisma {
     rating?: IntFieldUpdateOperationsInput | number
     comment?: StringFieldUpdateOperationsInput | string
     source?: EnumFeedbackSourceFieldUpdateOperationsInput | $Enums.FeedbackSource
+    status?: EnumFeedbackStatusFieldUpdateOperationsInput | $Enums.FeedbackStatus
     isPublished?: BoolFieldUpdateOperationsInput | boolean
     clinicResponse?: NullableStringFieldUpdateOperationsInput | string | null
     respondedAt?: NullableDateTimeFieldUpdateOperationsInput | Date | string | null
@@ -45569,6 +45622,13 @@ export namespace Prisma {
     not?: NestedEnumFeedbackSourceFilter<$PrismaModel> | $Enums.FeedbackSource
   }
 
+  export type EnumFeedbackStatusFilter<$PrismaModel = never> = {
+    equals?: $Enums.FeedbackStatus | EnumFeedbackStatusFieldRefInput<$PrismaModel>
+    in?: $Enums.FeedbackStatus[] | ListEnumFeedbackStatusFieldRefInput<$PrismaModel>
+    notIn?: $Enums.FeedbackStatus[] | ListEnumFeedbackStatusFieldRefInput<$PrismaModel>
+    not?: NestedEnumFeedbackStatusFilter<$PrismaModel> | $Enums.FeedbackStatus
+  }
+
   export type FeedbackCountOrderByAggregateInput = {
     id?: SortOrder
     appointmentId?: SortOrder
@@ -45579,6 +45639,7 @@ export namespace Prisma {
     rating?: SortOrder
     comment?: SortOrder
     source?: SortOrder
+    status?: SortOrder
     isPublished?: SortOrder
     clinicResponse?: SortOrder
     respondedAt?: SortOrder
@@ -45600,6 +45661,7 @@ export namespace Prisma {
     rating?: SortOrder
     comment?: SortOrder
     source?: SortOrder
+    status?: SortOrder
     isPublished?: SortOrder
     clinicResponse?: SortOrder
     respondedAt?: SortOrder
@@ -45617,6 +45679,7 @@ export namespace Prisma {
     rating?: SortOrder
     comment?: SortOrder
     source?: SortOrder
+    status?: SortOrder
     isPublished?: SortOrder
     clinicResponse?: SortOrder
     respondedAt?: SortOrder
@@ -45636,6 +45699,16 @@ export namespace Prisma {
     _count?: NestedIntFilter<$PrismaModel>
     _min?: NestedEnumFeedbackSourceFilter<$PrismaModel>
     _max?: NestedEnumFeedbackSourceFilter<$PrismaModel>
+  }
+
+  export type EnumFeedbackStatusWithAggregatesFilter<$PrismaModel = never> = {
+    equals?: $Enums.FeedbackStatus | EnumFeedbackStatusFieldRefInput<$PrismaModel>
+    in?: $Enums.FeedbackStatus[] | ListEnumFeedbackStatusFieldRefInput<$PrismaModel>
+    notIn?: $Enums.FeedbackStatus[] | ListEnumFeedbackStatusFieldRefInput<$PrismaModel>
+    not?: NestedEnumFeedbackStatusWithAggregatesFilter<$PrismaModel> | $Enums.FeedbackStatus
+    _count?: NestedIntFilter<$PrismaModel>
+    _min?: NestedEnumFeedbackStatusFilter<$PrismaModel>
+    _max?: NestedEnumFeedbackStatusFilter<$PrismaModel>
   }
 
   export type InventoryCountOrderByAggregateInput = {
@@ -48473,6 +48546,10 @@ export namespace Prisma {
     set?: $Enums.FeedbackSource
   }
 
+  export type EnumFeedbackStatusFieldUpdateOperationsInput = {
+    set?: $Enums.FeedbackStatus
+  }
+
   export type AppointmentUpdateOneWithoutFeedbacksNestedInput = {
     create?: XOR<AppointmentCreateWithoutFeedbacksInput, AppointmentUncheckedCreateWithoutFeedbacksInput>
     connectOrCreate?: AppointmentCreateOrConnectWithoutFeedbacksInput
@@ -49265,6 +49342,13 @@ export namespace Prisma {
     not?: NestedEnumFeedbackSourceFilter<$PrismaModel> | $Enums.FeedbackSource
   }
 
+  export type NestedEnumFeedbackStatusFilter<$PrismaModel = never> = {
+    equals?: $Enums.FeedbackStatus | EnumFeedbackStatusFieldRefInput<$PrismaModel>
+    in?: $Enums.FeedbackStatus[] | ListEnumFeedbackStatusFieldRefInput<$PrismaModel>
+    notIn?: $Enums.FeedbackStatus[] | ListEnumFeedbackStatusFieldRefInput<$PrismaModel>
+    not?: NestedEnumFeedbackStatusFilter<$PrismaModel> | $Enums.FeedbackStatus
+  }
+
   export type NestedEnumFeedbackSourceWithAggregatesFilter<$PrismaModel = never> = {
     equals?: $Enums.FeedbackSource | EnumFeedbackSourceFieldRefInput<$PrismaModel>
     in?: $Enums.FeedbackSource[] | ListEnumFeedbackSourceFieldRefInput<$PrismaModel>
@@ -49273,6 +49357,16 @@ export namespace Prisma {
     _count?: NestedIntFilter<$PrismaModel>
     _min?: NestedEnumFeedbackSourceFilter<$PrismaModel>
     _max?: NestedEnumFeedbackSourceFilter<$PrismaModel>
+  }
+
+  export type NestedEnumFeedbackStatusWithAggregatesFilter<$PrismaModel = never> = {
+    equals?: $Enums.FeedbackStatus | EnumFeedbackStatusFieldRefInput<$PrismaModel>
+    in?: $Enums.FeedbackStatus[] | ListEnumFeedbackStatusFieldRefInput<$PrismaModel>
+    notIn?: $Enums.FeedbackStatus[] | ListEnumFeedbackStatusFieldRefInput<$PrismaModel>
+    not?: NestedEnumFeedbackStatusWithAggregatesFilter<$PrismaModel> | $Enums.FeedbackStatus
+    _count?: NestedIntFilter<$PrismaModel>
+    _min?: NestedEnumFeedbackStatusFilter<$PrismaModel>
+    _max?: NestedEnumFeedbackStatusFilter<$PrismaModel>
   }
 
   export type NestedEnumLeaveRequestStatusFilter<$PrismaModel = never> = {
@@ -50456,6 +50550,7 @@ export namespace Prisma {
     rating: number
     comment: string
     source?: $Enums.FeedbackSource
+    status?: $Enums.FeedbackStatus
     isPublished?: boolean
     clinicResponse?: string | null
     respondedAt?: Date | string | null
@@ -50473,6 +50568,7 @@ export namespace Prisma {
     rating: number
     comment: string
     source?: $Enums.FeedbackSource
+    status?: $Enums.FeedbackStatus
     isPublished?: boolean
     clinicResponse?: string | null
     respondedAt?: Date | string | null
@@ -51314,6 +51410,7 @@ export namespace Prisma {
     rating?: IntFilter<"Feedback"> | number
     comment?: StringFilter<"Feedback"> | string
     source?: EnumFeedbackSourceFilter<"Feedback"> | $Enums.FeedbackSource
+    status?: EnumFeedbackStatusFilter<"Feedback"> | $Enums.FeedbackStatus
     isPublished?: BoolFilter<"Feedback"> | boolean
     clinicResponse?: StringNullableFilter<"Feedback"> | string | null
     respondedAt?: DateTimeNullableFilter<"Feedback"> | Date | string | null
@@ -51861,6 +51958,7 @@ export namespace Prisma {
     rating: number
     comment: string
     source?: $Enums.FeedbackSource
+    status?: $Enums.FeedbackStatus
     isPublished?: boolean
     clinicResponse?: string | null
     respondedAt?: Date | string | null
@@ -51878,6 +51976,7 @@ export namespace Prisma {
     rating: number
     comment: string
     source?: $Enums.FeedbackSource
+    status?: $Enums.FeedbackStatus
     isPublished?: boolean
     clinicResponse?: string | null
     respondedAt?: Date | string | null
@@ -61245,6 +61344,7 @@ export namespace Prisma {
     rating: number
     comment: string
     source?: $Enums.FeedbackSource
+    status?: $Enums.FeedbackStatus
     isPublished?: boolean
     clinicResponse?: string | null
     respondedAt?: Date | string | null
@@ -62449,6 +62549,7 @@ export namespace Prisma {
     rating?: IntFieldUpdateOperationsInput | number
     comment?: StringFieldUpdateOperationsInput | string
     source?: EnumFeedbackSourceFieldUpdateOperationsInput | $Enums.FeedbackSource
+    status?: EnumFeedbackStatusFieldUpdateOperationsInput | $Enums.FeedbackStatus
     isPublished?: BoolFieldUpdateOperationsInput | boolean
     clinicResponse?: NullableStringFieldUpdateOperationsInput | string | null
     respondedAt?: NullableDateTimeFieldUpdateOperationsInput | Date | string | null
@@ -62466,6 +62567,7 @@ export namespace Prisma {
     rating?: IntFieldUpdateOperationsInput | number
     comment?: StringFieldUpdateOperationsInput | string
     source?: EnumFeedbackSourceFieldUpdateOperationsInput | $Enums.FeedbackSource
+    status?: EnumFeedbackStatusFieldUpdateOperationsInput | $Enums.FeedbackStatus
     isPublished?: BoolFieldUpdateOperationsInput | boolean
     clinicResponse?: NullableStringFieldUpdateOperationsInput | string | null
     respondedAt?: NullableDateTimeFieldUpdateOperationsInput | Date | string | null
@@ -62482,6 +62584,7 @@ export namespace Prisma {
     rating?: IntFieldUpdateOperationsInput | number
     comment?: StringFieldUpdateOperationsInput | string
     source?: EnumFeedbackSourceFieldUpdateOperationsInput | $Enums.FeedbackSource
+    status?: EnumFeedbackStatusFieldUpdateOperationsInput | $Enums.FeedbackStatus
     isPublished?: BoolFieldUpdateOperationsInput | boolean
     clinicResponse?: NullableStringFieldUpdateOperationsInput | string | null
     respondedAt?: NullableDateTimeFieldUpdateOperationsInput | Date | string | null
@@ -62597,6 +62700,7 @@ export namespace Prisma {
     rating: number
     comment: string
     source?: $Enums.FeedbackSource
+    status?: $Enums.FeedbackStatus
     isPublished?: boolean
     clinicResponse?: string | null
     respondedAt?: Date | string | null
@@ -62913,6 +63017,7 @@ export namespace Prisma {
     rating?: IntFieldUpdateOperationsInput | number
     comment?: StringFieldUpdateOperationsInput | string
     source?: EnumFeedbackSourceFieldUpdateOperationsInput | $Enums.FeedbackSource
+    status?: EnumFeedbackStatusFieldUpdateOperationsInput | $Enums.FeedbackStatus
     isPublished?: BoolFieldUpdateOperationsInput | boolean
     clinicResponse?: NullableStringFieldUpdateOperationsInput | string | null
     respondedAt?: NullableDateTimeFieldUpdateOperationsInput | Date | string | null
@@ -62930,6 +63035,7 @@ export namespace Prisma {
     rating?: IntFieldUpdateOperationsInput | number
     comment?: StringFieldUpdateOperationsInput | string
     source?: EnumFeedbackSourceFieldUpdateOperationsInput | $Enums.FeedbackSource
+    status?: EnumFeedbackStatusFieldUpdateOperationsInput | $Enums.FeedbackStatus
     isPublished?: BoolFieldUpdateOperationsInput | boolean
     clinicResponse?: NullableStringFieldUpdateOperationsInput | string | null
     respondedAt?: NullableDateTimeFieldUpdateOperationsInput | Date | string | null
@@ -62946,6 +63052,7 @@ export namespace Prisma {
     rating?: IntFieldUpdateOperationsInput | number
     comment?: StringFieldUpdateOperationsInput | string
     source?: EnumFeedbackSourceFieldUpdateOperationsInput | $Enums.FeedbackSource
+    status?: EnumFeedbackStatusFieldUpdateOperationsInput | $Enums.FeedbackStatus
     isPublished?: BoolFieldUpdateOperationsInput | boolean
     clinicResponse?: NullableStringFieldUpdateOperationsInput | string | null
     respondedAt?: NullableDateTimeFieldUpdateOperationsInput | Date | string | null

@@ -176,19 +176,21 @@ export default function RegisteredPatientWorkspace({
                 const data: PatientHistory = await res.json();
                 setHistory(data);
 
-                // Auto-fill active plan if available
+                // Auto-fill active plan & existing medical alerts if available
                 const activePlan = data.plans?.find((p) => p.clinicalStatus === "IN_PROGRESS");
                 if (activePlan) {
                     setBookingForm((prev) => ({
                         ...prev,
                         treatmentId: activePlan.treatment.id,
                         patientTreatmentId: activePlan.id,
+                        medicalAlerts: data.patient?.medicalAlerts || "",
                     }));
                 } else {
                     setBookingForm((prev) => ({
                         ...prev,
                         treatmentId: treatments[0]?.id || "",
                         patientTreatmentId: undefined,
+                        medicalAlerts: data.patient?.medicalAlerts || "",
                     }));
                 }
             } else {
@@ -229,8 +231,11 @@ export default function RegisteredPatientWorkspace({
                     patientId: selectedPatientId,
                     date: bookingForm.date,
                     time: bookingForm.time,
+                    durationMin: bookingForm.durationMin ?? 10,
+                    doctorId: bookingForm.doctorId || undefined,
                     treatmentId: bookingForm.treatmentId,
                     patientTreatmentId: bookingForm.patientTreatmentId,
+                    medicalAlerts: bookingForm.medicalAlerts ?? "",
                     notes: bookingForm.notes || undefined,
                     isEmergency: Boolean(bookingForm.isEmergency),
                 }),
@@ -246,9 +251,12 @@ export default function RegisteredPatientWorkspace({
             setBookingForm({
                 date: "",
                 time: "",
+                durationMin: 10,
                 treatmentId: "",
                 notes: "",
                 patientTreatmentId: undefined,
+                doctorId: undefined,
+                isEmergency: false,
             });
         } catch (err) {
             setError(err instanceof Error ? err.message : "Something went wrong while booking");

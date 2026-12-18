@@ -145,8 +145,8 @@ export default function ReviewsSection() {
     fetchReviews();
   }, []);
 
-  const handleFeedbackSubmitted = (newFeedback: FeedbackItem) => {
-    setReviews((prev) => [newFeedback, ...prev]);
+  const handleFeedbackSubmitted = (_newFeedback: FeedbackItem) => {
+    // New reviews wait in Admin Moderation (PENDING) before going live on the website.
   };
 
   const toggleExpand = (id: string) => {

@@ -30,6 +30,7 @@ export interface CreateAppointmentInput {
     age?: number | string;
     email?: string;
     dateOfBirth?: string | Date;
+    medicalAlerts?: string;
 
     // Guest booking details (for unauthenticated web bookings)
     guestName?: string;
@@ -84,6 +85,7 @@ export async function createAppointment(input: CreateAppointmentInput): Promise<
             age,
             email,
             dateOfBirth,
+            medicalAlerts,
             guestName,
             guestPhone,
             guestEmail,
@@ -176,7 +178,13 @@ export async function createAppointment(input: CreateAppointmentInput): Promise<
             }
 
             // B. Compute dynamic duration & time windows
-            const duration = customDuration || treatment.durationMin || 30;
+            // Clinic default slot duration is 10 minutes (configurable in SystemSettings).
+            // Custom durationMin (e.g., 30 min) overrides the default for Staff/Admin bookings.
+            const defaultSlotDuration = rules?.slotDurationMin || 10;
+            const duration =
+                customDuration && Number.isFinite(customDuration) && customDuration >= 5 && customDuration <= 240
+                    ? Math.round(customDuration)
+                    : defaultSlotDuration;
             const startTime = parseKarachiDateTime(date, time);
             const endTime = new Date(startTime.getTime() + duration * 60000);
             const [hh, mm] = time.split(":").map(Number);
@@ -196,7 +204,7 @@ export async function createAppointment(input: CreateAppointmentInput): Promise<
             let chosenDoctor: (typeof candidates)[0] | null = null;
 
             for (const candidate of candidates) {
-                if (!isDoctorWorkingOnDate(candidate.workingDays, date) || isDoctorOnLeave(candidate, date)) {
+                if (!isEmergency && (!isDoctorWorkingOnDate(candidate.workingDays, date) || isDoctorOnLeave(candidate, date))) {
                     continue;
                 }
 
@@ -218,6 +226,11 @@ export async function createAppointment(input: CreateAppointmentInput): Promise<
 
                 const lockKey = `slot_${candidate.id}_${date}_${time}`;
                 await tx.$executeRaw`SELECT pg_advisory_xact_lock(hashtext(${lockKey}));`;
+
+                if (isEmergency) {
+                    chosenDoctor = candidate;
+                    break;
+                }
 
                 const conflict = await tx.appointment.findFirst({
                     where: {
@@ -246,6 +259,26 @@ export async function createAppointment(input: CreateAppointmentInput): Promise<
             let user = null;
             let canonicalPhone: string | null = null;
             let patientCode: number | null = null;
+            const hasMedicalInput = medicalAlerts !== undefined;
+            const cleanMedicalAlerts = typeof medicalAlerts === "string" ? medicalAlerts.trim().slice(0, 1000) : "";
+            const isInternalBooker = bookedBy === "WALK_IN" || bookedBy === "ADMIN" || bookedBy === "STAFF" || bookedBy === "RECEPTIONIST";
+
+            const mergeMedicalAlerts = (existing: string | null | undefined, incoming: string): string | null => {
+                if (isInternalBooker) {
+                    return incoming || null;
+                }
+                if (!incoming) return existing ?? null;
+                if (!existing?.trim()) return incoming;
+                const existingParts = existing.split(",").map((s) => s.trim()).filter(Boolean);
+                const lowerSet = new Set(existingParts.map((s) => s.toLowerCase()));
+                for (const part of incoming.split(",").map((s) => s.trim()).filter(Boolean)) {
+                    if (!lowerSet.has(part.toLowerCase())) {
+                        existingParts.push(part);
+                        lowerSet.add(part.toLowerCase());
+                    }
+                }
+                return existingParts.join(", ").slice(0, 1000);
+            };
 
             if (inputPatientId) {
                 user = await tx.user.findUnique({
@@ -254,11 +287,18 @@ export async function createAppointment(input: CreateAppointmentInput): Promise<
                 if (!user || user.deletedAt) throw new Error("PATIENT_NOT_FOUND");
                 canonicalPhone = user.phone ? normalizePhone(user.phone) : null;
                 patientCode = user.patientCode;
+                const updateData: Record<string, any> = {};
                 if (!patientCode) {
                     patientCode = await generatePatientCode();
-                    await tx.user.update({
+                    updateData.patientCode = patientCode;
+                }
+                if (hasMedicalInput) {
+                    updateData.medicalAlerts = mergeMedicalAlerts(user.medicalAlerts, cleanMedicalAlerts);
+                }
+                if (Object.keys(updateData).length > 0) {
+                    user = await tx.user.update({
                         where: { id: user.id },
-                        data: { patientCode },
+                        data: updateData,
                     });
                 }
             } else {
@@ -286,6 +326,7 @@ export async function createAppointment(input: CreateAppointmentInput): Promise<
                             password: initialPasswordHash,
                             patientCode,
                             dateOfBirth: dobToUse,
+                            ...(hasMedicalInput && cleanMedicalAlerts ? { medicalAlerts: cleanMedicalAlerts } : {}),
                         },
                     });
                 } else {
@@ -295,6 +336,7 @@ export async function createAppointment(input: CreateAppointmentInput): Promise<
                         where: { id: user.id },
                         data: {
                             ...(shouldUpdateName ? { name: nameToUse } : {}),
+                            ...(hasMedicalInput ? { medicalAlerts: mergeMedicalAlerts(user.medicalAlerts, cleanMedicalAlerts) } : {}),
                             patientCode,
                         },
                     });

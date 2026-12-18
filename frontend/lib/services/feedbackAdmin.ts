@@ -1,65 +1,65 @@
 import prisma from "@/lib/prisma";
 import { logFrontendAudit } from "@/lib/audit";
-import { formatKarachiDate, formatKarachiTime } from "@/lib/format";
-import { dispatchClinicNotification } from "@/lib/services/notifications";
+
+export type FeedbackModerationStatus = "PENDING" | "APPROVED" | "REJECTED";
 
 export async function getFeedbackDashboardData() {
-    const [reviews, completedVisits] = await Promise.all([
-        prisma.feedback.findMany({
-            include: {
-                appointment: { select: { id: true, startTime: true } },
-            },
-            orderBy: { createdAt: "desc" },
-            take: 100,
-        }),
-        prisma.appointment.findMany({
-            where: {
-                status: "COMPLETED",
-                feedbacks: { none: {} },
-                patient: { deletedAt: null },
-            },
-            include: {
-                patient: { select: { id: true, name: true, phone: true, email: true } },
-                treatment: { select: { name: true } },
-            },
-            orderBy: { startTime: "desc" },
-            take: 40,
-        }),
-    ]);
+    const reviews = await prisma.feedback.findMany({
+        orderBy: { createdAt: "desc" },
+        take: 200,
+    });
 
     return {
         reviews: reviews.map((r) => ({
             id: r.id,
             patientName: r.patientName,
+            patientEmail: r.patientEmail,
             treatmentName: r.treatmentName || "Dental Consultation",
             rating: r.rating,
             comment: r.comment,
             source: r.source,
+            status: r.status as FeedbackModerationStatus,
             isPublished: r.isPublished,
             clinicResponse: r.clinicResponse,
             createdAt: r.createdAt.toISOString(),
-        })),
-        pendingRequests: completedVisits.map((v) => ({
-            appointmentId: v.id,
-            patientId: v.patientId,
-            patientName: v.patient?.name || "Patient",
-            patientPhone: v.patient?.phone || null,
-            patientEmail: v.patient?.email || null,
-            treatmentName: v.treatment.name,
-            visitDate: v.startTime.toISOString(),
         })),
     };
 }
 
 export async function updateFeedbackEntry(
     id: string,
-    input: { isPublished?: boolean; clinicResponse?: string | null },
+    input: { status?: FeedbackModerationStatus; isPublished?: boolean; clinicResponse?: string | null },
     actorUserId: string
 ) {
+    const existing = await prisma.feedback.findUnique({
+        where: { id },
+        select: { id: true, status: true, isPublished: true, clinicResponse: true, patientName: true },
+    });
+    if (!existing) {
+        throw new Error("Feedback entry not found.");
+    }
+
+    const nextStatus: FeedbackModerationStatus | undefined =
+        input.status !== undefined
+            ? input.status
+            : input.isPublished !== undefined
+              ? input.isPublished
+                  ? "APPROVED"
+                  : "REJECTED"
+              : undefined;
+
+    const nextPublished =
+        nextStatus !== undefined
+            ? nextStatus === "APPROVED"
+            : input.isPublished !== undefined
+              ? input.isPublished
+              : undefined;
+
     const updated = await prisma.feedback.update({
         where: { id },
         data: {
-            ...(input.isPublished !== undefined ? { isPublished: input.isPublished } : {}),
+            ...(nextStatus !== undefined ? { status: nextStatus } : {}),
+            ...(nextPublished !== undefined ? { isPublished: nextPublished } : {}),
             ...(input.clinicResponse !== undefined
                 ? {
                       clinicResponse: input.clinicResponse?.trim() || null,
@@ -68,52 +68,52 @@ export async function updateFeedbackEntry(
                 : {}),
         },
     });
+
+    const auditAction =
+        nextStatus === "APPROVED"
+            ? "APPROVE_FEEDBACK"
+            : nextStatus === "REJECTED"
+              ? "REJECT_FEEDBACK"
+              : "UPDATE_FEEDBACK";
+
     await logFrontendAudit({
         userId: actorUserId,
-        action: "UPDATE_FEEDBACK",
+        role: "ADMIN",
+        action: auditAction,
         entity: "Feedback",
         entityId: id,
-        details: { isPublished: updated.isPublished, responded: Boolean(updated.clinicResponse) },
+        oldValue: { status: existing.status, isPublished: existing.isPublished },
+        newValue: {
+            status: updated.status,
+            isPublished: updated.isPublished,
+            responded: Boolean(updated.clinicResponse),
+        },
     });
+
     return updated;
 }
 
-export async function sendFeedbackCollectionInvite(appointmentId: string, actorUserId: string) {
-    const apt = await prisma.appointment.findUnique({
-        where: { id: appointmentId },
-        include: {
-            patient: { select: { id: true, name: true, phone: true, email: true } },
-            treatment: { select: { name: true } },
-        },
+export async function deleteFeedbackEntry(id: string, actorUserId: string) {
+    const existing = await prisma.feedback.findUnique({
+        where: { id },
+        select: { id: true, patientName: true, rating: true, status: true },
     });
-    if (!apt || apt.status !== "COMPLETED") {
-        throw new Error("Feedback invites can only be sent for completed visits.");
+    if (!existing) {
+        throw new Error("Feedback entry not found.");
     }
 
-    const recipient = apt.patient?.phone || apt.patient?.email;
-    const channel = apt.patient?.phone ? "WHATSAPP" : "EMAIL";
-
-    const log = await dispatchClinicNotification({
-        patientId: apt.patientId,
-        appointmentId: apt.id,
-        channel,
-        recipient,
-        templateKey: "booking_confirmation",
-        vars: {
-            patient_name: apt.patient?.name || "Valued Patient",
-            date: formatKarachiDate(apt.startTime, "short"),
-            time: formatKarachiTime(apt.startTime),
-            treatment: `Feedback request for ${apt.treatment.name}`,
-        },
-        n8nEvent: "POST_VISIT_FEEDBACK_REQUEST",
-    });
+    await prisma.feedback.delete({ where: { id } });
 
     await logFrontendAudit({
         userId: actorUserId,
-        action: "SEND_FEEDBACK_INVITE",
-        entity: "Appointment",
-        entityId: appointmentId,
-        details: { status: log.status, channel },
+        role: "ADMIN",
+        action: "DELETE_FEEDBACK",
+        entity: "Feedback",
+        entityId: id,
+        oldValue: {
+            patientName: existing.patientName,
+            rating: existing.rating,
+            status: existing.status,
+        },
     });
-    return log;
 }
