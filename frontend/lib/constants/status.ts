@@ -81,6 +81,7 @@ export const ALLOWED_STATUS_TRANSITIONS: Record<ApptStatus, ApptStatus[]> = {
 };
 
 const OPERATIONAL_STATUS_META: Record<string, AppointmentStatusMeta> = {
+    REQUESTED: { value: "REQUESTED", label: "Requested", badgeClass: "bg-amber-50 text-amber-800 border border-amber-200", dotColor: "bg-amber-500", legacyBg: "", textColor: "text-amber-800" },
     SENT: { value: "SENT", label: "Sent", badgeClass: "bg-emerald-50 text-emerald-700 border border-emerald-200", dotColor: "bg-emerald-500", legacyBg: "", textColor: "text-emerald-700" },
     FAILED: { value: "FAILED", label: "Failed", badgeClass: "bg-rose-50 text-rose-700 border border-rose-200", dotColor: "bg-rose-500", legacyBg: "", textColor: "text-rose-700" },
     SKIPPED: { value: "SKIPPED", label: "Skipped", badgeClass: "bg-amber-50 text-amber-800 border border-amber-200", dotColor: "bg-amber-500", legacyBg: "", textColor: "text-amber-800" },

@@ -1,5 +1,12 @@
 "use client";
 
+import Link from "next/link";
+import PhoneOutlined from "@mui/icons-material/PhoneOutlined";
+import MoreHorizOutlined from "@mui/icons-material/MoreHorizOutlined";
+import { DropdownMenu, DropdownMenuContent, DropdownMenuItem, DropdownMenuTrigger } from "@/components/ui/dropdown-menu";
+import { StatusBadge } from "@/components/admin/shared";
+import MedicalAlertBanner from "@/components/shared/MedicalAlertBanner";
+import { formatKarachiDate, formatKarachiTime, formatPhoneDisplay } from "@/lib/format";
 import PatientQueueRow from "./PatientQueueRow";
 import type { DashboardQueueAppointment } from "./types";
 
@@ -22,42 +29,152 @@ export default function PatientQueueTable({
     onReschedule,
     onRequestCancel,
 }: PatientQueueTableProps) {
+    const baseHref = role === "ADMIN" ? "/admin" : "/staff";
+
     return (
-        <div className="overflow-x-auto">
-            <table className="w-full text-left text-xs">
-                <thead className="bg-slate-50/90 border-b border-slate-200/80 text-slate-500 font-semibold">
-                    <tr>
-                        <th className="px-3 py-2.5 whitespace-nowrap">Patient</th>
-                        <th className="px-3 py-2.5 whitespace-nowrap">Phone</th>
-                        <th className="px-3 py-2.5 whitespace-nowrap">Treatment</th>
-                        <th className="px-3 py-2.5 whitespace-nowrap">Schedule</th>
-                        <th className="px-3 py-2.5 whitespace-nowrap">Status</th>
-                        <th className="px-3 py-2.5 text-right whitespace-nowrap">Actions</th>
-                    </tr>
-                </thead>
-                <tbody className="divide-y divide-slate-100 bg-white">
-                    {appointments.length === 0 ? (
+        <>
+            {/* Mobile Stacked Cards (< md) */}
+            <div className="md:hidden divide-y divide-slate-100 bg-white">
+                {appointments.length === 0 ? (
+                    <div className="py-10 px-4 text-center text-xs text-slate-500">
+                        No appointments match the selected date or status.
+                    </div>
+                ) : (
+                    appointments.map((apt) => {
+                        const pName = apt.patient?.name || "Patient";
+                        const isBusy = busyId === apt.id;
+                        const isActionable = ["SCHEDULED", "RESCHEDULED", "ARRIVED", "IN_PROGRESS"].includes(apt.status);
+
+                        return (
+                            <div key={apt.id} className="p-4 space-y-2.5 text-xs">
+                                <div className="flex items-start justify-between gap-2">
+                                    <div className="min-w-0 space-y-1">
+                                        <div className="flex items-center gap-1.5 flex-wrap">
+                                            {apt.patient?.id ? (
+                                                <Link href={`${baseHref}/patients/${apt.patient.id}`} className="font-bold text-slate-900 hover:text-teal-700 truncate">
+                                                    {pName}
+                                                </Link>
+                                            ) : (
+                                                <span className="font-bold text-slate-900 truncate">{pName}</span>
+                                            )}
+                                            <span className="px-1.5 py-0.5 rounded text-[10px] font-medium bg-slate-100 text-slate-600">
+                                                {apt.patient?.isFirstVisit ? "First visit" : "Returning"}
+                                            </span>
+                                            {apt.isEmergency && (
+                                                <span className="px-1.5 py-0.5 rounded text-[10px] font-bold bg-rose-100 text-rose-800 border border-rose-300">
+                                                    Emergency
+                                                </span>
+                                            )}
+                                        </div>
+                                        <MedicalAlertBanner
+                                            variant="badge"
+                                            alerts={apt.patient?.medicalAlerts}
+                                            allergies={apt.patient?.allergies}
+                                            medications={apt.patient?.medications}
+                                        />
+                                        <p className="text-[11px] text-slate-500 flex items-center gap-1">
+                                            <PhoneOutlined sx={{ fontSize: 12 }} />
+                                            <span>{formatPhoneDisplay(apt.patient?.phone)}</span>
+                                        </p>
+                                    </div>
+                                    <StatusBadge status={apt.status} />
+                                </div>
+
+                                <div className="flex items-center justify-between gap-2 text-[11px] bg-slate-50 rounded-xl px-3 py-2 border border-slate-100">
+                                    <span className="font-semibold text-slate-800 truncate">{apt.treatment.name}</span>
+                                    <span className="text-slate-600 whitespace-nowrap font-medium">
+                                        {formatKarachiTime(apt.startTime)} · {formatKarachiDate(apt.startTime, "short")}
+                                    </span>
+                                </div>
+
+                                {isActionable && (
+                                    <div className="flex items-center justify-end gap-1.5 pt-0.5">
+                                        {(apt.status === "SCHEDULED" || apt.status === "RESCHEDULED") && (
+                                            <button
+                                                type="button"
+                                                disabled={isBusy}
+                                                onClick={() => onStatusChange(apt.id, "ARRIVED")}
+                                                className="px-2.5 py-1.5 rounded-lg text-xs font-semibold border border-teal-200 text-teal-700 hover:bg-teal-50 cursor-pointer disabled:opacity-50"
+                                            >
+                                                Mark arrived
+                                            </button>
+                                        )}
+                                        {apt.status === "ARRIVED" && (
+                                            <button
+                                                type="button"
+                                                disabled={isBusy}
+                                                onClick={() => onStatusChange(apt.id, "IN_PROGRESS")}
+                                                className="px-2.5 py-1.5 rounded-lg text-xs font-semibold border border-cyan-200 text-cyan-800 hover:bg-cyan-50 cursor-pointer disabled:opacity-50"
+                                            >
+                                                Start
+                                            </button>
+                                        )}
+                                        <button
+                                            type="button"
+                                            disabled={isBusy}
+                                            onClick={() => onCheckout(apt)}
+                                            className="px-2.5 py-1.5 rounded-lg text-xs font-semibold bg-teal-600 hover:bg-teal-700 text-white cursor-pointer disabled:opacity-50"
+                                        >
+                                            Complete
+                                        </button>
+                                        <DropdownMenu>
+                                            <DropdownMenuTrigger asChild>
+                                                <button type="button" aria-label={`More actions for ${pName}`} disabled={isBusy} className="p-1.5 rounded-lg border border-slate-200 text-slate-600 hover:bg-slate-100 cursor-pointer">
+                                                    <MoreHorizOutlined sx={{ fontSize: 16 }} />
+                                                </button>
+                                            </DropdownMenuTrigger>
+                                            <DropdownMenuContent align="end" className="bg-white border-slate-200">
+                                                <DropdownMenuItem onClick={() => onCheckout(apt)}>Check out &amp; collect payment</DropdownMenuItem>
+                                                <DropdownMenuItem onClick={() => onReschedule(apt)}>Reschedule</DropdownMenuItem>
+                                                <DropdownMenuItem onClick={() => onStatusChange(apt.id, "Not_Visited")}>Mark missed</DropdownMenuItem>
+                                                <DropdownMenuItem onClick={() => onRequestCancel(apt)} className="text-rose-600 focus:text-rose-600">Cancel appointment</DropdownMenuItem>
+                                            </DropdownMenuContent>
+                                        </DropdownMenu>
+                                    </div>
+                                )}
+                            </div>
+                        );
+                    })
+                )}
+            </div>
+
+            {/* Tablet & Desktop Table (md+) */}
+            <div className="hidden md:block overflow-x-auto">
+                <table className="w-full text-left text-xs">
+                    <thead className="bg-slate-50/90 border-b border-slate-200/80 text-slate-500 font-semibold">
                         <tr>
-                            <td colSpan={6} className="py-10 text-center text-slate-500">
-                                No appointments match the selected date or status.
-                            </td>
+                            <th className="px-3 py-2.5 whitespace-nowrap">Patient</th>
+                            <th className="hidden 2xl:table-cell px-3 py-2.5 whitespace-nowrap">Phone</th>
+                            <th className="px-3 py-2.5 whitespace-nowrap">Treatment</th>
+                            <th className="px-3 py-2.5 whitespace-nowrap">Schedule</th>
+                            <th className="px-3 py-2.5 whitespace-nowrap">Status</th>
+                            <th className="px-3 py-2.5 text-right whitespace-nowrap">Actions</th>
                         </tr>
-                    ) : (
-                        appointments.map((apt) => (
-                            <PatientQueueRow
-                                key={apt.id}
-                                apt={apt}
-                                role={role}
-                                busyId={busyId}
-                                onStatusChange={onStatusChange}
-                                onCheckout={onCheckout}
-                                onReschedule={onReschedule}
-                                onRequestCancel={onRequestCancel}
-                            />
-                        ))
-                    )}
-                </tbody>
-            </table>
-        </div>
+                    </thead>
+                    <tbody className="divide-y divide-slate-100 bg-white">
+                        {appointments.length === 0 ? (
+                            <tr>
+                                <td colSpan={6} className="py-10 text-center text-slate-500">
+                                    No appointments match the selected date or status.
+                                </td>
+                            </tr>
+                        ) : (
+                            appointments.map((apt) => (
+                                <PatientQueueRow
+                                    key={apt.id}
+                                    apt={apt}
+                                    role={role}
+                                    busyId={busyId}
+                                    onStatusChange={onStatusChange}
+                                    onCheckout={onCheckout}
+                                    onReschedule={onReschedule}
+                                    onRequestCancel={onRequestCancel}
+                                />
+                            ))
+                        )}
+                    </tbody>
+                </table>
+            </div>
+        </>
     );
 }

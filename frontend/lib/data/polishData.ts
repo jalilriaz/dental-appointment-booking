@@ -3,17 +3,37 @@ import { listLabOrders } from "@/lib/services/labOrders";
 import { listWaitlistEntries } from "@/lib/services/waitlist";
 import type { LabOrderRow, WaitlistRow } from "@/features/polish/types";
 
-export async function loadLabOrdersBundle(isAdmin: boolean) {
-    const [ordersRaw, patients] = await Promise.all([
-        listLabOrders("ALL"),
-        isAdmin
-            ? prisma.user.findMany({
-                  where: { role: "PATIENT", deletedAt: null },
-                  select: { id: true, name: true, phone: true },
-                  orderBy: { name: "asc" },
-                  take: 250,
-              })
-            : Promise.resolve([]),
+export async function loadLabOrdersBundle(
+    role: "ADMIN" | "STAFF" | "DOCTOR",
+    doctorId?: string
+) {
+    const isAdmin = role === "ADMIN";
+    const isDoctor = role === "DOCTOR";
+
+    const [ordersRaw, patients, doctors] = await Promise.all([
+        listLabOrders("ALL", isDoctor ? doctorId : undefined),
+        prisma.user.findMany({
+            where: isDoctor && doctorId
+                ? {
+                      role: "PATIENT",
+                      deletedAt: null,
+                      OR: [
+                          { primaryDoctorId: doctorId },
+                          { appointments: { some: { doctorId } } },
+                      ],
+                  }
+                : { role: "PATIENT", deletedAt: null },
+            select: { id: true, name: true, phone: true },
+            orderBy: { name: "asc" },
+            take: 250,
+        }),
+        isDoctor
+            ? Promise.resolve([])
+            : prisma.doctor.findMany({
+                  where: { isActive: true },
+                  select: { id: true, name: true },
+                  orderBy: [{ isLead: "desc" }, { name: "asc" }],
+              }),
     ]);
 
     const orders: LabOrderRow[] = ordersRaw.map((o) => ({
@@ -21,6 +41,8 @@ export async function loadLabOrdersBundle(isAdmin: boolean) {
         patientId: o.patientId,
         patientName: o.patient?.name || "Patient",
         patientPhone: o.patient?.phone || null,
+        doctorId: o.doctorId || null,
+        doctorName: o.doctor?.name || null,
         labName: o.labName,
         workType: o.workType,
         toothNumbers: o.toothNumbers,
@@ -34,7 +56,7 @@ export async function loadLabOrdersBundle(isAdmin: boolean) {
         notes: o.notes,
     }));
 
-    return { orders, patients };
+    return { orders, patients, doctors };
 }
 
 export async function loadWaitlistBundle() {

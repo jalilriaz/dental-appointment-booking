@@ -8,7 +8,7 @@ export default function AdminLayout({ children }: { children: React.ReactNode })
     const [sidebarOpen, setSidebarOpen] = useState(false);
 
     return (
-        <div className="min-h-screen bg-slate-50/80">
+        <div className="min-h-screen bg-slate-50/80 overflow-x-clip">
             <Sidebar
                 open={sidebarOpen}
                 onClose={() => setSidebarOpen(false)}

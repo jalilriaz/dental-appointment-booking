@@ -27,7 +27,14 @@ import {
     CreditCardOutlined,
     LanguageOutlined,
     CheckCircle,
+    MedicationOutlined,
+    FolderOutlined,
+    BiotechOutlined,
+    GridOnOutlined,
+    PlayArrowOutlined,
+    CheckOutlined,
 } from "@mui/icons-material";
+import { toast } from "sonner";
 import { formatPKR, formatDate, formatTime } from "@/lib/utils";
 import { getPaymentMethodLabel } from "@/lib/constants/payment-methods";
 import StatusBadge from "@/components/shared/StatusBadge";
@@ -36,12 +43,19 @@ import MedicalAlertEditor from "@/components/admin/patients/MedicalAlertEditor";
 import CreateTreatmentPlan from "@/components/admin/patients/CreateTreatmentPlan";
 import RecordPayment from "@/components/admin/patients/RecordPayment";
 import RefundDialog, { type RefundTargetPayment } from "@/components/admin/patients/RefundDialog";
+import ClinicalNoteDialog from "@/components/admin/ClinicalNoteDialog";
+import type { OdontogramData } from "@/components/admin/OdontogramChart";
 import PatientClinicalWorkspace from "@/features/patient-data/PatientClinicalWorkspace";
+import PatientOdontogramTab from "@/features/patient-data/PatientOdontogramTab";
 import PatientSafetyEditDialog from "@/features/patient-data/PatientSafetyEditDialog";
+import LabOrderDialog from "@/features/polish/LabOrderDialog";
 import type { PatientClinicalBundle } from "@/lib/data/patientClinicalData";
 import SendPrecautionsButton from "@/components/admin/SendPrecautionsButton";
 import ReceiptDialog, { ReceiptData } from "@/components/admin/ReceiptDialog";
 import SchedulePatientSessionDialog, { PlanBookingContext } from "@/components/shared/SchedulePatientSessionDialog";
+import CreateInvoiceModal from "@/features/billing/CreateInvoiceModal";
+import PatientInvoicesCard from "@/features/billing/PatientInvoicesCard";
+import { buildInvoiceReceiptData } from "@/features/billing/types";
 import { Button } from "@/components/ui/button";
 import { Input } from "@/components/ui/input";
 import { Badge } from "@/components/ui/badge";
@@ -89,7 +103,9 @@ export interface PatientProfileViewProps {
                 diagnosis?: string | null;
                 prescription?: string | null;
                 remarks?: string | null;
+                odontogramData?: unknown;
                 createdAt: Date | string;
+                updatedAt?: Date | string;
             }>;
             payments?: Array<{
                 id: string;
@@ -145,7 +161,7 @@ export interface PatientProfileViewProps {
     lockedDoctorName?: string;
 }
 
-type TabType = "PLANS" | "ENCOUNTERS" | "PAYMENTS" | "CLINICAL";
+type TabType = "PLANS" | "ENCOUNTERS" | "ODONTOGRAM" | "PAYMENTS" | "CLINICAL";
 
 export default function PatientProfileView({
     patient,
@@ -156,7 +172,10 @@ export default function PatientProfileView({
     lockedDoctorName,
 }: PatientProfileViewProps) {
     const router = useRouter();
-    const [activeTab, setActiveTab] = useState<TabType>("PLANS");
+    const isDoctorView = baseRoute === "/doctor";
+    const isStrictAdmin = baseRoute === "/admin";
+    const canEditClinical = isStrictAdmin || isDoctorView;
+    const [activeTab, setActiveTab] = useState<TabType>(isDoctorView ? "ENCOUNTERS" : "PLANS");
     const [editSafetyOpen, setEditSafetyOpen] = useState(false);
     const [expandedPlanIds, setExpandedPlanIds] = useState<Record<string, boolean>>({
         [patient.patientTreatments[0]?.id || ""]: true,
@@ -165,11 +184,82 @@ export default function PatientProfileView({
     const [encounterFilter, setEncounterFilter] = useState<string>("ALL");
     const [receiptData, setReceiptData] = useState<ReceiptData | null>(null);
     const [receiptOpen, setReceiptOpen] = useState(false);
+    const [receiptAutoPrint, setReceiptAutoPrint] = useState(false);
+    const [invoiceModalOpen, setInvoiceModalOpen] = useState(false);
+    const [invoicesRefreshKey, setInvoicesRefreshKey] = useState(0);
     const [scheduleOpen, setScheduleOpen] = useState(false);
+    const [labDialogOpen, setLabDialogOpen] = useState(false);
+    const [busyStatusAptId, setBusyStatusAptId] = useState<string | null>(null);
     const [selectedPlanForBooking, setSelectedPlanForBooking] = useState<PlanBookingContext | null>(null);
     const [refundTarget, setRefundTarget] = useState<RefundTargetPayment | null>(null);
-    const isDoctorView = baseRoute === "/doctor";
-    const isAdmin = baseRoute === "/admin" || isDoctorView;
+    const totalClinicalNotes = useMemo(
+        () => patient.appointments.reduce((sum, apt) => sum + (apt.clinicalNotes?.length || 0), 0),
+        [patient.appointments]
+    );
+    const prescriptionsCount = clinicalBundle?.prescriptions.length ?? 0;
+    const filesAndPhotosCount =
+        (clinicalBundle?.files.length ?? 0) + (clinicalBundle?.beforeAfterPhotos.length ?? 0);
+
+    // Build cumulative patient Odontogram (oldest -> newest clinical notes)
+    const mergedOdontogram = useMemo<OdontogramData>(() => {
+        const merged: OdontogramData = {};
+        const sortedApts = [...patient.appointments].sort(
+            (a, b) => new Date(a.startTime).getTime() - new Date(b.startTime).getTime()
+        );
+        for (const apt of sortedApts) {
+            const notesOldestFirst = [...(apt.clinicalNotes || [])].sort(
+                (a, b) => new Date(a.createdAt).getTime() - new Date(b.createdAt).getTime()
+            );
+            for (const note of notesOldestFirst) {
+                if (note.odontogramData && typeof note.odontogramData === "object" && !Array.isArray(note.odontogramData)) {
+                    Object.assign(merged, note.odontogramData as OdontogramData);
+                }
+            }
+        }
+        return merged;
+    }, [patient.appointments]);
+    const markedTeethCount = Object.keys(mergedOdontogram).length;
+
+    const latestEditableVisit = useMemo(() => {
+        const eligible = patient.appointments.find((apt) =>
+            isDoctorView ? !lockedDoctorId || apt.doctor?.id === lockedDoctorId : true
+        );
+        if (!eligible) return null;
+        const latestNote = eligible.clinicalNotes?.[0] || null;
+        return {
+            id: eligible.id,
+            treatmentName: eligible.treatment.name,
+            startTime: eligible.startTime,
+            latestNote: latestNote
+                ? {
+                      id: latestNote.id,
+                      treatmentDone: latestNote.treatmentDone,
+                      diagnosis: latestNote.diagnosis,
+                      prescription: latestNote.prescription,
+                      remarks: latestNote.remarks,
+                  }
+                : null,
+        };
+    }, [patient.appointments, isDoctorView, lockedDoctorId]);
+
+    const handleDoctorVisitStatus = async (aptId: string, status: "IN_PROGRESS" | "COMPLETED") => {
+        setBusyStatusAptId(aptId);
+        try {
+            const res = await fetch(`/api/doctor/appointments/${aptId}/status`, {
+                method: "PATCH",
+                headers: { "Content-Type": "application/json" },
+                body: JSON.stringify({ status }),
+            });
+            const data = await res.json();
+            if (!res.ok) throw new Error(data.error || "Failed to update visit status");
+            toast.success(status === "IN_PROGRESS" ? "Visit started." : "Visit marked completed.");
+            router.refresh();
+        } catch (err) {
+            toast.error(err instanceof Error ? err.message : "Could not update status");
+        } finally {
+            setBusyStatusAptId(null);
+        }
+    };
     const sumNet = (items: Array<{ amount: number; type?: string }>) =>
         Math.max(0, items.reduce((sum, p) => sum + (p.type === "REFUND" ? -p.amount : p.amount), 0));
 
@@ -500,9 +590,31 @@ export default function PatientProfileView({
                         className="inline-flex items-center gap-1.5 h-9 px-3.5 rounded-xl bg-teal-600 hover:bg-teal-700 text-white font-bold text-xs shadow-2xs transition-all active:scale-[0.98] cursor-pointer"
                     >
                         <CalendarMonthOutlined sx={{ fontSize: 15 }} />
-                        <span>Book Visit / Session</span>
+                        <span>{isDoctorView ? "Book Follow-Up" : "Book Visit / Session"}</span>
                     </Button>
-                    {whatsAppHref && (
+                    {isDoctorView && (
+                        <Button
+                            type="button"
+                            variant="outline"
+                            onClick={() => setLabDialogOpen(true)}
+                            className="inline-flex items-center gap-1.5 h-9 px-3.5 rounded-xl border-teal-300 bg-teal-50/70 hover:bg-teal-100 text-teal-900 font-bold text-xs shadow-2xs transition-all cursor-pointer"
+                        >
+                            <BiotechOutlined sx={{ fontSize: 15 }} />
+                            <span>Lab Request</span>
+                        </Button>
+                    )}
+                    {!isDoctorView && (
+                        <Button
+                            type="button"
+                            variant="outline"
+                            onClick={() => setInvoiceModalOpen(true)}
+                            className="inline-flex items-center gap-1.5 h-9 px-3.5 rounded-xl border-teal-300 bg-teal-50/70 hover:bg-teal-100 text-teal-900 font-bold text-xs shadow-2xs transition-all cursor-pointer"
+                        >
+                            <ReceiptLongOutlined sx={{ fontSize: 15 }} />
+                            <span>Create Invoice</span>
+                        </Button>
+                    )}
+                    {!isDoctorView && whatsAppHref && (
                         <a
                             href={whatsAppHref}
                             target="_blank"
@@ -513,7 +625,7 @@ export default function PatientProfileView({
                             <span>WhatsApp Reach</span>
                         </a>
                     )}
-                    {patient.phone && (
+                    {!isDoctorView && patient.phone && (
                         <a
                             href={`tel:${patient.phone}`}
                             className="inline-flex items-center gap-1.5 h-9 px-3.5 rounded-xl border border-slate-200 bg-white text-slate-700 hover:bg-slate-50 font-bold text-xs shadow-2xs transition-all cursor-pointer"
@@ -529,24 +641,26 @@ export default function PatientProfileView({
                     >
                         <span>Edit &amp; safety</span>
                     </button>
-                    <CreateTreatmentPlan
-                        patientId={patient.id}
-                        availableTreatments={availableTreatments}
-                    />
+                    {!isDoctorView && (
+                        <CreateTreatmentPlan
+                            patientId={patient.id}
+                            availableTreatments={availableTreatments}
+                        />
+                    )}
                 </div>
             </div>
 
             {/* ─── Hero Patient Identity Card ─── */}
-            <div className="bg-white rounded-3xl border border-slate-200/90 shadow-2xs p-6 sm:p-7 relative overflow-hidden">
-                <div className="flex flex-col lg:flex-row items-start lg:items-center justify-between gap-6">
+            <div className={`bg-white rounded-3xl border border-slate-200/90 shadow-2xs relative overflow-hidden ${isDoctorView ? "p-4 sm:p-5" : "p-6 sm:p-7"}`}>
+                <div className="flex flex-col lg:flex-row items-start lg:items-center justify-between gap-4">
                     {/* Left: Avatar & Identity Details */}
-                    <div className="flex items-start gap-4 sm:gap-5 min-w-0">
-                        <div className="size-16 sm:size-20 rounded-3xl bg-teal-50 text-teal-800 border-2 border-teal-200/90 flex items-center justify-center font-black text-2xl sm:text-3xl shadow-xs shrink-0 select-none">
+                    <div className="flex items-start gap-3.5 sm:gap-4 min-w-0">
+                        <div className={`${isDoctorView ? "size-12 sm:size-14 rounded-2xl text-xl sm:text-2xl" : "size-16 sm:size-20 rounded-3xl text-2xl sm:text-3xl"} bg-teal-50 text-teal-800 border-2 border-teal-200/90 flex items-center justify-center font-black shadow-xs shrink-0 select-none`}>
                             {(patient.name || "P").charAt(0).toUpperCase()}
                         </div>
-                        <div className="space-y-1.5 min-w-0">
+                        <div className="space-y-1 min-w-0">
                             <div className="flex items-center gap-2.5 flex-wrap">
-                                <h2 className="text-2xl sm:text-3xl font-black text-[#0B1528] tracking-tight">
+                                <h2 className={`${isDoctorView ? "text-xl sm:text-2xl" : "text-2xl sm:text-3xl"} font-black text-[#0B1528] tracking-tight`}>
                                     {patient.name || "Unnamed Patient"}
                                 </h2>
                                 {patient.patientCode && (
@@ -555,7 +669,7 @@ export default function PatientProfileView({
                                         <span>#{patient.patientCode}</span>
                                     </span>
                                 )}
-                                {patient.gender && (
+                                {!isDoctorView && patient.gender && (
                                     <span className="text-xs font-bold text-slate-600 bg-slate-100 px-2.5 py-0.5 rounded-full border border-slate-200">
                                         {patient.gender}
                                         {patientAge !== null ? ` · ${patientAge}y` : ""}
@@ -580,9 +694,9 @@ export default function PatientProfileView({
                 </div>
 
                 {/* 4 Demographics & Contact Pillars */}
-                <div className="grid grid-cols-2 md:grid-cols-4 gap-3 mt-5 pt-5 border-t border-slate-100">
-                    <div className="p-3 rounded-2xl bg-slate-50/80 border border-slate-200/70">
-                        <span className="text-[10px] font-bold uppercase tracking-wider text-slate-400 block mb-1">
+                <div className={`grid grid-cols-2 md:grid-cols-4 gap-2.5 sm:gap-3 border-t border-slate-100 ${isDoctorView ? "mt-3.5 pt-3.5" : "mt-5 pt-5"}`}>
+                    <div className="p-2.5 sm:p-3 rounded-2xl bg-slate-50/80 border border-slate-200/70">
+                        <span className="text-[10px] font-bold uppercase tracking-wider text-slate-400 block mb-0.5">
                             Contact Phone
                         </span>
                         <p className="text-xs sm:text-sm font-bold text-[#0B1528] truncate">
@@ -590,17 +704,32 @@ export default function PatientProfileView({
                         </p>
                     </div>
 
-                    <div className="p-3 rounded-2xl bg-slate-50/80 border border-slate-200/70">
-                        <span className="text-[10px] font-bold uppercase tracking-wider text-slate-400 block mb-1">
-                            Email Address
-                        </span>
-                        <p className="text-xs sm:text-sm font-bold text-[#0B1528] truncate">
-                            {patient.email || "No email on record"}
-                        </p>
-                    </div>
+                    {isDoctorView ? (
+                        <div className="p-2.5 sm:p-3 rounded-2xl bg-slate-50/80 border border-slate-200/70">
+                            <span className="text-[10px] font-bold uppercase tracking-wider text-slate-400 block mb-0.5">
+                                Age &amp; Gender
+                            </span>
+                            <p className="text-xs sm:text-sm font-bold text-[#0B1528] truncate">
+                                {patientAge !== null || patient.gender
+                                    ? [patientAge !== null ? `${patientAge} yrs` : null, patient.gender || null]
+                                          .filter(Boolean)
+                                          .join(" · ")
+                                    : "Not recorded"}
+                            </p>
+                        </div>
+                    ) : (
+                        <div className="p-2.5 sm:p-3 rounded-2xl bg-slate-50/80 border border-slate-200/70">
+                            <span className="text-[10px] font-bold uppercase tracking-wider text-slate-400 block mb-0.5">
+                                Email Address
+                            </span>
+                            <p className="text-xs sm:text-sm font-bold text-[#0B1528] truncate">
+                                {patient.email || "No email on record"}
+                            </p>
+                        </div>
+                    )}
 
-                    <div className="p-3 rounded-2xl bg-slate-50/80 border border-slate-200/70">
-                        <span className="text-[10px] font-bold uppercase tracking-wider text-slate-400 block mb-1">
+                    <div className="p-2.5 sm:p-3 rounded-2xl bg-slate-50/80 border border-slate-200/70">
+                        <span className="text-[10px] font-bold uppercase tracking-wider text-slate-400 block mb-0.5">
                             Last Visit
                         </span>
                         <p className="text-xs sm:text-sm font-bold text-[#0B1528] truncate">
@@ -608,8 +737,8 @@ export default function PatientProfileView({
                         </p>
                     </div>
 
-                    <div className="p-3 rounded-2xl bg-slate-50/80 border border-slate-200/70">
-                        <span className="text-[10px] font-bold uppercase tracking-wider text-slate-400 block mb-1">
+                    <div className="p-2.5 sm:p-3 rounded-2xl bg-slate-50/80 border border-slate-200/70">
+                        <span className="text-[10px] font-bold uppercase tracking-wider text-slate-400 block mb-0.5">
                             Next Session
                         </span>
                         <p className="text-xs sm:text-sm font-bold text-teal-800 truncate">
@@ -665,99 +794,161 @@ export default function PatientProfileView({
                     </p>
                 </div>
 
-                {/* 2. Active Plans */}
-                <div className="p-4 rounded-3xl border border-slate-200/90 bg-white shadow-2xs">
-                    <div className="flex items-center justify-between">
-                        <span className="text-[11px] font-bold uppercase tracking-wider text-teal-700">
-                            Treatment Plans
-                        </span>
-                        <div className="size-8 rounded-xl bg-teal-50 text-teal-700 border border-teal-200 flex items-center justify-center">
-                            <AutoAwesomeOutlined sx={{ fontSize: 16 }} />
+                {isDoctorView ? (
+                    <>
+                        {/* 2. Clinical Notes (Doctor View) */}
+                        <div className="p-4 rounded-3xl border border-slate-200/90 bg-white shadow-2xs">
+                            <div className="flex items-center justify-between">
+                                <span className="text-[11px] font-bold uppercase tracking-wider text-teal-700">
+                                    Clinical Notes
+                                </span>
+                                <div className="size-8 rounded-xl bg-teal-50 text-teal-700 border border-teal-200 flex items-center justify-center">
+                                    <AssignmentOutlined sx={{ fontSize: 16 }} />
+                                </div>
+                            </div>
+                            <p className="text-2xl font-black text-[#0B1528] tracking-tight mt-2">
+                                {totalClinicalNotes}
+                            </p>
+                            <p className="text-[11px] font-medium text-teal-700 mt-1">
+                                Charted diagnoses &amp; notes
+                            </p>
                         </div>
-                    </div>
-                    <p className="text-2xl font-black text-[#0B1528] tracking-tight mt-2">
-                        {patient.patientTreatments.length}
-                    </p>
-                    <p className="text-[11px] font-medium text-teal-700 mt-1">
-                        Multi-session dental packages
-                    </p>
-                </div>
 
-                {/* 3. Total Billed Value */}
-                <div className="p-4 rounded-3xl border border-slate-200/90 bg-white shadow-2xs">
-                    <div className="flex items-center justify-between">
-                        <span className="text-[11px] font-bold uppercase tracking-wider text-slate-500">
-                            Total Billed
-                        </span>
-                        <div className="size-8 rounded-xl bg-slate-100 text-slate-700 border border-slate-200 flex items-center justify-center">
-                            <PaymentsOutlined sx={{ fontSize: 16 }} />
+                        {/* 3. Prescriptions (Doctor View) */}
+                        <div className="p-4 rounded-3xl border border-slate-200/90 bg-white shadow-2xs">
+                            <div className="flex items-center justify-between">
+                                <span className="text-[11px] font-bold uppercase tracking-wider text-slate-500">
+                                    Prescriptions
+                                </span>
+                                <div className="size-8 rounded-xl bg-sky-50 text-sky-700 border border-sky-200 flex items-center justify-center">
+                                    <MedicationOutlined sx={{ fontSize: 16 }} />
+                                </div>
+                            </div>
+                            <p className="text-2xl font-black text-[#0B1528] tracking-tight mt-2">
+                                {prescriptionsCount}
+                            </p>
+                            <p className="text-[11px] font-medium text-slate-500 mt-1">
+                                Issued medications &amp; Rx
+                            </p>
                         </div>
-                    </div>
-                    <p className="text-2xl font-black text-[#0B1528] tracking-tight mt-2">
-                        {formatPKR(financialStats.totalBilled)}
-                    </p>
-                    <p className="text-[11px] font-medium text-emerald-700 mt-1">
-                        Settled: {formatPKR(financialStats.totalPaid)}
-                    </p>
-                </div>
 
-                {/* 4. Outstanding Balance */}
-                <div
-                    className={`p-4 rounded-3xl border transition-all ${financialStats.outstandingBalance > 0
-                        ? "bg-amber-50/70 border-amber-300 shadow-2xs"
-                        : "bg-white border-slate-200/90 shadow-2xs"
-                        }`}
-                >
-                    <div className="flex items-center justify-between">
-                        <span
-                            className={`text-[11px] font-bold uppercase tracking-wider ${financialStats.outstandingBalance > 0 ? "text-amber-800" : "text-slate-500"
-                                }`}
-                        >
-                            Balance Due
-                        </span>
+                        {/* 4. Files & X-Rays (Doctor View) */}
+                        <div className="p-4 rounded-3xl border border-slate-200/90 bg-white shadow-2xs">
+                            <div className="flex items-center justify-between">
+                                <span className="text-[11px] font-bold uppercase tracking-wider text-slate-500">
+                                    Files &amp; X-Rays
+                                </span>
+                                <div className="size-8 rounded-xl bg-emerald-50 text-emerald-700 border border-emerald-200 flex items-center justify-center">
+                                    <FolderOutlined sx={{ fontSize: 16 }} />
+                                </div>
+                            </div>
+                            <p className="text-2xl font-black text-[#0B1528] tracking-tight mt-2">
+                                {filesAndPhotosCount}
+                            </p>
+                            <p className="text-[11px] font-medium text-slate-500 mt-1">
+                                Scans, files &amp; clinical photos
+                            </p>
+                        </div>
+                    </>
+                ) : (
+                    <>
+                        {/* 2. Active Plans */}
+                        <div className="p-4 rounded-3xl border border-slate-200/90 bg-white shadow-2xs">
+                            <div className="flex items-center justify-between">
+                                <span className="text-[11px] font-bold uppercase tracking-wider text-teal-700">
+                                    Treatment Plans
+                                </span>
+                                <div className="size-8 rounded-xl bg-teal-50 text-teal-700 border border-teal-200 flex items-center justify-center">
+                                    <AutoAwesomeOutlined sx={{ fontSize: 16 }} />
+                                </div>
+                            </div>
+                            <p className="text-2xl font-black text-[#0B1528] tracking-tight mt-2">
+                                {patient.patientTreatments.length}
+                            </p>
+                            <p className="text-[11px] font-medium text-teal-700 mt-1">
+                                Multi-session dental packages
+                            </p>
+                        </div>
+
+                        {/* 3. Total Billed Value */}
+                        <div className="p-4 rounded-3xl border border-slate-200/90 bg-white shadow-2xs">
+                            <div className="flex items-center justify-between">
+                                <span className="text-[11px] font-bold uppercase tracking-wider text-slate-500">
+                                    Total Billed
+                                </span>
+                                <div className="size-8 rounded-xl bg-slate-100 text-slate-700 border border-slate-200 flex items-center justify-center">
+                                    <PaymentsOutlined sx={{ fontSize: 16 }} />
+                                </div>
+                            </div>
+                            <p className="text-2xl font-black text-[#0B1528] tracking-tight mt-2">
+                                {formatPKR(financialStats.totalBilled)}
+                            </p>
+                            <p className="text-[11px] font-medium text-emerald-700 mt-1">
+                                Settled: {formatPKR(financialStats.totalPaid)}
+                            </p>
+                        </div>
+
+                        {/* 4. Outstanding Balance */}
                         <div
-                            className={`size-8 rounded-xl border flex items-center justify-center ${financialStats.outstandingBalance > 0
-                                ? "bg-amber-100 text-amber-800 border-amber-300"
-                                : "bg-emerald-50 text-emerald-700 border-emerald-200"
+                            className={`p-4 rounded-3xl border transition-all ${financialStats.outstandingBalance > 0
+                                ? "bg-amber-50/70 border-amber-300 shadow-2xs"
+                                : "bg-white border-slate-200/90 shadow-2xs"
                                 }`}
                         >
-                            <AccountBalanceWalletOutlined sx={{ fontSize: 16 }} />
+                            <div className="flex items-center justify-between">
+                                <span
+                                    className={`text-[11px] font-bold uppercase tracking-wider ${financialStats.outstandingBalance > 0 ? "text-amber-800" : "text-slate-500"
+                                        }`}
+                                >
+                                    Balance Due
+                                </span>
+                                <div
+                                    className={`size-8 rounded-xl border flex items-center justify-center ${financialStats.outstandingBalance > 0
+                                        ? "bg-amber-100 text-amber-800 border-amber-300"
+                                        : "bg-emerald-50 text-emerald-700 border-emerald-200"
+                                        }`}
+                                >
+                                    <AccountBalanceWalletOutlined sx={{ fontSize: 16 }} />
+                                </div>
+                            </div>
+                            <p
+                                className={`text-2xl font-black tracking-tight mt-2 ${financialStats.outstandingBalance > 0 ? "text-amber-900" : "text-emerald-700"
+                                    }`}
+                            >
+                                {formatPKR(financialStats.outstandingBalance)}
+                            </p>
+                            <p
+                                className={`text-[11px] font-semibold mt-1 ${financialStats.outstandingBalance > 0 ? "text-amber-700" : "text-emerald-700"
+                                    }`}
+                            >
+                                {financialStats.outstandingBalance > 0 ? "Pending collection" : "All ledgers settled"}
+                            </p>
                         </div>
-                    </div>
-                    <p
-                        className={`text-2xl font-black tracking-tight mt-2 ${financialStats.outstandingBalance > 0 ? "text-amber-900" : "text-emerald-700"
-                            }`}
-                    >
-                        {formatPKR(financialStats.outstandingBalance)}
-                    </p>
-                    <p
-                        className={`text-[11px] font-semibold mt-1 ${financialStats.outstandingBalance > 0 ? "text-amber-700" : "text-emerald-700"
-                            }`}
-                    >
-                        {financialStats.outstandingBalance > 0 ? "Pending collection" : "All ledgers settled"}
-                    </p>
-                </div>
+                    </>
+                )}
             </div>
 
             {/* ─── Interactive Segmented Tabs Navigation ─── */}
-            <div className="flex items-center gap-2 border-b border-slate-200 pb-2">
-                <button
-                    type="button"
-                    onClick={() => setActiveTab("PLANS")}
-                    className={`px-4 py-2 rounded-2xl text-xs font-bold transition-all cursor-pointer inline-flex items-center gap-2 ${activeTab === "PLANS"
-                        ? "bg-[#0B1528] text-white shadow-xs"
-                        : "bg-white text-slate-600 hover:bg-slate-100 border border-slate-200/80"
-                        }`}
-                >
-                    <MedicalServicesOutlined sx={{ fontSize: 15 }} />
-                    <span>Treatment Plans & Packages</span>
-                    <span
-                        className={`size-5 rounded-full text-[10px] font-black inline-flex items-center justify-center ${activeTab === "PLANS" ? "bg-teal-500 text-white" : "bg-slate-200 text-slate-700"
+            <div className="flex items-center gap-2 border-b border-slate-200 pb-2 flex-wrap">
+                {!isDoctorView && (
+                    <button
+                        type="button"
+                        onClick={() => setActiveTab("PLANS")}
+                        className={`px-4 py-2 rounded-2xl text-xs font-bold transition-all cursor-pointer inline-flex items-center gap-2 ${activeTab === "PLANS"
+                            ? "bg-[#0B1528] text-white shadow-xs"
+                            : "bg-white text-slate-600 hover:bg-slate-100 border border-slate-200/80"
                             }`}
                     >
-                        {patient.patientTreatments.length}
-                    </span>
-                </button>
+                        <MedicalServicesOutlined sx={{ fontSize: 15 }} />
+                        <span>Treatment Plans & Packages</span>
+                        <span
+                            className={`size-5 rounded-full text-[10px] font-black inline-flex items-center justify-center ${activeTab === "PLANS" ? "bg-teal-500 text-white" : "bg-slate-200 text-slate-700"
+                                }`}
+                        >
+                            {patient.patientTreatments.length}
+                        </span>
+                    </button>
+                )}
 
                 <button
                     type="button"
@@ -776,6 +967,26 @@ export default function PatientProfileView({
                         {patient.appointments.length}
                     </span>
                 </button>
+
+                {canEditClinical && (
+                    <button
+                        type="button"
+                        onClick={() => setActiveTab("ODONTOGRAM")}
+                        className={`px-4 py-2 rounded-2xl text-xs font-bold transition-all cursor-pointer inline-flex items-center gap-2 ${activeTab === "ODONTOGRAM"
+                            ? "bg-[#0B1528] text-white shadow-xs"
+                            : "bg-white text-slate-600 hover:bg-slate-100 border border-slate-200/80"
+                            }`}
+                    >
+                        <GridOnOutlined sx={{ fontSize: 15 }} />
+                        <span>Dental Chart (Odontogram)</span>
+                        <span
+                            className={`size-5 rounded-full text-[10px] font-black inline-flex items-center justify-center ${activeTab === "ODONTOGRAM" ? "bg-teal-500 text-white" : "bg-slate-200 text-slate-700"
+                                }`}
+                        >
+                            {markedTeethCount}
+                        </span>
+                    </button>
+                )}
 
                 {!isDoctorView && (
                     <button
@@ -821,7 +1032,7 @@ export default function PatientProfileView({
             {/* ═══════════════════════════════════════════════════════════════
                 TAB 1: TREATMENT PLANS & MULTI-SESSION PACKAGES
             ═══════════════════════════════════════════════════════════════ */}
-            {activeTab === "PLANS" && (
+            {!isDoctorView && activeTab === "PLANS" && (
                 <div className="space-y-4">
                     {patient.patientTreatments.length === 0 ? (
                         <div className="bg-white rounded-3xl border border-slate-200/90 p-10 text-center shadow-2xs">
@@ -1082,7 +1293,7 @@ export default function PatientProfileView({
                                                                                 {isRefund ? "- " : ""}{formatPKR(p.amount)}
                                                                             </td>
                                                                             <td className="px-4 py-3 text-right space-x-1.5 whitespace-nowrap">
-                                                                                {isAdmin && !isRefund && (
+                                                                                {isStrictAdmin && !isRefund && (
                                                                                     <button
                                                                                         type="button"
                                                                                         onClick={() => setRefundTarget({ id: p.id, amount: p.amount, method: p.method, treatmentName: pt.treatment.name })}
@@ -1209,6 +1420,11 @@ export default function PatientProfileView({
                                                         </span>
                                                     )}
                                                     <StatusBadge status={apt.status} />
+                                                    {apt.doctor?.name && (
+                                                        <span className="text-[10px] font-bold px-2 py-0.5 rounded-full bg-slate-100 text-slate-700 border border-slate-200">
+                                                            {apt.doctor.name}
+                                                        </span>
+                                                    )}
                                                 </div>
                                                 <p className="text-xs font-semibold text-slate-500 mt-0.5">
                                                     {formatDate(apt.startTime)} · {formatTime(apt.startTime)}
@@ -1221,54 +1437,171 @@ export default function PatientProfileView({
                                             </div>
                                         </div>
 
-                                        {/* Action buttons: Precautions & Receipt */}
-                                        <div className="flex items-center gap-2 shrink-0">
-                                            <SendPrecautionsButton
-                                                appointmentId={apt.id}
-                                                patientPhone={patient.phone}
-                                                patientName={patient.name || "Patient"}
-                                                treatmentName={apt.treatment.name}
-                                            />
-                                            <button
-                                                type="button"
-                                                onClick={() => handleOpenReceiptForAppointment(apt)}
-                                                className="inline-flex items-center gap-1 text-xs font-bold text-slate-700 hover:text-slate-900 bg-slate-100 hover:bg-slate-200 px-3 py-1.5 rounded-xl border border-slate-200 transition-colors cursor-pointer"
-                                            >
-                                                <PrintOutlined sx={{ fontSize: 15 }} />
-                                                <span>Invoice</span>
-                                            </button>
+                                        {/* Action buttons: Clinical Charting + Status (Doctor/Admin) & Precautions/Receipt (Admin/Staff) */}
+                                        <div className="flex items-center gap-2 flex-wrap shrink-0">
+                                            {(() => {
+                                                const isOwnDoctorVisit =
+                                                    isDoctorView && (!lockedDoctorId || apt.doctor?.id === lockedDoctorId);
+                                                const canChartThisVisit = isStrictAdmin || isOwnDoctorVisit;
+                                                const latestNote = apt.clinicalNotes?.[0];
+                                                const canStart =
+                                                    isOwnDoctorVisit &&
+                                                    ["SCHEDULED", "RESCHEDULED", "ARRIVED"].includes(apt.status);
+                                                const canComplete =
+                                                    isOwnDoctorVisit &&
+                                                    ["SCHEDULED", "RESCHEDULED", "ARRIVED", "IN_PROGRESS"].includes(apt.status);
+                                                return (
+                                                    <>
+                                                        {canStart && (
+                                                            <button
+                                                                type="button"
+                                                                disabled={busyStatusAptId === apt.id}
+                                                                onClick={() => handleDoctorVisitStatus(apt.id, "IN_PROGRESS")}
+                                                                className="inline-flex items-center gap-1 text-xs font-bold text-cyan-800 bg-cyan-50 hover:bg-cyan-100 px-2.5 py-1.5 rounded-xl border border-cyan-200 transition-colors cursor-pointer disabled:opacity-50"
+                                                            >
+                                                                <PlayArrowOutlined sx={{ fontSize: 15 }} />
+                                                                <span>Start</span>
+                                                            </button>
+                                                        )}
+                                                        {canComplete && (
+                                                            <button
+                                                                type="button"
+                                                                disabled={busyStatusAptId === apt.id}
+                                                                onClick={() => handleDoctorVisitStatus(apt.id, "COMPLETED")}
+                                                                className="inline-flex items-center gap-1 text-xs font-bold text-white bg-teal-600 hover:bg-teal-700 px-2.5 py-1.5 rounded-xl transition-colors cursor-pointer disabled:opacity-50"
+                                                            >
+                                                                <CheckOutlined sx={{ fontSize: 15 }} />
+                                                                <span>Complete</span>
+                                                            </button>
+                                                        )}
+                                                        {canChartThisVisit && (
+                                                            <ClinicalNoteDialog
+                                                                appointmentId={apt.id}
+                                                                patientName={patient.name || "Patient"}
+                                                                treatmentName={apt.treatment.name}
+                                                                appointmentDate={formatDate(apt.startTime)}
+                                                                medicalAlerts={patient.medicalAlerts}
+                                                                allergies={patient.allergies}
+                                                                medications={patient.medications}
+                                                                useDoctorEndpoint={isDoctorView}
+                                                                existingNote={
+                                                                    latestNote
+                                                                        ? {
+                                                                              id: latestNote.id,
+                                                                              diagnosis: latestNote.diagnosis ?? null,
+                                                                              treatmentDone: latestNote.treatmentDone,
+                                                                              prescription: latestNote.prescription ?? null,
+                                                                              remarks: latestNote.remarks ?? null,
+                                                                              odontogramData:
+                                                                                  (latestNote.odontogramData as OdontogramData | null) ??
+                                                                                  null,
+                                                                              createdAt: String(latestNote.createdAt),
+                                                                              updatedAt: String(latestNote.updatedAt || latestNote.createdAt),
+                                                                          }
+                                                                        : null
+                                                                }
+                                                                onNoteSaved={() => router.refresh()}
+                                                            />
+                                                        )}
+                                                    </>
+                                                );
+                                            })()}
+
+                                            {!isDoctorView && (
+                                                <>
+                                                    <SendPrecautionsButton
+                                                        appointmentId={apt.id}
+                                                        patientPhone={patient.phone}
+                                                        patientName={patient.name || "Patient"}
+                                                        treatmentName={apt.treatment.name}
+                                                    />
+                                                    <button
+                                                        type="button"
+                                                        onClick={() => handleOpenReceiptForAppointment(apt)}
+                                                        className="inline-flex items-center gap-1 text-xs font-bold text-slate-700 hover:text-slate-900 bg-slate-100 hover:bg-slate-200 px-3 py-1.5 rounded-xl border border-slate-200 transition-colors cursor-pointer"
+                                                    >
+                                                        <PrintOutlined sx={{ fontSize: 15 }} />
+                                                        <span>Invoice</span>
+                                                    </button>
+                                                </>
+                                            )}
                                         </div>
                                     </div>
 
-                                    {/* Fee Breakdown */}
-                                    <div className="flex items-center gap-4 text-xs">
-                                        <div>
-                                            <span className="text-slate-400 font-bold uppercase text-[10px] block">
-                                                Procedure Fee
-                                            </span>
-                                            <span className="font-bold text-[#0B1528]">
-                                                {formatPKR(apt.price + (apt.discount || 0))}
-                                            </span>
+                                    {/* Clinical Notes Summary */}
+                                    {apt.clinicalNotes && apt.clinicalNotes.length > 0 ? (
+                                        <div className="space-y-2">
+                                            {apt.clinicalNotes.map((note) => (
+                                                <div
+                                                    key={note.id}
+                                                    className="rounded-2xl bg-slate-50/90 border border-slate-200/80 p-3.5 space-y-1.5 text-xs"
+                                                >
+                                                    <div className="flex flex-wrap items-center gap-x-4 gap-y-1">
+                                                        {note.diagnosis && (
+                                                            <p className="text-slate-700">
+                                                                <span className="font-bold text-slate-500 uppercase text-[10px] mr-1.5">Diagnosis:</span>
+                                                                <span className="font-semibold text-[#0B1528]">{note.diagnosis}</span>
+                                                            </p>
+                                                        )}
+                                                        {note.treatmentDone && (
+                                                            <p className="text-slate-700">
+                                                                <span className="font-bold text-slate-500 uppercase text-[10px] mr-1.5">Procedure:</span>
+                                                                <span className="font-semibold text-[#0B1528]">{note.treatmentDone}</span>
+                                                            </p>
+                                                        )}
+                                                    </div>
+                                                    {note.prescription && (
+                                                        <p className="text-slate-700">
+                                                            <span className="font-bold text-teal-700 uppercase text-[10px] mr-1.5">Rx:</span>
+                                                            <span>{note.prescription}</span>
+                                                        </p>
+                                                    )}
+                                                    {note.remarks && (
+                                                        <p className="text-slate-500">
+                                                            <span className="font-bold uppercase text-[10px] mr-1.5">Remarks:</span>
+                                                            <span>{note.remarks}</span>
+                                                        </p>
+                                                    )}
+                                                </div>
+                                            ))}
                                         </div>
-                                        {apt.discount > 0 && (
+                                    ) : isDoctorView ? (
+                                        <p className="text-xs text-slate-400 italic">
+                                            No clinical note recorded for this visit yet.
+                                        </p>
+                                    ) : null}
+
+                                    {/* Fee Breakdown (Admin / Staff only) */}
+                                    {!isDoctorView && (
+                                        <div className="flex items-center gap-4 text-xs">
                                             <div>
-                                                <span className="text-rose-500 font-bold uppercase text-[10px] block">
-                                                    Discount
+                                                <span className="text-slate-400 font-bold uppercase text-[10px] block">
+                                                    Procedure Fee
                                                 </span>
-                                                <span className="font-bold text-rose-600">
-                                                    -{formatPKR(apt.discount)}
+                                                <span className="font-bold text-[#0B1528]">
+                                                    {formatPKR(apt.price + (apt.discount || 0))}
                                                 </span>
                                             </div>
-                                        )}
-                                        <div>
-                                            <span className="text-slate-400 font-bold uppercase text-[10px] block">
-                                                Amount Settled
-                                            </span>
-                                            <span className="font-bold text-emerald-700">
-                                                {formatPKR(apt.amountPaid || 0)}
-                                            </span>
+                                            {apt.discount > 0 && (
+                                                <div>
+                                                    <span className="text-rose-500 font-bold uppercase text-[10px] block">
+                                                        Discount
+                                                    </span>
+                                                    <span className="font-bold text-rose-600">
+                                                        -{formatPKR(apt.discount)}
+                                                    </span>
+                                                </div>
+                                            )}
+                                            <div>
+                                                <span className="text-slate-400 font-bold uppercase text-[10px] block">
+                                                    Amount Settled
+                                                </span>
+                                                <span className="font-bold text-emerald-700">
+                                                    {formatPKR(apt.amountPaid || 0)}
+                                                </span>
+                                            </div>
                                         </div>
-                                    </div>
+                                    )}
                                 </div>
                             ))}
                         </div>
@@ -1281,6 +1614,18 @@ export default function PatientProfileView({
             ═══════════════════════════════════════════════════════════════ */}
             {!isDoctorView && activeTab === "PAYMENTS" && (
                 <div className="space-y-4">
+                    <PatientInvoicesCard
+                        patientId={patient.id}
+                        refreshKey={invoicesRefreshKey}
+                        onCreateClick={() => setInvoiceModalOpen(true)}
+                        onPrintInvoice={(inv, shouldPrint = false) => {
+                            setReceiptData(buildInvoiceReceiptData(inv));
+                            setReceiptAutoPrint(shouldPrint);
+                            setReceiptOpen(true);
+                        }}
+                        onPaymentAdded={() => router.refresh()}
+                    />
+
                     {allLedgerPayments.length === 0 ? (
                         <div className="bg-white rounded-3xl border border-slate-200/90 p-10 text-center shadow-2xs">
                             <ReceiptLongOutlined sx={{ fontSize: 32 }} className="text-slate-400 mb-2" />
@@ -1346,7 +1691,7 @@ export default function PatientProfileView({
                                                         {isRefund ? "- " : ""}{formatPKR(p.amount)}
                                                     </td>
                                                     <td className="px-5 py-3.5 text-right whitespace-nowrap space-x-1.5">
-                                                        {isAdmin && isRealPayment && (
+                                                        {isStrictAdmin && isRealPayment && (
                                                             <button
                                                                 type="button"
                                                                 onClick={() => setRefundTarget({ id: p.id, amount: p.amount, method: p.method, treatmentName: p.treatmentName })}
@@ -1375,6 +1720,17 @@ export default function PatientProfileView({
                 </div>
             )}
 
+            {activeTab === "ODONTOGRAM" && canEditClinical && (
+                <PatientOdontogramTab
+                    patientName={patient.name || "Patient"}
+                    mergedOdontogram={mergedOdontogram}
+                    latestEditableVisit={latestEditableVisit}
+                    isDoctorView={isDoctorView}
+                    canEdit={canEditClinical}
+                    onSaved={() => router.refresh()}
+                />
+            )}
+
             {activeTab === "CLINICAL" && clinicalBundle && (
                 <PatientClinicalWorkspace
                     patientId={patient.id}
@@ -1382,7 +1738,7 @@ export default function PatientProfileView({
                     patientCode={patient.patientCode ?? null}
                     patientPhone={patient.phone ?? null}
                     allergies={patient.allergies || []}
-                    isAdmin={isAdmin}
+                    isAdmin={canEditClinical}
                     clinicInfo={clinicalBundle.clinicInfo}
                     files={clinicalBundle.files}
                     consents={clinicalBundle.consents}
@@ -1394,9 +1750,35 @@ export default function PatientProfileView({
             {/* ─── Official Clinical Receipt Dialog ─── */}
             <ReceiptDialog
                 open={receiptOpen}
-                onOpenChange={setReceiptOpen}
+                onOpenChange={(open) => {
+                    setReceiptOpen(open);
+                    if (!open) setReceiptAutoPrint(false);
+                }}
                 data={receiptData}
+                autoPrint={receiptAutoPrint}
             />
+
+            {!isDoctorView && (
+                <CreateInvoiceModal
+                    open={invoiceModalOpen}
+                    onOpenChange={setInvoiceModalOpen}
+                    patient={{
+                        id: patient.id,
+                        name: patient.name || "Patient",
+                        phone: patient.phone,
+                        patientCode: patient.patientCode,
+                    }}
+                    availableTreatments={availableTreatments}
+                    isAdmin={baseRoute === "/admin"}
+                    onCreated={(inv, shouldPrint) => {
+                        setInvoicesRefreshKey((k) => k + 1);
+                        router.refresh();
+                        setReceiptData(buildInvoiceReceiptData(inv));
+                        setReceiptAutoPrint(shouldPrint);
+                        setReceiptOpen(true);
+                    }}
+                />
+            )}
 
             <RefundDialog
                 target={refundTarget}
@@ -1420,8 +1802,8 @@ export default function PatientProfileView({
                     medications: patient.medications || [],
                     patientCode: patient.patientCode ?? null,
                 }}
-                isAdmin={isAdmin}
-                baseRoute={baseRoute === "/doctor" ? "/admin" : baseRoute}
+                isAdmin={isStrictAdmin}
+                baseRoute={baseRoute}
             />
 
             {/* ─── Schedule Patient Visit / Session Dialog ─── */}
@@ -1442,6 +1824,24 @@ export default function PatientProfileView({
                     router.refresh();
                 }}
             />
+
+            {isDoctorView && (
+                <LabOrderDialog
+                    open={labDialogOpen}
+                    onOpenChange={setLabDialogOpen}
+                    role="DOCTOR"
+                    patients={[
+                        {
+                            id: patient.id,
+                            name: patient.name || "Patient",
+                            phone: patient.phone || null,
+                        },
+                    ]}
+                    onCreated={() => {
+                        router.refresh();
+                    }}
+                />
+            )}
         </div>
     );
 }

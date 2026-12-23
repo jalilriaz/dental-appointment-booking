@@ -226,9 +226,11 @@ exports.Prisma.SystemSettingsScalarFieldEnum = {
   advanceNoticeMin: 'advanceNoticeMin',
   maxBookingDaysAhead: 'maxBookingDaysAhead',
   cancellationCutoffHours: 'cancellationCutoffHours',
+  staffMaxDiscountPercent: 'staffMaxDiscountPercent',
   weeklyWorkingDays: 'weeklyWorkingDays',
   messageTemplates: 'messageTemplates',
   publicContent: 'publicContent',
+  receiptTemplate: 'receiptTemplate',
   updatedAt: 'updatedAt'
 };
 
@@ -277,7 +279,47 @@ exports.Prisma.PaymentScalarFieldEnum = {
   refundedPaymentId: 'refundedPaymentId',
   recordedById: 'recordedById',
   patientTreatmentId: 'patientTreatmentId',
-  appointmentId: 'appointmentId'
+  appointmentId: 'appointmentId',
+  invoiceId: 'invoiceId'
+};
+
+exports.Prisma.InvoiceScalarFieldEnum = {
+  id: 'id',
+  invoiceNumber: 'invoiceNumber',
+  patientId: 'patientId',
+  appointmentId: 'appointmentId',
+  subTotal: 'subTotal',
+  itemDiscount: 'itemDiscount',
+  extraDiscount: 'extraDiscount',
+  discount: 'discount',
+  grandTotal: 'grandTotal',
+  paidAmount: 'paidAmount',
+  dueAmount: 'dueAmount',
+  advanceAmount: 'advanceAmount',
+  status: 'status',
+  notes: 'notes',
+  createdById: 'createdById',
+  createdAt: 'createdAt',
+  updatedAt: 'updatedAt'
+};
+
+exports.Prisma.InvoiceItemScalarFieldEnum = {
+  id: 'id',
+  invoiceId: 'invoiceId',
+  treatmentId: 'treatmentId',
+  description: 'description',
+  detail: 'detail',
+  rate: 'rate',
+  quantity: 'quantity',
+  discountValue: 'discountValue',
+  discountType: 'discountType',
+  discountAmount: 'discountAmount',
+  amount: 'amount',
+  performedByDoctorId: 'performedByDoctorId',
+  doctorSharePercent: 'doctorSharePercent',
+  doctorShareAmount: 'doctorShareAmount',
+  clinicShareAmount: 'clinicShareAmount',
+  createdAt: 'createdAt'
 };
 
 exports.Prisma.ExpenseScalarFieldEnum = {
@@ -330,6 +372,7 @@ exports.Prisma.DailyClosingScalarFieldEnum = {
 exports.Prisma.LabOrderScalarFieldEnum = {
   id: 'id',
   patientId: 'patientId',
+  doctorId: 'doctorId',
   appointmentId: 'appointmentId',
   labName: 'labName',
   workType: 'workType',
@@ -654,6 +697,7 @@ exports.ClosingStatus = exports.$Enums.ClosingStatus = {
 };
 
 exports.LabOrderStatus = exports.$Enums.LabOrderStatus = {
+  REQUESTED: 'REQUESTED',
   SENT: 'SENT',
   IN_PROGRESS: 'IN_PROGRESS',
   RECEIVED: 'RECEIVED',
@@ -724,6 +768,8 @@ exports.Prisma.ModelName = {
   PatientTreatment: 'PatientTreatment',
   PlanChangeLog: 'PlanChangeLog',
   Payment: 'Payment',
+  Invoice: 'Invoice',
+  InvoiceItem: 'InvoiceItem',
   Expense: 'Expense',
   DailyClosing: 'DailyClosing',
   LabOrder: 'LabOrder',

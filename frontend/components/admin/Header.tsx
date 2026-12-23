@@ -469,7 +469,8 @@ export default function Header({
             <span>Public site</span>
           </Link>
 
-          {/* Notification Bell */}
+          {/* Notification Bell (Admin & Reception only) */}
+          {!isDoctorMode && (
           <div className="relative" ref={notifRef}>
             <button
               type="button"
@@ -533,6 +534,7 @@ export default function Header({
               </div>
             )}
           </div>
+          )}
 
           {/* Profile Menu Dropdown */}
           <UserProfileMenu

@@ -104,15 +104,6 @@ export interface PopularTreatmentItem {
     category: string;
 }
 
-export interface NeedsAttentionItem {
-    id: string;
-    type: "unpaid" | "unconfirmed" | "noshow";
-    title: string;
-    subtitle: string;
-    href: string;
-    meta?: string;
-}
-
 export interface ClinicDashboardData {
     role: "ADMIN" | "STAFF";
     clinic: ClinicProfileData;
@@ -122,5 +113,4 @@ export interface ClinicDashboardData {
     upcomingAppointments: UpcomingScheduleItem[];
     statusDistribution: StatusDistribution;
     popularTreatments: PopularTreatmentItem[];
-    needsAttention: NeedsAttentionItem[];
 }

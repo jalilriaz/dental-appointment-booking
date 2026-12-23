@@ -8,7 +8,7 @@ export default function DoctorLayout({ children }: { children: React.ReactNode }
     const [sidebarOpen, setSidebarOpen] = useState(false);
 
     return (
-        <div className="min-h-screen bg-[#F1F5F9]">
+        <div className="min-h-screen bg-[#F1F5F9] overflow-x-clip">
             <DoctorSidebar open={sidebarOpen} onClose={() => setSidebarOpen(false)} />
             <div className="lg:pl-64 flex flex-col min-h-screen min-w-0">
                 <Header onMenuClick={() => setSidebarOpen(true)} label="Doctor" />

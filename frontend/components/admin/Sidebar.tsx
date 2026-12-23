@@ -30,7 +30,7 @@ const navSections = [
     title: "Clinical Desk",
     items: [
       { label: "Dashboard", href: "/admin", icon: DashboardOutlined },
-      { label: "Walk-In Booking", href: "/admin/walk-in", icon: PersonAddAlt1Outlined, highlight: true },
+      { label: "Walk-In Booking", href: "/admin/walk-in", icon: PersonAddAlt1Outlined },
       { label: "Appointments", href: "/admin/appointments", icon: CalendarMonthOutlined },
       { label: "Waitlist", href: "/admin/waitlist", icon: HourglassTopOutlined },
       { label: "Lab Orders", href: "/admin/lab-orders", icon: BiotechOutlined },
@@ -133,12 +133,10 @@ export default function Sidebar({ open, onClose }: SidebarProps) {
                     className={`flex items-center gap-3 px-3 py-1.5 rounded-xl text-xs font-bold transition-all duration-200 cursor-pointer ${
                       active
                         ? "bg-teal-50 text-teal-800 border border-teal-200/80 shadow-2xs font-extrabold"
-                        : item.highlight
-                        ? "text-teal-700 hover:bg-teal-50/50 hover:text-teal-800 font-bold"
                         : "text-slate-600 hover:bg-slate-50 hover:text-slate-950 font-semibold"
                     }`}
                   >
-                    <Icon sx={{ fontSize: 18, color: active || item.highlight ? "#0d9488" : "#94a3b8" }} />
+                    <Icon sx={{ fontSize: 18, color: active ? "#0d9488" : "#94a3b8" }} />
                     <span className="truncate">{item.label}</span>
                     {active && <div className="ml-auto w-1.5 h-1.5 rounded-full bg-teal-600 shadow-xs" />}
                   </Link>

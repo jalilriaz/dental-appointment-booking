@@ -2,6 +2,7 @@
 
 import { useState } from "react";
 import { PageHeader } from "@/components/admin/shared";
+import { Select, SelectContent, SelectItem, SelectTrigger, SelectValue } from "@/components/ui/select";
 
 interface AuditLogRow {
     id: string;
@@ -88,25 +89,35 @@ export default function AuditLogsPanel({
             >
                 <div>
                     <label className="font-bold text-slate-700 block mb-1">User</label>
-                    <select value={userId} onChange={(e) => setUserId(e.target.value)} className="w-full px-3 py-2 rounded-lg border border-slate-200 bg-white">
-                        <option value="">All Users</option>
-                        {users.map((u) => (
-                            <option key={u.id} value={u.id}>
-                                {u.name} ({u.role})
-                            </option>
-                        ))}
-                    </select>
+                    <Select value={userId || "__all__"} onValueChange={(v) => setUserId(v === "__all__" ? "" : v)}>
+                        <SelectTrigger size="sm" className="h-9 bg-white text-xs">
+                            <SelectValue placeholder="All Users" />
+                        </SelectTrigger>
+                        <SelectContent>
+                            <SelectItem value="__all__" className="text-xs">All Users</SelectItem>
+                            {users.map((u) => (
+                                <SelectItem key={u.id} value={u.id} className="text-xs">
+                                    {u.name} ({u.role})
+                                </SelectItem>
+                            ))}
+                        </SelectContent>
+                    </Select>
                 </div>
                 <div>
                     <label className="font-bold text-slate-700 block mb-1">Action</label>
-                    <select value={action} onChange={(e) => setAction(e.target.value)} className="w-full px-3 py-2 rounded-lg border border-slate-200 bg-white">
-                        <option value="">All Actions</option>
-                        {actions.map((act) => (
-                            <option key={act} value={act}>
-                                {act}
-                            </option>
-                        ))}
-                    </select>
+                    <Select value={action || "__all__"} onValueChange={(v) => setAction(v === "__all__" ? "" : v)}>
+                        <SelectTrigger size="sm" className="h-9 bg-white text-xs">
+                            <SelectValue placeholder="All Actions" />
+                        </SelectTrigger>
+                        <SelectContent>
+                            <SelectItem value="__all__" className="text-xs">All Actions</SelectItem>
+                            {actions.map((act) => (
+                                <SelectItem key={act} value={act} className="text-xs">
+                                    {act}
+                                </SelectItem>
+                            ))}
+                        </SelectContent>
+                    </Select>
                 </div>
                 <div>
                     <label className="font-bold text-slate-700 block mb-1">From Date</label>

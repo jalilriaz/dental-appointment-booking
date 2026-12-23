@@ -1,6 +1,5 @@
 import {
     formatKarachiDate,
-    formatPKR,
     getKarachiDateKey,
     getKarachiDayBounds,
     getKarachiMonthBounds,
@@ -8,7 +7,6 @@ import {
 import type {
     ChartDataPoint,
     ChartDatasets,
-    NeedsAttentionItem,
 } from "@/features/dashboard/types";
 
 export function buildChartDatasets(
@@ -53,57 +51,28 @@ export function buildChartDatasets(
 
 export function computeOutstanding(
     plans: Array<{
-        id: string;
         totalCost: number;
-        patient: { id: string; name: string };
-        treatment: { name: string };
         payments: Array<{ amount: number }>;
     }>,
     appts: Array<{
-        id: string;
         price: number;
         discount: number;
         amountPaid: number | null;
-        patient: { id: string; name: string };
-        treatment: { name: string };
     }>
-): { outstandingBalance: number; unpaidItems: NeedsAttentionItem[] } {
+): number {
     let total = 0;
-    const unpaidItems: NeedsAttentionItem[] = [];
 
     for (const pt of plans) {
         const paid = pt.payments.reduce((s, p) => s + p.amount, 0);
         const due = Math.max(0, pt.totalCost - paid);
-        if (due > 0) {
-            total += due;
-            if (unpaidItems.length < 4) {
-                unpaidItems.push({
-                    id: `plan-${pt.id}`,
-                    type: "unpaid",
-                    title: `${pt.patient.name} · ${pt.treatment.name}`,
-                    subtitle: `Plan balance due: ${formatPKR(due)}`,
-                    href: `/admin/patients/${pt.patient.id}`,
-                });
-            }
-        }
+        if (due > 0) total += due;
     }
 
     for (const apt of appts) {
         const net = Math.max(0, (apt.price || 0) - (apt.discount || 0));
         const due = Math.max(0, net - (apt.amountPaid || 0));
-        if (due > 0) {
-            total += due;
-            if (unpaidItems.length < 4) {
-                unpaidItems.push({
-                    id: `apt-${apt.id}`,
-                    type: "unpaid",
-                    title: `${apt.patient.name} · ${apt.treatment.name}`,
-                    subtitle: `Visit balance due: ${formatPKR(due)}`,
-                    href: `/admin/patients/${apt.patient.id}`,
-                });
-            }
-        }
+        if (due > 0) total += due;
     }
 
-    return { outstandingBalance: total, unpaidItems };
+    return total;
 }

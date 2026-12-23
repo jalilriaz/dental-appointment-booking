@@ -1,12 +1,13 @@
 import { z } from "zod";
 
-export const labOrderStatusEnum = z.enum(["SENT", "IN_PROGRESS", "RECEIVED", "DELIVERED", "CANCELLED"]);
+export const labOrderStatusEnum = z.enum(["REQUESTED", "SENT", "IN_PROGRESS", "RECEIVED", "DELIVERED", "CANCELLED"]);
 export const waitlistStatusEnum = z.enum(["WAITING", "NOTIFIED", "BOOKED", "CANCELLED", "EXPIRED"]);
 
 export const labOrderCreateSchema = z.object({
     patientId: z.string().uuid("Select a patient"),
+    doctorId: z.string().uuid().optional().nullable(),
     appointmentId: z.string().uuid().optional().nullable(),
-    labName: z.string().trim().min(2, "Lab name is required").max(120),
+    labName: z.string().trim().max(120).optional().default(""),
     workType: z.string().trim().min(2, "Work type is required").max(120),
     toothNumbers: z.string().trim().max(80).optional().nullable(),
     shade: z.string().trim().max(40).optional().nullable(),
@@ -50,6 +51,7 @@ export const bookingRulesSchema = z.object({
     advanceNoticeMin: z.coerce.number().int().min(0).max(10080),
     maxBookingDaysAhead: z.coerce.number().int().min(1).max(365),
     cancellationCutoffHours: z.coerce.number().int().min(0).max(168),
+    staffMaxDiscountPercent: z.coerce.number().int().min(0).max(100).default(10),
 });
 
 export const publicContentSchema = z.object({

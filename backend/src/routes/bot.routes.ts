@@ -280,10 +280,10 @@ router.post('/check-availability', async (req: Request, res: Response) => {
             });
         }
 
-        if (violatesAdvanceNotice(startTimeStamp, new Date(), settings?.advanceNoticeMin ?? 60)) {
+        if (violatesAdvanceNotice(startTimeStamp, new Date(), settings?.advanceNoticeMin ?? 0)) {
             return res.json({
                 isAvailable: false,
-                message: `Bookings require at least ${settings?.advanceNoticeMin ?? 60} minutes advance notice.`,
+                message: `Bookings require at least ${settings?.advanceNoticeMin ?? 0} minutes advance notice.`,
             });
         }
 

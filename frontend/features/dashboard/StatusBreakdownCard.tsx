@@ -29,16 +29,16 @@ export default function StatusBreakdownCard({
                     No appointments recorded yet.
                 </div>
             ) : (
-                <div className="flex-1 flex flex-col sm:flex-row items-center gap-6 pt-5">
-                    <div className="relative w-44 h-44 shrink-0 flex items-center justify-center">
-                        <PieChart width={176} height={176}>
+                <div className="flex-1 flex flex-col items-center gap-5 pt-4">
+                    <div className="relative w-40 h-40 shrink-0 flex items-center justify-center">
+                        <PieChart width={160} height={160}>
                             <Pie
                                 data={nonZero}
                                 dataKey="value"
                                 cx="50%"
                                 cy="50%"
-                                innerRadius={52}
-                                outerRadius={76}
+                                innerRadius={48}
+                                outerRadius={70}
                                 paddingAngle={3}
                                 strokeWidth={0}
                                 isAnimationActive={false}
@@ -65,29 +65,31 @@ export default function StatusBreakdownCard({
                         </div>
                     </div>
 
-                    <div className="flex-1 w-full min-w-0 space-y-2">
+                    <div className="grid grid-cols-2 gap-2.5 w-full">
                         {slices.map((s) => {
                             const pct = total > 0 ? Math.round((s.value / total) * 100) : 0;
                             return (
                                 <div
                                     key={s.name}
-                                    className="flex items-center justify-between gap-3 px-3 py-2 rounded-xl bg-slate-50/80 border border-slate-100"
+                                    className="px-3 py-2.5 rounded-xl bg-slate-50/80 border border-slate-100 min-w-0"
                                 >
-                                    <span className="flex items-center gap-2.5 min-w-0">
+                                    <div className="flex items-center gap-2 min-w-0">
                                         <span
-                                            className="size-2.5 rounded-full shrink-0"
+                                            className="size-2 rounded-full shrink-0"
                                             style={{ backgroundColor: s.color }}
                                         />
-                                        <span className="text-xs font-semibold text-slate-700 whitespace-nowrap">
+                                        <span className="text-[11px] font-semibold text-slate-600 truncate">
                                             {s.name}
                                         </span>
-                                    </span>
-                                    <span className="flex items-center gap-2 shrink-0 tabular-nums">
-                                        <span className="text-xs font-bold text-slate-900">{s.value}</span>
-                                        <span className="text-[11px] font-medium text-slate-400 w-8 text-right">
+                                    </div>
+                                    <div className="flex items-baseline justify-between gap-2 mt-1.5 tabular-nums">
+                                        <span className="text-base font-bold text-slate-900 leading-none">
+                                            {s.value}
+                                        </span>
+                                        <span className="text-[11px] font-medium text-slate-400">
                                             {pct}%
                                         </span>
-                                    </span>
+                                    </div>
                                 </div>
                             );
                         })}

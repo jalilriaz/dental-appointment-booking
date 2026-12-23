@@ -8,6 +8,9 @@ import ArrowBackOutlinedIcon from "@mui/icons-material/ArrowBackOutlined";
 import StaffBookAppointmentButton from "@/components/staff/StaffBookAppointmentButton";
 
 import { startOfDay, endOfDay } from "date-fns";
+import LiveAppointmentsSync from "@/components/shared/LiveAppointmentsSync";
+
+export const dynamic = "force-dynamic";
 
 export default async function StaffAppointmentsPage({
     searchParams,
@@ -94,6 +97,7 @@ export default async function StaffAppointmentsPage({
 
     return (
         <div className="w-full space-y-6">
+            <LiveAppointmentsSync />
             <div className="flex flex-col sm:flex-row sm:items-center justify-between gap-4">
                 <div>
                     <Link href="/staff" className="text-xs text-teal-700 hover:text-teal-800 flex items-center gap-1.5 mb-1.5 font-bold transition-premium">

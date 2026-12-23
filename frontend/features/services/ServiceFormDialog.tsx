@@ -5,6 +5,7 @@ import { toast } from "sonner";
 import { Dialog, DialogContent, DialogHeader, DialogTitle, DialogFooter } from "@/components/ui/dialog";
 import { Input } from "@/components/ui/input";
 import { Label } from "@/components/ui/label";
+import { Select, SelectContent, SelectItem, SelectTrigger, SelectValue } from "@/components/ui/select";
 import { fetchApi } from "@/lib/api-client";
 import { SERVICE_CATEGORIES, type ServiceItem } from "./types";
 
@@ -20,7 +21,7 @@ export default function ServiceFormDialog({
 }: ServiceFormDialogProps) {
     const [name, setName] = useState("");
     const [category, setCategory] = useState("General");
-    const [durationMin, setDurationMin] = useState("30");
+    const [durationMin, setDurationMin] = useState("10");
     const [price, setPrice] = useState("");
     const [discountedPrice, setDiscountedPrice] = useState("");
     const [description, setDescription] = useState("");
@@ -37,7 +38,7 @@ export default function ServiceFormDialog({
         if (!open) return;
         setName(editing?.name || "");
         setCategory(editing?.category || "General");
-        setDurationMin(String(editing?.durationMin || 30));
+        setDurationMin(String(editing?.durationMin || 10));
         setPrice(editing ? String(editing.price) : "");
         setDiscountedPrice(editing?.discountedPrice ? String(editing.discountedPrice) : "");
         setDescription(editing?.description || "");
@@ -97,11 +98,20 @@ export default function ServiceFormDialog({
                             <Label>Service name</Label>
                             <Input required value={name} onChange={(e) => setName(e.target.value)} placeholder="e.g. Ceramic Crown" />
                         </div>
-                        <div>
+                        <div className="space-y-1">
                             <Label>Category</Label>
-                            <select value={category} onChange={(e) => setCategory(e.target.value)} className="w-full h-9 px-3 rounded-md border border-slate-200 bg-white text-xs">
-                                {SERVICE_CATEGORIES.map((c) => <option key={c} value={c}>{c}</option>)}
-                            </select>
+                            <Select value={category} onValueChange={setCategory}>
+                                <SelectTrigger size="sm" className="h-9 bg-white text-xs">
+                                    <SelectValue placeholder="Select category" />
+                                </SelectTrigger>
+                                <SelectContent>
+                                    {SERVICE_CATEGORIES.map((c) => (
+                                        <SelectItem key={c} value={c} className="text-xs">
+                                            {c}
+                                        </SelectItem>
+                                    ))}
+                                </SelectContent>
+                            </Select>
                         </div>
                         <div>
                             <Label>Duration (minutes)</Label>

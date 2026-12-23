@@ -67,6 +67,22 @@ export default function BookingRulesCard({ initialRules }: { initialRules: Booki
                     <Label>Self-cancel cutoff (hours before visit)</Label>
                     <Input type="number" min={0} max={168} value={rules.cancellationCutoffHours} onChange={(e) => setRules((p) => ({ ...p, cancellationCutoffHours: Number(e.target.value) || 0 }))} />
                 </div>
+                <div>
+                    <Label>Receptionist max invoice discount (%)</Label>
+                    <Input
+                        type="number"
+                        min={0}
+                        max={100}
+                        value={rules.staffMaxDiscountPercent ?? 10}
+                        onChange={(e) =>
+                            setRules((p) => ({
+                                ...p,
+                                staffMaxDiscountPercent: Math.min(100, Math.max(0, Number(e.target.value) || 0)),
+                            }))
+                        }
+                    />
+                    <p className="text-[10px] text-slate-400 mt-0.5">0% = no staff discounts; Admin is always unlimited.</p>
+                </div>
                 <div className="sm:col-span-3 flex justify-end">
                     <button type="submit" disabled={saving} className="px-4 py-2 rounded-xl bg-teal-600 hover:bg-teal-700 text-white font-semibold cursor-pointer disabled:opacity-50">
                         {saving ? "Saving..." : "Save booking rules"}

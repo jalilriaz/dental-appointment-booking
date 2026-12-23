@@ -190,7 +190,7 @@ export async function createAppointment(input: CreateAppointmentInput): Promise<
             const [hh, mm] = time.split(":").map(Number);
             const sMin = hh * 60 + mm;
 
-            if (!isEmergency && isPublicChannel && violatesAdvanceNotice(startTime, new Date(), rules?.advanceNoticeMin ?? 60)) {
+            if (!isEmergency && isPublicChannel && violatesAdvanceNotice(startTime, new Date(), rules?.advanceNoticeMin ?? 0)) {
                 throw new Error("ADVANCE_NOTICE");
             }
 
@@ -292,6 +292,9 @@ export async function createAppointment(input: CreateAppointmentInput): Promise<
                     patientCode = await generatePatientCode();
                     updateData.patientCode = patientCode;
                 }
+                if (!user.primaryDoctorId && targetDoctorId) {
+                    updateData.primaryDoctorId = targetDoctorId;
+                }
                 if (hasMedicalInput) {
                     updateData.medicalAlerts = mergeMedicalAlerts(user.medicalAlerts, cleanMedicalAlerts);
                 }
@@ -326,6 +329,7 @@ export async function createAppointment(input: CreateAppointmentInput): Promise<
                             password: initialPasswordHash,
                             patientCode,
                             dateOfBirth: dobToUse,
+                            primaryDoctorId: targetDoctorId,
                             ...(hasMedicalInput && cleanMedicalAlerts ? { medicalAlerts: cleanMedicalAlerts } : {}),
                         },
                     });
@@ -336,6 +340,7 @@ export async function createAppointment(input: CreateAppointmentInput): Promise<
                         where: { id: user.id },
                         data: {
                             ...(shouldUpdateName ? { name: nameToUse } : {}),
+                            ...(!user.primaryDoctorId && targetDoctorId ? { primaryDoctorId: targetDoctorId } : {}),
                             ...(hasMedicalInput ? { medicalAlerts: mergeMedicalAlerts(user.medicalAlerts, cleanMedicalAlerts) } : {}),
                             patientCode,
                         },

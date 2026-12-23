@@ -40,6 +40,7 @@ import { Input } from "@/components/ui/input";
 import { Label } from "@/components/ui/label";
 import { Switch } from "@/components/ui/switch";
 import { DatePicker } from "@/components/ui/date-picker";
+import { Select, SelectContent, SelectItem, SelectTrigger, SelectValue } from "@/components/ui/select";
 import {
     Dialog,
     DialogContent,
@@ -1041,11 +1042,9 @@ export default function SettingsForm({
                                     Default Appointment Slot Duration
                                 </Label>
                                 <div className="flex flex-col sm:flex-row gap-2">
-                                    <select
-                                        name="slotDurationPreset"
+                                    <Select
                                         value={useCustomSlotDuration ? "custom" : String(formData.slotDurationMin)}
-                                        onChange={(e) => {
-                                            const val = e.target.value;
+                                        onValueChange={(val) => {
                                             if (val === "custom") {
                                                 setUseCustomSlotDuration(true);
                                             } else {
@@ -1053,16 +1052,20 @@ export default function SettingsForm({
                                                 setFormData((prev) => ({ ...prev, slotDurationMin: Number(val) }));
                                             }
                                         }}
-                                        className="flex-1 h-10 px-3 rounded-xl border border-slate-200 text-xs font-bold text-slate-800 bg-white focus:border-teal-500 outline-none"
                                     >
-                                        <option value="10">10 minutes (Standard default slot)</option>
-                                        <option value="15">15 minutes (Quick triage / Consult)</option>
-                                        <option value="20">20 minutes</option>
-                                        <option value="30">30 minutes</option>
-                                        <option value="45">45 minutes (Comprehensive visit)</option>
-                                        <option value="60">60 minutes (Surgical / Procedure block)</option>
-                                        <option value="custom">Custom duration (minutes)...</option>
-                                    </select>
+                                        <SelectTrigger className="flex-1 h-10 bg-white text-xs">
+                                            <SelectValue />
+                                        </SelectTrigger>
+                                        <SelectContent>
+                                            <SelectItem value="10" className="text-xs">10 minutes (Standard default slot)</SelectItem>
+                                            <SelectItem value="15" className="text-xs">15 minutes (Quick triage / Consult)</SelectItem>
+                                            <SelectItem value="20" className="text-xs">20 minutes</SelectItem>
+                                            <SelectItem value="30" className="text-xs">30 minutes</SelectItem>
+                                            <SelectItem value="45" className="text-xs">45 minutes (Comprehensive visit)</SelectItem>
+                                            <SelectItem value="60" className="text-xs">60 minutes (Surgical / Procedure block)</SelectItem>
+                                            <SelectItem value="custom" className="text-xs">Custom duration (minutes)...</SelectItem>
+                                        </SelectContent>
+                                    </Select>
                                     {useCustomSlotDuration && (
                                         <div className="flex items-center gap-1.5 sm:w-40">
                                             <Input

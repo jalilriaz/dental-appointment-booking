@@ -3,6 +3,7 @@ import Link from "next/link";
 import prisma from "@/lib/prisma";
 import { requireRole } from "@/lib/auth/permissions";
 import { PageHeader } from "@/components/admin/shared";
+import LiveAppointmentsSync from "@/components/shared/LiveAppointmentsSync";
 
 export const dynamic = "force-dynamic";
 
@@ -33,6 +34,7 @@ export default async function DoctorCalendarPage() {
 
     return (
         <div className="space-y-6">
+            <LiveAppointmentsSync />
             <PageHeader
                 title="My Calendar"
                 subtitle="Your personal appointment schedule (last 7 days & upcoming)."

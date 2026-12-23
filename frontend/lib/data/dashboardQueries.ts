@@ -10,7 +10,6 @@ export async function fetchDashboardRawData(role: AppRole) {
     const tomorrow = getKarachiDayBounds(1);
     const futureLimit = getKarachiDayBounds(14);
     const queuePastLimit = getKarachiDayBounds(-30);
-    const noShowWindow = getKarachiDayBounds(-14);
     const currMonth = getKarachiMonthBounds(0);
     const prevMonth = getKarachiMonthBounds(-1);
     const yearStart = new Date(Date.UTC(currMonth.year - 1, 0, 1));
@@ -26,8 +25,6 @@ export async function fetchDashboardRawData(role: AppRole) {
         apptsSinceLastYear,
         statusGroups,
         treatmentsList,
-        unconfirmedTomorrow,
-        recentNoShows,
     ] = await Promise.all([
         getClinicProfile(),
         prisma.appointment.findMany({
@@ -82,26 +79,6 @@ export async function fetchDashboardRawData(role: AppRole) {
             where: { deletedAt: null },
             select: { id: true, name: true, category: true, _count: { select: { appointments: true } } },
         }),
-        prisma.appointment.findMany({
-            where: {
-                startTime: { gte: tomorrow.startUtc, lte: tomorrow.endUtc },
-                status: { in: ["SCHEDULED", "RESCHEDULED"] },
-                notificationLogs: { none: { status: "SENT" } },
-            },
-            select: {
-                id: true, startTime: true,
-                patient: { select: { id: true, name: true, phone: true } },
-                treatment: { select: { name: true } },
-            },
-            orderBy: { startTime: "asc" },
-            take: 5,
-        }),
-        prisma.appointment.findMany({
-            where: { status: "Not_Visited", startTime: { gte: noShowWindow.startUtc, lte: today.endUtc } },
-            select: { id: true, startTime: true, patient: { select: { id: true, name: true } }, treatment: { select: { name: true } } },
-            orderBy: { startTime: "desc" },
-            take: 5,
-        }),
     ]);
 
     const finance = canViewFinance
@@ -111,6 +88,6 @@ export async function fetchDashboardRawData(role: AppRole) {
     return {
         canViewFinance, clinic, todayAppts, tomorrowCount, totalPatients,
         newPatientsThisMonth, queueAppts, upcomingAppts, apptsSinceLastYear,
-        statusGroups, treatmentsList, unconfirmedTomorrow, recentNoShows, finance,
+        statusGroups, treatmentsList, finance,
     };
 }

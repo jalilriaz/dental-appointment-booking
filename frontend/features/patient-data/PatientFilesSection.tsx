@@ -8,6 +8,7 @@ import VisibilityOutlined from "@mui/icons-material/VisibilityOutlined";
 import DeleteOutlineOutlined from "@mui/icons-material/DeleteOutlineOutlined";
 import LockOutlined from "@mui/icons-material/LockOutlined";
 import { ConfirmDialog } from "@/components/admin/shared";
+import { Select, SelectContent, SelectItem, SelectTrigger, SelectValue } from "@/components/ui/select";
 import { formatKarachiDate } from "@/lib/format";
 import type { PatientFileRow } from "./types";
 
@@ -82,12 +83,17 @@ export default function PatientFilesSection({ patientId, isAdmin, initialFiles }
                 </div>
                 <div className="sm:col-span-3">
                     <label className="block font-semibold text-slate-700 mb-1">Type</label>
-                    <select value={fileType} onChange={(e) => setFileType(e.target.value as PatientFileRow["fileType"])} className="w-full px-2.5 py-1.5 rounded-lg border border-slate-200 bg-white">
-                        <option value="XRAY">X-ray</option>
-                        <option value="REPORT">Lab / CBCT report</option>
-                        <option value="PHOTO">Clinical photo</option>
-                        <option value="DOCUMENT">Document</option>
-                    </select>
+                    <Select value={fileType} onValueChange={(v) => setFileType(v as PatientFileRow["fileType"])}>
+                        <SelectTrigger size="sm" className="h-9 bg-white text-xs">
+                            <SelectValue />
+                        </SelectTrigger>
+                        <SelectContent>
+                            <SelectItem value="XRAY" className="text-xs">X-ray</SelectItem>
+                            <SelectItem value="REPORT" className="text-xs">Lab / CBCT report</SelectItem>
+                            <SelectItem value="PHOTO" className="text-xs">Clinical photo</SelectItem>
+                            <SelectItem value="DOCUMENT" className="text-xs">Document</SelectItem>
+                        </SelectContent>
+                    </Select>
                 </div>
                 <div className="sm:col-span-3">
                     <label className="block font-semibold text-slate-700 mb-1">File (JPG, PNG, WEBP, PDF)</label>

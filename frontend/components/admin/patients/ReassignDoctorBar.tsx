@@ -3,6 +3,7 @@
 import { useState } from "react";
 import { useRouter } from "next/navigation";
 import { toast } from "sonner";
+import { Select, SelectContent, SelectItem, SelectTrigger, SelectValue } from "@/components/ui/select";
 
 interface DoctorOption {
     id: string;
@@ -55,18 +56,19 @@ export default function ReassignDoctorBar({
         >
             <div className="flex flex-wrap items-center gap-3">
                 <span className="font-bold text-slate-700">Primary Doctor:</span>
-                <select
-                    value={doctorId}
-                    onChange={(e) => setDoctorId(e.target.value)}
-                    className="px-3 py-1.5 rounded-lg border border-slate-200 bg-white font-semibold text-slate-800"
-                >
-                    <option value="">Unassigned</option>
-                    {doctors.map((d) => (
-                        <option key={d.id} value={d.id}>
-                            {d.name} ({d.specialty})
-                        </option>
-                    ))}
-                </select>
+                <Select value={doctorId || "__unassigned__"} onValueChange={(v) => setDoctorId(v === "__unassigned__" ? "" : v)}>
+                    <SelectTrigger size="sm" className="w-60 h-9 bg-white text-xs">
+                        <SelectValue placeholder="Unassigned" />
+                    </SelectTrigger>
+                    <SelectContent>
+                        <SelectItem value="__unassigned__" className="text-xs">Unassigned</SelectItem>
+                        {doctors.map((d) => (
+                            <SelectItem key={d.id} value={d.id} className="text-xs">
+                                {d.name} ({d.specialty})
+                            </SelectItem>
+                        ))}
+                    </SelectContent>
+                </Select>
                 <label className="flex items-center gap-1.5 text-slate-600 cursor-pointer">
                     <input
                         type="checkbox"

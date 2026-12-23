@@ -1,12 +1,34 @@
 import prisma from "@/lib/prisma";
 import { logFrontendAudit } from "@/lib/audit";
-import type { LabOrderStatus } from "@/src/generated/client";
+import type { LabOrderStatus, Prisma } from "@/src/generated/client";
 
-export async function listLabOrders(statusFilter?: string) {
+export const UNASSIGNED_LAB_LABEL = "To be assigned by desk";
+
+export async function listLabOrders(statusFilter?: string, doctorId?: string) {
+    const where: Prisma.LabOrderWhereInput = {};
+    if (statusFilter && statusFilter !== "ALL") {
+        where.status = statusFilter as LabOrderStatus;
+    }
+    if (doctorId) {
+        where.OR = [
+            { doctorId },
+            {
+                doctorId: null,
+                patient: {
+                    OR: [
+                        { primaryDoctorId: doctorId },
+                        { appointments: { some: { doctorId } } },
+                    ],
+                },
+            },
+        ];
+    }
+
     return prisma.labOrder.findMany({
-        where: statusFilter && statusFilter !== "ALL" ? { status: statusFilter as LabOrderStatus } : undefined,
+        where,
         include: {
             patient: { select: { id: true, name: true, phone: true, patientCode: true } },
+            doctor: { select: { id: true, name: true } },
             appointment: { select: { id: true, startTime: true } },
         },
         orderBy: [{ status: "asc" }, { expectedDate: "asc" }, { createdAt: "desc" }],
@@ -17,30 +39,38 @@ export async function listLabOrders(statusFilter?: string) {
 export async function createLabOrder(
     input: {
         patientId: string;
+        doctorId?: string | null;
         appointmentId?: string | null;
         labName: string;
         workType: string;
         toothNumbers?: string | null;
         shade?: string | null;
         cost: number;
+        status?: LabOrderStatus;
         expectedDate?: string | null;
         notes?: string | null;
     },
     actorUserId: string
 ) {
+    const cleanLabName = input.labName.trim() || UNASSIGNED_LAB_LABEL;
     const order = await prisma.labOrder.create({
         data: {
             patientId: input.patientId,
+            doctorId: input.doctorId || null,
             appointmentId: input.appointmentId || null,
-            labName: input.labName.trim(),
+            labName: cleanLabName,
             workType: input.workType.trim(),
             toothNumbers: input.toothNumbers?.trim() || null,
             shade: input.shade?.trim() || null,
             cost: input.cost,
+            status: input.status || "SENT",
             expectedDate: input.expectedDate ? new Date(`${input.expectedDate}T12:00:00+05:00`) : null,
             notes: input.notes?.trim() || null,
         },
-        include: { patient: { select: { id: true, name: true, phone: true, patientCode: true } } },
+        include: {
+            patient: { select: { id: true, name: true, phone: true, patientCode: true } },
+            doctor: { select: { id: true, name: true } },
+        },
     });
 
     await logFrontendAudit({
@@ -48,7 +78,13 @@ export async function createLabOrder(
         action: "CREATE_LAB_ORDER",
         entity: "LabOrder",
         entityId: order.id,
-        details: { labName: order.labName, workType: order.workType, cost: order.cost },
+        details: {
+            labName: order.labName,
+            workType: order.workType,
+            status: order.status,
+            doctorId: order.doctorId,
+            cost: order.cost,
+        },
     });
     return order;
 }
@@ -72,6 +108,7 @@ export async function updateLabOrder(
         where: { id },
         data: {
             ...(input.status ? { status: input.status } : {}),
+            ...(input.status === "SENT" ? { sentDate: now } : {}),
             ...(input.status === "RECEIVED" ? { receivedDate: now } : {}),
             ...(input.status === "DELIVERED" ? { deliveredDate: now } : {}),
             ...(input.labName !== undefined ? { labName: input.labName.trim() } : {}),
@@ -84,7 +121,10 @@ export async function updateLabOrder(
                 : {}),
             ...(input.notes !== undefined ? { notes: input.notes?.trim() || null } : {}),
         },
-        include: { patient: { select: { id: true, name: true, phone: true, patientCode: true } } },
+        include: {
+            patient: { select: { id: true, name: true, phone: true, patientCode: true } },
+            doctor: { select: { id: true, name: true } },
+        },
     });
 
     await logFrontendAudit({
@@ -92,7 +132,7 @@ export async function updateLabOrder(
         action: "UPDATE_LAB_ORDER",
         entity: "LabOrder",
         entityId: id,
-        details: { status: order.status },
+        details: { status: order.status, labName: order.labName, cost: order.cost },
     });
     return order;
 }

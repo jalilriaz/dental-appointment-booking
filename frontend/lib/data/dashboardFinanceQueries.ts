@@ -51,10 +51,7 @@ export async function fetchAdminFinanceData(
         prisma.patientTreatment.findMany({
             where: { financialStatus: { in: ["UNPAID", "PARTIALLY_PAID"] } },
             select: {
-                id: true,
                 totalCost: true,
-                patient: { select: { id: true, name: true } },
-                treatment: { select: { name: true } },
                 payments: { where: { type: "PAYMENT" }, select: { amount: true } },
             },
             take: 25,
@@ -62,12 +59,9 @@ export async function fetchAdminFinanceData(
         prisma.appointment.findMany({
             where: { status: "COMPLETED", patientTreatmentId: null },
             select: {
-                id: true,
                 price: true,
                 discount: true,
                 amountPaid: true,
-                patient: { select: { id: true, name: true } },
-                treatment: { select: { name: true } },
             },
             orderBy: { startTime: "desc" },
             take: 25,

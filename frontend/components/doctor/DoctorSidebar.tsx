@@ -7,6 +7,7 @@ import {
   DashboardOutlined,
   CalendarMonthOutlined,
   PeopleAltOutlined,
+  BiotechOutlined,
   EventBusyOutlined,
   CloseOutlined,
 } from "@mui/icons-material";
@@ -15,6 +16,7 @@ const navItems = [
   { label: "Dashboard", href: "/doctor", icon: DashboardOutlined },
   { label: "My Calendar", href: "/doctor/calendar", icon: CalendarMonthOutlined },
   { label: "My Patients", href: "/doctor/patients", icon: PeopleAltOutlined },
+  { label: "Lab Orders", href: "/doctor/lab-orders", icon: BiotechOutlined },
   { label: "My Schedule", href: "/doctor/schedule", icon: EventBusyOutlined },
 ];
 

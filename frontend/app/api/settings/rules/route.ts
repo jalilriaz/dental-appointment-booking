@@ -16,9 +16,10 @@ export async function GET() {
             breakStart: s?.breakStart || "",
             breakEnd: s?.breakEnd || "",
             bufferMin: s?.bufferMin ?? 0,
-            advanceNoticeMin: s?.advanceNoticeMin ?? 60,
+            advanceNoticeMin: s?.advanceNoticeMin ?? 0,
             maxBookingDaysAhead: s?.maxBookingDaysAhead ?? 60,
             cancellationCutoffHours: s?.cancellationCutoffHours ?? 12,
+            staffMaxDiscountPercent: s?.staffMaxDiscountPercent ?? 10,
         },
         publicContent: mergePublicContent(s?.publicContent),
     });
@@ -49,6 +50,7 @@ export async function PUT(req: Request) {
                     advanceNoticeMin: r.advanceNoticeMin,
                     maxBookingDaysAhead: r.maxBookingDaysAhead,
                     cancellationCutoffHours: r.cancellationCutoffHours,
+                    staffMaxDiscountPercent: r.staffMaxDiscountPercent,
                 },
             });
             await logFrontendAudit({

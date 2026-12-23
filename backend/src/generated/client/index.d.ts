@@ -59,6 +59,16 @@ export type PlanChangeLog = $Result.DefaultSelection<Prisma.$PlanChangeLogPayloa
  */
 export type Payment = $Result.DefaultSelection<Prisma.$PaymentPayload>
 /**
+ * Model Invoice
+ * 
+ */
+export type Invoice = $Result.DefaultSelection<Prisma.$InvoicePayload>
+/**
+ * Model InvoiceItem
+ * 
+ */
+export type InvoiceItem = $Result.DefaultSelection<Prisma.$InvoiceItemPayload>
+/**
  * Model Expense
  * 
  */
@@ -225,6 +235,7 @@ export type ClosingStatus = (typeof ClosingStatus)[keyof typeof ClosingStatus]
 
 
 export const LabOrderStatus: {
+  REQUESTED: 'REQUESTED',
   SENT: 'SENT',
   IN_PROGRESS: 'IN_PROGRESS',
   RECEIVED: 'RECEIVED',
@@ -623,6 +634,26 @@ export class PrismaClient<
     * ```
     */
   get payment(): Prisma.PaymentDelegate<ExtArgs, ClientOptions>;
+
+  /**
+   * `prisma.invoice`: Exposes CRUD operations for the **Invoice** model.
+    * Example usage:
+    * ```ts
+    * // Fetch zero or more Invoices
+    * const invoices = await prisma.invoice.findMany()
+    * ```
+    */
+  get invoice(): Prisma.InvoiceDelegate<ExtArgs, ClientOptions>;
+
+  /**
+   * `prisma.invoiceItem`: Exposes CRUD operations for the **InvoiceItem** model.
+    * Example usage:
+    * ```ts
+    * // Fetch zero or more InvoiceItems
+    * const invoiceItems = await prisma.invoiceItem.findMany()
+    * ```
+    */
+  get invoiceItem(): Prisma.InvoiceItemDelegate<ExtArgs, ClientOptions>;
 
   /**
    * `prisma.expense`: Exposes CRUD operations for the **Expense** model.
@@ -1243,6 +1274,8 @@ export namespace Prisma {
     PatientTreatment: 'PatientTreatment',
     PlanChangeLog: 'PlanChangeLog',
     Payment: 'Payment',
+    Invoice: 'Invoice',
+    InvoiceItem: 'InvoiceItem',
     Expense: 'Expense',
     DailyClosing: 'DailyClosing',
     LabOrder: 'LabOrder',
@@ -1278,7 +1311,7 @@ export namespace Prisma {
       omit: GlobalOmitOptions
     }
     meta: {
-      modelProps: "user" | "appointment" | "clinicalNote" | "treatment" | "systemSettings" | "clinicHoliday" | "patientTreatment" | "planChangeLog" | "payment" | "expense" | "dailyClosing" | "labOrder" | "consentForm" | "patientFile" | "beforeAfterPhoto" | "prescription" | "waitlistEntry" | "recallReminder" | "notificationLog" | "feedback" | "inventory" | "doctor" | "doctorLeaveRequest" | "doctorService" | "auditLog" | "loginAttempt"
+      modelProps: "user" | "appointment" | "clinicalNote" | "treatment" | "systemSettings" | "clinicHoliday" | "patientTreatment" | "planChangeLog" | "payment" | "invoice" | "invoiceItem" | "expense" | "dailyClosing" | "labOrder" | "consentForm" | "patientFile" | "beforeAfterPhoto" | "prescription" | "waitlistEntry" | "recallReminder" | "notificationLog" | "feedback" | "inventory" | "doctor" | "doctorLeaveRequest" | "doctorService" | "auditLog" | "loginAttempt"
       txIsolationLevel: Prisma.TransactionIsolationLevel
     }
     model: {
@@ -1945,6 +1978,154 @@ export namespace Prisma {
           count: {
             args: Prisma.PaymentCountArgs<ExtArgs>
             result: $Utils.Optional<PaymentCountAggregateOutputType> | number
+          }
+        }
+      }
+      Invoice: {
+        payload: Prisma.$InvoicePayload<ExtArgs>
+        fields: Prisma.InvoiceFieldRefs
+        operations: {
+          findUnique: {
+            args: Prisma.InvoiceFindUniqueArgs<ExtArgs>
+            result: $Utils.PayloadToResult<Prisma.$InvoicePayload> | null
+          }
+          findUniqueOrThrow: {
+            args: Prisma.InvoiceFindUniqueOrThrowArgs<ExtArgs>
+            result: $Utils.PayloadToResult<Prisma.$InvoicePayload>
+          }
+          findFirst: {
+            args: Prisma.InvoiceFindFirstArgs<ExtArgs>
+            result: $Utils.PayloadToResult<Prisma.$InvoicePayload> | null
+          }
+          findFirstOrThrow: {
+            args: Prisma.InvoiceFindFirstOrThrowArgs<ExtArgs>
+            result: $Utils.PayloadToResult<Prisma.$InvoicePayload>
+          }
+          findMany: {
+            args: Prisma.InvoiceFindManyArgs<ExtArgs>
+            result: $Utils.PayloadToResult<Prisma.$InvoicePayload>[]
+          }
+          create: {
+            args: Prisma.InvoiceCreateArgs<ExtArgs>
+            result: $Utils.PayloadToResult<Prisma.$InvoicePayload>
+          }
+          createMany: {
+            args: Prisma.InvoiceCreateManyArgs<ExtArgs>
+            result: BatchPayload
+          }
+          createManyAndReturn: {
+            args: Prisma.InvoiceCreateManyAndReturnArgs<ExtArgs>
+            result: $Utils.PayloadToResult<Prisma.$InvoicePayload>[]
+          }
+          delete: {
+            args: Prisma.InvoiceDeleteArgs<ExtArgs>
+            result: $Utils.PayloadToResult<Prisma.$InvoicePayload>
+          }
+          update: {
+            args: Prisma.InvoiceUpdateArgs<ExtArgs>
+            result: $Utils.PayloadToResult<Prisma.$InvoicePayload>
+          }
+          deleteMany: {
+            args: Prisma.InvoiceDeleteManyArgs<ExtArgs>
+            result: BatchPayload
+          }
+          updateMany: {
+            args: Prisma.InvoiceUpdateManyArgs<ExtArgs>
+            result: BatchPayload
+          }
+          updateManyAndReturn: {
+            args: Prisma.InvoiceUpdateManyAndReturnArgs<ExtArgs>
+            result: $Utils.PayloadToResult<Prisma.$InvoicePayload>[]
+          }
+          upsert: {
+            args: Prisma.InvoiceUpsertArgs<ExtArgs>
+            result: $Utils.PayloadToResult<Prisma.$InvoicePayload>
+          }
+          aggregate: {
+            args: Prisma.InvoiceAggregateArgs<ExtArgs>
+            result: $Utils.Optional<AggregateInvoice>
+          }
+          groupBy: {
+            args: Prisma.InvoiceGroupByArgs<ExtArgs>
+            result: $Utils.Optional<InvoiceGroupByOutputType>[]
+          }
+          count: {
+            args: Prisma.InvoiceCountArgs<ExtArgs>
+            result: $Utils.Optional<InvoiceCountAggregateOutputType> | number
+          }
+        }
+      }
+      InvoiceItem: {
+        payload: Prisma.$InvoiceItemPayload<ExtArgs>
+        fields: Prisma.InvoiceItemFieldRefs
+        operations: {
+          findUnique: {
+            args: Prisma.InvoiceItemFindUniqueArgs<ExtArgs>
+            result: $Utils.PayloadToResult<Prisma.$InvoiceItemPayload> | null
+          }
+          findUniqueOrThrow: {
+            args: Prisma.InvoiceItemFindUniqueOrThrowArgs<ExtArgs>
+            result: $Utils.PayloadToResult<Prisma.$InvoiceItemPayload>
+          }
+          findFirst: {
+            args: Prisma.InvoiceItemFindFirstArgs<ExtArgs>
+            result: $Utils.PayloadToResult<Prisma.$InvoiceItemPayload> | null
+          }
+          findFirstOrThrow: {
+            args: Prisma.InvoiceItemFindFirstOrThrowArgs<ExtArgs>
+            result: $Utils.PayloadToResult<Prisma.$InvoiceItemPayload>
+          }
+          findMany: {
+            args: Prisma.InvoiceItemFindManyArgs<ExtArgs>
+            result: $Utils.PayloadToResult<Prisma.$InvoiceItemPayload>[]
+          }
+          create: {
+            args: Prisma.InvoiceItemCreateArgs<ExtArgs>
+            result: $Utils.PayloadToResult<Prisma.$InvoiceItemPayload>
+          }
+          createMany: {
+            args: Prisma.InvoiceItemCreateManyArgs<ExtArgs>
+            result: BatchPayload
+          }
+          createManyAndReturn: {
+            args: Prisma.InvoiceItemCreateManyAndReturnArgs<ExtArgs>
+            result: $Utils.PayloadToResult<Prisma.$InvoiceItemPayload>[]
+          }
+          delete: {
+            args: Prisma.InvoiceItemDeleteArgs<ExtArgs>
+            result: $Utils.PayloadToResult<Prisma.$InvoiceItemPayload>
+          }
+          update: {
+            args: Prisma.InvoiceItemUpdateArgs<ExtArgs>
+            result: $Utils.PayloadToResult<Prisma.$InvoiceItemPayload>
+          }
+          deleteMany: {
+            args: Prisma.InvoiceItemDeleteManyArgs<ExtArgs>
+            result: BatchPayload
+          }
+          updateMany: {
+            args: Prisma.InvoiceItemUpdateManyArgs<ExtArgs>
+            result: BatchPayload
+          }
+          updateManyAndReturn: {
+            args: Prisma.InvoiceItemUpdateManyAndReturnArgs<ExtArgs>
+            result: $Utils.PayloadToResult<Prisma.$InvoiceItemPayload>[]
+          }
+          upsert: {
+            args: Prisma.InvoiceItemUpsertArgs<ExtArgs>
+            result: $Utils.PayloadToResult<Prisma.$InvoiceItemPayload>
+          }
+          aggregate: {
+            args: Prisma.InvoiceItemAggregateArgs<ExtArgs>
+            result: $Utils.Optional<AggregateInvoiceItem>
+          }
+          groupBy: {
+            args: Prisma.InvoiceItemGroupByArgs<ExtArgs>
+            result: $Utils.Optional<InvoiceItemGroupByOutputType>[]
+          }
+          count: {
+            args: Prisma.InvoiceItemCountArgs<ExtArgs>
+            result: $Utils.Optional<InvoiceItemCountAggregateOutputType> | number
           }
         }
       }
@@ -3311,6 +3492,8 @@ export namespace Prisma {
     patientTreatment?: PatientTreatmentOmit
     planChangeLog?: PlanChangeLogOmit
     payment?: PaymentOmit
+    invoice?: InvoiceOmit
+    invoiceItem?: InvoiceItemOmit
     expense?: ExpenseOmit
     dailyClosing?: DailyClosingOmit
     labOrder?: LabOrderOmit
@@ -3418,6 +3601,8 @@ export namespace Prisma {
     approvedClosings: number
     reopenedClosings: number
     recordedPayments: number
+    invoices: number
+    createdInvoices: number
     labOrders: number
     consentForms: number
     consentsWitnessed: number
@@ -3444,6 +3629,8 @@ export namespace Prisma {
     approvedClosings?: boolean | UserCountOutputTypeCountApprovedClosingsArgs
     reopenedClosings?: boolean | UserCountOutputTypeCountReopenedClosingsArgs
     recordedPayments?: boolean | UserCountOutputTypeCountRecordedPaymentsArgs
+    invoices?: boolean | UserCountOutputTypeCountInvoicesArgs
+    createdInvoices?: boolean | UserCountOutputTypeCountCreatedInvoicesArgs
     labOrders?: boolean | UserCountOutputTypeCountLabOrdersArgs
     consentForms?: boolean | UserCountOutputTypeCountConsentFormsArgs
     consentsWitnessed?: boolean | UserCountOutputTypeCountConsentsWitnessedArgs
@@ -3538,6 +3725,20 @@ export namespace Prisma {
    */
   export type UserCountOutputTypeCountRecordedPaymentsArgs<ExtArgs extends $Extensions.InternalArgs = $Extensions.DefaultArgs> = {
     where?: PaymentWhereInput
+  }
+
+  /**
+   * UserCountOutputType without action
+   */
+  export type UserCountOutputTypeCountInvoicesArgs<ExtArgs extends $Extensions.InternalArgs = $Extensions.DefaultArgs> = {
+    where?: InvoiceWhereInput
+  }
+
+  /**
+   * UserCountOutputType without action
+   */
+  export type UserCountOutputTypeCountCreatedInvoicesArgs<ExtArgs extends $Extensions.InternalArgs = $Extensions.DefaultArgs> = {
+    where?: InvoiceWhereInput
   }
 
   /**
@@ -3639,6 +3840,7 @@ export namespace Prisma {
   export type AppointmentCountOutputType = {
     clinicalNotes: number
     payments: number
+    invoices: number
     labOrders: number
     consentForms: number
     patientFiles: number
@@ -3650,6 +3852,7 @@ export namespace Prisma {
   export type AppointmentCountOutputTypeSelect<ExtArgs extends $Extensions.InternalArgs = $Extensions.DefaultArgs> = {
     clinicalNotes?: boolean | AppointmentCountOutputTypeCountClinicalNotesArgs
     payments?: boolean | AppointmentCountOutputTypeCountPaymentsArgs
+    invoices?: boolean | AppointmentCountOutputTypeCountInvoicesArgs
     labOrders?: boolean | AppointmentCountOutputTypeCountLabOrdersArgs
     consentForms?: boolean | AppointmentCountOutputTypeCountConsentFormsArgs
     patientFiles?: boolean | AppointmentCountOutputTypeCountPatientFilesArgs
@@ -3681,6 +3884,13 @@ export namespace Prisma {
    */
   export type AppointmentCountOutputTypeCountPaymentsArgs<ExtArgs extends $Extensions.InternalArgs = $Extensions.DefaultArgs> = {
     where?: PaymentWhereInput
+  }
+
+  /**
+   * AppointmentCountOutputType without action
+   */
+  export type AppointmentCountOutputTypeCountInvoicesArgs<ExtArgs extends $Extensions.InternalArgs = $Extensions.DefaultArgs> = {
+    where?: InvoiceWhereInput
   }
 
   /**
@@ -3733,6 +3943,7 @@ export namespace Prisma {
   export type TreatmentCountOutputType = {
     appointments: number
     patientTreatments: number
+    invoiceItems: number
     beforeAfterPhotos: number
     waitlistEntries: number
     recallReminders: number
@@ -3742,6 +3953,7 @@ export namespace Prisma {
   export type TreatmentCountOutputTypeSelect<ExtArgs extends $Extensions.InternalArgs = $Extensions.DefaultArgs> = {
     appointments?: boolean | TreatmentCountOutputTypeCountAppointmentsArgs
     patientTreatments?: boolean | TreatmentCountOutputTypeCountPatientTreatmentsArgs
+    invoiceItems?: boolean | TreatmentCountOutputTypeCountInvoiceItemsArgs
     beforeAfterPhotos?: boolean | TreatmentCountOutputTypeCountBeforeAfterPhotosArgs
     waitlistEntries?: boolean | TreatmentCountOutputTypeCountWaitlistEntriesArgs
     recallReminders?: boolean | TreatmentCountOutputTypeCountRecallRemindersArgs
@@ -3771,6 +3983,13 @@ export namespace Prisma {
    */
   export type TreatmentCountOutputTypeCountPatientTreatmentsArgs<ExtArgs extends $Extensions.InternalArgs = $Extensions.DefaultArgs> = {
     where?: PatientTreatmentWhereInput
+  }
+
+  /**
+   * TreatmentCountOutputType without action
+   */
+  export type TreatmentCountOutputTypeCountInvoiceItemsArgs<ExtArgs extends $Extensions.InternalArgs = $Extensions.DefaultArgs> = {
+    where?: InvoiceItemWhereInput
   }
 
   /**
@@ -3883,6 +4102,46 @@ export namespace Prisma {
 
 
   /**
+   * Count Type InvoiceCountOutputType
+   */
+
+  export type InvoiceCountOutputType = {
+    items: number
+    payments: number
+  }
+
+  export type InvoiceCountOutputTypeSelect<ExtArgs extends $Extensions.InternalArgs = $Extensions.DefaultArgs> = {
+    items?: boolean | InvoiceCountOutputTypeCountItemsArgs
+    payments?: boolean | InvoiceCountOutputTypeCountPaymentsArgs
+  }
+
+  // Custom InputTypes
+  /**
+   * InvoiceCountOutputType without action
+   */
+  export type InvoiceCountOutputTypeDefaultArgs<ExtArgs extends $Extensions.InternalArgs = $Extensions.DefaultArgs> = {
+    /**
+     * Select specific fields to fetch from the InvoiceCountOutputType
+     */
+    select?: InvoiceCountOutputTypeSelect<ExtArgs> | null
+  }
+
+  /**
+   * InvoiceCountOutputType without action
+   */
+  export type InvoiceCountOutputTypeCountItemsArgs<ExtArgs extends $Extensions.InternalArgs = $Extensions.DefaultArgs> = {
+    where?: InvoiceItemWhereInput
+  }
+
+  /**
+   * InvoiceCountOutputType without action
+   */
+  export type InvoiceCountOutputTypeCountPaymentsArgs<ExtArgs extends $Extensions.InternalArgs = $Extensions.DefaultArgs> = {
+    where?: PaymentWhereInput
+  }
+
+
+  /**
    * Count Type ConsentFormCountOutputType
    */
 
@@ -3922,6 +4181,8 @@ export namespace Prisma {
     primaryPatients: number
     assignedServices: number
     leaveRequests: number
+    performedInvoiceItems: number
+    labOrders: number
   }
 
   export type DoctorCountOutputTypeSelect<ExtArgs extends $Extensions.InternalArgs = $Extensions.DefaultArgs> = {
@@ -3929,6 +4190,8 @@ export namespace Prisma {
     primaryPatients?: boolean | DoctorCountOutputTypeCountPrimaryPatientsArgs
     assignedServices?: boolean | DoctorCountOutputTypeCountAssignedServicesArgs
     leaveRequests?: boolean | DoctorCountOutputTypeCountLeaveRequestsArgs
+    performedInvoiceItems?: boolean | DoctorCountOutputTypeCountPerformedInvoiceItemsArgs
+    labOrders?: boolean | DoctorCountOutputTypeCountLabOrdersArgs
   }
 
   // Custom InputTypes
@@ -3968,6 +4231,20 @@ export namespace Prisma {
    */
   export type DoctorCountOutputTypeCountLeaveRequestsArgs<ExtArgs extends $Extensions.InternalArgs = $Extensions.DefaultArgs> = {
     where?: DoctorLeaveRequestWhereInput
+  }
+
+  /**
+   * DoctorCountOutputType without action
+   */
+  export type DoctorCountOutputTypeCountPerformedInvoiceItemsArgs<ExtArgs extends $Extensions.InternalArgs = $Extensions.DefaultArgs> = {
+    where?: InvoiceItemWhereInput
+  }
+
+  /**
+   * DoctorCountOutputType without action
+   */
+  export type DoctorCountOutputTypeCountLabOrdersArgs<ExtArgs extends $Extensions.InternalArgs = $Extensions.DefaultArgs> = {
+    where?: LabOrderWhereInput
   }
 
 
@@ -4353,6 +4630,8 @@ export namespace Prisma {
     approvedClosings?: boolean | User$approvedClosingsArgs<ExtArgs>
     reopenedClosings?: boolean | User$reopenedClosingsArgs<ExtArgs>
     recordedPayments?: boolean | User$recordedPaymentsArgs<ExtArgs>
+    invoices?: boolean | User$invoicesArgs<ExtArgs>
+    createdInvoices?: boolean | User$createdInvoicesArgs<ExtArgs>
     labOrders?: boolean | User$labOrdersArgs<ExtArgs>
     consentForms?: boolean | User$consentFormsArgs<ExtArgs>
     consentsWitnessed?: boolean | User$consentsWitnessedArgs<ExtArgs>
@@ -4472,6 +4751,8 @@ export namespace Prisma {
     approvedClosings?: boolean | User$approvedClosingsArgs<ExtArgs>
     reopenedClosings?: boolean | User$reopenedClosingsArgs<ExtArgs>
     recordedPayments?: boolean | User$recordedPaymentsArgs<ExtArgs>
+    invoices?: boolean | User$invoicesArgs<ExtArgs>
+    createdInvoices?: boolean | User$createdInvoicesArgs<ExtArgs>
     labOrders?: boolean | User$labOrdersArgs<ExtArgs>
     consentForms?: boolean | User$consentFormsArgs<ExtArgs>
     consentsWitnessed?: boolean | User$consentsWitnessedArgs<ExtArgs>
@@ -4509,6 +4790,8 @@ export namespace Prisma {
       approvedClosings: Prisma.$DailyClosingPayload<ExtArgs>[]
       reopenedClosings: Prisma.$DailyClosingPayload<ExtArgs>[]
       recordedPayments: Prisma.$PaymentPayload<ExtArgs>[]
+      invoices: Prisma.$InvoicePayload<ExtArgs>[]
+      createdInvoices: Prisma.$InvoicePayload<ExtArgs>[]
       labOrders: Prisma.$LabOrderPayload<ExtArgs>[]
       consentForms: Prisma.$ConsentFormPayload<ExtArgs>[]
       consentsWitnessed: Prisma.$ConsentFormPayload<ExtArgs>[]
@@ -4956,6 +5239,8 @@ export namespace Prisma {
     approvedClosings<T extends User$approvedClosingsArgs<ExtArgs> = {}>(args?: Subset<T, User$approvedClosingsArgs<ExtArgs>>): Prisma.PrismaPromise<$Result.GetResult<Prisma.$DailyClosingPayload<ExtArgs>, T, "findMany", GlobalOmitOptions> | Null>
     reopenedClosings<T extends User$reopenedClosingsArgs<ExtArgs> = {}>(args?: Subset<T, User$reopenedClosingsArgs<ExtArgs>>): Prisma.PrismaPromise<$Result.GetResult<Prisma.$DailyClosingPayload<ExtArgs>, T, "findMany", GlobalOmitOptions> | Null>
     recordedPayments<T extends User$recordedPaymentsArgs<ExtArgs> = {}>(args?: Subset<T, User$recordedPaymentsArgs<ExtArgs>>): Prisma.PrismaPromise<$Result.GetResult<Prisma.$PaymentPayload<ExtArgs>, T, "findMany", GlobalOmitOptions> | Null>
+    invoices<T extends User$invoicesArgs<ExtArgs> = {}>(args?: Subset<T, User$invoicesArgs<ExtArgs>>): Prisma.PrismaPromise<$Result.GetResult<Prisma.$InvoicePayload<ExtArgs>, T, "findMany", GlobalOmitOptions> | Null>
+    createdInvoices<T extends User$createdInvoicesArgs<ExtArgs> = {}>(args?: Subset<T, User$createdInvoicesArgs<ExtArgs>>): Prisma.PrismaPromise<$Result.GetResult<Prisma.$InvoicePayload<ExtArgs>, T, "findMany", GlobalOmitOptions> | Null>
     labOrders<T extends User$labOrdersArgs<ExtArgs> = {}>(args?: Subset<T, User$labOrdersArgs<ExtArgs>>): Prisma.PrismaPromise<$Result.GetResult<Prisma.$LabOrderPayload<ExtArgs>, T, "findMany", GlobalOmitOptions> | Null>
     consentForms<T extends User$consentFormsArgs<ExtArgs> = {}>(args?: Subset<T, User$consentFormsArgs<ExtArgs>>): Prisma.PrismaPromise<$Result.GetResult<Prisma.$ConsentFormPayload<ExtArgs>, T, "findMany", GlobalOmitOptions> | Null>
     consentsWitnessed<T extends User$consentsWitnessedArgs<ExtArgs> = {}>(args?: Subset<T, User$consentsWitnessedArgs<ExtArgs>>): Prisma.PrismaPromise<$Result.GetResult<Prisma.$ConsentFormPayload<ExtArgs>, T, "findMany", GlobalOmitOptions> | Null>
@@ -5698,6 +5983,54 @@ export namespace Prisma {
   }
 
   /**
+   * User.invoices
+   */
+  export type User$invoicesArgs<ExtArgs extends $Extensions.InternalArgs = $Extensions.DefaultArgs> = {
+    /**
+     * Select specific fields to fetch from the Invoice
+     */
+    select?: InvoiceSelect<ExtArgs> | null
+    /**
+     * Omit specific fields from the Invoice
+     */
+    omit?: InvoiceOmit<ExtArgs> | null
+    /**
+     * Choose, which related nodes to fetch as well
+     */
+    include?: InvoiceInclude<ExtArgs> | null
+    where?: InvoiceWhereInput
+    orderBy?: InvoiceOrderByWithRelationInput | InvoiceOrderByWithRelationInput[]
+    cursor?: InvoiceWhereUniqueInput
+    take?: number
+    skip?: number
+    distinct?: InvoiceScalarFieldEnum | InvoiceScalarFieldEnum[]
+  }
+
+  /**
+   * User.createdInvoices
+   */
+  export type User$createdInvoicesArgs<ExtArgs extends $Extensions.InternalArgs = $Extensions.DefaultArgs> = {
+    /**
+     * Select specific fields to fetch from the Invoice
+     */
+    select?: InvoiceSelect<ExtArgs> | null
+    /**
+     * Omit specific fields from the Invoice
+     */
+    omit?: InvoiceOmit<ExtArgs> | null
+    /**
+     * Choose, which related nodes to fetch as well
+     */
+    include?: InvoiceInclude<ExtArgs> | null
+    where?: InvoiceWhereInput
+    orderBy?: InvoiceOrderByWithRelationInput | InvoiceOrderByWithRelationInput[]
+    cursor?: InvoiceWhereUniqueInput
+    take?: number
+    skip?: number
+    distinct?: InvoiceScalarFieldEnum | InvoiceScalarFieldEnum[]
+  }
+
+  /**
    * User.labOrders
    */
   export type User$labOrdersArgs<ExtArgs extends $Extensions.InternalArgs = $Extensions.DefaultArgs> = {
@@ -6408,6 +6741,7 @@ export namespace Prisma {
     clinicalNotes?: boolean | Appointment$clinicalNotesArgs<ExtArgs>
     patientTreatment?: boolean | Appointment$patientTreatmentArgs<ExtArgs>
     payments?: boolean | Appointment$paymentsArgs<ExtArgs>
+    invoices?: boolean | Appointment$invoicesArgs<ExtArgs>
     labOrders?: boolean | Appointment$labOrdersArgs<ExtArgs>
     consentForms?: boolean | Appointment$consentFormsArgs<ExtArgs>
     patientFiles?: boolean | Appointment$patientFilesArgs<ExtArgs>
@@ -6517,6 +6851,7 @@ export namespace Prisma {
     clinicalNotes?: boolean | Appointment$clinicalNotesArgs<ExtArgs>
     patientTreatment?: boolean | Appointment$patientTreatmentArgs<ExtArgs>
     payments?: boolean | Appointment$paymentsArgs<ExtArgs>
+    invoices?: boolean | Appointment$invoicesArgs<ExtArgs>
     labOrders?: boolean | Appointment$labOrdersArgs<ExtArgs>
     consentForms?: boolean | Appointment$consentFormsArgs<ExtArgs>
     patientFiles?: boolean | Appointment$patientFilesArgs<ExtArgs>
@@ -6547,6 +6882,7 @@ export namespace Prisma {
       clinicalNotes: Prisma.$ClinicalNotePayload<ExtArgs>[]
       patientTreatment: Prisma.$PatientTreatmentPayload<ExtArgs> | null
       payments: Prisma.$PaymentPayload<ExtArgs>[]
+      invoices: Prisma.$InvoicePayload<ExtArgs>[]
       labOrders: Prisma.$LabOrderPayload<ExtArgs>[]
       consentForms: Prisma.$ConsentFormPayload<ExtArgs>[]
       patientFiles: Prisma.$PatientFilePayload<ExtArgs>[]
@@ -6980,6 +7316,7 @@ export namespace Prisma {
     clinicalNotes<T extends Appointment$clinicalNotesArgs<ExtArgs> = {}>(args?: Subset<T, Appointment$clinicalNotesArgs<ExtArgs>>): Prisma.PrismaPromise<$Result.GetResult<Prisma.$ClinicalNotePayload<ExtArgs>, T, "findMany", GlobalOmitOptions> | Null>
     patientTreatment<T extends Appointment$patientTreatmentArgs<ExtArgs> = {}>(args?: Subset<T, Appointment$patientTreatmentArgs<ExtArgs>>): Prisma__PatientTreatmentClient<$Result.GetResult<Prisma.$PatientTreatmentPayload<ExtArgs>, T, "findUniqueOrThrow", GlobalOmitOptions> | null, null, ExtArgs, GlobalOmitOptions>
     payments<T extends Appointment$paymentsArgs<ExtArgs> = {}>(args?: Subset<T, Appointment$paymentsArgs<ExtArgs>>): Prisma.PrismaPromise<$Result.GetResult<Prisma.$PaymentPayload<ExtArgs>, T, "findMany", GlobalOmitOptions> | Null>
+    invoices<T extends Appointment$invoicesArgs<ExtArgs> = {}>(args?: Subset<T, Appointment$invoicesArgs<ExtArgs>>): Prisma.PrismaPromise<$Result.GetResult<Prisma.$InvoicePayload<ExtArgs>, T, "findMany", GlobalOmitOptions> | Null>
     labOrders<T extends Appointment$labOrdersArgs<ExtArgs> = {}>(args?: Subset<T, Appointment$labOrdersArgs<ExtArgs>>): Prisma.PrismaPromise<$Result.GetResult<Prisma.$LabOrderPayload<ExtArgs>, T, "findMany", GlobalOmitOptions> | Null>
     consentForms<T extends Appointment$consentFormsArgs<ExtArgs> = {}>(args?: Subset<T, Appointment$consentFormsArgs<ExtArgs>>): Prisma.PrismaPromise<$Result.GetResult<Prisma.$ConsentFormPayload<ExtArgs>, T, "findMany", GlobalOmitOptions> | Null>
     patientFiles<T extends Appointment$patientFilesArgs<ExtArgs> = {}>(args?: Subset<T, Appointment$patientFilesArgs<ExtArgs>>): Prisma.PrismaPromise<$Result.GetResult<Prisma.$PatientFilePayload<ExtArgs>, T, "findMany", GlobalOmitOptions> | Null>
@@ -7519,6 +7856,30 @@ export namespace Prisma {
     take?: number
     skip?: number
     distinct?: PaymentScalarFieldEnum | PaymentScalarFieldEnum[]
+  }
+
+  /**
+   * Appointment.invoices
+   */
+  export type Appointment$invoicesArgs<ExtArgs extends $Extensions.InternalArgs = $Extensions.DefaultArgs> = {
+    /**
+     * Select specific fields to fetch from the Invoice
+     */
+    select?: InvoiceSelect<ExtArgs> | null
+    /**
+     * Omit specific fields from the Invoice
+     */
+    omit?: InvoiceOmit<ExtArgs> | null
+    /**
+     * Choose, which related nodes to fetch as well
+     */
+    include?: InvoiceInclude<ExtArgs> | null
+    where?: InvoiceWhereInput
+    orderBy?: InvoiceOrderByWithRelationInput | InvoiceOrderByWithRelationInput[]
+    cursor?: InvoiceWhereUniqueInput
+    take?: number
+    skip?: number
+    distinct?: InvoiceScalarFieldEnum | InvoiceScalarFieldEnum[]
   }
 
   /**
@@ -9074,6 +9435,7 @@ export namespace Prisma {
     defaultSessions?: boolean
     appointments?: boolean | Treatment$appointmentsArgs<ExtArgs>
     patientTreatments?: boolean | Treatment$patientTreatmentsArgs<ExtArgs>
+    invoiceItems?: boolean | Treatment$invoiceItemsArgs<ExtArgs>
     beforeAfterPhotos?: boolean | Treatment$beforeAfterPhotosArgs<ExtArgs>
     waitlistEntries?: boolean | Treatment$waitlistEntriesArgs<ExtArgs>
     recallReminders?: boolean | Treatment$recallRemindersArgs<ExtArgs>
@@ -9136,6 +9498,7 @@ export namespace Prisma {
   export type TreatmentInclude<ExtArgs extends $Extensions.InternalArgs = $Extensions.DefaultArgs> = {
     appointments?: boolean | Treatment$appointmentsArgs<ExtArgs>
     patientTreatments?: boolean | Treatment$patientTreatmentsArgs<ExtArgs>
+    invoiceItems?: boolean | Treatment$invoiceItemsArgs<ExtArgs>
     beforeAfterPhotos?: boolean | Treatment$beforeAfterPhotosArgs<ExtArgs>
     waitlistEntries?: boolean | Treatment$waitlistEntriesArgs<ExtArgs>
     recallReminders?: boolean | Treatment$recallRemindersArgs<ExtArgs>
@@ -9150,6 +9513,7 @@ export namespace Prisma {
     objects: {
       appointments: Prisma.$AppointmentPayload<ExtArgs>[]
       patientTreatments: Prisma.$PatientTreatmentPayload<ExtArgs>[]
+      invoiceItems: Prisma.$InvoiceItemPayload<ExtArgs>[]
       beforeAfterPhotos: Prisma.$BeforeAfterPhotoPayload<ExtArgs>[]
       waitlistEntries: Prisma.$WaitlistEntryPayload<ExtArgs>[]
       recallReminders: Prisma.$RecallReminderPayload<ExtArgs>[]
@@ -9566,6 +9930,7 @@ export namespace Prisma {
     readonly [Symbol.toStringTag]: "PrismaPromise"
     appointments<T extends Treatment$appointmentsArgs<ExtArgs> = {}>(args?: Subset<T, Treatment$appointmentsArgs<ExtArgs>>): Prisma.PrismaPromise<$Result.GetResult<Prisma.$AppointmentPayload<ExtArgs>, T, "findMany", GlobalOmitOptions> | Null>
     patientTreatments<T extends Treatment$patientTreatmentsArgs<ExtArgs> = {}>(args?: Subset<T, Treatment$patientTreatmentsArgs<ExtArgs>>): Prisma.PrismaPromise<$Result.GetResult<Prisma.$PatientTreatmentPayload<ExtArgs>, T, "findMany", GlobalOmitOptions> | Null>
+    invoiceItems<T extends Treatment$invoiceItemsArgs<ExtArgs> = {}>(args?: Subset<T, Treatment$invoiceItemsArgs<ExtArgs>>): Prisma.PrismaPromise<$Result.GetResult<Prisma.$InvoiceItemPayload<ExtArgs>, T, "findMany", GlobalOmitOptions> | Null>
     beforeAfterPhotos<T extends Treatment$beforeAfterPhotosArgs<ExtArgs> = {}>(args?: Subset<T, Treatment$beforeAfterPhotosArgs<ExtArgs>>): Prisma.PrismaPromise<$Result.GetResult<Prisma.$BeforeAfterPhotoPayload<ExtArgs>, T, "findMany", GlobalOmitOptions> | Null>
     waitlistEntries<T extends Treatment$waitlistEntriesArgs<ExtArgs> = {}>(args?: Subset<T, Treatment$waitlistEntriesArgs<ExtArgs>>): Prisma.PrismaPromise<$Result.GetResult<Prisma.$WaitlistEntryPayload<ExtArgs>, T, "findMany", GlobalOmitOptions> | Null>
     recallReminders<T extends Treatment$recallRemindersArgs<ExtArgs> = {}>(args?: Subset<T, Treatment$recallRemindersArgs<ExtArgs>>): Prisma.PrismaPromise<$Result.GetResult<Prisma.$RecallReminderPayload<ExtArgs>, T, "findMany", GlobalOmitOptions> | Null>
@@ -10049,6 +10414,30 @@ export namespace Prisma {
   }
 
   /**
+   * Treatment.invoiceItems
+   */
+  export type Treatment$invoiceItemsArgs<ExtArgs extends $Extensions.InternalArgs = $Extensions.DefaultArgs> = {
+    /**
+     * Select specific fields to fetch from the InvoiceItem
+     */
+    select?: InvoiceItemSelect<ExtArgs> | null
+    /**
+     * Omit specific fields from the InvoiceItem
+     */
+    omit?: InvoiceItemOmit<ExtArgs> | null
+    /**
+     * Choose, which related nodes to fetch as well
+     */
+    include?: InvoiceItemInclude<ExtArgs> | null
+    where?: InvoiceItemWhereInput
+    orderBy?: InvoiceItemOrderByWithRelationInput | InvoiceItemOrderByWithRelationInput[]
+    cursor?: InvoiceItemWhereUniqueInput
+    take?: number
+    skip?: number
+    distinct?: InvoiceItemScalarFieldEnum | InvoiceItemScalarFieldEnum[]
+  }
+
+  /**
    * Treatment.beforeAfterPhotos
    */
   export type Treatment$beforeAfterPhotosArgs<ExtArgs extends $Extensions.InternalArgs = $Extensions.DefaultArgs> = {
@@ -10181,6 +10570,7 @@ export namespace Prisma {
     advanceNoticeMin: number | null
     maxBookingDaysAhead: number | null
     cancellationCutoffHours: number | null
+    staffMaxDiscountPercent: number | null
   }
 
   export type SystemSettingsSumAggregateOutputType = {
@@ -10189,6 +10579,7 @@ export namespace Prisma {
     advanceNoticeMin: number | null
     maxBookingDaysAhead: number | null
     cancellationCutoffHours: number | null
+    staffMaxDiscountPercent: number | null
   }
 
   export type SystemSettingsMinAggregateOutputType = {
@@ -10210,6 +10601,7 @@ export namespace Prisma {
     advanceNoticeMin: number | null
     maxBookingDaysAhead: number | null
     cancellationCutoffHours: number | null
+    staffMaxDiscountPercent: number | null
     weeklyWorkingDays: string | null
     updatedAt: Date | null
   }
@@ -10233,6 +10625,7 @@ export namespace Prisma {
     advanceNoticeMin: number | null
     maxBookingDaysAhead: number | null
     cancellationCutoffHours: number | null
+    staffMaxDiscountPercent: number | null
     weeklyWorkingDays: string | null
     updatedAt: Date | null
   }
@@ -10256,9 +10649,11 @@ export namespace Prisma {
     advanceNoticeMin: number
     maxBookingDaysAhead: number
     cancellationCutoffHours: number
+    staffMaxDiscountPercent: number
     weeklyWorkingDays: number
     messageTemplates: number
     publicContent: number
+    receiptTemplate: number
     updatedAt: number
     _all: number
   }
@@ -10270,6 +10665,7 @@ export namespace Prisma {
     advanceNoticeMin?: true
     maxBookingDaysAhead?: true
     cancellationCutoffHours?: true
+    staffMaxDiscountPercent?: true
   }
 
   export type SystemSettingsSumAggregateInputType = {
@@ -10278,6 +10674,7 @@ export namespace Prisma {
     advanceNoticeMin?: true
     maxBookingDaysAhead?: true
     cancellationCutoffHours?: true
+    staffMaxDiscountPercent?: true
   }
 
   export type SystemSettingsMinAggregateInputType = {
@@ -10299,6 +10696,7 @@ export namespace Prisma {
     advanceNoticeMin?: true
     maxBookingDaysAhead?: true
     cancellationCutoffHours?: true
+    staffMaxDiscountPercent?: true
     weeklyWorkingDays?: true
     updatedAt?: true
   }
@@ -10322,6 +10720,7 @@ export namespace Prisma {
     advanceNoticeMin?: true
     maxBookingDaysAhead?: true
     cancellationCutoffHours?: true
+    staffMaxDiscountPercent?: true
     weeklyWorkingDays?: true
     updatedAt?: true
   }
@@ -10345,9 +10744,11 @@ export namespace Prisma {
     advanceNoticeMin?: true
     maxBookingDaysAhead?: true
     cancellationCutoffHours?: true
+    staffMaxDiscountPercent?: true
     weeklyWorkingDays?: true
     messageTemplates?: true
     publicContent?: true
+    receiptTemplate?: true
     updatedAt?: true
     _all?: true
   }
@@ -10457,9 +10858,11 @@ export namespace Prisma {
     advanceNoticeMin: number
     maxBookingDaysAhead: number
     cancellationCutoffHours: number
+    staffMaxDiscountPercent: number
     weeklyWorkingDays: string
     messageTemplates: JsonValue | null
     publicContent: JsonValue | null
+    receiptTemplate: JsonValue | null
     updatedAt: Date
     _count: SystemSettingsCountAggregateOutputType | null
     _avg: SystemSettingsAvgAggregateOutputType | null
@@ -10501,9 +10904,11 @@ export namespace Prisma {
     advanceNoticeMin?: boolean
     maxBookingDaysAhead?: boolean
     cancellationCutoffHours?: boolean
+    staffMaxDiscountPercent?: boolean
     weeklyWorkingDays?: boolean
     messageTemplates?: boolean
     publicContent?: boolean
+    receiptTemplate?: boolean
     updatedAt?: boolean
   }, ExtArgs["result"]["systemSettings"]>
 
@@ -10526,9 +10931,11 @@ export namespace Prisma {
     advanceNoticeMin?: boolean
     maxBookingDaysAhead?: boolean
     cancellationCutoffHours?: boolean
+    staffMaxDiscountPercent?: boolean
     weeklyWorkingDays?: boolean
     messageTemplates?: boolean
     publicContent?: boolean
+    receiptTemplate?: boolean
     updatedAt?: boolean
   }, ExtArgs["result"]["systemSettings"]>
 
@@ -10551,9 +10958,11 @@ export namespace Prisma {
     advanceNoticeMin?: boolean
     maxBookingDaysAhead?: boolean
     cancellationCutoffHours?: boolean
+    staffMaxDiscountPercent?: boolean
     weeklyWorkingDays?: boolean
     messageTemplates?: boolean
     publicContent?: boolean
+    receiptTemplate?: boolean
     updatedAt?: boolean
   }, ExtArgs["result"]["systemSettings"]>
 
@@ -10576,13 +10985,15 @@ export namespace Prisma {
     advanceNoticeMin?: boolean
     maxBookingDaysAhead?: boolean
     cancellationCutoffHours?: boolean
+    staffMaxDiscountPercent?: boolean
     weeklyWorkingDays?: boolean
     messageTemplates?: boolean
     publicContent?: boolean
+    receiptTemplate?: boolean
     updatedAt?: boolean
   }
 
-  export type SystemSettingsOmit<ExtArgs extends $Extensions.InternalArgs = $Extensions.DefaultArgs> = $Extensions.GetOmit<"id" | "clinicName" | "clinicAddress" | "landlinePhone" | "mobilePhone" | "whatsappNumber" | "clinicEmail" | "pmdcRegNumber" | "receiptFooter" | "workDayStart" | "workDayEnd" | "breakStart" | "breakEnd" | "slotDurationMin" | "bufferMin" | "advanceNoticeMin" | "maxBookingDaysAhead" | "cancellationCutoffHours" | "weeklyWorkingDays" | "messageTemplates" | "publicContent" | "updatedAt", ExtArgs["result"]["systemSettings"]>
+  export type SystemSettingsOmit<ExtArgs extends $Extensions.InternalArgs = $Extensions.DefaultArgs> = $Extensions.GetOmit<"id" | "clinicName" | "clinicAddress" | "landlinePhone" | "mobilePhone" | "whatsappNumber" | "clinicEmail" | "pmdcRegNumber" | "receiptFooter" | "workDayStart" | "workDayEnd" | "breakStart" | "breakEnd" | "slotDurationMin" | "bufferMin" | "advanceNoticeMin" | "maxBookingDaysAhead" | "cancellationCutoffHours" | "staffMaxDiscountPercent" | "weeklyWorkingDays" | "messageTemplates" | "publicContent" | "receiptTemplate" | "updatedAt", ExtArgs["result"]["systemSettings"]>
 
   export type $SystemSettingsPayload<ExtArgs extends $Extensions.InternalArgs = $Extensions.DefaultArgs> = {
     name: "SystemSettings"
@@ -10606,9 +11017,11 @@ export namespace Prisma {
       advanceNoticeMin: number
       maxBookingDaysAhead: number
       cancellationCutoffHours: number
+      staffMaxDiscountPercent: number
       weeklyWorkingDays: string
       messageTemplates: Prisma.JsonValue | null
       publicContent: Prisma.JsonValue | null
+      receiptTemplate: Prisma.JsonValue | null
       updatedAt: Date
     }, ExtArgs["result"]["systemSettings"]>
     composites: {}
@@ -11051,9 +11464,11 @@ export namespace Prisma {
     readonly advanceNoticeMin: FieldRef<"SystemSettings", 'Int'>
     readonly maxBookingDaysAhead: FieldRef<"SystemSettings", 'Int'>
     readonly cancellationCutoffHours: FieldRef<"SystemSettings", 'Int'>
+    readonly staffMaxDiscountPercent: FieldRef<"SystemSettings", 'Int'>
     readonly weeklyWorkingDays: FieldRef<"SystemSettings", 'String'>
     readonly messageTemplates: FieldRef<"SystemSettings", 'Json'>
     readonly publicContent: FieldRef<"SystemSettings", 'Json'>
+    readonly receiptTemplate: FieldRef<"SystemSettings", 'Json'>
     readonly updatedAt: FieldRef<"SystemSettings", 'DateTime'>
   }
     
@@ -14865,6 +15280,7 @@ export namespace Prisma {
     recordedById: string | null
     patientTreatmentId: string | null
     appointmentId: string | null
+    invoiceId: string | null
   }
 
   export type PaymentMaxAggregateOutputType = {
@@ -14878,6 +15294,7 @@ export namespace Prisma {
     recordedById: string | null
     patientTreatmentId: string | null
     appointmentId: string | null
+    invoiceId: string | null
   }
 
   export type PaymentCountAggregateOutputType = {
@@ -14891,6 +15308,7 @@ export namespace Prisma {
     recordedById: number
     patientTreatmentId: number
     appointmentId: number
+    invoiceId: number
     _all: number
   }
 
@@ -14914,6 +15332,7 @@ export namespace Prisma {
     recordedById?: true
     patientTreatmentId?: true
     appointmentId?: true
+    invoiceId?: true
   }
 
   export type PaymentMaxAggregateInputType = {
@@ -14927,6 +15346,7 @@ export namespace Prisma {
     recordedById?: true
     patientTreatmentId?: true
     appointmentId?: true
+    invoiceId?: true
   }
 
   export type PaymentCountAggregateInputType = {
@@ -14940,6 +15360,7 @@ export namespace Prisma {
     recordedById?: true
     patientTreatmentId?: true
     appointmentId?: true
+    invoiceId?: true
     _all?: true
   }
 
@@ -15040,6 +15461,7 @@ export namespace Prisma {
     recordedById: string | null
     patientTreatmentId: string
     appointmentId: string | null
+    invoiceId: string | null
     _count: PaymentCountAggregateOutputType | null
     _avg: PaymentAvgAggregateOutputType | null
     _sum: PaymentSumAggregateOutputType | null
@@ -15072,11 +15494,13 @@ export namespace Prisma {
     recordedById?: boolean
     patientTreatmentId?: boolean
     appointmentId?: boolean
+    invoiceId?: boolean
     refundedPayment?: boolean | Payment$refundedPaymentArgs<ExtArgs>
     refunds?: boolean | Payment$refundsArgs<ExtArgs>
     recordedBy?: boolean | Payment$recordedByArgs<ExtArgs>
     patientTreatment?: boolean | PatientTreatmentDefaultArgs<ExtArgs>
     appointment?: boolean | Payment$appointmentArgs<ExtArgs>
+    invoice?: boolean | Payment$invoiceArgs<ExtArgs>
     _count?: boolean | PaymentCountOutputTypeDefaultArgs<ExtArgs>
   }, ExtArgs["result"]["payment"]>
 
@@ -15091,10 +15515,12 @@ export namespace Prisma {
     recordedById?: boolean
     patientTreatmentId?: boolean
     appointmentId?: boolean
+    invoiceId?: boolean
     refundedPayment?: boolean | Payment$refundedPaymentArgs<ExtArgs>
     recordedBy?: boolean | Payment$recordedByArgs<ExtArgs>
     patientTreatment?: boolean | PatientTreatmentDefaultArgs<ExtArgs>
     appointment?: boolean | Payment$appointmentArgs<ExtArgs>
+    invoice?: boolean | Payment$invoiceArgs<ExtArgs>
   }, ExtArgs["result"]["payment"]>
 
   export type PaymentSelectUpdateManyAndReturn<ExtArgs extends $Extensions.InternalArgs = $Extensions.DefaultArgs> = $Extensions.GetSelect<{
@@ -15108,10 +15534,12 @@ export namespace Prisma {
     recordedById?: boolean
     patientTreatmentId?: boolean
     appointmentId?: boolean
+    invoiceId?: boolean
     refundedPayment?: boolean | Payment$refundedPaymentArgs<ExtArgs>
     recordedBy?: boolean | Payment$recordedByArgs<ExtArgs>
     patientTreatment?: boolean | PatientTreatmentDefaultArgs<ExtArgs>
     appointment?: boolean | Payment$appointmentArgs<ExtArgs>
+    invoice?: boolean | Payment$invoiceArgs<ExtArgs>
   }, ExtArgs["result"]["payment"]>
 
   export type PaymentSelectScalar = {
@@ -15125,15 +15553,17 @@ export namespace Prisma {
     recordedById?: boolean
     patientTreatmentId?: boolean
     appointmentId?: boolean
+    invoiceId?: boolean
   }
 
-  export type PaymentOmit<ExtArgs extends $Extensions.InternalArgs = $Extensions.DefaultArgs> = $Extensions.GetOmit<"id" | "amount" | "type" | "method" | "date" | "notes" | "refundedPaymentId" | "recordedById" | "patientTreatmentId" | "appointmentId", ExtArgs["result"]["payment"]>
+  export type PaymentOmit<ExtArgs extends $Extensions.InternalArgs = $Extensions.DefaultArgs> = $Extensions.GetOmit<"id" | "amount" | "type" | "method" | "date" | "notes" | "refundedPaymentId" | "recordedById" | "patientTreatmentId" | "appointmentId" | "invoiceId", ExtArgs["result"]["payment"]>
   export type PaymentInclude<ExtArgs extends $Extensions.InternalArgs = $Extensions.DefaultArgs> = {
     refundedPayment?: boolean | Payment$refundedPaymentArgs<ExtArgs>
     refunds?: boolean | Payment$refundsArgs<ExtArgs>
     recordedBy?: boolean | Payment$recordedByArgs<ExtArgs>
     patientTreatment?: boolean | PatientTreatmentDefaultArgs<ExtArgs>
     appointment?: boolean | Payment$appointmentArgs<ExtArgs>
+    invoice?: boolean | Payment$invoiceArgs<ExtArgs>
     _count?: boolean | PaymentCountOutputTypeDefaultArgs<ExtArgs>
   }
   export type PaymentIncludeCreateManyAndReturn<ExtArgs extends $Extensions.InternalArgs = $Extensions.DefaultArgs> = {
@@ -15141,12 +15571,14 @@ export namespace Prisma {
     recordedBy?: boolean | Payment$recordedByArgs<ExtArgs>
     patientTreatment?: boolean | PatientTreatmentDefaultArgs<ExtArgs>
     appointment?: boolean | Payment$appointmentArgs<ExtArgs>
+    invoice?: boolean | Payment$invoiceArgs<ExtArgs>
   }
   export type PaymentIncludeUpdateManyAndReturn<ExtArgs extends $Extensions.InternalArgs = $Extensions.DefaultArgs> = {
     refundedPayment?: boolean | Payment$refundedPaymentArgs<ExtArgs>
     recordedBy?: boolean | Payment$recordedByArgs<ExtArgs>
     patientTreatment?: boolean | PatientTreatmentDefaultArgs<ExtArgs>
     appointment?: boolean | Payment$appointmentArgs<ExtArgs>
+    invoice?: boolean | Payment$invoiceArgs<ExtArgs>
   }
 
   export type $PaymentPayload<ExtArgs extends $Extensions.InternalArgs = $Extensions.DefaultArgs> = {
@@ -15157,6 +15589,7 @@ export namespace Prisma {
       recordedBy: Prisma.$UserPayload<ExtArgs> | null
       patientTreatment: Prisma.$PatientTreatmentPayload<ExtArgs>
       appointment: Prisma.$AppointmentPayload<ExtArgs> | null
+      invoice: Prisma.$InvoicePayload<ExtArgs> | null
     }
     scalars: $Extensions.GetPayloadResult<{
       id: string
@@ -15169,6 +15602,7 @@ export namespace Prisma {
       recordedById: string | null
       patientTreatmentId: string
       appointmentId: string | null
+      invoiceId: string | null
     }, ExtArgs["result"]["payment"]>
     composites: {}
   }
@@ -15568,6 +16002,7 @@ export namespace Prisma {
     recordedBy<T extends Payment$recordedByArgs<ExtArgs> = {}>(args?: Subset<T, Payment$recordedByArgs<ExtArgs>>): Prisma__UserClient<$Result.GetResult<Prisma.$UserPayload<ExtArgs>, T, "findUniqueOrThrow", GlobalOmitOptions> | null, null, ExtArgs, GlobalOmitOptions>
     patientTreatment<T extends PatientTreatmentDefaultArgs<ExtArgs> = {}>(args?: Subset<T, PatientTreatmentDefaultArgs<ExtArgs>>): Prisma__PatientTreatmentClient<$Result.GetResult<Prisma.$PatientTreatmentPayload<ExtArgs>, T, "findUniqueOrThrow", GlobalOmitOptions> | Null, Null, ExtArgs, GlobalOmitOptions>
     appointment<T extends Payment$appointmentArgs<ExtArgs> = {}>(args?: Subset<T, Payment$appointmentArgs<ExtArgs>>): Prisma__AppointmentClient<$Result.GetResult<Prisma.$AppointmentPayload<ExtArgs>, T, "findUniqueOrThrow", GlobalOmitOptions> | null, null, ExtArgs, GlobalOmitOptions>
+    invoice<T extends Payment$invoiceArgs<ExtArgs> = {}>(args?: Subset<T, Payment$invoiceArgs<ExtArgs>>): Prisma__InvoiceClient<$Result.GetResult<Prisma.$InvoicePayload<ExtArgs>, T, "findUniqueOrThrow", GlobalOmitOptions> | null, null, ExtArgs, GlobalOmitOptions>
     /**
      * Attaches callbacks for the resolution and/or rejection of the Promise.
      * @param onfulfilled The callback to execute when the Promise is resolved.
@@ -15607,6 +16042,7 @@ export namespace Prisma {
     readonly recordedById: FieldRef<"Payment", 'String'>
     readonly patientTreatmentId: FieldRef<"Payment", 'String'>
     readonly appointmentId: FieldRef<"Payment", 'String'>
+    readonly invoiceId: FieldRef<"Payment", 'String'>
   }
     
 
@@ -16084,6 +16520,25 @@ export namespace Prisma {
   }
 
   /**
+   * Payment.invoice
+   */
+  export type Payment$invoiceArgs<ExtArgs extends $Extensions.InternalArgs = $Extensions.DefaultArgs> = {
+    /**
+     * Select specific fields to fetch from the Invoice
+     */
+    select?: InvoiceSelect<ExtArgs> | null
+    /**
+     * Omit specific fields from the Invoice
+     */
+    omit?: InvoiceOmit<ExtArgs> | null
+    /**
+     * Choose, which related nodes to fetch as well
+     */
+    include?: InvoiceInclude<ExtArgs> | null
+    where?: InvoiceWhereInput
+  }
+
+  /**
    * Payment without action
    */
   export type PaymentDefaultArgs<ExtArgs extends $Extensions.InternalArgs = $Extensions.DefaultArgs> = {
@@ -16099,6 +16554,2715 @@ export namespace Prisma {
      * Choose, which related nodes to fetch as well
      */
     include?: PaymentInclude<ExtArgs> | null
+  }
+
+
+  /**
+   * Model Invoice
+   */
+
+  export type AggregateInvoice = {
+    _count: InvoiceCountAggregateOutputType | null
+    _avg: InvoiceAvgAggregateOutputType | null
+    _sum: InvoiceSumAggregateOutputType | null
+    _min: InvoiceMinAggregateOutputType | null
+    _max: InvoiceMaxAggregateOutputType | null
+  }
+
+  export type InvoiceAvgAggregateOutputType = {
+    invoiceNumber: number | null
+    subTotal: number | null
+    itemDiscount: number | null
+    extraDiscount: number | null
+    discount: number | null
+    grandTotal: number | null
+    paidAmount: number | null
+    dueAmount: number | null
+    advanceAmount: number | null
+  }
+
+  export type InvoiceSumAggregateOutputType = {
+    invoiceNumber: number | null
+    subTotal: number | null
+    itemDiscount: number | null
+    extraDiscount: number | null
+    discount: number | null
+    grandTotal: number | null
+    paidAmount: number | null
+    dueAmount: number | null
+    advanceAmount: number | null
+  }
+
+  export type InvoiceMinAggregateOutputType = {
+    id: string | null
+    invoiceNumber: number | null
+    patientId: string | null
+    appointmentId: string | null
+    subTotal: number | null
+    itemDiscount: number | null
+    extraDiscount: number | null
+    discount: number | null
+    grandTotal: number | null
+    paidAmount: number | null
+    dueAmount: number | null
+    advanceAmount: number | null
+    status: string | null
+    notes: string | null
+    createdById: string | null
+    createdAt: Date | null
+    updatedAt: Date | null
+  }
+
+  export type InvoiceMaxAggregateOutputType = {
+    id: string | null
+    invoiceNumber: number | null
+    patientId: string | null
+    appointmentId: string | null
+    subTotal: number | null
+    itemDiscount: number | null
+    extraDiscount: number | null
+    discount: number | null
+    grandTotal: number | null
+    paidAmount: number | null
+    dueAmount: number | null
+    advanceAmount: number | null
+    status: string | null
+    notes: string | null
+    createdById: string | null
+    createdAt: Date | null
+    updatedAt: Date | null
+  }
+
+  export type InvoiceCountAggregateOutputType = {
+    id: number
+    invoiceNumber: number
+    patientId: number
+    appointmentId: number
+    subTotal: number
+    itemDiscount: number
+    extraDiscount: number
+    discount: number
+    grandTotal: number
+    paidAmount: number
+    dueAmount: number
+    advanceAmount: number
+    status: number
+    notes: number
+    createdById: number
+    createdAt: number
+    updatedAt: number
+    _all: number
+  }
+
+
+  export type InvoiceAvgAggregateInputType = {
+    invoiceNumber?: true
+    subTotal?: true
+    itemDiscount?: true
+    extraDiscount?: true
+    discount?: true
+    grandTotal?: true
+    paidAmount?: true
+    dueAmount?: true
+    advanceAmount?: true
+  }
+
+  export type InvoiceSumAggregateInputType = {
+    invoiceNumber?: true
+    subTotal?: true
+    itemDiscount?: true
+    extraDiscount?: true
+    discount?: true
+    grandTotal?: true
+    paidAmount?: true
+    dueAmount?: true
+    advanceAmount?: true
+  }
+
+  export type InvoiceMinAggregateInputType = {
+    id?: true
+    invoiceNumber?: true
+    patientId?: true
+    appointmentId?: true
+    subTotal?: true
+    itemDiscount?: true
+    extraDiscount?: true
+    discount?: true
+    grandTotal?: true
+    paidAmount?: true
+    dueAmount?: true
+    advanceAmount?: true
+    status?: true
+    notes?: true
+    createdById?: true
+    createdAt?: true
+    updatedAt?: true
+  }
+
+  export type InvoiceMaxAggregateInputType = {
+    id?: true
+    invoiceNumber?: true
+    patientId?: true
+    appointmentId?: true
+    subTotal?: true
+    itemDiscount?: true
+    extraDiscount?: true
+    discount?: true
+    grandTotal?: true
+    paidAmount?: true
+    dueAmount?: true
+    advanceAmount?: true
+    status?: true
+    notes?: true
+    createdById?: true
+    createdAt?: true
+    updatedAt?: true
+  }
+
+  export type InvoiceCountAggregateInputType = {
+    id?: true
+    invoiceNumber?: true
+    patientId?: true
+    appointmentId?: true
+    subTotal?: true
+    itemDiscount?: true
+    extraDiscount?: true
+    discount?: true
+    grandTotal?: true
+    paidAmount?: true
+    dueAmount?: true
+    advanceAmount?: true
+    status?: true
+    notes?: true
+    createdById?: true
+    createdAt?: true
+    updatedAt?: true
+    _all?: true
+  }
+
+  export type InvoiceAggregateArgs<ExtArgs extends $Extensions.InternalArgs = $Extensions.DefaultArgs> = {
+    /**
+     * Filter which Invoice to aggregate.
+     */
+    where?: InvoiceWhereInput
+    /**
+     * {@link https://www.prisma.io/docs/concepts/components/prisma-client/sorting Sorting Docs}
+     * 
+     * Determine the order of Invoices to fetch.
+     */
+    orderBy?: InvoiceOrderByWithRelationInput | InvoiceOrderByWithRelationInput[]
+    /**
+     * {@link https://www.prisma.io/docs/concepts/components/prisma-client/pagination#cursor-based-pagination Cursor Docs}
+     * 
+     * Sets the start position
+     */
+    cursor?: InvoiceWhereUniqueInput
+    /**
+     * {@link https://www.prisma.io/docs/concepts/components/prisma-client/pagination Pagination Docs}
+     * 
+     * Take `±n` Invoices from the position of the cursor.
+     */
+    take?: number
+    /**
+     * {@link https://www.prisma.io/docs/concepts/components/prisma-client/pagination Pagination Docs}
+     * 
+     * Skip the first `n` Invoices.
+     */
+    skip?: number
+    /**
+     * {@link https://www.prisma.io/docs/concepts/components/prisma-client/aggregations Aggregation Docs}
+     * 
+     * Count returned Invoices
+    **/
+    _count?: true | InvoiceCountAggregateInputType
+    /**
+     * {@link https://www.prisma.io/docs/concepts/components/prisma-client/aggregations Aggregation Docs}
+     * 
+     * Select which fields to average
+    **/
+    _avg?: InvoiceAvgAggregateInputType
+    /**
+     * {@link https://www.prisma.io/docs/concepts/components/prisma-client/aggregations Aggregation Docs}
+     * 
+     * Select which fields to sum
+    **/
+    _sum?: InvoiceSumAggregateInputType
+    /**
+     * {@link https://www.prisma.io/docs/concepts/components/prisma-client/aggregations Aggregation Docs}
+     * 
+     * Select which fields to find the minimum value
+    **/
+    _min?: InvoiceMinAggregateInputType
+    /**
+     * {@link https://www.prisma.io/docs/concepts/components/prisma-client/aggregations Aggregation Docs}
+     * 
+     * Select which fields to find the maximum value
+    **/
+    _max?: InvoiceMaxAggregateInputType
+  }
+
+  export type GetInvoiceAggregateType<T extends InvoiceAggregateArgs> = {
+        [P in keyof T & keyof AggregateInvoice]: P extends '_count' | 'count'
+      ? T[P] extends true
+        ? number
+        : GetScalarType<T[P], AggregateInvoice[P]>
+      : GetScalarType<T[P], AggregateInvoice[P]>
+  }
+
+
+
+
+  export type InvoiceGroupByArgs<ExtArgs extends $Extensions.InternalArgs = $Extensions.DefaultArgs> = {
+    where?: InvoiceWhereInput
+    orderBy?: InvoiceOrderByWithAggregationInput | InvoiceOrderByWithAggregationInput[]
+    by: InvoiceScalarFieldEnum[] | InvoiceScalarFieldEnum
+    having?: InvoiceScalarWhereWithAggregatesInput
+    take?: number
+    skip?: number
+    _count?: InvoiceCountAggregateInputType | true
+    _avg?: InvoiceAvgAggregateInputType
+    _sum?: InvoiceSumAggregateInputType
+    _min?: InvoiceMinAggregateInputType
+    _max?: InvoiceMaxAggregateInputType
+  }
+
+  export type InvoiceGroupByOutputType = {
+    id: string
+    invoiceNumber: number
+    patientId: string
+    appointmentId: string | null
+    subTotal: number
+    itemDiscount: number
+    extraDiscount: number
+    discount: number
+    grandTotal: number
+    paidAmount: number
+    dueAmount: number
+    advanceAmount: number
+    status: string
+    notes: string | null
+    createdById: string | null
+    createdAt: Date
+    updatedAt: Date
+    _count: InvoiceCountAggregateOutputType | null
+    _avg: InvoiceAvgAggregateOutputType | null
+    _sum: InvoiceSumAggregateOutputType | null
+    _min: InvoiceMinAggregateOutputType | null
+    _max: InvoiceMaxAggregateOutputType | null
+  }
+
+  type GetInvoiceGroupByPayload<T extends InvoiceGroupByArgs> = Prisma.PrismaPromise<
+    Array<
+      PickEnumerable<InvoiceGroupByOutputType, T['by']> &
+        {
+          [P in ((keyof T) & (keyof InvoiceGroupByOutputType))]: P extends '_count'
+            ? T[P] extends boolean
+              ? number
+              : GetScalarType<T[P], InvoiceGroupByOutputType[P]>
+            : GetScalarType<T[P], InvoiceGroupByOutputType[P]>
+        }
+      >
+    >
+
+
+  export type InvoiceSelect<ExtArgs extends $Extensions.InternalArgs = $Extensions.DefaultArgs> = $Extensions.GetSelect<{
+    id?: boolean
+    invoiceNumber?: boolean
+    patientId?: boolean
+    appointmentId?: boolean
+    subTotal?: boolean
+    itemDiscount?: boolean
+    extraDiscount?: boolean
+    discount?: boolean
+    grandTotal?: boolean
+    paidAmount?: boolean
+    dueAmount?: boolean
+    advanceAmount?: boolean
+    status?: boolean
+    notes?: boolean
+    createdById?: boolean
+    createdAt?: boolean
+    updatedAt?: boolean
+    patient?: boolean | UserDefaultArgs<ExtArgs>
+    appointment?: boolean | Invoice$appointmentArgs<ExtArgs>
+    createdBy?: boolean | Invoice$createdByArgs<ExtArgs>
+    items?: boolean | Invoice$itemsArgs<ExtArgs>
+    payments?: boolean | Invoice$paymentsArgs<ExtArgs>
+    _count?: boolean | InvoiceCountOutputTypeDefaultArgs<ExtArgs>
+  }, ExtArgs["result"]["invoice"]>
+
+  export type InvoiceSelectCreateManyAndReturn<ExtArgs extends $Extensions.InternalArgs = $Extensions.DefaultArgs> = $Extensions.GetSelect<{
+    id?: boolean
+    invoiceNumber?: boolean
+    patientId?: boolean
+    appointmentId?: boolean
+    subTotal?: boolean
+    itemDiscount?: boolean
+    extraDiscount?: boolean
+    discount?: boolean
+    grandTotal?: boolean
+    paidAmount?: boolean
+    dueAmount?: boolean
+    advanceAmount?: boolean
+    status?: boolean
+    notes?: boolean
+    createdById?: boolean
+    createdAt?: boolean
+    updatedAt?: boolean
+    patient?: boolean | UserDefaultArgs<ExtArgs>
+    appointment?: boolean | Invoice$appointmentArgs<ExtArgs>
+    createdBy?: boolean | Invoice$createdByArgs<ExtArgs>
+  }, ExtArgs["result"]["invoice"]>
+
+  export type InvoiceSelectUpdateManyAndReturn<ExtArgs extends $Extensions.InternalArgs = $Extensions.DefaultArgs> = $Extensions.GetSelect<{
+    id?: boolean
+    invoiceNumber?: boolean
+    patientId?: boolean
+    appointmentId?: boolean
+    subTotal?: boolean
+    itemDiscount?: boolean
+    extraDiscount?: boolean
+    discount?: boolean
+    grandTotal?: boolean
+    paidAmount?: boolean
+    dueAmount?: boolean
+    advanceAmount?: boolean
+    status?: boolean
+    notes?: boolean
+    createdById?: boolean
+    createdAt?: boolean
+    updatedAt?: boolean
+    patient?: boolean | UserDefaultArgs<ExtArgs>
+    appointment?: boolean | Invoice$appointmentArgs<ExtArgs>
+    createdBy?: boolean | Invoice$createdByArgs<ExtArgs>
+  }, ExtArgs["result"]["invoice"]>
+
+  export type InvoiceSelectScalar = {
+    id?: boolean
+    invoiceNumber?: boolean
+    patientId?: boolean
+    appointmentId?: boolean
+    subTotal?: boolean
+    itemDiscount?: boolean
+    extraDiscount?: boolean
+    discount?: boolean
+    grandTotal?: boolean
+    paidAmount?: boolean
+    dueAmount?: boolean
+    advanceAmount?: boolean
+    status?: boolean
+    notes?: boolean
+    createdById?: boolean
+    createdAt?: boolean
+    updatedAt?: boolean
+  }
+
+  export type InvoiceOmit<ExtArgs extends $Extensions.InternalArgs = $Extensions.DefaultArgs> = $Extensions.GetOmit<"id" | "invoiceNumber" | "patientId" | "appointmentId" | "subTotal" | "itemDiscount" | "extraDiscount" | "discount" | "grandTotal" | "paidAmount" | "dueAmount" | "advanceAmount" | "status" | "notes" | "createdById" | "createdAt" | "updatedAt", ExtArgs["result"]["invoice"]>
+  export type InvoiceInclude<ExtArgs extends $Extensions.InternalArgs = $Extensions.DefaultArgs> = {
+    patient?: boolean | UserDefaultArgs<ExtArgs>
+    appointment?: boolean | Invoice$appointmentArgs<ExtArgs>
+    createdBy?: boolean | Invoice$createdByArgs<ExtArgs>
+    items?: boolean | Invoice$itemsArgs<ExtArgs>
+    payments?: boolean | Invoice$paymentsArgs<ExtArgs>
+    _count?: boolean | InvoiceCountOutputTypeDefaultArgs<ExtArgs>
+  }
+  export type InvoiceIncludeCreateManyAndReturn<ExtArgs extends $Extensions.InternalArgs = $Extensions.DefaultArgs> = {
+    patient?: boolean | UserDefaultArgs<ExtArgs>
+    appointment?: boolean | Invoice$appointmentArgs<ExtArgs>
+    createdBy?: boolean | Invoice$createdByArgs<ExtArgs>
+  }
+  export type InvoiceIncludeUpdateManyAndReturn<ExtArgs extends $Extensions.InternalArgs = $Extensions.DefaultArgs> = {
+    patient?: boolean | UserDefaultArgs<ExtArgs>
+    appointment?: boolean | Invoice$appointmentArgs<ExtArgs>
+    createdBy?: boolean | Invoice$createdByArgs<ExtArgs>
+  }
+
+  export type $InvoicePayload<ExtArgs extends $Extensions.InternalArgs = $Extensions.DefaultArgs> = {
+    name: "Invoice"
+    objects: {
+      patient: Prisma.$UserPayload<ExtArgs>
+      appointment: Prisma.$AppointmentPayload<ExtArgs> | null
+      createdBy: Prisma.$UserPayload<ExtArgs> | null
+      items: Prisma.$InvoiceItemPayload<ExtArgs>[]
+      payments: Prisma.$PaymentPayload<ExtArgs>[]
+    }
+    scalars: $Extensions.GetPayloadResult<{
+      id: string
+      invoiceNumber: number
+      patientId: string
+      appointmentId: string | null
+      subTotal: number
+      itemDiscount: number
+      extraDiscount: number
+      discount: number
+      grandTotal: number
+      paidAmount: number
+      dueAmount: number
+      advanceAmount: number
+      status: string
+      notes: string | null
+      createdById: string | null
+      createdAt: Date
+      updatedAt: Date
+    }, ExtArgs["result"]["invoice"]>
+    composites: {}
+  }
+
+  type InvoiceGetPayload<S extends boolean | null | undefined | InvoiceDefaultArgs> = $Result.GetResult<Prisma.$InvoicePayload, S>
+
+  type InvoiceCountArgs<ExtArgs extends $Extensions.InternalArgs = $Extensions.DefaultArgs> =
+    Omit<InvoiceFindManyArgs, 'select' | 'include' | 'distinct' | 'omit'> & {
+      select?: InvoiceCountAggregateInputType | true
+    }
+
+  export interface InvoiceDelegate<ExtArgs extends $Extensions.InternalArgs = $Extensions.DefaultArgs, GlobalOmitOptions = {}> {
+    [K: symbol]: { types: Prisma.TypeMap<ExtArgs>['model']['Invoice'], meta: { name: 'Invoice' } }
+    /**
+     * Find zero or one Invoice that matches the filter.
+     * @param {InvoiceFindUniqueArgs} args - Arguments to find a Invoice
+     * @example
+     * // Get one Invoice
+     * const invoice = await prisma.invoice.findUnique({
+     *   where: {
+     *     // ... provide filter here
+     *   }
+     * })
+     */
+    findUnique<T extends InvoiceFindUniqueArgs>(args: SelectSubset<T, InvoiceFindUniqueArgs<ExtArgs>>): Prisma__InvoiceClient<$Result.GetResult<Prisma.$InvoicePayload<ExtArgs>, T, "findUnique", GlobalOmitOptions> | null, null, ExtArgs, GlobalOmitOptions>
+
+    /**
+     * Find one Invoice that matches the filter or throw an error with `error.code='P2025'`
+     * if no matches were found.
+     * @param {InvoiceFindUniqueOrThrowArgs} args - Arguments to find a Invoice
+     * @example
+     * // Get one Invoice
+     * const invoice = await prisma.invoice.findUniqueOrThrow({
+     *   where: {
+     *     // ... provide filter here
+     *   }
+     * })
+     */
+    findUniqueOrThrow<T extends InvoiceFindUniqueOrThrowArgs>(args: SelectSubset<T, InvoiceFindUniqueOrThrowArgs<ExtArgs>>): Prisma__InvoiceClient<$Result.GetResult<Prisma.$InvoicePayload<ExtArgs>, T, "findUniqueOrThrow", GlobalOmitOptions>, never, ExtArgs, GlobalOmitOptions>
+
+    /**
+     * Find the first Invoice that matches the filter.
+     * Note, that providing `undefined` is treated as the value not being there.
+     * Read more here: https://pris.ly/d/null-undefined
+     * @param {InvoiceFindFirstArgs} args - Arguments to find a Invoice
+     * @example
+     * // Get one Invoice
+     * const invoice = await prisma.invoice.findFirst({
+     *   where: {
+     *     // ... provide filter here
+     *   }
+     * })
+     */
+    findFirst<T extends InvoiceFindFirstArgs>(args?: SelectSubset<T, InvoiceFindFirstArgs<ExtArgs>>): Prisma__InvoiceClient<$Result.GetResult<Prisma.$InvoicePayload<ExtArgs>, T, "findFirst", GlobalOmitOptions> | null, null, ExtArgs, GlobalOmitOptions>
+
+    /**
+     * Find the first Invoice that matches the filter or
+     * throw `PrismaKnownClientError` with `P2025` code if no matches were found.
+     * Note, that providing `undefined` is treated as the value not being there.
+     * Read more here: https://pris.ly/d/null-undefined
+     * @param {InvoiceFindFirstOrThrowArgs} args - Arguments to find a Invoice
+     * @example
+     * // Get one Invoice
+     * const invoice = await prisma.invoice.findFirstOrThrow({
+     *   where: {
+     *     // ... provide filter here
+     *   }
+     * })
+     */
+    findFirstOrThrow<T extends InvoiceFindFirstOrThrowArgs>(args?: SelectSubset<T, InvoiceFindFirstOrThrowArgs<ExtArgs>>): Prisma__InvoiceClient<$Result.GetResult<Prisma.$InvoicePayload<ExtArgs>, T, "findFirstOrThrow", GlobalOmitOptions>, never, ExtArgs, GlobalOmitOptions>
+
+    /**
+     * Find zero or more Invoices that matches the filter.
+     * Note, that providing `undefined` is treated as the value not being there.
+     * Read more here: https://pris.ly/d/null-undefined
+     * @param {InvoiceFindManyArgs} args - Arguments to filter and select certain fields only.
+     * @example
+     * // Get all Invoices
+     * const invoices = await prisma.invoice.findMany()
+     * 
+     * // Get first 10 Invoices
+     * const invoices = await prisma.invoice.findMany({ take: 10 })
+     * 
+     * // Only select the `id`
+     * const invoiceWithIdOnly = await prisma.invoice.findMany({ select: { id: true } })
+     * 
+     */
+    findMany<T extends InvoiceFindManyArgs>(args?: SelectSubset<T, InvoiceFindManyArgs<ExtArgs>>): Prisma.PrismaPromise<$Result.GetResult<Prisma.$InvoicePayload<ExtArgs>, T, "findMany", GlobalOmitOptions>>
+
+    /**
+     * Create a Invoice.
+     * @param {InvoiceCreateArgs} args - Arguments to create a Invoice.
+     * @example
+     * // Create one Invoice
+     * const Invoice = await prisma.invoice.create({
+     *   data: {
+     *     // ... data to create a Invoice
+     *   }
+     * })
+     * 
+     */
+    create<T extends InvoiceCreateArgs>(args: SelectSubset<T, InvoiceCreateArgs<ExtArgs>>): Prisma__InvoiceClient<$Result.GetResult<Prisma.$InvoicePayload<ExtArgs>, T, "create", GlobalOmitOptions>, never, ExtArgs, GlobalOmitOptions>
+
+    /**
+     * Create many Invoices.
+     * @param {InvoiceCreateManyArgs} args - Arguments to create many Invoices.
+     * @example
+     * // Create many Invoices
+     * const invoice = await prisma.invoice.createMany({
+     *   data: [
+     *     // ... provide data here
+     *   ]
+     * })
+     *     
+     */
+    createMany<T extends InvoiceCreateManyArgs>(args?: SelectSubset<T, InvoiceCreateManyArgs<ExtArgs>>): Prisma.PrismaPromise<BatchPayload>
+
+    /**
+     * Create many Invoices and returns the data saved in the database.
+     * @param {InvoiceCreateManyAndReturnArgs} args - Arguments to create many Invoices.
+     * @example
+     * // Create many Invoices
+     * const invoice = await prisma.invoice.createManyAndReturn({
+     *   data: [
+     *     // ... provide data here
+     *   ]
+     * })
+     * 
+     * // Create many Invoices and only return the `id`
+     * const invoiceWithIdOnly = await prisma.invoice.createManyAndReturn({
+     *   select: { id: true },
+     *   data: [
+     *     // ... provide data here
+     *   ]
+     * })
+     * Note, that providing `undefined` is treated as the value not being there.
+     * Read more here: https://pris.ly/d/null-undefined
+     * 
+     */
+    createManyAndReturn<T extends InvoiceCreateManyAndReturnArgs>(args?: SelectSubset<T, InvoiceCreateManyAndReturnArgs<ExtArgs>>): Prisma.PrismaPromise<$Result.GetResult<Prisma.$InvoicePayload<ExtArgs>, T, "createManyAndReturn", GlobalOmitOptions>>
+
+    /**
+     * Delete a Invoice.
+     * @param {InvoiceDeleteArgs} args - Arguments to delete one Invoice.
+     * @example
+     * // Delete one Invoice
+     * const Invoice = await prisma.invoice.delete({
+     *   where: {
+     *     // ... filter to delete one Invoice
+     *   }
+     * })
+     * 
+     */
+    delete<T extends InvoiceDeleteArgs>(args: SelectSubset<T, InvoiceDeleteArgs<ExtArgs>>): Prisma__InvoiceClient<$Result.GetResult<Prisma.$InvoicePayload<ExtArgs>, T, "delete", GlobalOmitOptions>, never, ExtArgs, GlobalOmitOptions>
+
+    /**
+     * Update one Invoice.
+     * @param {InvoiceUpdateArgs} args - Arguments to update one Invoice.
+     * @example
+     * // Update one Invoice
+     * const invoice = await prisma.invoice.update({
+     *   where: {
+     *     // ... provide filter here
+     *   },
+     *   data: {
+     *     // ... provide data here
+     *   }
+     * })
+     * 
+     */
+    update<T extends InvoiceUpdateArgs>(args: SelectSubset<T, InvoiceUpdateArgs<ExtArgs>>): Prisma__InvoiceClient<$Result.GetResult<Prisma.$InvoicePayload<ExtArgs>, T, "update", GlobalOmitOptions>, never, ExtArgs, GlobalOmitOptions>
+
+    /**
+     * Delete zero or more Invoices.
+     * @param {InvoiceDeleteManyArgs} args - Arguments to filter Invoices to delete.
+     * @example
+     * // Delete a few Invoices
+     * const { count } = await prisma.invoice.deleteMany({
+     *   where: {
+     *     // ... provide filter here
+     *   }
+     * })
+     * 
+     */
+    deleteMany<T extends InvoiceDeleteManyArgs>(args?: SelectSubset<T, InvoiceDeleteManyArgs<ExtArgs>>): Prisma.PrismaPromise<BatchPayload>
+
+    /**
+     * Update zero or more Invoices.
+     * Note, that providing `undefined` is treated as the value not being there.
+     * Read more here: https://pris.ly/d/null-undefined
+     * @param {InvoiceUpdateManyArgs} args - Arguments to update one or more rows.
+     * @example
+     * // Update many Invoices
+     * const invoice = await prisma.invoice.updateMany({
+     *   where: {
+     *     // ... provide filter here
+     *   },
+     *   data: {
+     *     // ... provide data here
+     *   }
+     * })
+     * 
+     */
+    updateMany<T extends InvoiceUpdateManyArgs>(args: SelectSubset<T, InvoiceUpdateManyArgs<ExtArgs>>): Prisma.PrismaPromise<BatchPayload>
+
+    /**
+     * Update zero or more Invoices and returns the data updated in the database.
+     * @param {InvoiceUpdateManyAndReturnArgs} args - Arguments to update many Invoices.
+     * @example
+     * // Update many Invoices
+     * const invoice = await prisma.invoice.updateManyAndReturn({
+     *   where: {
+     *     // ... provide filter here
+     *   },
+     *   data: [
+     *     // ... provide data here
+     *   ]
+     * })
+     * 
+     * // Update zero or more Invoices and only return the `id`
+     * const invoiceWithIdOnly = await prisma.invoice.updateManyAndReturn({
+     *   select: { id: true },
+     *   where: {
+     *     // ... provide filter here
+     *   },
+     *   data: [
+     *     // ... provide data here
+     *   ]
+     * })
+     * Note, that providing `undefined` is treated as the value not being there.
+     * Read more here: https://pris.ly/d/null-undefined
+     * 
+     */
+    updateManyAndReturn<T extends InvoiceUpdateManyAndReturnArgs>(args: SelectSubset<T, InvoiceUpdateManyAndReturnArgs<ExtArgs>>): Prisma.PrismaPromise<$Result.GetResult<Prisma.$InvoicePayload<ExtArgs>, T, "updateManyAndReturn", GlobalOmitOptions>>
+
+    /**
+     * Create or update one Invoice.
+     * @param {InvoiceUpsertArgs} args - Arguments to update or create a Invoice.
+     * @example
+     * // Update or create a Invoice
+     * const invoice = await prisma.invoice.upsert({
+     *   create: {
+     *     // ... data to create a Invoice
+     *   },
+     *   update: {
+     *     // ... in case it already exists, update
+     *   },
+     *   where: {
+     *     // ... the filter for the Invoice we want to update
+     *   }
+     * })
+     */
+    upsert<T extends InvoiceUpsertArgs>(args: SelectSubset<T, InvoiceUpsertArgs<ExtArgs>>): Prisma__InvoiceClient<$Result.GetResult<Prisma.$InvoicePayload<ExtArgs>, T, "upsert", GlobalOmitOptions>, never, ExtArgs, GlobalOmitOptions>
+
+
+    /**
+     * Count the number of Invoices.
+     * Note, that providing `undefined` is treated as the value not being there.
+     * Read more here: https://pris.ly/d/null-undefined
+     * @param {InvoiceCountArgs} args - Arguments to filter Invoices to count.
+     * @example
+     * // Count the number of Invoices
+     * const count = await prisma.invoice.count({
+     *   where: {
+     *     // ... the filter for the Invoices we want to count
+     *   }
+     * })
+    **/
+    count<T extends InvoiceCountArgs>(
+      args?: Subset<T, InvoiceCountArgs>,
+    ): Prisma.PrismaPromise<
+      T extends $Utils.Record<'select', any>
+        ? T['select'] extends true
+          ? number
+          : GetScalarType<T['select'], InvoiceCountAggregateOutputType>
+        : number
+    >
+
+    /**
+     * Allows you to perform aggregations operations on a Invoice.
+     * Note, that providing `undefined` is treated as the value not being there.
+     * Read more here: https://pris.ly/d/null-undefined
+     * @param {InvoiceAggregateArgs} args - Select which aggregations you would like to apply and on what fields.
+     * @example
+     * // Ordered by age ascending
+     * // Where email contains prisma.io
+     * // Limited to the 10 users
+     * const aggregations = await prisma.user.aggregate({
+     *   _avg: {
+     *     age: true,
+     *   },
+     *   where: {
+     *     email: {
+     *       contains: "prisma.io",
+     *     },
+     *   },
+     *   orderBy: {
+     *     age: "asc",
+     *   },
+     *   take: 10,
+     * })
+    **/
+    aggregate<T extends InvoiceAggregateArgs>(args: Subset<T, InvoiceAggregateArgs>): Prisma.PrismaPromise<GetInvoiceAggregateType<T>>
+
+    /**
+     * Group by Invoice.
+     * Note, that providing `undefined` is treated as the value not being there.
+     * Read more here: https://pris.ly/d/null-undefined
+     * @param {InvoiceGroupByArgs} args - Group by arguments.
+     * @example
+     * // Group by city, order by createdAt, get count
+     * const result = await prisma.user.groupBy({
+     *   by: ['city', 'createdAt'],
+     *   orderBy: {
+     *     createdAt: true
+     *   },
+     *   _count: {
+     *     _all: true
+     *   },
+     * })
+     * 
+    **/
+    groupBy<
+      T extends InvoiceGroupByArgs,
+      HasSelectOrTake extends Or<
+        Extends<'skip', Keys<T>>,
+        Extends<'take', Keys<T>>
+      >,
+      OrderByArg extends True extends HasSelectOrTake
+        ? { orderBy: InvoiceGroupByArgs['orderBy'] }
+        : { orderBy?: InvoiceGroupByArgs['orderBy'] },
+      OrderFields extends ExcludeUnderscoreKeys<Keys<MaybeTupleToUnion<T['orderBy']>>>,
+      ByFields extends MaybeTupleToUnion<T['by']>,
+      ByValid extends Has<ByFields, OrderFields>,
+      HavingFields extends GetHavingFields<T['having']>,
+      HavingValid extends Has<ByFields, HavingFields>,
+      ByEmpty extends T['by'] extends never[] ? True : False,
+      InputErrors extends ByEmpty extends True
+      ? `Error: "by" must not be empty.`
+      : HavingValid extends False
+      ? {
+          [P in HavingFields]: P extends ByFields
+            ? never
+            : P extends string
+            ? `Error: Field "${P}" used in "having" needs to be provided in "by".`
+            : [
+                Error,
+                'Field ',
+                P,
+                ` in "having" needs to be provided in "by"`,
+              ]
+        }[HavingFields]
+      : 'take' extends Keys<T>
+      ? 'orderBy' extends Keys<T>
+        ? ByValid extends True
+          ? {}
+          : {
+              [P in OrderFields]: P extends ByFields
+                ? never
+                : `Error: Field "${P}" in "orderBy" needs to be provided in "by"`
+            }[OrderFields]
+        : 'Error: If you provide "take", you also need to provide "orderBy"'
+      : 'skip' extends Keys<T>
+      ? 'orderBy' extends Keys<T>
+        ? ByValid extends True
+          ? {}
+          : {
+              [P in OrderFields]: P extends ByFields
+                ? never
+                : `Error: Field "${P}" in "orderBy" needs to be provided in "by"`
+            }[OrderFields]
+        : 'Error: If you provide "skip", you also need to provide "orderBy"'
+      : ByValid extends True
+      ? {}
+      : {
+          [P in OrderFields]: P extends ByFields
+            ? never
+            : `Error: Field "${P}" in "orderBy" needs to be provided in "by"`
+        }[OrderFields]
+    >(args: SubsetIntersection<T, InvoiceGroupByArgs, OrderByArg> & InputErrors): {} extends InputErrors ? GetInvoiceGroupByPayload<T> : Prisma.PrismaPromise<InputErrors>
+  /**
+   * Fields of the Invoice model
+   */
+  readonly fields: InvoiceFieldRefs;
+  }
+
+  /**
+   * The delegate class that acts as a "Promise-like" for Invoice.
+   * Why is this prefixed with `Prisma__`?
+   * Because we want to prevent naming conflicts as mentioned in
+   * https://github.com/prisma/prisma-client-js/issues/707
+   */
+  export interface Prisma__InvoiceClient<T, Null = never, ExtArgs extends $Extensions.InternalArgs = $Extensions.DefaultArgs, GlobalOmitOptions = {}> extends Prisma.PrismaPromise<T> {
+    readonly [Symbol.toStringTag]: "PrismaPromise"
+    patient<T extends UserDefaultArgs<ExtArgs> = {}>(args?: Subset<T, UserDefaultArgs<ExtArgs>>): Prisma__UserClient<$Result.GetResult<Prisma.$UserPayload<ExtArgs>, T, "findUniqueOrThrow", GlobalOmitOptions> | Null, Null, ExtArgs, GlobalOmitOptions>
+    appointment<T extends Invoice$appointmentArgs<ExtArgs> = {}>(args?: Subset<T, Invoice$appointmentArgs<ExtArgs>>): Prisma__AppointmentClient<$Result.GetResult<Prisma.$AppointmentPayload<ExtArgs>, T, "findUniqueOrThrow", GlobalOmitOptions> | null, null, ExtArgs, GlobalOmitOptions>
+    createdBy<T extends Invoice$createdByArgs<ExtArgs> = {}>(args?: Subset<T, Invoice$createdByArgs<ExtArgs>>): Prisma__UserClient<$Result.GetResult<Prisma.$UserPayload<ExtArgs>, T, "findUniqueOrThrow", GlobalOmitOptions> | null, null, ExtArgs, GlobalOmitOptions>
+    items<T extends Invoice$itemsArgs<ExtArgs> = {}>(args?: Subset<T, Invoice$itemsArgs<ExtArgs>>): Prisma.PrismaPromise<$Result.GetResult<Prisma.$InvoiceItemPayload<ExtArgs>, T, "findMany", GlobalOmitOptions> | Null>
+    payments<T extends Invoice$paymentsArgs<ExtArgs> = {}>(args?: Subset<T, Invoice$paymentsArgs<ExtArgs>>): Prisma.PrismaPromise<$Result.GetResult<Prisma.$PaymentPayload<ExtArgs>, T, "findMany", GlobalOmitOptions> | Null>
+    /**
+     * Attaches callbacks for the resolution and/or rejection of the Promise.
+     * @param onfulfilled The callback to execute when the Promise is resolved.
+     * @param onrejected The callback to execute when the Promise is rejected.
+     * @returns A Promise for the completion of which ever callback is executed.
+     */
+    then<TResult1 = T, TResult2 = never>(onfulfilled?: ((value: T) => TResult1 | PromiseLike<TResult1>) | undefined | null, onrejected?: ((reason: any) => TResult2 | PromiseLike<TResult2>) | undefined | null): $Utils.JsPromise<TResult1 | TResult2>
+    /**
+     * Attaches a callback for only the rejection of the Promise.
+     * @param onrejected The callback to execute when the Promise is rejected.
+     * @returns A Promise for the completion of the callback.
+     */
+    catch<TResult = never>(onrejected?: ((reason: any) => TResult | PromiseLike<TResult>) | undefined | null): $Utils.JsPromise<T | TResult>
+    /**
+     * Attaches a callback that is invoked when the Promise is settled (fulfilled or rejected). The
+     * resolved value cannot be modified from the callback.
+     * @param onfinally The callback to execute when the Promise is settled (fulfilled or rejected).
+     * @returns A Promise for the completion of the callback.
+     */
+    finally(onfinally?: (() => void) | undefined | null): $Utils.JsPromise<T>
+  }
+
+
+
+
+  /**
+   * Fields of the Invoice model
+   */
+  interface InvoiceFieldRefs {
+    readonly id: FieldRef<"Invoice", 'String'>
+    readonly invoiceNumber: FieldRef<"Invoice", 'Int'>
+    readonly patientId: FieldRef<"Invoice", 'String'>
+    readonly appointmentId: FieldRef<"Invoice", 'String'>
+    readonly subTotal: FieldRef<"Invoice", 'Int'>
+    readonly itemDiscount: FieldRef<"Invoice", 'Int'>
+    readonly extraDiscount: FieldRef<"Invoice", 'Int'>
+    readonly discount: FieldRef<"Invoice", 'Int'>
+    readonly grandTotal: FieldRef<"Invoice", 'Int'>
+    readonly paidAmount: FieldRef<"Invoice", 'Int'>
+    readonly dueAmount: FieldRef<"Invoice", 'Int'>
+    readonly advanceAmount: FieldRef<"Invoice", 'Int'>
+    readonly status: FieldRef<"Invoice", 'String'>
+    readonly notes: FieldRef<"Invoice", 'String'>
+    readonly createdById: FieldRef<"Invoice", 'String'>
+    readonly createdAt: FieldRef<"Invoice", 'DateTime'>
+    readonly updatedAt: FieldRef<"Invoice", 'DateTime'>
+  }
+    
+
+  // Custom InputTypes
+  /**
+   * Invoice findUnique
+   */
+  export type InvoiceFindUniqueArgs<ExtArgs extends $Extensions.InternalArgs = $Extensions.DefaultArgs> = {
+    /**
+     * Select specific fields to fetch from the Invoice
+     */
+    select?: InvoiceSelect<ExtArgs> | null
+    /**
+     * Omit specific fields from the Invoice
+     */
+    omit?: InvoiceOmit<ExtArgs> | null
+    /**
+     * Choose, which related nodes to fetch as well
+     */
+    include?: InvoiceInclude<ExtArgs> | null
+    /**
+     * Filter, which Invoice to fetch.
+     */
+    where: InvoiceWhereUniqueInput
+  }
+
+  /**
+   * Invoice findUniqueOrThrow
+   */
+  export type InvoiceFindUniqueOrThrowArgs<ExtArgs extends $Extensions.InternalArgs = $Extensions.DefaultArgs> = {
+    /**
+     * Select specific fields to fetch from the Invoice
+     */
+    select?: InvoiceSelect<ExtArgs> | null
+    /**
+     * Omit specific fields from the Invoice
+     */
+    omit?: InvoiceOmit<ExtArgs> | null
+    /**
+     * Choose, which related nodes to fetch as well
+     */
+    include?: InvoiceInclude<ExtArgs> | null
+    /**
+     * Filter, which Invoice to fetch.
+     */
+    where: InvoiceWhereUniqueInput
+  }
+
+  /**
+   * Invoice findFirst
+   */
+  export type InvoiceFindFirstArgs<ExtArgs extends $Extensions.InternalArgs = $Extensions.DefaultArgs> = {
+    /**
+     * Select specific fields to fetch from the Invoice
+     */
+    select?: InvoiceSelect<ExtArgs> | null
+    /**
+     * Omit specific fields from the Invoice
+     */
+    omit?: InvoiceOmit<ExtArgs> | null
+    /**
+     * Choose, which related nodes to fetch as well
+     */
+    include?: InvoiceInclude<ExtArgs> | null
+    /**
+     * Filter, which Invoice to fetch.
+     */
+    where?: InvoiceWhereInput
+    /**
+     * {@link https://www.prisma.io/docs/concepts/components/prisma-client/sorting Sorting Docs}
+     * 
+     * Determine the order of Invoices to fetch.
+     */
+    orderBy?: InvoiceOrderByWithRelationInput | InvoiceOrderByWithRelationInput[]
+    /**
+     * {@link https://www.prisma.io/docs/concepts/components/prisma-client/pagination#cursor-based-pagination Cursor Docs}
+     * 
+     * Sets the position for searching for Invoices.
+     */
+    cursor?: InvoiceWhereUniqueInput
+    /**
+     * {@link https://www.prisma.io/docs/concepts/components/prisma-client/pagination Pagination Docs}
+     * 
+     * Take `±n` Invoices from the position of the cursor.
+     */
+    take?: number
+    /**
+     * {@link https://www.prisma.io/docs/concepts/components/prisma-client/pagination Pagination Docs}
+     * 
+     * Skip the first `n` Invoices.
+     */
+    skip?: number
+    /**
+     * {@link https://www.prisma.io/docs/concepts/components/prisma-client/distinct Distinct Docs}
+     * 
+     * Filter by unique combinations of Invoices.
+     */
+    distinct?: InvoiceScalarFieldEnum | InvoiceScalarFieldEnum[]
+  }
+
+  /**
+   * Invoice findFirstOrThrow
+   */
+  export type InvoiceFindFirstOrThrowArgs<ExtArgs extends $Extensions.InternalArgs = $Extensions.DefaultArgs> = {
+    /**
+     * Select specific fields to fetch from the Invoice
+     */
+    select?: InvoiceSelect<ExtArgs> | null
+    /**
+     * Omit specific fields from the Invoice
+     */
+    omit?: InvoiceOmit<ExtArgs> | null
+    /**
+     * Choose, which related nodes to fetch as well
+     */
+    include?: InvoiceInclude<ExtArgs> | null
+    /**
+     * Filter, which Invoice to fetch.
+     */
+    where?: InvoiceWhereInput
+    /**
+     * {@link https://www.prisma.io/docs/concepts/components/prisma-client/sorting Sorting Docs}
+     * 
+     * Determine the order of Invoices to fetch.
+     */
+    orderBy?: InvoiceOrderByWithRelationInput | InvoiceOrderByWithRelationInput[]
+    /**
+     * {@link https://www.prisma.io/docs/concepts/components/prisma-client/pagination#cursor-based-pagination Cursor Docs}
+     * 
+     * Sets the position for searching for Invoices.
+     */
+    cursor?: InvoiceWhereUniqueInput
+    /**
+     * {@link https://www.prisma.io/docs/concepts/components/prisma-client/pagination Pagination Docs}
+     * 
+     * Take `±n` Invoices from the position of the cursor.
+     */
+    take?: number
+    /**
+     * {@link https://www.prisma.io/docs/concepts/components/prisma-client/pagination Pagination Docs}
+     * 
+     * Skip the first `n` Invoices.
+     */
+    skip?: number
+    /**
+     * {@link https://www.prisma.io/docs/concepts/components/prisma-client/distinct Distinct Docs}
+     * 
+     * Filter by unique combinations of Invoices.
+     */
+    distinct?: InvoiceScalarFieldEnum | InvoiceScalarFieldEnum[]
+  }
+
+  /**
+   * Invoice findMany
+   */
+  export type InvoiceFindManyArgs<ExtArgs extends $Extensions.InternalArgs = $Extensions.DefaultArgs> = {
+    /**
+     * Select specific fields to fetch from the Invoice
+     */
+    select?: InvoiceSelect<ExtArgs> | null
+    /**
+     * Omit specific fields from the Invoice
+     */
+    omit?: InvoiceOmit<ExtArgs> | null
+    /**
+     * Choose, which related nodes to fetch as well
+     */
+    include?: InvoiceInclude<ExtArgs> | null
+    /**
+     * Filter, which Invoices to fetch.
+     */
+    where?: InvoiceWhereInput
+    /**
+     * {@link https://www.prisma.io/docs/concepts/components/prisma-client/sorting Sorting Docs}
+     * 
+     * Determine the order of Invoices to fetch.
+     */
+    orderBy?: InvoiceOrderByWithRelationInput | InvoiceOrderByWithRelationInput[]
+    /**
+     * {@link https://www.prisma.io/docs/concepts/components/prisma-client/pagination#cursor-based-pagination Cursor Docs}
+     * 
+     * Sets the position for listing Invoices.
+     */
+    cursor?: InvoiceWhereUniqueInput
+    /**
+     * {@link https://www.prisma.io/docs/concepts/components/prisma-client/pagination Pagination Docs}
+     * 
+     * Take `±n` Invoices from the position of the cursor.
+     */
+    take?: number
+    /**
+     * {@link https://www.prisma.io/docs/concepts/components/prisma-client/pagination Pagination Docs}
+     * 
+     * Skip the first `n` Invoices.
+     */
+    skip?: number
+    distinct?: InvoiceScalarFieldEnum | InvoiceScalarFieldEnum[]
+  }
+
+  /**
+   * Invoice create
+   */
+  export type InvoiceCreateArgs<ExtArgs extends $Extensions.InternalArgs = $Extensions.DefaultArgs> = {
+    /**
+     * Select specific fields to fetch from the Invoice
+     */
+    select?: InvoiceSelect<ExtArgs> | null
+    /**
+     * Omit specific fields from the Invoice
+     */
+    omit?: InvoiceOmit<ExtArgs> | null
+    /**
+     * Choose, which related nodes to fetch as well
+     */
+    include?: InvoiceInclude<ExtArgs> | null
+    /**
+     * The data needed to create a Invoice.
+     */
+    data: XOR<InvoiceCreateInput, InvoiceUncheckedCreateInput>
+  }
+
+  /**
+   * Invoice createMany
+   */
+  export type InvoiceCreateManyArgs<ExtArgs extends $Extensions.InternalArgs = $Extensions.DefaultArgs> = {
+    /**
+     * The data used to create many Invoices.
+     */
+    data: InvoiceCreateManyInput | InvoiceCreateManyInput[]
+    skipDuplicates?: boolean
+  }
+
+  /**
+   * Invoice createManyAndReturn
+   */
+  export type InvoiceCreateManyAndReturnArgs<ExtArgs extends $Extensions.InternalArgs = $Extensions.DefaultArgs> = {
+    /**
+     * Select specific fields to fetch from the Invoice
+     */
+    select?: InvoiceSelectCreateManyAndReturn<ExtArgs> | null
+    /**
+     * Omit specific fields from the Invoice
+     */
+    omit?: InvoiceOmit<ExtArgs> | null
+    /**
+     * The data used to create many Invoices.
+     */
+    data: InvoiceCreateManyInput | InvoiceCreateManyInput[]
+    skipDuplicates?: boolean
+    /**
+     * Choose, which related nodes to fetch as well
+     */
+    include?: InvoiceIncludeCreateManyAndReturn<ExtArgs> | null
+  }
+
+  /**
+   * Invoice update
+   */
+  export type InvoiceUpdateArgs<ExtArgs extends $Extensions.InternalArgs = $Extensions.DefaultArgs> = {
+    /**
+     * Select specific fields to fetch from the Invoice
+     */
+    select?: InvoiceSelect<ExtArgs> | null
+    /**
+     * Omit specific fields from the Invoice
+     */
+    omit?: InvoiceOmit<ExtArgs> | null
+    /**
+     * Choose, which related nodes to fetch as well
+     */
+    include?: InvoiceInclude<ExtArgs> | null
+    /**
+     * The data needed to update a Invoice.
+     */
+    data: XOR<InvoiceUpdateInput, InvoiceUncheckedUpdateInput>
+    /**
+     * Choose, which Invoice to update.
+     */
+    where: InvoiceWhereUniqueInput
+  }
+
+  /**
+   * Invoice updateMany
+   */
+  export type InvoiceUpdateManyArgs<ExtArgs extends $Extensions.InternalArgs = $Extensions.DefaultArgs> = {
+    /**
+     * The data used to update Invoices.
+     */
+    data: XOR<InvoiceUpdateManyMutationInput, InvoiceUncheckedUpdateManyInput>
+    /**
+     * Filter which Invoices to update
+     */
+    where?: InvoiceWhereInput
+    /**
+     * Limit how many Invoices to update.
+     */
+    limit?: number
+  }
+
+  /**
+   * Invoice updateManyAndReturn
+   */
+  export type InvoiceUpdateManyAndReturnArgs<ExtArgs extends $Extensions.InternalArgs = $Extensions.DefaultArgs> = {
+    /**
+     * Select specific fields to fetch from the Invoice
+     */
+    select?: InvoiceSelectUpdateManyAndReturn<ExtArgs> | null
+    /**
+     * Omit specific fields from the Invoice
+     */
+    omit?: InvoiceOmit<ExtArgs> | null
+    /**
+     * The data used to update Invoices.
+     */
+    data: XOR<InvoiceUpdateManyMutationInput, InvoiceUncheckedUpdateManyInput>
+    /**
+     * Filter which Invoices to update
+     */
+    where?: InvoiceWhereInput
+    /**
+     * Limit how many Invoices to update.
+     */
+    limit?: number
+    /**
+     * Choose, which related nodes to fetch as well
+     */
+    include?: InvoiceIncludeUpdateManyAndReturn<ExtArgs> | null
+  }
+
+  /**
+   * Invoice upsert
+   */
+  export type InvoiceUpsertArgs<ExtArgs extends $Extensions.InternalArgs = $Extensions.DefaultArgs> = {
+    /**
+     * Select specific fields to fetch from the Invoice
+     */
+    select?: InvoiceSelect<ExtArgs> | null
+    /**
+     * Omit specific fields from the Invoice
+     */
+    omit?: InvoiceOmit<ExtArgs> | null
+    /**
+     * Choose, which related nodes to fetch as well
+     */
+    include?: InvoiceInclude<ExtArgs> | null
+    /**
+     * The filter to search for the Invoice to update in case it exists.
+     */
+    where: InvoiceWhereUniqueInput
+    /**
+     * In case the Invoice found by the `where` argument doesn't exist, create a new Invoice with this data.
+     */
+    create: XOR<InvoiceCreateInput, InvoiceUncheckedCreateInput>
+    /**
+     * In case the Invoice was found with the provided `where` argument, update it with this data.
+     */
+    update: XOR<InvoiceUpdateInput, InvoiceUncheckedUpdateInput>
+  }
+
+  /**
+   * Invoice delete
+   */
+  export type InvoiceDeleteArgs<ExtArgs extends $Extensions.InternalArgs = $Extensions.DefaultArgs> = {
+    /**
+     * Select specific fields to fetch from the Invoice
+     */
+    select?: InvoiceSelect<ExtArgs> | null
+    /**
+     * Omit specific fields from the Invoice
+     */
+    omit?: InvoiceOmit<ExtArgs> | null
+    /**
+     * Choose, which related nodes to fetch as well
+     */
+    include?: InvoiceInclude<ExtArgs> | null
+    /**
+     * Filter which Invoice to delete.
+     */
+    where: InvoiceWhereUniqueInput
+  }
+
+  /**
+   * Invoice deleteMany
+   */
+  export type InvoiceDeleteManyArgs<ExtArgs extends $Extensions.InternalArgs = $Extensions.DefaultArgs> = {
+    /**
+     * Filter which Invoices to delete
+     */
+    where?: InvoiceWhereInput
+    /**
+     * Limit how many Invoices to delete.
+     */
+    limit?: number
+  }
+
+  /**
+   * Invoice.appointment
+   */
+  export type Invoice$appointmentArgs<ExtArgs extends $Extensions.InternalArgs = $Extensions.DefaultArgs> = {
+    /**
+     * Select specific fields to fetch from the Appointment
+     */
+    select?: AppointmentSelect<ExtArgs> | null
+    /**
+     * Omit specific fields from the Appointment
+     */
+    omit?: AppointmentOmit<ExtArgs> | null
+    /**
+     * Choose, which related nodes to fetch as well
+     */
+    include?: AppointmentInclude<ExtArgs> | null
+    where?: AppointmentWhereInput
+  }
+
+  /**
+   * Invoice.createdBy
+   */
+  export type Invoice$createdByArgs<ExtArgs extends $Extensions.InternalArgs = $Extensions.DefaultArgs> = {
+    /**
+     * Select specific fields to fetch from the User
+     */
+    select?: UserSelect<ExtArgs> | null
+    /**
+     * Omit specific fields from the User
+     */
+    omit?: UserOmit<ExtArgs> | null
+    /**
+     * Choose, which related nodes to fetch as well
+     */
+    include?: UserInclude<ExtArgs> | null
+    where?: UserWhereInput
+  }
+
+  /**
+   * Invoice.items
+   */
+  export type Invoice$itemsArgs<ExtArgs extends $Extensions.InternalArgs = $Extensions.DefaultArgs> = {
+    /**
+     * Select specific fields to fetch from the InvoiceItem
+     */
+    select?: InvoiceItemSelect<ExtArgs> | null
+    /**
+     * Omit specific fields from the InvoiceItem
+     */
+    omit?: InvoiceItemOmit<ExtArgs> | null
+    /**
+     * Choose, which related nodes to fetch as well
+     */
+    include?: InvoiceItemInclude<ExtArgs> | null
+    where?: InvoiceItemWhereInput
+    orderBy?: InvoiceItemOrderByWithRelationInput | InvoiceItemOrderByWithRelationInput[]
+    cursor?: InvoiceItemWhereUniqueInput
+    take?: number
+    skip?: number
+    distinct?: InvoiceItemScalarFieldEnum | InvoiceItemScalarFieldEnum[]
+  }
+
+  /**
+   * Invoice.payments
+   */
+  export type Invoice$paymentsArgs<ExtArgs extends $Extensions.InternalArgs = $Extensions.DefaultArgs> = {
+    /**
+     * Select specific fields to fetch from the Payment
+     */
+    select?: PaymentSelect<ExtArgs> | null
+    /**
+     * Omit specific fields from the Payment
+     */
+    omit?: PaymentOmit<ExtArgs> | null
+    /**
+     * Choose, which related nodes to fetch as well
+     */
+    include?: PaymentInclude<ExtArgs> | null
+    where?: PaymentWhereInput
+    orderBy?: PaymentOrderByWithRelationInput | PaymentOrderByWithRelationInput[]
+    cursor?: PaymentWhereUniqueInput
+    take?: number
+    skip?: number
+    distinct?: PaymentScalarFieldEnum | PaymentScalarFieldEnum[]
+  }
+
+  /**
+   * Invoice without action
+   */
+  export type InvoiceDefaultArgs<ExtArgs extends $Extensions.InternalArgs = $Extensions.DefaultArgs> = {
+    /**
+     * Select specific fields to fetch from the Invoice
+     */
+    select?: InvoiceSelect<ExtArgs> | null
+    /**
+     * Omit specific fields from the Invoice
+     */
+    omit?: InvoiceOmit<ExtArgs> | null
+    /**
+     * Choose, which related nodes to fetch as well
+     */
+    include?: InvoiceInclude<ExtArgs> | null
+  }
+
+
+  /**
+   * Model InvoiceItem
+   */
+
+  export type AggregateInvoiceItem = {
+    _count: InvoiceItemCountAggregateOutputType | null
+    _avg: InvoiceItemAvgAggregateOutputType | null
+    _sum: InvoiceItemSumAggregateOutputType | null
+    _min: InvoiceItemMinAggregateOutputType | null
+    _max: InvoiceItemMaxAggregateOutputType | null
+  }
+
+  export type InvoiceItemAvgAggregateOutputType = {
+    rate: number | null
+    quantity: number | null
+    discountValue: number | null
+    discountAmount: number | null
+    amount: number | null
+    doctorSharePercent: number | null
+    doctorShareAmount: number | null
+    clinicShareAmount: number | null
+  }
+
+  export type InvoiceItemSumAggregateOutputType = {
+    rate: number | null
+    quantity: number | null
+    discountValue: number | null
+    discountAmount: number | null
+    amount: number | null
+    doctorSharePercent: number | null
+    doctorShareAmount: number | null
+    clinicShareAmount: number | null
+  }
+
+  export type InvoiceItemMinAggregateOutputType = {
+    id: string | null
+    invoiceId: string | null
+    treatmentId: string | null
+    description: string | null
+    detail: string | null
+    rate: number | null
+    quantity: number | null
+    discountValue: number | null
+    discountType: string | null
+    discountAmount: number | null
+    amount: number | null
+    performedByDoctorId: string | null
+    doctorSharePercent: number | null
+    doctorShareAmount: number | null
+    clinicShareAmount: number | null
+    createdAt: Date | null
+  }
+
+  export type InvoiceItemMaxAggregateOutputType = {
+    id: string | null
+    invoiceId: string | null
+    treatmentId: string | null
+    description: string | null
+    detail: string | null
+    rate: number | null
+    quantity: number | null
+    discountValue: number | null
+    discountType: string | null
+    discountAmount: number | null
+    amount: number | null
+    performedByDoctorId: string | null
+    doctorSharePercent: number | null
+    doctorShareAmount: number | null
+    clinicShareAmount: number | null
+    createdAt: Date | null
+  }
+
+  export type InvoiceItemCountAggregateOutputType = {
+    id: number
+    invoiceId: number
+    treatmentId: number
+    description: number
+    detail: number
+    rate: number
+    quantity: number
+    discountValue: number
+    discountType: number
+    discountAmount: number
+    amount: number
+    performedByDoctorId: number
+    doctorSharePercent: number
+    doctorShareAmount: number
+    clinicShareAmount: number
+    createdAt: number
+    _all: number
+  }
+
+
+  export type InvoiceItemAvgAggregateInputType = {
+    rate?: true
+    quantity?: true
+    discountValue?: true
+    discountAmount?: true
+    amount?: true
+    doctorSharePercent?: true
+    doctorShareAmount?: true
+    clinicShareAmount?: true
+  }
+
+  export type InvoiceItemSumAggregateInputType = {
+    rate?: true
+    quantity?: true
+    discountValue?: true
+    discountAmount?: true
+    amount?: true
+    doctorSharePercent?: true
+    doctorShareAmount?: true
+    clinicShareAmount?: true
+  }
+
+  export type InvoiceItemMinAggregateInputType = {
+    id?: true
+    invoiceId?: true
+    treatmentId?: true
+    description?: true
+    detail?: true
+    rate?: true
+    quantity?: true
+    discountValue?: true
+    discountType?: true
+    discountAmount?: true
+    amount?: true
+    performedByDoctorId?: true
+    doctorSharePercent?: true
+    doctorShareAmount?: true
+    clinicShareAmount?: true
+    createdAt?: true
+  }
+
+  export type InvoiceItemMaxAggregateInputType = {
+    id?: true
+    invoiceId?: true
+    treatmentId?: true
+    description?: true
+    detail?: true
+    rate?: true
+    quantity?: true
+    discountValue?: true
+    discountType?: true
+    discountAmount?: true
+    amount?: true
+    performedByDoctorId?: true
+    doctorSharePercent?: true
+    doctorShareAmount?: true
+    clinicShareAmount?: true
+    createdAt?: true
+  }
+
+  export type InvoiceItemCountAggregateInputType = {
+    id?: true
+    invoiceId?: true
+    treatmentId?: true
+    description?: true
+    detail?: true
+    rate?: true
+    quantity?: true
+    discountValue?: true
+    discountType?: true
+    discountAmount?: true
+    amount?: true
+    performedByDoctorId?: true
+    doctorSharePercent?: true
+    doctorShareAmount?: true
+    clinicShareAmount?: true
+    createdAt?: true
+    _all?: true
+  }
+
+  export type InvoiceItemAggregateArgs<ExtArgs extends $Extensions.InternalArgs = $Extensions.DefaultArgs> = {
+    /**
+     * Filter which InvoiceItem to aggregate.
+     */
+    where?: InvoiceItemWhereInput
+    /**
+     * {@link https://www.prisma.io/docs/concepts/components/prisma-client/sorting Sorting Docs}
+     * 
+     * Determine the order of InvoiceItems to fetch.
+     */
+    orderBy?: InvoiceItemOrderByWithRelationInput | InvoiceItemOrderByWithRelationInput[]
+    /**
+     * {@link https://www.prisma.io/docs/concepts/components/prisma-client/pagination#cursor-based-pagination Cursor Docs}
+     * 
+     * Sets the start position
+     */
+    cursor?: InvoiceItemWhereUniqueInput
+    /**
+     * {@link https://www.prisma.io/docs/concepts/components/prisma-client/pagination Pagination Docs}
+     * 
+     * Take `±n` InvoiceItems from the position of the cursor.
+     */
+    take?: number
+    /**
+     * {@link https://www.prisma.io/docs/concepts/components/prisma-client/pagination Pagination Docs}
+     * 
+     * Skip the first `n` InvoiceItems.
+     */
+    skip?: number
+    /**
+     * {@link https://www.prisma.io/docs/concepts/components/prisma-client/aggregations Aggregation Docs}
+     * 
+     * Count returned InvoiceItems
+    **/
+    _count?: true | InvoiceItemCountAggregateInputType
+    /**
+     * {@link https://www.prisma.io/docs/concepts/components/prisma-client/aggregations Aggregation Docs}
+     * 
+     * Select which fields to average
+    **/
+    _avg?: InvoiceItemAvgAggregateInputType
+    /**
+     * {@link https://www.prisma.io/docs/concepts/components/prisma-client/aggregations Aggregation Docs}
+     * 
+     * Select which fields to sum
+    **/
+    _sum?: InvoiceItemSumAggregateInputType
+    /**
+     * {@link https://www.prisma.io/docs/concepts/components/prisma-client/aggregations Aggregation Docs}
+     * 
+     * Select which fields to find the minimum value
+    **/
+    _min?: InvoiceItemMinAggregateInputType
+    /**
+     * {@link https://www.prisma.io/docs/concepts/components/prisma-client/aggregations Aggregation Docs}
+     * 
+     * Select which fields to find the maximum value
+    **/
+    _max?: InvoiceItemMaxAggregateInputType
+  }
+
+  export type GetInvoiceItemAggregateType<T extends InvoiceItemAggregateArgs> = {
+        [P in keyof T & keyof AggregateInvoiceItem]: P extends '_count' | 'count'
+      ? T[P] extends true
+        ? number
+        : GetScalarType<T[P], AggregateInvoiceItem[P]>
+      : GetScalarType<T[P], AggregateInvoiceItem[P]>
+  }
+
+
+
+
+  export type InvoiceItemGroupByArgs<ExtArgs extends $Extensions.InternalArgs = $Extensions.DefaultArgs> = {
+    where?: InvoiceItemWhereInput
+    orderBy?: InvoiceItemOrderByWithAggregationInput | InvoiceItemOrderByWithAggregationInput[]
+    by: InvoiceItemScalarFieldEnum[] | InvoiceItemScalarFieldEnum
+    having?: InvoiceItemScalarWhereWithAggregatesInput
+    take?: number
+    skip?: number
+    _count?: InvoiceItemCountAggregateInputType | true
+    _avg?: InvoiceItemAvgAggregateInputType
+    _sum?: InvoiceItemSumAggregateInputType
+    _min?: InvoiceItemMinAggregateInputType
+    _max?: InvoiceItemMaxAggregateInputType
+  }
+
+  export type InvoiceItemGroupByOutputType = {
+    id: string
+    invoiceId: string
+    treatmentId: string | null
+    description: string
+    detail: string | null
+    rate: number
+    quantity: number
+    discountValue: number
+    discountType: string
+    discountAmount: number
+    amount: number
+    performedByDoctorId: string | null
+    doctorSharePercent: number | null
+    doctorShareAmount: number | null
+    clinicShareAmount: number | null
+    createdAt: Date
+    _count: InvoiceItemCountAggregateOutputType | null
+    _avg: InvoiceItemAvgAggregateOutputType | null
+    _sum: InvoiceItemSumAggregateOutputType | null
+    _min: InvoiceItemMinAggregateOutputType | null
+    _max: InvoiceItemMaxAggregateOutputType | null
+  }
+
+  type GetInvoiceItemGroupByPayload<T extends InvoiceItemGroupByArgs> = Prisma.PrismaPromise<
+    Array<
+      PickEnumerable<InvoiceItemGroupByOutputType, T['by']> &
+        {
+          [P in ((keyof T) & (keyof InvoiceItemGroupByOutputType))]: P extends '_count'
+            ? T[P] extends boolean
+              ? number
+              : GetScalarType<T[P], InvoiceItemGroupByOutputType[P]>
+            : GetScalarType<T[P], InvoiceItemGroupByOutputType[P]>
+        }
+      >
+    >
+
+
+  export type InvoiceItemSelect<ExtArgs extends $Extensions.InternalArgs = $Extensions.DefaultArgs> = $Extensions.GetSelect<{
+    id?: boolean
+    invoiceId?: boolean
+    treatmentId?: boolean
+    description?: boolean
+    detail?: boolean
+    rate?: boolean
+    quantity?: boolean
+    discountValue?: boolean
+    discountType?: boolean
+    discountAmount?: boolean
+    amount?: boolean
+    performedByDoctorId?: boolean
+    doctorSharePercent?: boolean
+    doctorShareAmount?: boolean
+    clinicShareAmount?: boolean
+    createdAt?: boolean
+    invoice?: boolean | InvoiceDefaultArgs<ExtArgs>
+    treatment?: boolean | InvoiceItem$treatmentArgs<ExtArgs>
+    performedByDoctor?: boolean | InvoiceItem$performedByDoctorArgs<ExtArgs>
+  }, ExtArgs["result"]["invoiceItem"]>
+
+  export type InvoiceItemSelectCreateManyAndReturn<ExtArgs extends $Extensions.InternalArgs = $Extensions.DefaultArgs> = $Extensions.GetSelect<{
+    id?: boolean
+    invoiceId?: boolean
+    treatmentId?: boolean
+    description?: boolean
+    detail?: boolean
+    rate?: boolean
+    quantity?: boolean
+    discountValue?: boolean
+    discountType?: boolean
+    discountAmount?: boolean
+    amount?: boolean
+    performedByDoctorId?: boolean
+    doctorSharePercent?: boolean
+    doctorShareAmount?: boolean
+    clinicShareAmount?: boolean
+    createdAt?: boolean
+    invoice?: boolean | InvoiceDefaultArgs<ExtArgs>
+    treatment?: boolean | InvoiceItem$treatmentArgs<ExtArgs>
+    performedByDoctor?: boolean | InvoiceItem$performedByDoctorArgs<ExtArgs>
+  }, ExtArgs["result"]["invoiceItem"]>
+
+  export type InvoiceItemSelectUpdateManyAndReturn<ExtArgs extends $Extensions.InternalArgs = $Extensions.DefaultArgs> = $Extensions.GetSelect<{
+    id?: boolean
+    invoiceId?: boolean
+    treatmentId?: boolean
+    description?: boolean
+    detail?: boolean
+    rate?: boolean
+    quantity?: boolean
+    discountValue?: boolean
+    discountType?: boolean
+    discountAmount?: boolean
+    amount?: boolean
+    performedByDoctorId?: boolean
+    doctorSharePercent?: boolean
+    doctorShareAmount?: boolean
+    clinicShareAmount?: boolean
+    createdAt?: boolean
+    invoice?: boolean | InvoiceDefaultArgs<ExtArgs>
+    treatment?: boolean | InvoiceItem$treatmentArgs<ExtArgs>
+    performedByDoctor?: boolean | InvoiceItem$performedByDoctorArgs<ExtArgs>
+  }, ExtArgs["result"]["invoiceItem"]>
+
+  export type InvoiceItemSelectScalar = {
+    id?: boolean
+    invoiceId?: boolean
+    treatmentId?: boolean
+    description?: boolean
+    detail?: boolean
+    rate?: boolean
+    quantity?: boolean
+    discountValue?: boolean
+    discountType?: boolean
+    discountAmount?: boolean
+    amount?: boolean
+    performedByDoctorId?: boolean
+    doctorSharePercent?: boolean
+    doctorShareAmount?: boolean
+    clinicShareAmount?: boolean
+    createdAt?: boolean
+  }
+
+  export type InvoiceItemOmit<ExtArgs extends $Extensions.InternalArgs = $Extensions.DefaultArgs> = $Extensions.GetOmit<"id" | "invoiceId" | "treatmentId" | "description" | "detail" | "rate" | "quantity" | "discountValue" | "discountType" | "discountAmount" | "amount" | "performedByDoctorId" | "doctorSharePercent" | "doctorShareAmount" | "clinicShareAmount" | "createdAt", ExtArgs["result"]["invoiceItem"]>
+  export type InvoiceItemInclude<ExtArgs extends $Extensions.InternalArgs = $Extensions.DefaultArgs> = {
+    invoice?: boolean | InvoiceDefaultArgs<ExtArgs>
+    treatment?: boolean | InvoiceItem$treatmentArgs<ExtArgs>
+    performedByDoctor?: boolean | InvoiceItem$performedByDoctorArgs<ExtArgs>
+  }
+  export type InvoiceItemIncludeCreateManyAndReturn<ExtArgs extends $Extensions.InternalArgs = $Extensions.DefaultArgs> = {
+    invoice?: boolean | InvoiceDefaultArgs<ExtArgs>
+    treatment?: boolean | InvoiceItem$treatmentArgs<ExtArgs>
+    performedByDoctor?: boolean | InvoiceItem$performedByDoctorArgs<ExtArgs>
+  }
+  export type InvoiceItemIncludeUpdateManyAndReturn<ExtArgs extends $Extensions.InternalArgs = $Extensions.DefaultArgs> = {
+    invoice?: boolean | InvoiceDefaultArgs<ExtArgs>
+    treatment?: boolean | InvoiceItem$treatmentArgs<ExtArgs>
+    performedByDoctor?: boolean | InvoiceItem$performedByDoctorArgs<ExtArgs>
+  }
+
+  export type $InvoiceItemPayload<ExtArgs extends $Extensions.InternalArgs = $Extensions.DefaultArgs> = {
+    name: "InvoiceItem"
+    objects: {
+      invoice: Prisma.$InvoicePayload<ExtArgs>
+      treatment: Prisma.$TreatmentPayload<ExtArgs> | null
+      performedByDoctor: Prisma.$DoctorPayload<ExtArgs> | null
+    }
+    scalars: $Extensions.GetPayloadResult<{
+      id: string
+      invoiceId: string
+      treatmentId: string | null
+      description: string
+      detail: string | null
+      rate: number
+      quantity: number
+      discountValue: number
+      discountType: string
+      discountAmount: number
+      amount: number
+      performedByDoctorId: string | null
+      doctorSharePercent: number | null
+      doctorShareAmount: number | null
+      clinicShareAmount: number | null
+      createdAt: Date
+    }, ExtArgs["result"]["invoiceItem"]>
+    composites: {}
+  }
+
+  type InvoiceItemGetPayload<S extends boolean | null | undefined | InvoiceItemDefaultArgs> = $Result.GetResult<Prisma.$InvoiceItemPayload, S>
+
+  type InvoiceItemCountArgs<ExtArgs extends $Extensions.InternalArgs = $Extensions.DefaultArgs> =
+    Omit<InvoiceItemFindManyArgs, 'select' | 'include' | 'distinct' | 'omit'> & {
+      select?: InvoiceItemCountAggregateInputType | true
+    }
+
+  export interface InvoiceItemDelegate<ExtArgs extends $Extensions.InternalArgs = $Extensions.DefaultArgs, GlobalOmitOptions = {}> {
+    [K: symbol]: { types: Prisma.TypeMap<ExtArgs>['model']['InvoiceItem'], meta: { name: 'InvoiceItem' } }
+    /**
+     * Find zero or one InvoiceItem that matches the filter.
+     * @param {InvoiceItemFindUniqueArgs} args - Arguments to find a InvoiceItem
+     * @example
+     * // Get one InvoiceItem
+     * const invoiceItem = await prisma.invoiceItem.findUnique({
+     *   where: {
+     *     // ... provide filter here
+     *   }
+     * })
+     */
+    findUnique<T extends InvoiceItemFindUniqueArgs>(args: SelectSubset<T, InvoiceItemFindUniqueArgs<ExtArgs>>): Prisma__InvoiceItemClient<$Result.GetResult<Prisma.$InvoiceItemPayload<ExtArgs>, T, "findUnique", GlobalOmitOptions> | null, null, ExtArgs, GlobalOmitOptions>
+
+    /**
+     * Find one InvoiceItem that matches the filter or throw an error with `error.code='P2025'`
+     * if no matches were found.
+     * @param {InvoiceItemFindUniqueOrThrowArgs} args - Arguments to find a InvoiceItem
+     * @example
+     * // Get one InvoiceItem
+     * const invoiceItem = await prisma.invoiceItem.findUniqueOrThrow({
+     *   where: {
+     *     // ... provide filter here
+     *   }
+     * })
+     */
+    findUniqueOrThrow<T extends InvoiceItemFindUniqueOrThrowArgs>(args: SelectSubset<T, InvoiceItemFindUniqueOrThrowArgs<ExtArgs>>): Prisma__InvoiceItemClient<$Result.GetResult<Prisma.$InvoiceItemPayload<ExtArgs>, T, "findUniqueOrThrow", GlobalOmitOptions>, never, ExtArgs, GlobalOmitOptions>
+
+    /**
+     * Find the first InvoiceItem that matches the filter.
+     * Note, that providing `undefined` is treated as the value not being there.
+     * Read more here: https://pris.ly/d/null-undefined
+     * @param {InvoiceItemFindFirstArgs} args - Arguments to find a InvoiceItem
+     * @example
+     * // Get one InvoiceItem
+     * const invoiceItem = await prisma.invoiceItem.findFirst({
+     *   where: {
+     *     // ... provide filter here
+     *   }
+     * })
+     */
+    findFirst<T extends InvoiceItemFindFirstArgs>(args?: SelectSubset<T, InvoiceItemFindFirstArgs<ExtArgs>>): Prisma__InvoiceItemClient<$Result.GetResult<Prisma.$InvoiceItemPayload<ExtArgs>, T, "findFirst", GlobalOmitOptions> | null, null, ExtArgs, GlobalOmitOptions>
+
+    /**
+     * Find the first InvoiceItem that matches the filter or
+     * throw `PrismaKnownClientError` with `P2025` code if no matches were found.
+     * Note, that providing `undefined` is treated as the value not being there.
+     * Read more here: https://pris.ly/d/null-undefined
+     * @param {InvoiceItemFindFirstOrThrowArgs} args - Arguments to find a InvoiceItem
+     * @example
+     * // Get one InvoiceItem
+     * const invoiceItem = await prisma.invoiceItem.findFirstOrThrow({
+     *   where: {
+     *     // ... provide filter here
+     *   }
+     * })
+     */
+    findFirstOrThrow<T extends InvoiceItemFindFirstOrThrowArgs>(args?: SelectSubset<T, InvoiceItemFindFirstOrThrowArgs<ExtArgs>>): Prisma__InvoiceItemClient<$Result.GetResult<Prisma.$InvoiceItemPayload<ExtArgs>, T, "findFirstOrThrow", GlobalOmitOptions>, never, ExtArgs, GlobalOmitOptions>
+
+    /**
+     * Find zero or more InvoiceItems that matches the filter.
+     * Note, that providing `undefined` is treated as the value not being there.
+     * Read more here: https://pris.ly/d/null-undefined
+     * @param {InvoiceItemFindManyArgs} args - Arguments to filter and select certain fields only.
+     * @example
+     * // Get all InvoiceItems
+     * const invoiceItems = await prisma.invoiceItem.findMany()
+     * 
+     * // Get first 10 InvoiceItems
+     * const invoiceItems = await prisma.invoiceItem.findMany({ take: 10 })
+     * 
+     * // Only select the `id`
+     * const invoiceItemWithIdOnly = await prisma.invoiceItem.findMany({ select: { id: true } })
+     * 
+     */
+    findMany<T extends InvoiceItemFindManyArgs>(args?: SelectSubset<T, InvoiceItemFindManyArgs<ExtArgs>>): Prisma.PrismaPromise<$Result.GetResult<Prisma.$InvoiceItemPayload<ExtArgs>, T, "findMany", GlobalOmitOptions>>
+
+    /**
+     * Create a InvoiceItem.
+     * @param {InvoiceItemCreateArgs} args - Arguments to create a InvoiceItem.
+     * @example
+     * // Create one InvoiceItem
+     * const InvoiceItem = await prisma.invoiceItem.create({
+     *   data: {
+     *     // ... data to create a InvoiceItem
+     *   }
+     * })
+     * 
+     */
+    create<T extends InvoiceItemCreateArgs>(args: SelectSubset<T, InvoiceItemCreateArgs<ExtArgs>>): Prisma__InvoiceItemClient<$Result.GetResult<Prisma.$InvoiceItemPayload<ExtArgs>, T, "create", GlobalOmitOptions>, never, ExtArgs, GlobalOmitOptions>
+
+    /**
+     * Create many InvoiceItems.
+     * @param {InvoiceItemCreateManyArgs} args - Arguments to create many InvoiceItems.
+     * @example
+     * // Create many InvoiceItems
+     * const invoiceItem = await prisma.invoiceItem.createMany({
+     *   data: [
+     *     // ... provide data here
+     *   ]
+     * })
+     *     
+     */
+    createMany<T extends InvoiceItemCreateManyArgs>(args?: SelectSubset<T, InvoiceItemCreateManyArgs<ExtArgs>>): Prisma.PrismaPromise<BatchPayload>
+
+    /**
+     * Create many InvoiceItems and returns the data saved in the database.
+     * @param {InvoiceItemCreateManyAndReturnArgs} args - Arguments to create many InvoiceItems.
+     * @example
+     * // Create many InvoiceItems
+     * const invoiceItem = await prisma.invoiceItem.createManyAndReturn({
+     *   data: [
+     *     // ... provide data here
+     *   ]
+     * })
+     * 
+     * // Create many InvoiceItems and only return the `id`
+     * const invoiceItemWithIdOnly = await prisma.invoiceItem.createManyAndReturn({
+     *   select: { id: true },
+     *   data: [
+     *     // ... provide data here
+     *   ]
+     * })
+     * Note, that providing `undefined` is treated as the value not being there.
+     * Read more here: https://pris.ly/d/null-undefined
+     * 
+     */
+    createManyAndReturn<T extends InvoiceItemCreateManyAndReturnArgs>(args?: SelectSubset<T, InvoiceItemCreateManyAndReturnArgs<ExtArgs>>): Prisma.PrismaPromise<$Result.GetResult<Prisma.$InvoiceItemPayload<ExtArgs>, T, "createManyAndReturn", GlobalOmitOptions>>
+
+    /**
+     * Delete a InvoiceItem.
+     * @param {InvoiceItemDeleteArgs} args - Arguments to delete one InvoiceItem.
+     * @example
+     * // Delete one InvoiceItem
+     * const InvoiceItem = await prisma.invoiceItem.delete({
+     *   where: {
+     *     // ... filter to delete one InvoiceItem
+     *   }
+     * })
+     * 
+     */
+    delete<T extends InvoiceItemDeleteArgs>(args: SelectSubset<T, InvoiceItemDeleteArgs<ExtArgs>>): Prisma__InvoiceItemClient<$Result.GetResult<Prisma.$InvoiceItemPayload<ExtArgs>, T, "delete", GlobalOmitOptions>, never, ExtArgs, GlobalOmitOptions>
+
+    /**
+     * Update one InvoiceItem.
+     * @param {InvoiceItemUpdateArgs} args - Arguments to update one InvoiceItem.
+     * @example
+     * // Update one InvoiceItem
+     * const invoiceItem = await prisma.invoiceItem.update({
+     *   where: {
+     *     // ... provide filter here
+     *   },
+     *   data: {
+     *     // ... provide data here
+     *   }
+     * })
+     * 
+     */
+    update<T extends InvoiceItemUpdateArgs>(args: SelectSubset<T, InvoiceItemUpdateArgs<ExtArgs>>): Prisma__InvoiceItemClient<$Result.GetResult<Prisma.$InvoiceItemPayload<ExtArgs>, T, "update", GlobalOmitOptions>, never, ExtArgs, GlobalOmitOptions>
+
+    /**
+     * Delete zero or more InvoiceItems.
+     * @param {InvoiceItemDeleteManyArgs} args - Arguments to filter InvoiceItems to delete.
+     * @example
+     * // Delete a few InvoiceItems
+     * const { count } = await prisma.invoiceItem.deleteMany({
+     *   where: {
+     *     // ... provide filter here
+     *   }
+     * })
+     * 
+     */
+    deleteMany<T extends InvoiceItemDeleteManyArgs>(args?: SelectSubset<T, InvoiceItemDeleteManyArgs<ExtArgs>>): Prisma.PrismaPromise<BatchPayload>
+
+    /**
+     * Update zero or more InvoiceItems.
+     * Note, that providing `undefined` is treated as the value not being there.
+     * Read more here: https://pris.ly/d/null-undefined
+     * @param {InvoiceItemUpdateManyArgs} args - Arguments to update one or more rows.
+     * @example
+     * // Update many InvoiceItems
+     * const invoiceItem = await prisma.invoiceItem.updateMany({
+     *   where: {
+     *     // ... provide filter here
+     *   },
+     *   data: {
+     *     // ... provide data here
+     *   }
+     * })
+     * 
+     */
+    updateMany<T extends InvoiceItemUpdateManyArgs>(args: SelectSubset<T, InvoiceItemUpdateManyArgs<ExtArgs>>): Prisma.PrismaPromise<BatchPayload>
+
+    /**
+     * Update zero or more InvoiceItems and returns the data updated in the database.
+     * @param {InvoiceItemUpdateManyAndReturnArgs} args - Arguments to update many InvoiceItems.
+     * @example
+     * // Update many InvoiceItems
+     * const invoiceItem = await prisma.invoiceItem.updateManyAndReturn({
+     *   where: {
+     *     // ... provide filter here
+     *   },
+     *   data: [
+     *     // ... provide data here
+     *   ]
+     * })
+     * 
+     * // Update zero or more InvoiceItems and only return the `id`
+     * const invoiceItemWithIdOnly = await prisma.invoiceItem.updateManyAndReturn({
+     *   select: { id: true },
+     *   where: {
+     *     // ... provide filter here
+     *   },
+     *   data: [
+     *     // ... provide data here
+     *   ]
+     * })
+     * Note, that providing `undefined` is treated as the value not being there.
+     * Read more here: https://pris.ly/d/null-undefined
+     * 
+     */
+    updateManyAndReturn<T extends InvoiceItemUpdateManyAndReturnArgs>(args: SelectSubset<T, InvoiceItemUpdateManyAndReturnArgs<ExtArgs>>): Prisma.PrismaPromise<$Result.GetResult<Prisma.$InvoiceItemPayload<ExtArgs>, T, "updateManyAndReturn", GlobalOmitOptions>>
+
+    /**
+     * Create or update one InvoiceItem.
+     * @param {InvoiceItemUpsertArgs} args - Arguments to update or create a InvoiceItem.
+     * @example
+     * // Update or create a InvoiceItem
+     * const invoiceItem = await prisma.invoiceItem.upsert({
+     *   create: {
+     *     // ... data to create a InvoiceItem
+     *   },
+     *   update: {
+     *     // ... in case it already exists, update
+     *   },
+     *   where: {
+     *     // ... the filter for the InvoiceItem we want to update
+     *   }
+     * })
+     */
+    upsert<T extends InvoiceItemUpsertArgs>(args: SelectSubset<T, InvoiceItemUpsertArgs<ExtArgs>>): Prisma__InvoiceItemClient<$Result.GetResult<Prisma.$InvoiceItemPayload<ExtArgs>, T, "upsert", GlobalOmitOptions>, never, ExtArgs, GlobalOmitOptions>
+
+
+    /**
+     * Count the number of InvoiceItems.
+     * Note, that providing `undefined` is treated as the value not being there.
+     * Read more here: https://pris.ly/d/null-undefined
+     * @param {InvoiceItemCountArgs} args - Arguments to filter InvoiceItems to count.
+     * @example
+     * // Count the number of InvoiceItems
+     * const count = await prisma.invoiceItem.count({
+     *   where: {
+     *     // ... the filter for the InvoiceItems we want to count
+     *   }
+     * })
+    **/
+    count<T extends InvoiceItemCountArgs>(
+      args?: Subset<T, InvoiceItemCountArgs>,
+    ): Prisma.PrismaPromise<
+      T extends $Utils.Record<'select', any>
+        ? T['select'] extends true
+          ? number
+          : GetScalarType<T['select'], InvoiceItemCountAggregateOutputType>
+        : number
+    >
+
+    /**
+     * Allows you to perform aggregations operations on a InvoiceItem.
+     * Note, that providing `undefined` is treated as the value not being there.
+     * Read more here: https://pris.ly/d/null-undefined
+     * @param {InvoiceItemAggregateArgs} args - Select which aggregations you would like to apply and on what fields.
+     * @example
+     * // Ordered by age ascending
+     * // Where email contains prisma.io
+     * // Limited to the 10 users
+     * const aggregations = await prisma.user.aggregate({
+     *   _avg: {
+     *     age: true,
+     *   },
+     *   where: {
+     *     email: {
+     *       contains: "prisma.io",
+     *     },
+     *   },
+     *   orderBy: {
+     *     age: "asc",
+     *   },
+     *   take: 10,
+     * })
+    **/
+    aggregate<T extends InvoiceItemAggregateArgs>(args: Subset<T, InvoiceItemAggregateArgs>): Prisma.PrismaPromise<GetInvoiceItemAggregateType<T>>
+
+    /**
+     * Group by InvoiceItem.
+     * Note, that providing `undefined` is treated as the value not being there.
+     * Read more here: https://pris.ly/d/null-undefined
+     * @param {InvoiceItemGroupByArgs} args - Group by arguments.
+     * @example
+     * // Group by city, order by createdAt, get count
+     * const result = await prisma.user.groupBy({
+     *   by: ['city', 'createdAt'],
+     *   orderBy: {
+     *     createdAt: true
+     *   },
+     *   _count: {
+     *     _all: true
+     *   },
+     * })
+     * 
+    **/
+    groupBy<
+      T extends InvoiceItemGroupByArgs,
+      HasSelectOrTake extends Or<
+        Extends<'skip', Keys<T>>,
+        Extends<'take', Keys<T>>
+      >,
+      OrderByArg extends True extends HasSelectOrTake
+        ? { orderBy: InvoiceItemGroupByArgs['orderBy'] }
+        : { orderBy?: InvoiceItemGroupByArgs['orderBy'] },
+      OrderFields extends ExcludeUnderscoreKeys<Keys<MaybeTupleToUnion<T['orderBy']>>>,
+      ByFields extends MaybeTupleToUnion<T['by']>,
+      ByValid extends Has<ByFields, OrderFields>,
+      HavingFields extends GetHavingFields<T['having']>,
+      HavingValid extends Has<ByFields, HavingFields>,
+      ByEmpty extends T['by'] extends never[] ? True : False,
+      InputErrors extends ByEmpty extends True
+      ? `Error: "by" must not be empty.`
+      : HavingValid extends False
+      ? {
+          [P in HavingFields]: P extends ByFields
+            ? never
+            : P extends string
+            ? `Error: Field "${P}" used in "having" needs to be provided in "by".`
+            : [
+                Error,
+                'Field ',
+                P,
+                ` in "having" needs to be provided in "by"`,
+              ]
+        }[HavingFields]
+      : 'take' extends Keys<T>
+      ? 'orderBy' extends Keys<T>
+        ? ByValid extends True
+          ? {}
+          : {
+              [P in OrderFields]: P extends ByFields
+                ? never
+                : `Error: Field "${P}" in "orderBy" needs to be provided in "by"`
+            }[OrderFields]
+        : 'Error: If you provide "take", you also need to provide "orderBy"'
+      : 'skip' extends Keys<T>
+      ? 'orderBy' extends Keys<T>
+        ? ByValid extends True
+          ? {}
+          : {
+              [P in OrderFields]: P extends ByFields
+                ? never
+                : `Error: Field "${P}" in "orderBy" needs to be provided in "by"`
+            }[OrderFields]
+        : 'Error: If you provide "skip", you also need to provide "orderBy"'
+      : ByValid extends True
+      ? {}
+      : {
+          [P in OrderFields]: P extends ByFields
+            ? never
+            : `Error: Field "${P}" in "orderBy" needs to be provided in "by"`
+        }[OrderFields]
+    >(args: SubsetIntersection<T, InvoiceItemGroupByArgs, OrderByArg> & InputErrors): {} extends InputErrors ? GetInvoiceItemGroupByPayload<T> : Prisma.PrismaPromise<InputErrors>
+  /**
+   * Fields of the InvoiceItem model
+   */
+  readonly fields: InvoiceItemFieldRefs;
+  }
+
+  /**
+   * The delegate class that acts as a "Promise-like" for InvoiceItem.
+   * Why is this prefixed with `Prisma__`?
+   * Because we want to prevent naming conflicts as mentioned in
+   * https://github.com/prisma/prisma-client-js/issues/707
+   */
+  export interface Prisma__InvoiceItemClient<T, Null = never, ExtArgs extends $Extensions.InternalArgs = $Extensions.DefaultArgs, GlobalOmitOptions = {}> extends Prisma.PrismaPromise<T> {
+    readonly [Symbol.toStringTag]: "PrismaPromise"
+    invoice<T extends InvoiceDefaultArgs<ExtArgs> = {}>(args?: Subset<T, InvoiceDefaultArgs<ExtArgs>>): Prisma__InvoiceClient<$Result.GetResult<Prisma.$InvoicePayload<ExtArgs>, T, "findUniqueOrThrow", GlobalOmitOptions> | Null, Null, ExtArgs, GlobalOmitOptions>
+    treatment<T extends InvoiceItem$treatmentArgs<ExtArgs> = {}>(args?: Subset<T, InvoiceItem$treatmentArgs<ExtArgs>>): Prisma__TreatmentClient<$Result.GetResult<Prisma.$TreatmentPayload<ExtArgs>, T, "findUniqueOrThrow", GlobalOmitOptions> | null, null, ExtArgs, GlobalOmitOptions>
+    performedByDoctor<T extends InvoiceItem$performedByDoctorArgs<ExtArgs> = {}>(args?: Subset<T, InvoiceItem$performedByDoctorArgs<ExtArgs>>): Prisma__DoctorClient<$Result.GetResult<Prisma.$DoctorPayload<ExtArgs>, T, "findUniqueOrThrow", GlobalOmitOptions> | null, null, ExtArgs, GlobalOmitOptions>
+    /**
+     * Attaches callbacks for the resolution and/or rejection of the Promise.
+     * @param onfulfilled The callback to execute when the Promise is resolved.
+     * @param onrejected The callback to execute when the Promise is rejected.
+     * @returns A Promise for the completion of which ever callback is executed.
+     */
+    then<TResult1 = T, TResult2 = never>(onfulfilled?: ((value: T) => TResult1 | PromiseLike<TResult1>) | undefined | null, onrejected?: ((reason: any) => TResult2 | PromiseLike<TResult2>) | undefined | null): $Utils.JsPromise<TResult1 | TResult2>
+    /**
+     * Attaches a callback for only the rejection of the Promise.
+     * @param onrejected The callback to execute when the Promise is rejected.
+     * @returns A Promise for the completion of the callback.
+     */
+    catch<TResult = never>(onrejected?: ((reason: any) => TResult | PromiseLike<TResult>) | undefined | null): $Utils.JsPromise<T | TResult>
+    /**
+     * Attaches a callback that is invoked when the Promise is settled (fulfilled or rejected). The
+     * resolved value cannot be modified from the callback.
+     * @param onfinally The callback to execute when the Promise is settled (fulfilled or rejected).
+     * @returns A Promise for the completion of the callback.
+     */
+    finally(onfinally?: (() => void) | undefined | null): $Utils.JsPromise<T>
+  }
+
+
+
+
+  /**
+   * Fields of the InvoiceItem model
+   */
+  interface InvoiceItemFieldRefs {
+    readonly id: FieldRef<"InvoiceItem", 'String'>
+    readonly invoiceId: FieldRef<"InvoiceItem", 'String'>
+    readonly treatmentId: FieldRef<"InvoiceItem", 'String'>
+    readonly description: FieldRef<"InvoiceItem", 'String'>
+    readonly detail: FieldRef<"InvoiceItem", 'String'>
+    readonly rate: FieldRef<"InvoiceItem", 'Int'>
+    readonly quantity: FieldRef<"InvoiceItem", 'Int'>
+    readonly discountValue: FieldRef<"InvoiceItem", 'Int'>
+    readonly discountType: FieldRef<"InvoiceItem", 'String'>
+    readonly discountAmount: FieldRef<"InvoiceItem", 'Int'>
+    readonly amount: FieldRef<"InvoiceItem", 'Int'>
+    readonly performedByDoctorId: FieldRef<"InvoiceItem", 'String'>
+    readonly doctorSharePercent: FieldRef<"InvoiceItem", 'Int'>
+    readonly doctorShareAmount: FieldRef<"InvoiceItem", 'Int'>
+    readonly clinicShareAmount: FieldRef<"InvoiceItem", 'Int'>
+    readonly createdAt: FieldRef<"InvoiceItem", 'DateTime'>
+  }
+    
+
+  // Custom InputTypes
+  /**
+   * InvoiceItem findUnique
+   */
+  export type InvoiceItemFindUniqueArgs<ExtArgs extends $Extensions.InternalArgs = $Extensions.DefaultArgs> = {
+    /**
+     * Select specific fields to fetch from the InvoiceItem
+     */
+    select?: InvoiceItemSelect<ExtArgs> | null
+    /**
+     * Omit specific fields from the InvoiceItem
+     */
+    omit?: InvoiceItemOmit<ExtArgs> | null
+    /**
+     * Choose, which related nodes to fetch as well
+     */
+    include?: InvoiceItemInclude<ExtArgs> | null
+    /**
+     * Filter, which InvoiceItem to fetch.
+     */
+    where: InvoiceItemWhereUniqueInput
+  }
+
+  /**
+   * InvoiceItem findUniqueOrThrow
+   */
+  export type InvoiceItemFindUniqueOrThrowArgs<ExtArgs extends $Extensions.InternalArgs = $Extensions.DefaultArgs> = {
+    /**
+     * Select specific fields to fetch from the InvoiceItem
+     */
+    select?: InvoiceItemSelect<ExtArgs> | null
+    /**
+     * Omit specific fields from the InvoiceItem
+     */
+    omit?: InvoiceItemOmit<ExtArgs> | null
+    /**
+     * Choose, which related nodes to fetch as well
+     */
+    include?: InvoiceItemInclude<ExtArgs> | null
+    /**
+     * Filter, which InvoiceItem to fetch.
+     */
+    where: InvoiceItemWhereUniqueInput
+  }
+
+  /**
+   * InvoiceItem findFirst
+   */
+  export type InvoiceItemFindFirstArgs<ExtArgs extends $Extensions.InternalArgs = $Extensions.DefaultArgs> = {
+    /**
+     * Select specific fields to fetch from the InvoiceItem
+     */
+    select?: InvoiceItemSelect<ExtArgs> | null
+    /**
+     * Omit specific fields from the InvoiceItem
+     */
+    omit?: InvoiceItemOmit<ExtArgs> | null
+    /**
+     * Choose, which related nodes to fetch as well
+     */
+    include?: InvoiceItemInclude<ExtArgs> | null
+    /**
+     * Filter, which InvoiceItem to fetch.
+     */
+    where?: InvoiceItemWhereInput
+    /**
+     * {@link https://www.prisma.io/docs/concepts/components/prisma-client/sorting Sorting Docs}
+     * 
+     * Determine the order of InvoiceItems to fetch.
+     */
+    orderBy?: InvoiceItemOrderByWithRelationInput | InvoiceItemOrderByWithRelationInput[]
+    /**
+     * {@link https://www.prisma.io/docs/concepts/components/prisma-client/pagination#cursor-based-pagination Cursor Docs}
+     * 
+     * Sets the position for searching for InvoiceItems.
+     */
+    cursor?: InvoiceItemWhereUniqueInput
+    /**
+     * {@link https://www.prisma.io/docs/concepts/components/prisma-client/pagination Pagination Docs}
+     * 
+     * Take `±n` InvoiceItems from the position of the cursor.
+     */
+    take?: number
+    /**
+     * {@link https://www.prisma.io/docs/concepts/components/prisma-client/pagination Pagination Docs}
+     * 
+     * Skip the first `n` InvoiceItems.
+     */
+    skip?: number
+    /**
+     * {@link https://www.prisma.io/docs/concepts/components/prisma-client/distinct Distinct Docs}
+     * 
+     * Filter by unique combinations of InvoiceItems.
+     */
+    distinct?: InvoiceItemScalarFieldEnum | InvoiceItemScalarFieldEnum[]
+  }
+
+  /**
+   * InvoiceItem findFirstOrThrow
+   */
+  export type InvoiceItemFindFirstOrThrowArgs<ExtArgs extends $Extensions.InternalArgs = $Extensions.DefaultArgs> = {
+    /**
+     * Select specific fields to fetch from the InvoiceItem
+     */
+    select?: InvoiceItemSelect<ExtArgs> | null
+    /**
+     * Omit specific fields from the InvoiceItem
+     */
+    omit?: InvoiceItemOmit<ExtArgs> | null
+    /**
+     * Choose, which related nodes to fetch as well
+     */
+    include?: InvoiceItemInclude<ExtArgs> | null
+    /**
+     * Filter, which InvoiceItem to fetch.
+     */
+    where?: InvoiceItemWhereInput
+    /**
+     * {@link https://www.prisma.io/docs/concepts/components/prisma-client/sorting Sorting Docs}
+     * 
+     * Determine the order of InvoiceItems to fetch.
+     */
+    orderBy?: InvoiceItemOrderByWithRelationInput | InvoiceItemOrderByWithRelationInput[]
+    /**
+     * {@link https://www.prisma.io/docs/concepts/components/prisma-client/pagination#cursor-based-pagination Cursor Docs}
+     * 
+     * Sets the position for searching for InvoiceItems.
+     */
+    cursor?: InvoiceItemWhereUniqueInput
+    /**
+     * {@link https://www.prisma.io/docs/concepts/components/prisma-client/pagination Pagination Docs}
+     * 
+     * Take `±n` InvoiceItems from the position of the cursor.
+     */
+    take?: number
+    /**
+     * {@link https://www.prisma.io/docs/concepts/components/prisma-client/pagination Pagination Docs}
+     * 
+     * Skip the first `n` InvoiceItems.
+     */
+    skip?: number
+    /**
+     * {@link https://www.prisma.io/docs/concepts/components/prisma-client/distinct Distinct Docs}
+     * 
+     * Filter by unique combinations of InvoiceItems.
+     */
+    distinct?: InvoiceItemScalarFieldEnum | InvoiceItemScalarFieldEnum[]
+  }
+
+  /**
+   * InvoiceItem findMany
+   */
+  export type InvoiceItemFindManyArgs<ExtArgs extends $Extensions.InternalArgs = $Extensions.DefaultArgs> = {
+    /**
+     * Select specific fields to fetch from the InvoiceItem
+     */
+    select?: InvoiceItemSelect<ExtArgs> | null
+    /**
+     * Omit specific fields from the InvoiceItem
+     */
+    omit?: InvoiceItemOmit<ExtArgs> | null
+    /**
+     * Choose, which related nodes to fetch as well
+     */
+    include?: InvoiceItemInclude<ExtArgs> | null
+    /**
+     * Filter, which InvoiceItems to fetch.
+     */
+    where?: InvoiceItemWhereInput
+    /**
+     * {@link https://www.prisma.io/docs/concepts/components/prisma-client/sorting Sorting Docs}
+     * 
+     * Determine the order of InvoiceItems to fetch.
+     */
+    orderBy?: InvoiceItemOrderByWithRelationInput | InvoiceItemOrderByWithRelationInput[]
+    /**
+     * {@link https://www.prisma.io/docs/concepts/components/prisma-client/pagination#cursor-based-pagination Cursor Docs}
+     * 
+     * Sets the position for listing InvoiceItems.
+     */
+    cursor?: InvoiceItemWhereUniqueInput
+    /**
+     * {@link https://www.prisma.io/docs/concepts/components/prisma-client/pagination Pagination Docs}
+     * 
+     * Take `±n` InvoiceItems from the position of the cursor.
+     */
+    take?: number
+    /**
+     * {@link https://www.prisma.io/docs/concepts/components/prisma-client/pagination Pagination Docs}
+     * 
+     * Skip the first `n` InvoiceItems.
+     */
+    skip?: number
+    distinct?: InvoiceItemScalarFieldEnum | InvoiceItemScalarFieldEnum[]
+  }
+
+  /**
+   * InvoiceItem create
+   */
+  export type InvoiceItemCreateArgs<ExtArgs extends $Extensions.InternalArgs = $Extensions.DefaultArgs> = {
+    /**
+     * Select specific fields to fetch from the InvoiceItem
+     */
+    select?: InvoiceItemSelect<ExtArgs> | null
+    /**
+     * Omit specific fields from the InvoiceItem
+     */
+    omit?: InvoiceItemOmit<ExtArgs> | null
+    /**
+     * Choose, which related nodes to fetch as well
+     */
+    include?: InvoiceItemInclude<ExtArgs> | null
+    /**
+     * The data needed to create a InvoiceItem.
+     */
+    data: XOR<InvoiceItemCreateInput, InvoiceItemUncheckedCreateInput>
+  }
+
+  /**
+   * InvoiceItem createMany
+   */
+  export type InvoiceItemCreateManyArgs<ExtArgs extends $Extensions.InternalArgs = $Extensions.DefaultArgs> = {
+    /**
+     * The data used to create many InvoiceItems.
+     */
+    data: InvoiceItemCreateManyInput | InvoiceItemCreateManyInput[]
+    skipDuplicates?: boolean
+  }
+
+  /**
+   * InvoiceItem createManyAndReturn
+   */
+  export type InvoiceItemCreateManyAndReturnArgs<ExtArgs extends $Extensions.InternalArgs = $Extensions.DefaultArgs> = {
+    /**
+     * Select specific fields to fetch from the InvoiceItem
+     */
+    select?: InvoiceItemSelectCreateManyAndReturn<ExtArgs> | null
+    /**
+     * Omit specific fields from the InvoiceItem
+     */
+    omit?: InvoiceItemOmit<ExtArgs> | null
+    /**
+     * The data used to create many InvoiceItems.
+     */
+    data: InvoiceItemCreateManyInput | InvoiceItemCreateManyInput[]
+    skipDuplicates?: boolean
+    /**
+     * Choose, which related nodes to fetch as well
+     */
+    include?: InvoiceItemIncludeCreateManyAndReturn<ExtArgs> | null
+  }
+
+  /**
+   * InvoiceItem update
+   */
+  export type InvoiceItemUpdateArgs<ExtArgs extends $Extensions.InternalArgs = $Extensions.DefaultArgs> = {
+    /**
+     * Select specific fields to fetch from the InvoiceItem
+     */
+    select?: InvoiceItemSelect<ExtArgs> | null
+    /**
+     * Omit specific fields from the InvoiceItem
+     */
+    omit?: InvoiceItemOmit<ExtArgs> | null
+    /**
+     * Choose, which related nodes to fetch as well
+     */
+    include?: InvoiceItemInclude<ExtArgs> | null
+    /**
+     * The data needed to update a InvoiceItem.
+     */
+    data: XOR<InvoiceItemUpdateInput, InvoiceItemUncheckedUpdateInput>
+    /**
+     * Choose, which InvoiceItem to update.
+     */
+    where: InvoiceItemWhereUniqueInput
+  }
+
+  /**
+   * InvoiceItem updateMany
+   */
+  export type InvoiceItemUpdateManyArgs<ExtArgs extends $Extensions.InternalArgs = $Extensions.DefaultArgs> = {
+    /**
+     * The data used to update InvoiceItems.
+     */
+    data: XOR<InvoiceItemUpdateManyMutationInput, InvoiceItemUncheckedUpdateManyInput>
+    /**
+     * Filter which InvoiceItems to update
+     */
+    where?: InvoiceItemWhereInput
+    /**
+     * Limit how many InvoiceItems to update.
+     */
+    limit?: number
+  }
+
+  /**
+   * InvoiceItem updateManyAndReturn
+   */
+  export type InvoiceItemUpdateManyAndReturnArgs<ExtArgs extends $Extensions.InternalArgs = $Extensions.DefaultArgs> = {
+    /**
+     * Select specific fields to fetch from the InvoiceItem
+     */
+    select?: InvoiceItemSelectUpdateManyAndReturn<ExtArgs> | null
+    /**
+     * Omit specific fields from the InvoiceItem
+     */
+    omit?: InvoiceItemOmit<ExtArgs> | null
+    /**
+     * The data used to update InvoiceItems.
+     */
+    data: XOR<InvoiceItemUpdateManyMutationInput, InvoiceItemUncheckedUpdateManyInput>
+    /**
+     * Filter which InvoiceItems to update
+     */
+    where?: InvoiceItemWhereInput
+    /**
+     * Limit how many InvoiceItems to update.
+     */
+    limit?: number
+    /**
+     * Choose, which related nodes to fetch as well
+     */
+    include?: InvoiceItemIncludeUpdateManyAndReturn<ExtArgs> | null
+  }
+
+  /**
+   * InvoiceItem upsert
+   */
+  export type InvoiceItemUpsertArgs<ExtArgs extends $Extensions.InternalArgs = $Extensions.DefaultArgs> = {
+    /**
+     * Select specific fields to fetch from the InvoiceItem
+     */
+    select?: InvoiceItemSelect<ExtArgs> | null
+    /**
+     * Omit specific fields from the InvoiceItem
+     */
+    omit?: InvoiceItemOmit<ExtArgs> | null
+    /**
+     * Choose, which related nodes to fetch as well
+     */
+    include?: InvoiceItemInclude<ExtArgs> | null
+    /**
+     * The filter to search for the InvoiceItem to update in case it exists.
+     */
+    where: InvoiceItemWhereUniqueInput
+    /**
+     * In case the InvoiceItem found by the `where` argument doesn't exist, create a new InvoiceItem with this data.
+     */
+    create: XOR<InvoiceItemCreateInput, InvoiceItemUncheckedCreateInput>
+    /**
+     * In case the InvoiceItem was found with the provided `where` argument, update it with this data.
+     */
+    update: XOR<InvoiceItemUpdateInput, InvoiceItemUncheckedUpdateInput>
+  }
+
+  /**
+   * InvoiceItem delete
+   */
+  export type InvoiceItemDeleteArgs<ExtArgs extends $Extensions.InternalArgs = $Extensions.DefaultArgs> = {
+    /**
+     * Select specific fields to fetch from the InvoiceItem
+     */
+    select?: InvoiceItemSelect<ExtArgs> | null
+    /**
+     * Omit specific fields from the InvoiceItem
+     */
+    omit?: InvoiceItemOmit<ExtArgs> | null
+    /**
+     * Choose, which related nodes to fetch as well
+     */
+    include?: InvoiceItemInclude<ExtArgs> | null
+    /**
+     * Filter which InvoiceItem to delete.
+     */
+    where: InvoiceItemWhereUniqueInput
+  }
+
+  /**
+   * InvoiceItem deleteMany
+   */
+  export type InvoiceItemDeleteManyArgs<ExtArgs extends $Extensions.InternalArgs = $Extensions.DefaultArgs> = {
+    /**
+     * Filter which InvoiceItems to delete
+     */
+    where?: InvoiceItemWhereInput
+    /**
+     * Limit how many InvoiceItems to delete.
+     */
+    limit?: number
+  }
+
+  /**
+   * InvoiceItem.treatment
+   */
+  export type InvoiceItem$treatmentArgs<ExtArgs extends $Extensions.InternalArgs = $Extensions.DefaultArgs> = {
+    /**
+     * Select specific fields to fetch from the Treatment
+     */
+    select?: TreatmentSelect<ExtArgs> | null
+    /**
+     * Omit specific fields from the Treatment
+     */
+    omit?: TreatmentOmit<ExtArgs> | null
+    /**
+     * Choose, which related nodes to fetch as well
+     */
+    include?: TreatmentInclude<ExtArgs> | null
+    where?: TreatmentWhereInput
+  }
+
+  /**
+   * InvoiceItem.performedByDoctor
+   */
+  export type InvoiceItem$performedByDoctorArgs<ExtArgs extends $Extensions.InternalArgs = $Extensions.DefaultArgs> = {
+    /**
+     * Select specific fields to fetch from the Doctor
+     */
+    select?: DoctorSelect<ExtArgs> | null
+    /**
+     * Omit specific fields from the Doctor
+     */
+    omit?: DoctorOmit<ExtArgs> | null
+    /**
+     * Choose, which related nodes to fetch as well
+     */
+    include?: DoctorInclude<ExtArgs> | null
+    where?: DoctorWhereInput
+  }
+
+  /**
+   * InvoiceItem without action
+   */
+  export type InvoiceItemDefaultArgs<ExtArgs extends $Extensions.InternalArgs = $Extensions.DefaultArgs> = {
+    /**
+     * Select specific fields to fetch from the InvoiceItem
+     */
+    select?: InvoiceItemSelect<ExtArgs> | null
+    /**
+     * Omit specific fields from the InvoiceItem
+     */
+    omit?: InvoiceItemOmit<ExtArgs> | null
+    /**
+     * Choose, which related nodes to fetch as well
+     */
+    include?: InvoiceItemInclude<ExtArgs> | null
   }
 
 
@@ -18883,6 +22047,7 @@ export namespace Prisma {
   export type LabOrderMinAggregateOutputType = {
     id: string | null
     patientId: string | null
+    doctorId: string | null
     appointmentId: string | null
     labName: string | null
     workType: string | null
@@ -18902,6 +22067,7 @@ export namespace Prisma {
   export type LabOrderMaxAggregateOutputType = {
     id: string | null
     patientId: string | null
+    doctorId: string | null
     appointmentId: string | null
     labName: string | null
     workType: string | null
@@ -18921,6 +22087,7 @@ export namespace Prisma {
   export type LabOrderCountAggregateOutputType = {
     id: number
     patientId: number
+    doctorId: number
     appointmentId: number
     labName: number
     workType: number
@@ -18950,6 +22117,7 @@ export namespace Prisma {
   export type LabOrderMinAggregateInputType = {
     id?: true
     patientId?: true
+    doctorId?: true
     appointmentId?: true
     labName?: true
     workType?: true
@@ -18969,6 +22137,7 @@ export namespace Prisma {
   export type LabOrderMaxAggregateInputType = {
     id?: true
     patientId?: true
+    doctorId?: true
     appointmentId?: true
     labName?: true
     workType?: true
@@ -18988,6 +22157,7 @@ export namespace Prisma {
   export type LabOrderCountAggregateInputType = {
     id?: true
     patientId?: true
+    doctorId?: true
     appointmentId?: true
     labName?: true
     workType?: true
@@ -19094,6 +22264,7 @@ export namespace Prisma {
   export type LabOrderGroupByOutputType = {
     id: string
     patientId: string
+    doctorId: string | null
     appointmentId: string | null
     labName: string
     workType: string
@@ -19132,6 +22303,7 @@ export namespace Prisma {
   export type LabOrderSelect<ExtArgs extends $Extensions.InternalArgs = $Extensions.DefaultArgs> = $Extensions.GetSelect<{
     id?: boolean
     patientId?: boolean
+    doctorId?: boolean
     appointmentId?: boolean
     labName?: boolean
     workType?: boolean
@@ -19147,12 +22319,14 @@ export namespace Prisma {
     createdAt?: boolean
     updatedAt?: boolean
     patient?: boolean | UserDefaultArgs<ExtArgs>
+    doctor?: boolean | LabOrder$doctorArgs<ExtArgs>
     appointment?: boolean | LabOrder$appointmentArgs<ExtArgs>
   }, ExtArgs["result"]["labOrder"]>
 
   export type LabOrderSelectCreateManyAndReturn<ExtArgs extends $Extensions.InternalArgs = $Extensions.DefaultArgs> = $Extensions.GetSelect<{
     id?: boolean
     patientId?: boolean
+    doctorId?: boolean
     appointmentId?: boolean
     labName?: boolean
     workType?: boolean
@@ -19168,12 +22342,14 @@ export namespace Prisma {
     createdAt?: boolean
     updatedAt?: boolean
     patient?: boolean | UserDefaultArgs<ExtArgs>
+    doctor?: boolean | LabOrder$doctorArgs<ExtArgs>
     appointment?: boolean | LabOrder$appointmentArgs<ExtArgs>
   }, ExtArgs["result"]["labOrder"]>
 
   export type LabOrderSelectUpdateManyAndReturn<ExtArgs extends $Extensions.InternalArgs = $Extensions.DefaultArgs> = $Extensions.GetSelect<{
     id?: boolean
     patientId?: boolean
+    doctorId?: boolean
     appointmentId?: boolean
     labName?: boolean
     workType?: boolean
@@ -19189,12 +22365,14 @@ export namespace Prisma {
     createdAt?: boolean
     updatedAt?: boolean
     patient?: boolean | UserDefaultArgs<ExtArgs>
+    doctor?: boolean | LabOrder$doctorArgs<ExtArgs>
     appointment?: boolean | LabOrder$appointmentArgs<ExtArgs>
   }, ExtArgs["result"]["labOrder"]>
 
   export type LabOrderSelectScalar = {
     id?: boolean
     patientId?: boolean
+    doctorId?: boolean
     appointmentId?: boolean
     labName?: boolean
     workType?: boolean
@@ -19211,17 +22389,20 @@ export namespace Prisma {
     updatedAt?: boolean
   }
 
-  export type LabOrderOmit<ExtArgs extends $Extensions.InternalArgs = $Extensions.DefaultArgs> = $Extensions.GetOmit<"id" | "patientId" | "appointmentId" | "labName" | "workType" | "toothNumbers" | "shade" | "cost" | "status" | "sentDate" | "expectedDate" | "receivedDate" | "deliveredDate" | "notes" | "createdAt" | "updatedAt", ExtArgs["result"]["labOrder"]>
+  export type LabOrderOmit<ExtArgs extends $Extensions.InternalArgs = $Extensions.DefaultArgs> = $Extensions.GetOmit<"id" | "patientId" | "doctorId" | "appointmentId" | "labName" | "workType" | "toothNumbers" | "shade" | "cost" | "status" | "sentDate" | "expectedDate" | "receivedDate" | "deliveredDate" | "notes" | "createdAt" | "updatedAt", ExtArgs["result"]["labOrder"]>
   export type LabOrderInclude<ExtArgs extends $Extensions.InternalArgs = $Extensions.DefaultArgs> = {
     patient?: boolean | UserDefaultArgs<ExtArgs>
+    doctor?: boolean | LabOrder$doctorArgs<ExtArgs>
     appointment?: boolean | LabOrder$appointmentArgs<ExtArgs>
   }
   export type LabOrderIncludeCreateManyAndReturn<ExtArgs extends $Extensions.InternalArgs = $Extensions.DefaultArgs> = {
     patient?: boolean | UserDefaultArgs<ExtArgs>
+    doctor?: boolean | LabOrder$doctorArgs<ExtArgs>
     appointment?: boolean | LabOrder$appointmentArgs<ExtArgs>
   }
   export type LabOrderIncludeUpdateManyAndReturn<ExtArgs extends $Extensions.InternalArgs = $Extensions.DefaultArgs> = {
     patient?: boolean | UserDefaultArgs<ExtArgs>
+    doctor?: boolean | LabOrder$doctorArgs<ExtArgs>
     appointment?: boolean | LabOrder$appointmentArgs<ExtArgs>
   }
 
@@ -19229,11 +22410,13 @@ export namespace Prisma {
     name: "LabOrder"
     objects: {
       patient: Prisma.$UserPayload<ExtArgs>
+      doctor: Prisma.$DoctorPayload<ExtArgs> | null
       appointment: Prisma.$AppointmentPayload<ExtArgs> | null
     }
     scalars: $Extensions.GetPayloadResult<{
       id: string
       patientId: string
+      doctorId: string | null
       appointmentId: string | null
       labName: string
       workType: string
@@ -19643,6 +22826,7 @@ export namespace Prisma {
   export interface Prisma__LabOrderClient<T, Null = never, ExtArgs extends $Extensions.InternalArgs = $Extensions.DefaultArgs, GlobalOmitOptions = {}> extends Prisma.PrismaPromise<T> {
     readonly [Symbol.toStringTag]: "PrismaPromise"
     patient<T extends UserDefaultArgs<ExtArgs> = {}>(args?: Subset<T, UserDefaultArgs<ExtArgs>>): Prisma__UserClient<$Result.GetResult<Prisma.$UserPayload<ExtArgs>, T, "findUniqueOrThrow", GlobalOmitOptions> | Null, Null, ExtArgs, GlobalOmitOptions>
+    doctor<T extends LabOrder$doctorArgs<ExtArgs> = {}>(args?: Subset<T, LabOrder$doctorArgs<ExtArgs>>): Prisma__DoctorClient<$Result.GetResult<Prisma.$DoctorPayload<ExtArgs>, T, "findUniqueOrThrow", GlobalOmitOptions> | null, null, ExtArgs, GlobalOmitOptions>
     appointment<T extends LabOrder$appointmentArgs<ExtArgs> = {}>(args?: Subset<T, LabOrder$appointmentArgs<ExtArgs>>): Prisma__AppointmentClient<$Result.GetResult<Prisma.$AppointmentPayload<ExtArgs>, T, "findUniqueOrThrow", GlobalOmitOptions> | null, null, ExtArgs, GlobalOmitOptions>
     /**
      * Attaches callbacks for the resolution and/or rejection of the Promise.
@@ -19675,6 +22859,7 @@ export namespace Prisma {
   interface LabOrderFieldRefs {
     readonly id: FieldRef<"LabOrder", 'String'>
     readonly patientId: FieldRef<"LabOrder", 'String'>
+    readonly doctorId: FieldRef<"LabOrder", 'String'>
     readonly appointmentId: FieldRef<"LabOrder", 'String'>
     readonly labName: FieldRef<"LabOrder", 'String'>
     readonly workType: FieldRef<"LabOrder", 'String'>
@@ -20082,6 +23267,25 @@ export namespace Prisma {
      * Limit how many LabOrders to delete.
      */
     limit?: number
+  }
+
+  /**
+   * LabOrder.doctor
+   */
+  export type LabOrder$doctorArgs<ExtArgs extends $Extensions.InternalArgs = $Extensions.DefaultArgs> = {
+    /**
+     * Select specific fields to fetch from the Doctor
+     */
+    select?: DoctorSelect<ExtArgs> | null
+    /**
+     * Omit specific fields from the Doctor
+     */
+    omit?: DoctorOmit<ExtArgs> | null
+    /**
+     * Choose, which related nodes to fetch as well
+     */
+    include?: DoctorInclude<ExtArgs> | null
+    where?: DoctorWhereInput
   }
 
   /**
@@ -31358,6 +34562,8 @@ export namespace Prisma {
     primaryPatients?: boolean | Doctor$primaryPatientsArgs<ExtArgs>
     assignedServices?: boolean | Doctor$assignedServicesArgs<ExtArgs>
     leaveRequests?: boolean | Doctor$leaveRequestsArgs<ExtArgs>
+    performedInvoiceItems?: boolean | Doctor$performedInvoiceItemsArgs<ExtArgs>
+    labOrders?: boolean | Doctor$labOrdersArgs<ExtArgs>
     _count?: boolean | DoctorCountOutputTypeDefaultArgs<ExtArgs>
   }, ExtArgs["result"]["doctor"]>
 
@@ -31454,6 +34660,8 @@ export namespace Prisma {
     primaryPatients?: boolean | Doctor$primaryPatientsArgs<ExtArgs>
     assignedServices?: boolean | Doctor$assignedServicesArgs<ExtArgs>
     leaveRequests?: boolean | Doctor$leaveRequestsArgs<ExtArgs>
+    performedInvoiceItems?: boolean | Doctor$performedInvoiceItemsArgs<ExtArgs>
+    labOrders?: boolean | Doctor$labOrdersArgs<ExtArgs>
     _count?: boolean | DoctorCountOutputTypeDefaultArgs<ExtArgs>
   }
   export type DoctorIncludeCreateManyAndReturn<ExtArgs extends $Extensions.InternalArgs = $Extensions.DefaultArgs> = {
@@ -31471,6 +34679,8 @@ export namespace Prisma {
       primaryPatients: Prisma.$UserPayload<ExtArgs>[]
       assignedServices: Prisma.$DoctorServicePayload<ExtArgs>[]
       leaveRequests: Prisma.$DoctorLeaveRequestPayload<ExtArgs>[]
+      performedInvoiceItems: Prisma.$InvoiceItemPayload<ExtArgs>[]
+      labOrders: Prisma.$LabOrderPayload<ExtArgs>[]
     }
     scalars: $Extensions.GetPayloadResult<{
       id: string
@@ -31897,6 +35107,8 @@ export namespace Prisma {
     primaryPatients<T extends Doctor$primaryPatientsArgs<ExtArgs> = {}>(args?: Subset<T, Doctor$primaryPatientsArgs<ExtArgs>>): Prisma.PrismaPromise<$Result.GetResult<Prisma.$UserPayload<ExtArgs>, T, "findMany", GlobalOmitOptions> | Null>
     assignedServices<T extends Doctor$assignedServicesArgs<ExtArgs> = {}>(args?: Subset<T, Doctor$assignedServicesArgs<ExtArgs>>): Prisma.PrismaPromise<$Result.GetResult<Prisma.$DoctorServicePayload<ExtArgs>, T, "findMany", GlobalOmitOptions> | Null>
     leaveRequests<T extends Doctor$leaveRequestsArgs<ExtArgs> = {}>(args?: Subset<T, Doctor$leaveRequestsArgs<ExtArgs>>): Prisma.PrismaPromise<$Result.GetResult<Prisma.$DoctorLeaveRequestPayload<ExtArgs>, T, "findMany", GlobalOmitOptions> | Null>
+    performedInvoiceItems<T extends Doctor$performedInvoiceItemsArgs<ExtArgs> = {}>(args?: Subset<T, Doctor$performedInvoiceItemsArgs<ExtArgs>>): Prisma.PrismaPromise<$Result.GetResult<Prisma.$InvoiceItemPayload<ExtArgs>, T, "findMany", GlobalOmitOptions> | Null>
+    labOrders<T extends Doctor$labOrdersArgs<ExtArgs> = {}>(args?: Subset<T, Doctor$labOrdersArgs<ExtArgs>>): Prisma.PrismaPromise<$Result.GetResult<Prisma.$LabOrderPayload<ExtArgs>, T, "findMany", GlobalOmitOptions> | Null>
     /**
      * Attaches callbacks for the resolution and/or rejection of the Promise.
      * @param onfulfilled The callback to execute when the Promise is resolved.
@@ -32459,6 +35671,54 @@ export namespace Prisma {
     take?: number
     skip?: number
     distinct?: DoctorLeaveRequestScalarFieldEnum | DoctorLeaveRequestScalarFieldEnum[]
+  }
+
+  /**
+   * Doctor.performedInvoiceItems
+   */
+  export type Doctor$performedInvoiceItemsArgs<ExtArgs extends $Extensions.InternalArgs = $Extensions.DefaultArgs> = {
+    /**
+     * Select specific fields to fetch from the InvoiceItem
+     */
+    select?: InvoiceItemSelect<ExtArgs> | null
+    /**
+     * Omit specific fields from the InvoiceItem
+     */
+    omit?: InvoiceItemOmit<ExtArgs> | null
+    /**
+     * Choose, which related nodes to fetch as well
+     */
+    include?: InvoiceItemInclude<ExtArgs> | null
+    where?: InvoiceItemWhereInput
+    orderBy?: InvoiceItemOrderByWithRelationInput | InvoiceItemOrderByWithRelationInput[]
+    cursor?: InvoiceItemWhereUniqueInput
+    take?: number
+    skip?: number
+    distinct?: InvoiceItemScalarFieldEnum | InvoiceItemScalarFieldEnum[]
+  }
+
+  /**
+   * Doctor.labOrders
+   */
+  export type Doctor$labOrdersArgs<ExtArgs extends $Extensions.InternalArgs = $Extensions.DefaultArgs> = {
+    /**
+     * Select specific fields to fetch from the LabOrder
+     */
+    select?: LabOrderSelect<ExtArgs> | null
+    /**
+     * Omit specific fields from the LabOrder
+     */
+    omit?: LabOrderOmit<ExtArgs> | null
+    /**
+     * Choose, which related nodes to fetch as well
+     */
+    include?: LabOrderInclude<ExtArgs> | null
+    where?: LabOrderWhereInput
+    orderBy?: LabOrderOrderByWithRelationInput | LabOrderOrderByWithRelationInput[]
+    cursor?: LabOrderWhereUniqueInput
+    take?: number
+    skip?: number
+    distinct?: LabOrderScalarFieldEnum | LabOrderScalarFieldEnum[]
   }
 
   /**
@@ -36972,9 +40232,11 @@ export namespace Prisma {
     advanceNoticeMin: 'advanceNoticeMin',
     maxBookingDaysAhead: 'maxBookingDaysAhead',
     cancellationCutoffHours: 'cancellationCutoffHours',
+    staffMaxDiscountPercent: 'staffMaxDiscountPercent',
     weeklyWorkingDays: 'weeklyWorkingDays',
     messageTemplates: 'messageTemplates',
     publicContent: 'publicContent',
+    receiptTemplate: 'receiptTemplate',
     updatedAt: 'updatedAt'
   };
 
@@ -37035,10 +40297,56 @@ export namespace Prisma {
     refundedPaymentId: 'refundedPaymentId',
     recordedById: 'recordedById',
     patientTreatmentId: 'patientTreatmentId',
-    appointmentId: 'appointmentId'
+    appointmentId: 'appointmentId',
+    invoiceId: 'invoiceId'
   };
 
   export type PaymentScalarFieldEnum = (typeof PaymentScalarFieldEnum)[keyof typeof PaymentScalarFieldEnum]
+
+
+  export const InvoiceScalarFieldEnum: {
+    id: 'id',
+    invoiceNumber: 'invoiceNumber',
+    patientId: 'patientId',
+    appointmentId: 'appointmentId',
+    subTotal: 'subTotal',
+    itemDiscount: 'itemDiscount',
+    extraDiscount: 'extraDiscount',
+    discount: 'discount',
+    grandTotal: 'grandTotal',
+    paidAmount: 'paidAmount',
+    dueAmount: 'dueAmount',
+    advanceAmount: 'advanceAmount',
+    status: 'status',
+    notes: 'notes',
+    createdById: 'createdById',
+    createdAt: 'createdAt',
+    updatedAt: 'updatedAt'
+  };
+
+  export type InvoiceScalarFieldEnum = (typeof InvoiceScalarFieldEnum)[keyof typeof InvoiceScalarFieldEnum]
+
+
+  export const InvoiceItemScalarFieldEnum: {
+    id: 'id',
+    invoiceId: 'invoiceId',
+    treatmentId: 'treatmentId',
+    description: 'description',
+    detail: 'detail',
+    rate: 'rate',
+    quantity: 'quantity',
+    discountValue: 'discountValue',
+    discountType: 'discountType',
+    discountAmount: 'discountAmount',
+    amount: 'amount',
+    performedByDoctorId: 'performedByDoctorId',
+    doctorSharePercent: 'doctorSharePercent',
+    doctorShareAmount: 'doctorShareAmount',
+    clinicShareAmount: 'clinicShareAmount',
+    createdAt: 'createdAt'
+  };
+
+  export type InvoiceItemScalarFieldEnum = (typeof InvoiceItemScalarFieldEnum)[keyof typeof InvoiceItemScalarFieldEnum]
 
 
   export const ExpenseScalarFieldEnum: {
@@ -37097,6 +40405,7 @@ export namespace Prisma {
   export const LabOrderScalarFieldEnum: {
     id: 'id',
     patientId: 'patientId',
+    doctorId: 'doctorId',
     appointmentId: 'appointmentId',
     labName: 'labName',
     workType: 'workType',
@@ -37804,6 +41113,8 @@ export namespace Prisma {
     approvedClosings?: DailyClosingListRelationFilter
     reopenedClosings?: DailyClosingListRelationFilter
     recordedPayments?: PaymentListRelationFilter
+    invoices?: InvoiceListRelationFilter
+    createdInvoices?: InvoiceListRelationFilter
     labOrders?: LabOrderListRelationFilter
     consentForms?: ConsentFormListRelationFilter
     consentsWitnessed?: ConsentFormListRelationFilter
@@ -37858,6 +41169,8 @@ export namespace Prisma {
     approvedClosings?: DailyClosingOrderByRelationAggregateInput
     reopenedClosings?: DailyClosingOrderByRelationAggregateInput
     recordedPayments?: PaymentOrderByRelationAggregateInput
+    invoices?: InvoiceOrderByRelationAggregateInput
+    createdInvoices?: InvoiceOrderByRelationAggregateInput
     labOrders?: LabOrderOrderByRelationAggregateInput
     consentForms?: ConsentFormOrderByRelationAggregateInput
     consentsWitnessed?: ConsentFormOrderByRelationAggregateInput
@@ -37915,6 +41228,8 @@ export namespace Prisma {
     approvedClosings?: DailyClosingListRelationFilter
     reopenedClosings?: DailyClosingListRelationFilter
     recordedPayments?: PaymentListRelationFilter
+    invoices?: InvoiceListRelationFilter
+    createdInvoices?: InvoiceListRelationFilter
     labOrders?: LabOrderListRelationFilter
     consentForms?: ConsentFormListRelationFilter
     consentsWitnessed?: ConsentFormListRelationFilter
@@ -38031,6 +41346,7 @@ export namespace Prisma {
     clinicalNotes?: ClinicalNoteListRelationFilter
     patientTreatment?: XOR<PatientTreatmentNullableScalarRelationFilter, PatientTreatmentWhereInput> | null
     payments?: PaymentListRelationFilter
+    invoices?: InvoiceListRelationFilter
     labOrders?: LabOrderListRelationFilter
     consentForms?: ConsentFormListRelationFilter
     patientFiles?: PatientFileListRelationFilter
@@ -38071,6 +41387,7 @@ export namespace Prisma {
     clinicalNotes?: ClinicalNoteOrderByRelationAggregateInput
     patientTreatment?: PatientTreatmentOrderByWithRelationInput
     payments?: PaymentOrderByRelationAggregateInput
+    invoices?: InvoiceOrderByRelationAggregateInput
     labOrders?: LabOrderOrderByRelationAggregateInput
     consentForms?: ConsentFormOrderByRelationAggregateInput
     patientFiles?: PatientFileOrderByRelationAggregateInput
@@ -38114,6 +41431,7 @@ export namespace Prisma {
     clinicalNotes?: ClinicalNoteListRelationFilter
     patientTreatment?: XOR<PatientTreatmentNullableScalarRelationFilter, PatientTreatmentWhereInput> | null
     payments?: PaymentListRelationFilter
+    invoices?: InvoiceListRelationFilter
     labOrders?: LabOrderListRelationFilter
     consentForms?: ConsentFormListRelationFilter
     patientFiles?: PatientFileListRelationFilter
@@ -38281,6 +41599,7 @@ export namespace Prisma {
     defaultSessions?: IntFilter<"Treatment"> | number
     appointments?: AppointmentListRelationFilter
     patientTreatments?: PatientTreatmentListRelationFilter
+    invoiceItems?: InvoiceItemListRelationFilter
     beforeAfterPhotos?: BeforeAfterPhotoListRelationFilter
     waitlistEntries?: WaitlistEntryListRelationFilter
     recallReminders?: RecallReminderListRelationFilter
@@ -38304,6 +41623,7 @@ export namespace Prisma {
     defaultSessions?: SortOrder
     appointments?: AppointmentOrderByRelationAggregateInput
     patientTreatments?: PatientTreatmentOrderByRelationAggregateInput
+    invoiceItems?: InvoiceItemOrderByRelationAggregateInput
     beforeAfterPhotos?: BeforeAfterPhotoOrderByRelationAggregateInput
     waitlistEntries?: WaitlistEntryOrderByRelationAggregateInput
     recallReminders?: RecallReminderOrderByRelationAggregateInput
@@ -38330,6 +41650,7 @@ export namespace Prisma {
     defaultSessions?: IntFilter<"Treatment"> | number
     appointments?: AppointmentListRelationFilter
     patientTreatments?: PatientTreatmentListRelationFilter
+    invoiceItems?: InvoiceItemListRelationFilter
     beforeAfterPhotos?: BeforeAfterPhotoListRelationFilter
     waitlistEntries?: WaitlistEntryListRelationFilter
     recallReminders?: RecallReminderListRelationFilter
@@ -38400,9 +41721,11 @@ export namespace Prisma {
     advanceNoticeMin?: IntFilter<"SystemSettings"> | number
     maxBookingDaysAhead?: IntFilter<"SystemSettings"> | number
     cancellationCutoffHours?: IntFilter<"SystemSettings"> | number
+    staffMaxDiscountPercent?: IntFilter<"SystemSettings"> | number
     weeklyWorkingDays?: StringFilter<"SystemSettings"> | string
     messageTemplates?: JsonNullableFilter<"SystemSettings">
     publicContent?: JsonNullableFilter<"SystemSettings">
+    receiptTemplate?: JsonNullableFilter<"SystemSettings">
     updatedAt?: DateTimeFilter<"SystemSettings"> | Date | string
   }
 
@@ -38425,9 +41748,11 @@ export namespace Prisma {
     advanceNoticeMin?: SortOrder
     maxBookingDaysAhead?: SortOrder
     cancellationCutoffHours?: SortOrder
+    staffMaxDiscountPercent?: SortOrder
     weeklyWorkingDays?: SortOrder
     messageTemplates?: SortOrderInput | SortOrder
     publicContent?: SortOrderInput | SortOrder
+    receiptTemplate?: SortOrderInput | SortOrder
     updatedAt?: SortOrder
   }
 
@@ -38453,9 +41778,11 @@ export namespace Prisma {
     advanceNoticeMin?: IntFilter<"SystemSettings"> | number
     maxBookingDaysAhead?: IntFilter<"SystemSettings"> | number
     cancellationCutoffHours?: IntFilter<"SystemSettings"> | number
+    staffMaxDiscountPercent?: IntFilter<"SystemSettings"> | number
     weeklyWorkingDays?: StringFilter<"SystemSettings"> | string
     messageTemplates?: JsonNullableFilter<"SystemSettings">
     publicContent?: JsonNullableFilter<"SystemSettings">
+    receiptTemplate?: JsonNullableFilter<"SystemSettings">
     updatedAt?: DateTimeFilter<"SystemSettings"> | Date | string
   }, "id">
 
@@ -38478,9 +41805,11 @@ export namespace Prisma {
     advanceNoticeMin?: SortOrder
     maxBookingDaysAhead?: SortOrder
     cancellationCutoffHours?: SortOrder
+    staffMaxDiscountPercent?: SortOrder
     weeklyWorkingDays?: SortOrder
     messageTemplates?: SortOrderInput | SortOrder
     publicContent?: SortOrderInput | SortOrder
+    receiptTemplate?: SortOrderInput | SortOrder
     updatedAt?: SortOrder
     _count?: SystemSettingsCountOrderByAggregateInput
     _avg?: SystemSettingsAvgOrderByAggregateInput
@@ -38511,9 +41840,11 @@ export namespace Prisma {
     advanceNoticeMin?: IntWithAggregatesFilter<"SystemSettings"> | number
     maxBookingDaysAhead?: IntWithAggregatesFilter<"SystemSettings"> | number
     cancellationCutoffHours?: IntWithAggregatesFilter<"SystemSettings"> | number
+    staffMaxDiscountPercent?: IntWithAggregatesFilter<"SystemSettings"> | number
     weeklyWorkingDays?: StringWithAggregatesFilter<"SystemSettings"> | string
     messageTemplates?: JsonNullableWithAggregatesFilter<"SystemSettings">
     publicContent?: JsonNullableWithAggregatesFilter<"SystemSettings">
+    receiptTemplate?: JsonNullableWithAggregatesFilter<"SystemSettings">
     updatedAt?: DateTimeWithAggregatesFilter<"SystemSettings"> | Date | string
   }
 
@@ -38765,11 +42096,13 @@ export namespace Prisma {
     recordedById?: StringNullableFilter<"Payment"> | string | null
     patientTreatmentId?: StringFilter<"Payment"> | string
     appointmentId?: StringNullableFilter<"Payment"> | string | null
+    invoiceId?: StringNullableFilter<"Payment"> | string | null
     refundedPayment?: XOR<PaymentNullableScalarRelationFilter, PaymentWhereInput> | null
     refunds?: PaymentListRelationFilter
     recordedBy?: XOR<UserNullableScalarRelationFilter, UserWhereInput> | null
     patientTreatment?: XOR<PatientTreatmentScalarRelationFilter, PatientTreatmentWhereInput>
     appointment?: XOR<AppointmentNullableScalarRelationFilter, AppointmentWhereInput> | null
+    invoice?: XOR<InvoiceNullableScalarRelationFilter, InvoiceWhereInput> | null
   }
 
   export type PaymentOrderByWithRelationInput = {
@@ -38783,11 +42116,13 @@ export namespace Prisma {
     recordedById?: SortOrderInput | SortOrder
     patientTreatmentId?: SortOrder
     appointmentId?: SortOrderInput | SortOrder
+    invoiceId?: SortOrderInput | SortOrder
     refundedPayment?: PaymentOrderByWithRelationInput
     refunds?: PaymentOrderByRelationAggregateInput
     recordedBy?: UserOrderByWithRelationInput
     patientTreatment?: PatientTreatmentOrderByWithRelationInput
     appointment?: AppointmentOrderByWithRelationInput
+    invoice?: InvoiceOrderByWithRelationInput
   }
 
   export type PaymentWhereUniqueInput = Prisma.AtLeast<{
@@ -38804,11 +42139,13 @@ export namespace Prisma {
     recordedById?: StringNullableFilter<"Payment"> | string | null
     patientTreatmentId?: StringFilter<"Payment"> | string
     appointmentId?: StringNullableFilter<"Payment"> | string | null
+    invoiceId?: StringNullableFilter<"Payment"> | string | null
     refundedPayment?: XOR<PaymentNullableScalarRelationFilter, PaymentWhereInput> | null
     refunds?: PaymentListRelationFilter
     recordedBy?: XOR<UserNullableScalarRelationFilter, UserWhereInput> | null
     patientTreatment?: XOR<PatientTreatmentScalarRelationFilter, PatientTreatmentWhereInput>
     appointment?: XOR<AppointmentNullableScalarRelationFilter, AppointmentWhereInput> | null
+    invoice?: XOR<InvoiceNullableScalarRelationFilter, InvoiceWhereInput> | null
   }, "id">
 
   export type PaymentOrderByWithAggregationInput = {
@@ -38822,6 +42159,7 @@ export namespace Prisma {
     recordedById?: SortOrderInput | SortOrder
     patientTreatmentId?: SortOrder
     appointmentId?: SortOrderInput | SortOrder
+    invoiceId?: SortOrderInput | SortOrder
     _count?: PaymentCountOrderByAggregateInput
     _avg?: PaymentAvgOrderByAggregateInput
     _max?: PaymentMaxOrderByAggregateInput
@@ -38843,6 +42181,254 @@ export namespace Prisma {
     recordedById?: StringNullableWithAggregatesFilter<"Payment"> | string | null
     patientTreatmentId?: StringWithAggregatesFilter<"Payment"> | string
     appointmentId?: StringNullableWithAggregatesFilter<"Payment"> | string | null
+    invoiceId?: StringNullableWithAggregatesFilter<"Payment"> | string | null
+  }
+
+  export type InvoiceWhereInput = {
+    AND?: InvoiceWhereInput | InvoiceWhereInput[]
+    OR?: InvoiceWhereInput[]
+    NOT?: InvoiceWhereInput | InvoiceWhereInput[]
+    id?: StringFilter<"Invoice"> | string
+    invoiceNumber?: IntFilter<"Invoice"> | number
+    patientId?: StringFilter<"Invoice"> | string
+    appointmentId?: StringNullableFilter<"Invoice"> | string | null
+    subTotal?: IntFilter<"Invoice"> | number
+    itemDiscount?: IntFilter<"Invoice"> | number
+    extraDiscount?: IntFilter<"Invoice"> | number
+    discount?: IntFilter<"Invoice"> | number
+    grandTotal?: IntFilter<"Invoice"> | number
+    paidAmount?: IntFilter<"Invoice"> | number
+    dueAmount?: IntFilter<"Invoice"> | number
+    advanceAmount?: IntFilter<"Invoice"> | number
+    status?: StringFilter<"Invoice"> | string
+    notes?: StringNullableFilter<"Invoice"> | string | null
+    createdById?: StringNullableFilter<"Invoice"> | string | null
+    createdAt?: DateTimeFilter<"Invoice"> | Date | string
+    updatedAt?: DateTimeFilter<"Invoice"> | Date | string
+    patient?: XOR<UserScalarRelationFilter, UserWhereInput>
+    appointment?: XOR<AppointmentNullableScalarRelationFilter, AppointmentWhereInput> | null
+    createdBy?: XOR<UserNullableScalarRelationFilter, UserWhereInput> | null
+    items?: InvoiceItemListRelationFilter
+    payments?: PaymentListRelationFilter
+  }
+
+  export type InvoiceOrderByWithRelationInput = {
+    id?: SortOrder
+    invoiceNumber?: SortOrder
+    patientId?: SortOrder
+    appointmentId?: SortOrderInput | SortOrder
+    subTotal?: SortOrder
+    itemDiscount?: SortOrder
+    extraDiscount?: SortOrder
+    discount?: SortOrder
+    grandTotal?: SortOrder
+    paidAmount?: SortOrder
+    dueAmount?: SortOrder
+    advanceAmount?: SortOrder
+    status?: SortOrder
+    notes?: SortOrderInput | SortOrder
+    createdById?: SortOrderInput | SortOrder
+    createdAt?: SortOrder
+    updatedAt?: SortOrder
+    patient?: UserOrderByWithRelationInput
+    appointment?: AppointmentOrderByWithRelationInput
+    createdBy?: UserOrderByWithRelationInput
+    items?: InvoiceItemOrderByRelationAggregateInput
+    payments?: PaymentOrderByRelationAggregateInput
+  }
+
+  export type InvoiceWhereUniqueInput = Prisma.AtLeast<{
+    id?: string
+    invoiceNumber?: number
+    AND?: InvoiceWhereInput | InvoiceWhereInput[]
+    OR?: InvoiceWhereInput[]
+    NOT?: InvoiceWhereInput | InvoiceWhereInput[]
+    patientId?: StringFilter<"Invoice"> | string
+    appointmentId?: StringNullableFilter<"Invoice"> | string | null
+    subTotal?: IntFilter<"Invoice"> | number
+    itemDiscount?: IntFilter<"Invoice"> | number
+    extraDiscount?: IntFilter<"Invoice"> | number
+    discount?: IntFilter<"Invoice"> | number
+    grandTotal?: IntFilter<"Invoice"> | number
+    paidAmount?: IntFilter<"Invoice"> | number
+    dueAmount?: IntFilter<"Invoice"> | number
+    advanceAmount?: IntFilter<"Invoice"> | number
+    status?: StringFilter<"Invoice"> | string
+    notes?: StringNullableFilter<"Invoice"> | string | null
+    createdById?: StringNullableFilter<"Invoice"> | string | null
+    createdAt?: DateTimeFilter<"Invoice"> | Date | string
+    updatedAt?: DateTimeFilter<"Invoice"> | Date | string
+    patient?: XOR<UserScalarRelationFilter, UserWhereInput>
+    appointment?: XOR<AppointmentNullableScalarRelationFilter, AppointmentWhereInput> | null
+    createdBy?: XOR<UserNullableScalarRelationFilter, UserWhereInput> | null
+    items?: InvoiceItemListRelationFilter
+    payments?: PaymentListRelationFilter
+  }, "id" | "invoiceNumber">
+
+  export type InvoiceOrderByWithAggregationInput = {
+    id?: SortOrder
+    invoiceNumber?: SortOrder
+    patientId?: SortOrder
+    appointmentId?: SortOrderInput | SortOrder
+    subTotal?: SortOrder
+    itemDiscount?: SortOrder
+    extraDiscount?: SortOrder
+    discount?: SortOrder
+    grandTotal?: SortOrder
+    paidAmount?: SortOrder
+    dueAmount?: SortOrder
+    advanceAmount?: SortOrder
+    status?: SortOrder
+    notes?: SortOrderInput | SortOrder
+    createdById?: SortOrderInput | SortOrder
+    createdAt?: SortOrder
+    updatedAt?: SortOrder
+    _count?: InvoiceCountOrderByAggregateInput
+    _avg?: InvoiceAvgOrderByAggregateInput
+    _max?: InvoiceMaxOrderByAggregateInput
+    _min?: InvoiceMinOrderByAggregateInput
+    _sum?: InvoiceSumOrderByAggregateInput
+  }
+
+  export type InvoiceScalarWhereWithAggregatesInput = {
+    AND?: InvoiceScalarWhereWithAggregatesInput | InvoiceScalarWhereWithAggregatesInput[]
+    OR?: InvoiceScalarWhereWithAggregatesInput[]
+    NOT?: InvoiceScalarWhereWithAggregatesInput | InvoiceScalarWhereWithAggregatesInput[]
+    id?: StringWithAggregatesFilter<"Invoice"> | string
+    invoiceNumber?: IntWithAggregatesFilter<"Invoice"> | number
+    patientId?: StringWithAggregatesFilter<"Invoice"> | string
+    appointmentId?: StringNullableWithAggregatesFilter<"Invoice"> | string | null
+    subTotal?: IntWithAggregatesFilter<"Invoice"> | number
+    itemDiscount?: IntWithAggregatesFilter<"Invoice"> | number
+    extraDiscount?: IntWithAggregatesFilter<"Invoice"> | number
+    discount?: IntWithAggregatesFilter<"Invoice"> | number
+    grandTotal?: IntWithAggregatesFilter<"Invoice"> | number
+    paidAmount?: IntWithAggregatesFilter<"Invoice"> | number
+    dueAmount?: IntWithAggregatesFilter<"Invoice"> | number
+    advanceAmount?: IntWithAggregatesFilter<"Invoice"> | number
+    status?: StringWithAggregatesFilter<"Invoice"> | string
+    notes?: StringNullableWithAggregatesFilter<"Invoice"> | string | null
+    createdById?: StringNullableWithAggregatesFilter<"Invoice"> | string | null
+    createdAt?: DateTimeWithAggregatesFilter<"Invoice"> | Date | string
+    updatedAt?: DateTimeWithAggregatesFilter<"Invoice"> | Date | string
+  }
+
+  export type InvoiceItemWhereInput = {
+    AND?: InvoiceItemWhereInput | InvoiceItemWhereInput[]
+    OR?: InvoiceItemWhereInput[]
+    NOT?: InvoiceItemWhereInput | InvoiceItemWhereInput[]
+    id?: StringFilter<"InvoiceItem"> | string
+    invoiceId?: StringFilter<"InvoiceItem"> | string
+    treatmentId?: StringNullableFilter<"InvoiceItem"> | string | null
+    description?: StringFilter<"InvoiceItem"> | string
+    detail?: StringNullableFilter<"InvoiceItem"> | string | null
+    rate?: IntFilter<"InvoiceItem"> | number
+    quantity?: IntFilter<"InvoiceItem"> | number
+    discountValue?: IntFilter<"InvoiceItem"> | number
+    discountType?: StringFilter<"InvoiceItem"> | string
+    discountAmount?: IntFilter<"InvoiceItem"> | number
+    amount?: IntFilter<"InvoiceItem"> | number
+    performedByDoctorId?: StringNullableFilter<"InvoiceItem"> | string | null
+    doctorSharePercent?: IntNullableFilter<"InvoiceItem"> | number | null
+    doctorShareAmount?: IntNullableFilter<"InvoiceItem"> | number | null
+    clinicShareAmount?: IntNullableFilter<"InvoiceItem"> | number | null
+    createdAt?: DateTimeFilter<"InvoiceItem"> | Date | string
+    invoice?: XOR<InvoiceScalarRelationFilter, InvoiceWhereInput>
+    treatment?: XOR<TreatmentNullableScalarRelationFilter, TreatmentWhereInput> | null
+    performedByDoctor?: XOR<DoctorNullableScalarRelationFilter, DoctorWhereInput> | null
+  }
+
+  export type InvoiceItemOrderByWithRelationInput = {
+    id?: SortOrder
+    invoiceId?: SortOrder
+    treatmentId?: SortOrderInput | SortOrder
+    description?: SortOrder
+    detail?: SortOrderInput | SortOrder
+    rate?: SortOrder
+    quantity?: SortOrder
+    discountValue?: SortOrder
+    discountType?: SortOrder
+    discountAmount?: SortOrder
+    amount?: SortOrder
+    performedByDoctorId?: SortOrderInput | SortOrder
+    doctorSharePercent?: SortOrderInput | SortOrder
+    doctorShareAmount?: SortOrderInput | SortOrder
+    clinicShareAmount?: SortOrderInput | SortOrder
+    createdAt?: SortOrder
+    invoice?: InvoiceOrderByWithRelationInput
+    treatment?: TreatmentOrderByWithRelationInput
+    performedByDoctor?: DoctorOrderByWithRelationInput
+  }
+
+  export type InvoiceItemWhereUniqueInput = Prisma.AtLeast<{
+    id?: string
+    AND?: InvoiceItemWhereInput | InvoiceItemWhereInput[]
+    OR?: InvoiceItemWhereInput[]
+    NOT?: InvoiceItemWhereInput | InvoiceItemWhereInput[]
+    invoiceId?: StringFilter<"InvoiceItem"> | string
+    treatmentId?: StringNullableFilter<"InvoiceItem"> | string | null
+    description?: StringFilter<"InvoiceItem"> | string
+    detail?: StringNullableFilter<"InvoiceItem"> | string | null
+    rate?: IntFilter<"InvoiceItem"> | number
+    quantity?: IntFilter<"InvoiceItem"> | number
+    discountValue?: IntFilter<"InvoiceItem"> | number
+    discountType?: StringFilter<"InvoiceItem"> | string
+    discountAmount?: IntFilter<"InvoiceItem"> | number
+    amount?: IntFilter<"InvoiceItem"> | number
+    performedByDoctorId?: StringNullableFilter<"InvoiceItem"> | string | null
+    doctorSharePercent?: IntNullableFilter<"InvoiceItem"> | number | null
+    doctorShareAmount?: IntNullableFilter<"InvoiceItem"> | number | null
+    clinicShareAmount?: IntNullableFilter<"InvoiceItem"> | number | null
+    createdAt?: DateTimeFilter<"InvoiceItem"> | Date | string
+    invoice?: XOR<InvoiceScalarRelationFilter, InvoiceWhereInput>
+    treatment?: XOR<TreatmentNullableScalarRelationFilter, TreatmentWhereInput> | null
+    performedByDoctor?: XOR<DoctorNullableScalarRelationFilter, DoctorWhereInput> | null
+  }, "id">
+
+  export type InvoiceItemOrderByWithAggregationInput = {
+    id?: SortOrder
+    invoiceId?: SortOrder
+    treatmentId?: SortOrderInput | SortOrder
+    description?: SortOrder
+    detail?: SortOrderInput | SortOrder
+    rate?: SortOrder
+    quantity?: SortOrder
+    discountValue?: SortOrder
+    discountType?: SortOrder
+    discountAmount?: SortOrder
+    amount?: SortOrder
+    performedByDoctorId?: SortOrderInput | SortOrder
+    doctorSharePercent?: SortOrderInput | SortOrder
+    doctorShareAmount?: SortOrderInput | SortOrder
+    clinicShareAmount?: SortOrderInput | SortOrder
+    createdAt?: SortOrder
+    _count?: InvoiceItemCountOrderByAggregateInput
+    _avg?: InvoiceItemAvgOrderByAggregateInput
+    _max?: InvoiceItemMaxOrderByAggregateInput
+    _min?: InvoiceItemMinOrderByAggregateInput
+    _sum?: InvoiceItemSumOrderByAggregateInput
+  }
+
+  export type InvoiceItemScalarWhereWithAggregatesInput = {
+    AND?: InvoiceItemScalarWhereWithAggregatesInput | InvoiceItemScalarWhereWithAggregatesInput[]
+    OR?: InvoiceItemScalarWhereWithAggregatesInput[]
+    NOT?: InvoiceItemScalarWhereWithAggregatesInput | InvoiceItemScalarWhereWithAggregatesInput[]
+    id?: StringWithAggregatesFilter<"InvoiceItem"> | string
+    invoiceId?: StringWithAggregatesFilter<"InvoiceItem"> | string
+    treatmentId?: StringNullableWithAggregatesFilter<"InvoiceItem"> | string | null
+    description?: StringWithAggregatesFilter<"InvoiceItem"> | string
+    detail?: StringNullableWithAggregatesFilter<"InvoiceItem"> | string | null
+    rate?: IntWithAggregatesFilter<"InvoiceItem"> | number
+    quantity?: IntWithAggregatesFilter<"InvoiceItem"> | number
+    discountValue?: IntWithAggregatesFilter<"InvoiceItem"> | number
+    discountType?: StringWithAggregatesFilter<"InvoiceItem"> | string
+    discountAmount?: IntWithAggregatesFilter<"InvoiceItem"> | number
+    amount?: IntWithAggregatesFilter<"InvoiceItem"> | number
+    performedByDoctorId?: StringNullableWithAggregatesFilter<"InvoiceItem"> | string | null
+    doctorSharePercent?: IntNullableWithAggregatesFilter<"InvoiceItem"> | number | null
+    doctorShareAmount?: IntNullableWithAggregatesFilter<"InvoiceItem"> | number | null
+    clinicShareAmount?: IntNullableWithAggregatesFilter<"InvoiceItem"> | number | null
+    createdAt?: DateTimeWithAggregatesFilter<"InvoiceItem"> | Date | string
   }
 
   export type ExpenseWhereInput = {
@@ -39129,6 +42715,7 @@ export namespace Prisma {
     NOT?: LabOrderWhereInput | LabOrderWhereInput[]
     id?: StringFilter<"LabOrder"> | string
     patientId?: StringFilter<"LabOrder"> | string
+    doctorId?: StringNullableFilter<"LabOrder"> | string | null
     appointmentId?: StringNullableFilter<"LabOrder"> | string | null
     labName?: StringFilter<"LabOrder"> | string
     workType?: StringFilter<"LabOrder"> | string
@@ -39144,12 +42731,14 @@ export namespace Prisma {
     createdAt?: DateTimeFilter<"LabOrder"> | Date | string
     updatedAt?: DateTimeFilter<"LabOrder"> | Date | string
     patient?: XOR<UserScalarRelationFilter, UserWhereInput>
+    doctor?: XOR<DoctorNullableScalarRelationFilter, DoctorWhereInput> | null
     appointment?: XOR<AppointmentNullableScalarRelationFilter, AppointmentWhereInput> | null
   }
 
   export type LabOrderOrderByWithRelationInput = {
     id?: SortOrder
     patientId?: SortOrder
+    doctorId?: SortOrderInput | SortOrder
     appointmentId?: SortOrderInput | SortOrder
     labName?: SortOrder
     workType?: SortOrder
@@ -39165,6 +42754,7 @@ export namespace Prisma {
     createdAt?: SortOrder
     updatedAt?: SortOrder
     patient?: UserOrderByWithRelationInput
+    doctor?: DoctorOrderByWithRelationInput
     appointment?: AppointmentOrderByWithRelationInput
   }
 
@@ -39174,6 +42764,7 @@ export namespace Prisma {
     OR?: LabOrderWhereInput[]
     NOT?: LabOrderWhereInput | LabOrderWhereInput[]
     patientId?: StringFilter<"LabOrder"> | string
+    doctorId?: StringNullableFilter<"LabOrder"> | string | null
     appointmentId?: StringNullableFilter<"LabOrder"> | string | null
     labName?: StringFilter<"LabOrder"> | string
     workType?: StringFilter<"LabOrder"> | string
@@ -39189,12 +42780,14 @@ export namespace Prisma {
     createdAt?: DateTimeFilter<"LabOrder"> | Date | string
     updatedAt?: DateTimeFilter<"LabOrder"> | Date | string
     patient?: XOR<UserScalarRelationFilter, UserWhereInput>
+    doctor?: XOR<DoctorNullableScalarRelationFilter, DoctorWhereInput> | null
     appointment?: XOR<AppointmentNullableScalarRelationFilter, AppointmentWhereInput> | null
   }, "id">
 
   export type LabOrderOrderByWithAggregationInput = {
     id?: SortOrder
     patientId?: SortOrder
+    doctorId?: SortOrderInput | SortOrder
     appointmentId?: SortOrderInput | SortOrder
     labName?: SortOrder
     workType?: SortOrder
@@ -39222,6 +42815,7 @@ export namespace Prisma {
     NOT?: LabOrderScalarWhereWithAggregatesInput | LabOrderScalarWhereWithAggregatesInput[]
     id?: StringWithAggregatesFilter<"LabOrder"> | string
     patientId?: StringWithAggregatesFilter<"LabOrder"> | string
+    doctorId?: StringNullableWithAggregatesFilter<"LabOrder"> | string | null
     appointmentId?: StringNullableWithAggregatesFilter<"LabOrder"> | string | null
     labName?: StringWithAggregatesFilter<"LabOrder"> | string
     workType?: StringWithAggregatesFilter<"LabOrder"> | string
@@ -40126,6 +43720,8 @@ export namespace Prisma {
     primaryPatients?: UserListRelationFilter
     assignedServices?: DoctorServiceListRelationFilter
     leaveRequests?: DoctorLeaveRequestListRelationFilter
+    performedInvoiceItems?: InvoiceItemListRelationFilter
+    labOrders?: LabOrderListRelationFilter
   }
 
   export type DoctorOrderByWithRelationInput = {
@@ -40159,6 +43755,8 @@ export namespace Prisma {
     primaryPatients?: UserOrderByRelationAggregateInput
     assignedServices?: DoctorServiceOrderByRelationAggregateInput
     leaveRequests?: DoctorLeaveRequestOrderByRelationAggregateInput
+    performedInvoiceItems?: InvoiceItemOrderByRelationAggregateInput
+    labOrders?: LabOrderOrderByRelationAggregateInput
   }
 
   export type DoctorWhereUniqueInput = Prisma.AtLeast<{
@@ -40195,6 +43793,8 @@ export namespace Prisma {
     primaryPatients?: UserListRelationFilter
     assignedServices?: DoctorServiceListRelationFilter
     leaveRequests?: DoctorLeaveRequestListRelationFilter
+    performedInvoiceItems?: InvoiceItemListRelationFilter
+    labOrders?: LabOrderListRelationFilter
   }, "id" | "userId">
 
   export type DoctorOrderByWithAggregationInput = {
@@ -40577,6 +44177,8 @@ export namespace Prisma {
     approvedClosings?: DailyClosingCreateNestedManyWithoutApprovedByInput
     reopenedClosings?: DailyClosingCreateNestedManyWithoutReopenedByInput
     recordedPayments?: PaymentCreateNestedManyWithoutRecordedByInput
+    invoices?: InvoiceCreateNestedManyWithoutPatientInput
+    createdInvoices?: InvoiceCreateNestedManyWithoutCreatedByInput
     labOrders?: LabOrderCreateNestedManyWithoutPatientInput
     consentForms?: ConsentFormCreateNestedManyWithoutPatientInput
     consentsWitnessed?: ConsentFormCreateNestedManyWithoutCreatedByInput
@@ -40630,6 +44232,8 @@ export namespace Prisma {
     approvedClosings?: DailyClosingUncheckedCreateNestedManyWithoutApprovedByInput
     reopenedClosings?: DailyClosingUncheckedCreateNestedManyWithoutReopenedByInput
     recordedPayments?: PaymentUncheckedCreateNestedManyWithoutRecordedByInput
+    invoices?: InvoiceUncheckedCreateNestedManyWithoutPatientInput
+    createdInvoices?: InvoiceUncheckedCreateNestedManyWithoutCreatedByInput
     labOrders?: LabOrderUncheckedCreateNestedManyWithoutPatientInput
     consentForms?: ConsentFormUncheckedCreateNestedManyWithoutPatientInput
     consentsWitnessed?: ConsentFormUncheckedCreateNestedManyWithoutCreatedByInput
@@ -40683,6 +44287,8 @@ export namespace Prisma {
     approvedClosings?: DailyClosingUpdateManyWithoutApprovedByNestedInput
     reopenedClosings?: DailyClosingUpdateManyWithoutReopenedByNestedInput
     recordedPayments?: PaymentUpdateManyWithoutRecordedByNestedInput
+    invoices?: InvoiceUpdateManyWithoutPatientNestedInput
+    createdInvoices?: InvoiceUpdateManyWithoutCreatedByNestedInput
     labOrders?: LabOrderUpdateManyWithoutPatientNestedInput
     consentForms?: ConsentFormUpdateManyWithoutPatientNestedInput
     consentsWitnessed?: ConsentFormUpdateManyWithoutCreatedByNestedInput
@@ -40736,6 +44342,8 @@ export namespace Prisma {
     approvedClosings?: DailyClosingUncheckedUpdateManyWithoutApprovedByNestedInput
     reopenedClosings?: DailyClosingUncheckedUpdateManyWithoutReopenedByNestedInput
     recordedPayments?: PaymentUncheckedUpdateManyWithoutRecordedByNestedInput
+    invoices?: InvoiceUncheckedUpdateManyWithoutPatientNestedInput
+    createdInvoices?: InvoiceUncheckedUpdateManyWithoutCreatedByNestedInput
     labOrders?: LabOrderUncheckedUpdateManyWithoutPatientNestedInput
     consentForms?: ConsentFormUncheckedUpdateManyWithoutPatientNestedInput
     consentsWitnessed?: ConsentFormUncheckedUpdateManyWithoutCreatedByNestedInput
@@ -40865,6 +44473,7 @@ export namespace Prisma {
     clinicalNotes?: ClinicalNoteCreateNestedManyWithoutAppointmentInput
     patientTreatment?: PatientTreatmentCreateNestedOneWithoutAppointmentsInput
     payments?: PaymentCreateNestedManyWithoutAppointmentInput
+    invoices?: InvoiceCreateNestedManyWithoutAppointmentInput
     labOrders?: LabOrderCreateNestedManyWithoutAppointmentInput
     consentForms?: ConsentFormCreateNestedManyWithoutAppointmentInput
     patientFiles?: PatientFileCreateNestedManyWithoutAppointmentInput
@@ -40901,6 +44510,7 @@ export namespace Prisma {
     plannedFee?: number | null
     clinicalNotes?: ClinicalNoteUncheckedCreateNestedManyWithoutAppointmentInput
     payments?: PaymentUncheckedCreateNestedManyWithoutAppointmentInput
+    invoices?: InvoiceUncheckedCreateNestedManyWithoutAppointmentInput
     labOrders?: LabOrderUncheckedCreateNestedManyWithoutAppointmentInput
     consentForms?: ConsentFormUncheckedCreateNestedManyWithoutAppointmentInput
     patientFiles?: PatientFileUncheckedCreateNestedManyWithoutAppointmentInput
@@ -40937,6 +44547,7 @@ export namespace Prisma {
     clinicalNotes?: ClinicalNoteUpdateManyWithoutAppointmentNestedInput
     patientTreatment?: PatientTreatmentUpdateOneWithoutAppointmentsNestedInput
     payments?: PaymentUpdateManyWithoutAppointmentNestedInput
+    invoices?: InvoiceUpdateManyWithoutAppointmentNestedInput
     labOrders?: LabOrderUpdateManyWithoutAppointmentNestedInput
     consentForms?: ConsentFormUpdateManyWithoutAppointmentNestedInput
     patientFiles?: PatientFileUpdateManyWithoutAppointmentNestedInput
@@ -40973,6 +44584,7 @@ export namespace Prisma {
     plannedFee?: NullableIntFieldUpdateOperationsInput | number | null
     clinicalNotes?: ClinicalNoteUncheckedUpdateManyWithoutAppointmentNestedInput
     payments?: PaymentUncheckedUpdateManyWithoutAppointmentNestedInput
+    invoices?: InvoiceUncheckedUpdateManyWithoutAppointmentNestedInput
     labOrders?: LabOrderUncheckedUpdateManyWithoutAppointmentNestedInput
     consentForms?: ConsentFormUncheckedUpdateManyWithoutAppointmentNestedInput
     patientFiles?: PatientFileUncheckedUpdateManyWithoutAppointmentNestedInput
@@ -41161,6 +44773,7 @@ export namespace Prisma {
     defaultSessions?: number
     appointments?: AppointmentCreateNestedManyWithoutTreatmentInput
     patientTreatments?: PatientTreatmentCreateNestedManyWithoutTreatmentInput
+    invoiceItems?: InvoiceItemCreateNestedManyWithoutTreatmentInput
     beforeAfterPhotos?: BeforeAfterPhotoCreateNestedManyWithoutTreatmentInput
     waitlistEntries?: WaitlistEntryCreateNestedManyWithoutTreatmentInput
     recallReminders?: RecallReminderCreateNestedManyWithoutTreatmentInput
@@ -41184,6 +44797,7 @@ export namespace Prisma {
     defaultSessions?: number
     appointments?: AppointmentUncheckedCreateNestedManyWithoutTreatmentInput
     patientTreatments?: PatientTreatmentUncheckedCreateNestedManyWithoutTreatmentInput
+    invoiceItems?: InvoiceItemUncheckedCreateNestedManyWithoutTreatmentInput
     beforeAfterPhotos?: BeforeAfterPhotoUncheckedCreateNestedManyWithoutTreatmentInput
     waitlistEntries?: WaitlistEntryUncheckedCreateNestedManyWithoutTreatmentInput
     recallReminders?: RecallReminderUncheckedCreateNestedManyWithoutTreatmentInput
@@ -41207,6 +44821,7 @@ export namespace Prisma {
     defaultSessions?: IntFieldUpdateOperationsInput | number
     appointments?: AppointmentUpdateManyWithoutTreatmentNestedInput
     patientTreatments?: PatientTreatmentUpdateManyWithoutTreatmentNestedInput
+    invoiceItems?: InvoiceItemUpdateManyWithoutTreatmentNestedInput
     beforeAfterPhotos?: BeforeAfterPhotoUpdateManyWithoutTreatmentNestedInput
     waitlistEntries?: WaitlistEntryUpdateManyWithoutTreatmentNestedInput
     recallReminders?: RecallReminderUpdateManyWithoutTreatmentNestedInput
@@ -41230,6 +44845,7 @@ export namespace Prisma {
     defaultSessions?: IntFieldUpdateOperationsInput | number
     appointments?: AppointmentUncheckedUpdateManyWithoutTreatmentNestedInput
     patientTreatments?: PatientTreatmentUncheckedUpdateManyWithoutTreatmentNestedInput
+    invoiceItems?: InvoiceItemUncheckedUpdateManyWithoutTreatmentNestedInput
     beforeAfterPhotos?: BeforeAfterPhotoUncheckedUpdateManyWithoutTreatmentNestedInput
     waitlistEntries?: WaitlistEntryUncheckedUpdateManyWithoutTreatmentNestedInput
     recallReminders?: RecallReminderUncheckedUpdateManyWithoutTreatmentNestedInput
@@ -41306,9 +44922,11 @@ export namespace Prisma {
     advanceNoticeMin?: number
     maxBookingDaysAhead?: number
     cancellationCutoffHours?: number
+    staffMaxDiscountPercent?: number
     weeklyWorkingDays?: string
     messageTemplates?: NullableJsonNullValueInput | InputJsonValue
     publicContent?: NullableJsonNullValueInput | InputJsonValue
+    receiptTemplate?: NullableJsonNullValueInput | InputJsonValue
     updatedAt?: Date | string
   }
 
@@ -41331,9 +44949,11 @@ export namespace Prisma {
     advanceNoticeMin?: number
     maxBookingDaysAhead?: number
     cancellationCutoffHours?: number
+    staffMaxDiscountPercent?: number
     weeklyWorkingDays?: string
     messageTemplates?: NullableJsonNullValueInput | InputJsonValue
     publicContent?: NullableJsonNullValueInput | InputJsonValue
+    receiptTemplate?: NullableJsonNullValueInput | InputJsonValue
     updatedAt?: Date | string
   }
 
@@ -41356,9 +44976,11 @@ export namespace Prisma {
     advanceNoticeMin?: IntFieldUpdateOperationsInput | number
     maxBookingDaysAhead?: IntFieldUpdateOperationsInput | number
     cancellationCutoffHours?: IntFieldUpdateOperationsInput | number
+    staffMaxDiscountPercent?: IntFieldUpdateOperationsInput | number
     weeklyWorkingDays?: StringFieldUpdateOperationsInput | string
     messageTemplates?: NullableJsonNullValueInput | InputJsonValue
     publicContent?: NullableJsonNullValueInput | InputJsonValue
+    receiptTemplate?: NullableJsonNullValueInput | InputJsonValue
     updatedAt?: DateTimeFieldUpdateOperationsInput | Date | string
   }
 
@@ -41381,9 +45003,11 @@ export namespace Prisma {
     advanceNoticeMin?: IntFieldUpdateOperationsInput | number
     maxBookingDaysAhead?: IntFieldUpdateOperationsInput | number
     cancellationCutoffHours?: IntFieldUpdateOperationsInput | number
+    staffMaxDiscountPercent?: IntFieldUpdateOperationsInput | number
     weeklyWorkingDays?: StringFieldUpdateOperationsInput | string
     messageTemplates?: NullableJsonNullValueInput | InputJsonValue
     publicContent?: NullableJsonNullValueInput | InputJsonValue
+    receiptTemplate?: NullableJsonNullValueInput | InputJsonValue
     updatedAt?: DateTimeFieldUpdateOperationsInput | Date | string
   }
 
@@ -41406,9 +45030,11 @@ export namespace Prisma {
     advanceNoticeMin?: number
     maxBookingDaysAhead?: number
     cancellationCutoffHours?: number
+    staffMaxDiscountPercent?: number
     weeklyWorkingDays?: string
     messageTemplates?: NullableJsonNullValueInput | InputJsonValue
     publicContent?: NullableJsonNullValueInput | InputJsonValue
+    receiptTemplate?: NullableJsonNullValueInput | InputJsonValue
     updatedAt?: Date | string
   }
 
@@ -41431,9 +45057,11 @@ export namespace Prisma {
     advanceNoticeMin?: IntFieldUpdateOperationsInput | number
     maxBookingDaysAhead?: IntFieldUpdateOperationsInput | number
     cancellationCutoffHours?: IntFieldUpdateOperationsInput | number
+    staffMaxDiscountPercent?: IntFieldUpdateOperationsInput | number
     weeklyWorkingDays?: StringFieldUpdateOperationsInput | string
     messageTemplates?: NullableJsonNullValueInput | InputJsonValue
     publicContent?: NullableJsonNullValueInput | InputJsonValue
+    receiptTemplate?: NullableJsonNullValueInput | InputJsonValue
     updatedAt?: DateTimeFieldUpdateOperationsInput | Date | string
   }
 
@@ -41456,9 +45084,11 @@ export namespace Prisma {
     advanceNoticeMin?: IntFieldUpdateOperationsInput | number
     maxBookingDaysAhead?: IntFieldUpdateOperationsInput | number
     cancellationCutoffHours?: IntFieldUpdateOperationsInput | number
+    staffMaxDiscountPercent?: IntFieldUpdateOperationsInput | number
     weeklyWorkingDays?: StringFieldUpdateOperationsInput | string
     messageTemplates?: NullableJsonNullValueInput | InputJsonValue
     publicContent?: NullableJsonNullValueInput | InputJsonValue
+    receiptTemplate?: NullableJsonNullValueInput | InputJsonValue
     updatedAt?: DateTimeFieldUpdateOperationsInput | Date | string
   }
 
@@ -41727,6 +45357,7 @@ export namespace Prisma {
     recordedBy?: UserCreateNestedOneWithoutRecordedPaymentsInput
     patientTreatment: PatientTreatmentCreateNestedOneWithoutPaymentsInput
     appointment?: AppointmentCreateNestedOneWithoutPaymentsInput
+    invoice?: InvoiceCreateNestedOneWithoutPaymentsInput
   }
 
   export type PaymentUncheckedCreateInput = {
@@ -41740,6 +45371,7 @@ export namespace Prisma {
     recordedById?: string | null
     patientTreatmentId: string
     appointmentId?: string | null
+    invoiceId?: string | null
     refunds?: PaymentUncheckedCreateNestedManyWithoutRefundedPaymentInput
   }
 
@@ -41755,6 +45387,7 @@ export namespace Prisma {
     recordedBy?: UserUpdateOneWithoutRecordedPaymentsNestedInput
     patientTreatment?: PatientTreatmentUpdateOneRequiredWithoutPaymentsNestedInput
     appointment?: AppointmentUpdateOneWithoutPaymentsNestedInput
+    invoice?: InvoiceUpdateOneWithoutPaymentsNestedInput
   }
 
   export type PaymentUncheckedUpdateInput = {
@@ -41768,6 +45401,7 @@ export namespace Prisma {
     recordedById?: NullableStringFieldUpdateOperationsInput | string | null
     patientTreatmentId?: StringFieldUpdateOperationsInput | string
     appointmentId?: NullableStringFieldUpdateOperationsInput | string | null
+    invoiceId?: NullableStringFieldUpdateOperationsInput | string | null
     refunds?: PaymentUncheckedUpdateManyWithoutRefundedPaymentNestedInput
   }
 
@@ -41782,6 +45416,7 @@ export namespace Prisma {
     recordedById?: string | null
     patientTreatmentId: string
     appointmentId?: string | null
+    invoiceId?: string | null
   }
 
   export type PaymentUpdateManyMutationInput = {
@@ -41804,6 +45439,280 @@ export namespace Prisma {
     recordedById?: NullableStringFieldUpdateOperationsInput | string | null
     patientTreatmentId?: StringFieldUpdateOperationsInput | string
     appointmentId?: NullableStringFieldUpdateOperationsInput | string | null
+    invoiceId?: NullableStringFieldUpdateOperationsInput | string | null
+  }
+
+  export type InvoiceCreateInput = {
+    id?: string
+    invoiceNumber?: number
+    subTotal: number
+    itemDiscount?: number
+    extraDiscount?: number
+    discount?: number
+    grandTotal: number
+    paidAmount?: number
+    dueAmount?: number
+    advanceAmount?: number
+    status?: string
+    notes?: string | null
+    createdAt?: Date | string
+    updatedAt?: Date | string
+    patient: UserCreateNestedOneWithoutInvoicesInput
+    appointment?: AppointmentCreateNestedOneWithoutInvoicesInput
+    createdBy?: UserCreateNestedOneWithoutCreatedInvoicesInput
+    items?: InvoiceItemCreateNestedManyWithoutInvoiceInput
+    payments?: PaymentCreateNestedManyWithoutInvoiceInput
+  }
+
+  export type InvoiceUncheckedCreateInput = {
+    id?: string
+    invoiceNumber?: number
+    patientId: string
+    appointmentId?: string | null
+    subTotal: number
+    itemDiscount?: number
+    extraDiscount?: number
+    discount?: number
+    grandTotal: number
+    paidAmount?: number
+    dueAmount?: number
+    advanceAmount?: number
+    status?: string
+    notes?: string | null
+    createdById?: string | null
+    createdAt?: Date | string
+    updatedAt?: Date | string
+    items?: InvoiceItemUncheckedCreateNestedManyWithoutInvoiceInput
+    payments?: PaymentUncheckedCreateNestedManyWithoutInvoiceInput
+  }
+
+  export type InvoiceUpdateInput = {
+    id?: StringFieldUpdateOperationsInput | string
+    subTotal?: IntFieldUpdateOperationsInput | number
+    itemDiscount?: IntFieldUpdateOperationsInput | number
+    extraDiscount?: IntFieldUpdateOperationsInput | number
+    discount?: IntFieldUpdateOperationsInput | number
+    grandTotal?: IntFieldUpdateOperationsInput | number
+    paidAmount?: IntFieldUpdateOperationsInput | number
+    dueAmount?: IntFieldUpdateOperationsInput | number
+    advanceAmount?: IntFieldUpdateOperationsInput | number
+    status?: StringFieldUpdateOperationsInput | string
+    notes?: NullableStringFieldUpdateOperationsInput | string | null
+    createdAt?: DateTimeFieldUpdateOperationsInput | Date | string
+    updatedAt?: DateTimeFieldUpdateOperationsInput | Date | string
+    patient?: UserUpdateOneRequiredWithoutInvoicesNestedInput
+    appointment?: AppointmentUpdateOneWithoutInvoicesNestedInput
+    createdBy?: UserUpdateOneWithoutCreatedInvoicesNestedInput
+    items?: InvoiceItemUpdateManyWithoutInvoiceNestedInput
+    payments?: PaymentUpdateManyWithoutInvoiceNestedInput
+  }
+
+  export type InvoiceUncheckedUpdateInput = {
+    id?: StringFieldUpdateOperationsInput | string
+    invoiceNumber?: IntFieldUpdateOperationsInput | number
+    patientId?: StringFieldUpdateOperationsInput | string
+    appointmentId?: NullableStringFieldUpdateOperationsInput | string | null
+    subTotal?: IntFieldUpdateOperationsInput | number
+    itemDiscount?: IntFieldUpdateOperationsInput | number
+    extraDiscount?: IntFieldUpdateOperationsInput | number
+    discount?: IntFieldUpdateOperationsInput | number
+    grandTotal?: IntFieldUpdateOperationsInput | number
+    paidAmount?: IntFieldUpdateOperationsInput | number
+    dueAmount?: IntFieldUpdateOperationsInput | number
+    advanceAmount?: IntFieldUpdateOperationsInput | number
+    status?: StringFieldUpdateOperationsInput | string
+    notes?: NullableStringFieldUpdateOperationsInput | string | null
+    createdById?: NullableStringFieldUpdateOperationsInput | string | null
+    createdAt?: DateTimeFieldUpdateOperationsInput | Date | string
+    updatedAt?: DateTimeFieldUpdateOperationsInput | Date | string
+    items?: InvoiceItemUncheckedUpdateManyWithoutInvoiceNestedInput
+    payments?: PaymentUncheckedUpdateManyWithoutInvoiceNestedInput
+  }
+
+  export type InvoiceCreateManyInput = {
+    id?: string
+    invoiceNumber?: number
+    patientId: string
+    appointmentId?: string | null
+    subTotal: number
+    itemDiscount?: number
+    extraDiscount?: number
+    discount?: number
+    grandTotal: number
+    paidAmount?: number
+    dueAmount?: number
+    advanceAmount?: number
+    status?: string
+    notes?: string | null
+    createdById?: string | null
+    createdAt?: Date | string
+    updatedAt?: Date | string
+  }
+
+  export type InvoiceUpdateManyMutationInput = {
+    id?: StringFieldUpdateOperationsInput | string
+    subTotal?: IntFieldUpdateOperationsInput | number
+    itemDiscount?: IntFieldUpdateOperationsInput | number
+    extraDiscount?: IntFieldUpdateOperationsInput | number
+    discount?: IntFieldUpdateOperationsInput | number
+    grandTotal?: IntFieldUpdateOperationsInput | number
+    paidAmount?: IntFieldUpdateOperationsInput | number
+    dueAmount?: IntFieldUpdateOperationsInput | number
+    advanceAmount?: IntFieldUpdateOperationsInput | number
+    status?: StringFieldUpdateOperationsInput | string
+    notes?: NullableStringFieldUpdateOperationsInput | string | null
+    createdAt?: DateTimeFieldUpdateOperationsInput | Date | string
+    updatedAt?: DateTimeFieldUpdateOperationsInput | Date | string
+  }
+
+  export type InvoiceUncheckedUpdateManyInput = {
+    id?: StringFieldUpdateOperationsInput | string
+    invoiceNumber?: IntFieldUpdateOperationsInput | number
+    patientId?: StringFieldUpdateOperationsInput | string
+    appointmentId?: NullableStringFieldUpdateOperationsInput | string | null
+    subTotal?: IntFieldUpdateOperationsInput | number
+    itemDiscount?: IntFieldUpdateOperationsInput | number
+    extraDiscount?: IntFieldUpdateOperationsInput | number
+    discount?: IntFieldUpdateOperationsInput | number
+    grandTotal?: IntFieldUpdateOperationsInput | number
+    paidAmount?: IntFieldUpdateOperationsInput | number
+    dueAmount?: IntFieldUpdateOperationsInput | number
+    advanceAmount?: IntFieldUpdateOperationsInput | number
+    status?: StringFieldUpdateOperationsInput | string
+    notes?: NullableStringFieldUpdateOperationsInput | string | null
+    createdById?: NullableStringFieldUpdateOperationsInput | string | null
+    createdAt?: DateTimeFieldUpdateOperationsInput | Date | string
+    updatedAt?: DateTimeFieldUpdateOperationsInput | Date | string
+  }
+
+  export type InvoiceItemCreateInput = {
+    id?: string
+    description: string
+    detail?: string | null
+    rate: number
+    quantity?: number
+    discountValue?: number
+    discountType?: string
+    discountAmount?: number
+    amount: number
+    doctorSharePercent?: number | null
+    doctorShareAmount?: number | null
+    clinicShareAmount?: number | null
+    createdAt?: Date | string
+    invoice: InvoiceCreateNestedOneWithoutItemsInput
+    treatment?: TreatmentCreateNestedOneWithoutInvoiceItemsInput
+    performedByDoctor?: DoctorCreateNestedOneWithoutPerformedInvoiceItemsInput
+  }
+
+  export type InvoiceItemUncheckedCreateInput = {
+    id?: string
+    invoiceId: string
+    treatmentId?: string | null
+    description: string
+    detail?: string | null
+    rate: number
+    quantity?: number
+    discountValue?: number
+    discountType?: string
+    discountAmount?: number
+    amount: number
+    performedByDoctorId?: string | null
+    doctorSharePercent?: number | null
+    doctorShareAmount?: number | null
+    clinicShareAmount?: number | null
+    createdAt?: Date | string
+  }
+
+  export type InvoiceItemUpdateInput = {
+    id?: StringFieldUpdateOperationsInput | string
+    description?: StringFieldUpdateOperationsInput | string
+    detail?: NullableStringFieldUpdateOperationsInput | string | null
+    rate?: IntFieldUpdateOperationsInput | number
+    quantity?: IntFieldUpdateOperationsInput | number
+    discountValue?: IntFieldUpdateOperationsInput | number
+    discountType?: StringFieldUpdateOperationsInput | string
+    discountAmount?: IntFieldUpdateOperationsInput | number
+    amount?: IntFieldUpdateOperationsInput | number
+    doctorSharePercent?: NullableIntFieldUpdateOperationsInput | number | null
+    doctorShareAmount?: NullableIntFieldUpdateOperationsInput | number | null
+    clinicShareAmount?: NullableIntFieldUpdateOperationsInput | number | null
+    createdAt?: DateTimeFieldUpdateOperationsInput | Date | string
+    invoice?: InvoiceUpdateOneRequiredWithoutItemsNestedInput
+    treatment?: TreatmentUpdateOneWithoutInvoiceItemsNestedInput
+    performedByDoctor?: DoctorUpdateOneWithoutPerformedInvoiceItemsNestedInput
+  }
+
+  export type InvoiceItemUncheckedUpdateInput = {
+    id?: StringFieldUpdateOperationsInput | string
+    invoiceId?: StringFieldUpdateOperationsInput | string
+    treatmentId?: NullableStringFieldUpdateOperationsInput | string | null
+    description?: StringFieldUpdateOperationsInput | string
+    detail?: NullableStringFieldUpdateOperationsInput | string | null
+    rate?: IntFieldUpdateOperationsInput | number
+    quantity?: IntFieldUpdateOperationsInput | number
+    discountValue?: IntFieldUpdateOperationsInput | number
+    discountType?: StringFieldUpdateOperationsInput | string
+    discountAmount?: IntFieldUpdateOperationsInput | number
+    amount?: IntFieldUpdateOperationsInput | number
+    performedByDoctorId?: NullableStringFieldUpdateOperationsInput | string | null
+    doctorSharePercent?: NullableIntFieldUpdateOperationsInput | number | null
+    doctorShareAmount?: NullableIntFieldUpdateOperationsInput | number | null
+    clinicShareAmount?: NullableIntFieldUpdateOperationsInput | number | null
+    createdAt?: DateTimeFieldUpdateOperationsInput | Date | string
+  }
+
+  export type InvoiceItemCreateManyInput = {
+    id?: string
+    invoiceId: string
+    treatmentId?: string | null
+    description: string
+    detail?: string | null
+    rate: number
+    quantity?: number
+    discountValue?: number
+    discountType?: string
+    discountAmount?: number
+    amount: number
+    performedByDoctorId?: string | null
+    doctorSharePercent?: number | null
+    doctorShareAmount?: number | null
+    clinicShareAmount?: number | null
+    createdAt?: Date | string
+  }
+
+  export type InvoiceItemUpdateManyMutationInput = {
+    id?: StringFieldUpdateOperationsInput | string
+    description?: StringFieldUpdateOperationsInput | string
+    detail?: NullableStringFieldUpdateOperationsInput | string | null
+    rate?: IntFieldUpdateOperationsInput | number
+    quantity?: IntFieldUpdateOperationsInput | number
+    discountValue?: IntFieldUpdateOperationsInput | number
+    discountType?: StringFieldUpdateOperationsInput | string
+    discountAmount?: IntFieldUpdateOperationsInput | number
+    amount?: IntFieldUpdateOperationsInput | number
+    doctorSharePercent?: NullableIntFieldUpdateOperationsInput | number | null
+    doctorShareAmount?: NullableIntFieldUpdateOperationsInput | number | null
+    clinicShareAmount?: NullableIntFieldUpdateOperationsInput | number | null
+    createdAt?: DateTimeFieldUpdateOperationsInput | Date | string
+  }
+
+  export type InvoiceItemUncheckedUpdateManyInput = {
+    id?: StringFieldUpdateOperationsInput | string
+    invoiceId?: StringFieldUpdateOperationsInput | string
+    treatmentId?: NullableStringFieldUpdateOperationsInput | string | null
+    description?: StringFieldUpdateOperationsInput | string
+    detail?: NullableStringFieldUpdateOperationsInput | string | null
+    rate?: IntFieldUpdateOperationsInput | number
+    quantity?: IntFieldUpdateOperationsInput | number
+    discountValue?: IntFieldUpdateOperationsInput | number
+    discountType?: StringFieldUpdateOperationsInput | string
+    discountAmount?: IntFieldUpdateOperationsInput | number
+    amount?: IntFieldUpdateOperationsInput | number
+    performedByDoctorId?: NullableStringFieldUpdateOperationsInput | string | null
+    doctorSharePercent?: NullableIntFieldUpdateOperationsInput | number | null
+    doctorShareAmount?: NullableIntFieldUpdateOperationsInput | number | null
+    clinicShareAmount?: NullableIntFieldUpdateOperationsInput | number | null
+    createdAt?: DateTimeFieldUpdateOperationsInput | Date | string
   }
 
   export type ExpenseCreateInput = {
@@ -42146,12 +46055,14 @@ export namespace Prisma {
     createdAt?: Date | string
     updatedAt?: Date | string
     patient: UserCreateNestedOneWithoutLabOrdersInput
+    doctor?: DoctorCreateNestedOneWithoutLabOrdersInput
     appointment?: AppointmentCreateNestedOneWithoutLabOrdersInput
   }
 
   export type LabOrderUncheckedCreateInput = {
     id?: string
     patientId: string
+    doctorId?: string | null
     appointmentId?: string | null
     labName: string
     workType: string
@@ -42184,12 +46095,14 @@ export namespace Prisma {
     createdAt?: DateTimeFieldUpdateOperationsInput | Date | string
     updatedAt?: DateTimeFieldUpdateOperationsInput | Date | string
     patient?: UserUpdateOneRequiredWithoutLabOrdersNestedInput
+    doctor?: DoctorUpdateOneWithoutLabOrdersNestedInput
     appointment?: AppointmentUpdateOneWithoutLabOrdersNestedInput
   }
 
   export type LabOrderUncheckedUpdateInput = {
     id?: StringFieldUpdateOperationsInput | string
     patientId?: StringFieldUpdateOperationsInput | string
+    doctorId?: NullableStringFieldUpdateOperationsInput | string | null
     appointmentId?: NullableStringFieldUpdateOperationsInput | string | null
     labName?: StringFieldUpdateOperationsInput | string
     workType?: StringFieldUpdateOperationsInput | string
@@ -42209,6 +46122,7 @@ export namespace Prisma {
   export type LabOrderCreateManyInput = {
     id?: string
     patientId: string
+    doctorId?: string | null
     appointmentId?: string | null
     labName: string
     workType: string
@@ -42245,6 +46159,7 @@ export namespace Prisma {
   export type LabOrderUncheckedUpdateManyInput = {
     id?: StringFieldUpdateOperationsInput | string
     patientId?: StringFieldUpdateOperationsInput | string
+    doctorId?: NullableStringFieldUpdateOperationsInput | string | null
     appointmentId?: NullableStringFieldUpdateOperationsInput | string | null
     labName?: StringFieldUpdateOperationsInput | string
     workType?: StringFieldUpdateOperationsInput | string
@@ -43212,6 +47127,8 @@ export namespace Prisma {
     primaryPatients?: UserCreateNestedManyWithoutPrimaryDoctorInput
     assignedServices?: DoctorServiceCreateNestedManyWithoutDoctorInput
     leaveRequests?: DoctorLeaveRequestCreateNestedManyWithoutDoctorInput
+    performedInvoiceItems?: InvoiceItemCreateNestedManyWithoutPerformedByDoctorInput
+    labOrders?: LabOrderCreateNestedManyWithoutDoctorInput
   }
 
   export type DoctorUncheckedCreateInput = {
@@ -43244,6 +47161,8 @@ export namespace Prisma {
     primaryPatients?: UserUncheckedCreateNestedManyWithoutPrimaryDoctorInput
     assignedServices?: DoctorServiceUncheckedCreateNestedManyWithoutDoctorInput
     leaveRequests?: DoctorLeaveRequestUncheckedCreateNestedManyWithoutDoctorInput
+    performedInvoiceItems?: InvoiceItemUncheckedCreateNestedManyWithoutPerformedByDoctorInput
+    labOrders?: LabOrderUncheckedCreateNestedManyWithoutDoctorInput
   }
 
   export type DoctorUpdateInput = {
@@ -43276,6 +47195,8 @@ export namespace Prisma {
     primaryPatients?: UserUpdateManyWithoutPrimaryDoctorNestedInput
     assignedServices?: DoctorServiceUpdateManyWithoutDoctorNestedInput
     leaveRequests?: DoctorLeaveRequestUpdateManyWithoutDoctorNestedInput
+    performedInvoiceItems?: InvoiceItemUpdateManyWithoutPerformedByDoctorNestedInput
+    labOrders?: LabOrderUpdateManyWithoutDoctorNestedInput
   }
 
   export type DoctorUncheckedUpdateInput = {
@@ -43308,6 +47229,8 @@ export namespace Prisma {
     primaryPatients?: UserUncheckedUpdateManyWithoutPrimaryDoctorNestedInput
     assignedServices?: DoctorServiceUncheckedUpdateManyWithoutDoctorNestedInput
     leaveRequests?: DoctorLeaveRequestUncheckedUpdateManyWithoutDoctorNestedInput
+    performedInvoiceItems?: InvoiceItemUncheckedUpdateManyWithoutPerformedByDoctorNestedInput
+    labOrders?: LabOrderUncheckedUpdateManyWithoutDoctorNestedInput
   }
 
   export type DoctorCreateManyInput = {
@@ -43846,6 +47769,12 @@ export namespace Prisma {
     none?: PaymentWhereInput
   }
 
+  export type InvoiceListRelationFilter = {
+    every?: InvoiceWhereInput
+    some?: InvoiceWhereInput
+    none?: InvoiceWhereInput
+  }
+
   export type LabOrderListRelationFilter = {
     every?: LabOrderWhereInput
     some?: LabOrderWhereInput
@@ -43930,6 +47859,10 @@ export namespace Prisma {
   }
 
   export type PaymentOrderByRelationAggregateInput = {
+    _count?: SortOrder
+  }
+
+  export type InvoiceOrderByRelationAggregateInput = {
     _count?: SortOrder
   }
 
@@ -44402,10 +48335,20 @@ export namespace Prisma {
     updatedAt?: SortOrder
   }
 
+  export type InvoiceItemListRelationFilter = {
+    every?: InvoiceItemWhereInput
+    some?: InvoiceItemWhereInput
+    none?: InvoiceItemWhereInput
+  }
+
   export type DoctorServiceListRelationFilter = {
     every?: DoctorServiceWhereInput
     some?: DoctorServiceWhereInput
     none?: DoctorServiceWhereInput
+  }
+
+  export type InvoiceItemOrderByRelationAggregateInput = {
+    _count?: SortOrder
   }
 
   export type DoctorServiceOrderByRelationAggregateInput = {
@@ -44496,9 +48439,11 @@ export namespace Prisma {
     advanceNoticeMin?: SortOrder
     maxBookingDaysAhead?: SortOrder
     cancellationCutoffHours?: SortOrder
+    staffMaxDiscountPercent?: SortOrder
     weeklyWorkingDays?: SortOrder
     messageTemplates?: SortOrder
     publicContent?: SortOrder
+    receiptTemplate?: SortOrder
     updatedAt?: SortOrder
   }
 
@@ -44508,6 +48453,7 @@ export namespace Prisma {
     advanceNoticeMin?: SortOrder
     maxBookingDaysAhead?: SortOrder
     cancellationCutoffHours?: SortOrder
+    staffMaxDiscountPercent?: SortOrder
   }
 
   export type SystemSettingsMaxOrderByAggregateInput = {
@@ -44529,6 +48475,7 @@ export namespace Prisma {
     advanceNoticeMin?: SortOrder
     maxBookingDaysAhead?: SortOrder
     cancellationCutoffHours?: SortOrder
+    staffMaxDiscountPercent?: SortOrder
     weeklyWorkingDays?: SortOrder
     updatedAt?: SortOrder
   }
@@ -44552,6 +48499,7 @@ export namespace Prisma {
     advanceNoticeMin?: SortOrder
     maxBookingDaysAhead?: SortOrder
     cancellationCutoffHours?: SortOrder
+    staffMaxDiscountPercent?: SortOrder
     weeklyWorkingDays?: SortOrder
     updatedAt?: SortOrder
   }
@@ -44562,6 +48510,7 @@ export namespace Prisma {
     advanceNoticeMin?: SortOrder
     maxBookingDaysAhead?: SortOrder
     cancellationCutoffHours?: SortOrder
+    staffMaxDiscountPercent?: SortOrder
   }
 
   export type ClinicHolidayCountOrderByAggregateInput = {
@@ -44764,6 +48713,11 @@ export namespace Prisma {
     isNot?: AppointmentWhereInput | null
   }
 
+  export type InvoiceNullableScalarRelationFilter = {
+    is?: InvoiceWhereInput | null
+    isNot?: InvoiceWhereInput | null
+  }
+
   export type PaymentCountOrderByAggregateInput = {
     id?: SortOrder
     amount?: SortOrder
@@ -44775,6 +48729,7 @@ export namespace Prisma {
     recordedById?: SortOrder
     patientTreatmentId?: SortOrder
     appointmentId?: SortOrder
+    invoiceId?: SortOrder
   }
 
   export type PaymentAvgOrderByAggregateInput = {
@@ -44792,6 +48747,7 @@ export namespace Prisma {
     recordedById?: SortOrder
     patientTreatmentId?: SortOrder
     appointmentId?: SortOrder
+    invoiceId?: SortOrder
   }
 
   export type PaymentMinOrderByAggregateInput = {
@@ -44805,6 +48761,7 @@ export namespace Prisma {
     recordedById?: SortOrder
     patientTreatmentId?: SortOrder
     appointmentId?: SortOrder
+    invoiceId?: SortOrder
   }
 
   export type PaymentSumOrderByAggregateInput = {
@@ -44829,6 +48786,179 @@ export namespace Prisma {
     _count?: NestedIntFilter<$PrismaModel>
     _min?: NestedEnumPaymentMethodFilter<$PrismaModel>
     _max?: NestedEnumPaymentMethodFilter<$PrismaModel>
+  }
+
+  export type InvoiceCountOrderByAggregateInput = {
+    id?: SortOrder
+    invoiceNumber?: SortOrder
+    patientId?: SortOrder
+    appointmentId?: SortOrder
+    subTotal?: SortOrder
+    itemDiscount?: SortOrder
+    extraDiscount?: SortOrder
+    discount?: SortOrder
+    grandTotal?: SortOrder
+    paidAmount?: SortOrder
+    dueAmount?: SortOrder
+    advanceAmount?: SortOrder
+    status?: SortOrder
+    notes?: SortOrder
+    createdById?: SortOrder
+    createdAt?: SortOrder
+    updatedAt?: SortOrder
+  }
+
+  export type InvoiceAvgOrderByAggregateInput = {
+    invoiceNumber?: SortOrder
+    subTotal?: SortOrder
+    itemDiscount?: SortOrder
+    extraDiscount?: SortOrder
+    discount?: SortOrder
+    grandTotal?: SortOrder
+    paidAmount?: SortOrder
+    dueAmount?: SortOrder
+    advanceAmount?: SortOrder
+  }
+
+  export type InvoiceMaxOrderByAggregateInput = {
+    id?: SortOrder
+    invoiceNumber?: SortOrder
+    patientId?: SortOrder
+    appointmentId?: SortOrder
+    subTotal?: SortOrder
+    itemDiscount?: SortOrder
+    extraDiscount?: SortOrder
+    discount?: SortOrder
+    grandTotal?: SortOrder
+    paidAmount?: SortOrder
+    dueAmount?: SortOrder
+    advanceAmount?: SortOrder
+    status?: SortOrder
+    notes?: SortOrder
+    createdById?: SortOrder
+    createdAt?: SortOrder
+    updatedAt?: SortOrder
+  }
+
+  export type InvoiceMinOrderByAggregateInput = {
+    id?: SortOrder
+    invoiceNumber?: SortOrder
+    patientId?: SortOrder
+    appointmentId?: SortOrder
+    subTotal?: SortOrder
+    itemDiscount?: SortOrder
+    extraDiscount?: SortOrder
+    discount?: SortOrder
+    grandTotal?: SortOrder
+    paidAmount?: SortOrder
+    dueAmount?: SortOrder
+    advanceAmount?: SortOrder
+    status?: SortOrder
+    notes?: SortOrder
+    createdById?: SortOrder
+    createdAt?: SortOrder
+    updatedAt?: SortOrder
+  }
+
+  export type InvoiceSumOrderByAggregateInput = {
+    invoiceNumber?: SortOrder
+    subTotal?: SortOrder
+    itemDiscount?: SortOrder
+    extraDiscount?: SortOrder
+    discount?: SortOrder
+    grandTotal?: SortOrder
+    paidAmount?: SortOrder
+    dueAmount?: SortOrder
+    advanceAmount?: SortOrder
+  }
+
+  export type InvoiceScalarRelationFilter = {
+    is?: InvoiceWhereInput
+    isNot?: InvoiceWhereInput
+  }
+
+  export type TreatmentNullableScalarRelationFilter = {
+    is?: TreatmentWhereInput | null
+    isNot?: TreatmentWhereInput | null
+  }
+
+  export type InvoiceItemCountOrderByAggregateInput = {
+    id?: SortOrder
+    invoiceId?: SortOrder
+    treatmentId?: SortOrder
+    description?: SortOrder
+    detail?: SortOrder
+    rate?: SortOrder
+    quantity?: SortOrder
+    discountValue?: SortOrder
+    discountType?: SortOrder
+    discountAmount?: SortOrder
+    amount?: SortOrder
+    performedByDoctorId?: SortOrder
+    doctorSharePercent?: SortOrder
+    doctorShareAmount?: SortOrder
+    clinicShareAmount?: SortOrder
+    createdAt?: SortOrder
+  }
+
+  export type InvoiceItemAvgOrderByAggregateInput = {
+    rate?: SortOrder
+    quantity?: SortOrder
+    discountValue?: SortOrder
+    discountAmount?: SortOrder
+    amount?: SortOrder
+    doctorSharePercent?: SortOrder
+    doctorShareAmount?: SortOrder
+    clinicShareAmount?: SortOrder
+  }
+
+  export type InvoiceItemMaxOrderByAggregateInput = {
+    id?: SortOrder
+    invoiceId?: SortOrder
+    treatmentId?: SortOrder
+    description?: SortOrder
+    detail?: SortOrder
+    rate?: SortOrder
+    quantity?: SortOrder
+    discountValue?: SortOrder
+    discountType?: SortOrder
+    discountAmount?: SortOrder
+    amount?: SortOrder
+    performedByDoctorId?: SortOrder
+    doctorSharePercent?: SortOrder
+    doctorShareAmount?: SortOrder
+    clinicShareAmount?: SortOrder
+    createdAt?: SortOrder
+  }
+
+  export type InvoiceItemMinOrderByAggregateInput = {
+    id?: SortOrder
+    invoiceId?: SortOrder
+    treatmentId?: SortOrder
+    description?: SortOrder
+    detail?: SortOrder
+    rate?: SortOrder
+    quantity?: SortOrder
+    discountValue?: SortOrder
+    discountType?: SortOrder
+    discountAmount?: SortOrder
+    amount?: SortOrder
+    performedByDoctorId?: SortOrder
+    doctorSharePercent?: SortOrder
+    doctorShareAmount?: SortOrder
+    clinicShareAmount?: SortOrder
+    createdAt?: SortOrder
+  }
+
+  export type InvoiceItemSumOrderByAggregateInput = {
+    rate?: SortOrder
+    quantity?: SortOrder
+    discountValue?: SortOrder
+    discountAmount?: SortOrder
+    amount?: SortOrder
+    doctorSharePercent?: SortOrder
+    doctorShareAmount?: SortOrder
+    clinicShareAmount?: SortOrder
   }
 
   export type EnumExpenseCategoryFilter<$PrismaModel = never> = {
@@ -45058,6 +49188,7 @@ export namespace Prisma {
   export type LabOrderCountOrderByAggregateInput = {
     id?: SortOrder
     patientId?: SortOrder
+    doctorId?: SortOrder
     appointmentId?: SortOrder
     labName?: SortOrder
     workType?: SortOrder
@@ -45081,6 +49212,7 @@ export namespace Prisma {
   export type LabOrderMaxOrderByAggregateInput = {
     id?: SortOrder
     patientId?: SortOrder
+    doctorId?: SortOrder
     appointmentId?: SortOrder
     labName?: SortOrder
     workType?: SortOrder
@@ -45100,6 +49232,7 @@ export namespace Prisma {
   export type LabOrderMinOrderByAggregateInput = {
     id?: SortOrder
     patientId?: SortOrder
+    doctorId?: SortOrder
     appointmentId?: SortOrder
     labName?: SortOrder
     workType?: SortOrder
@@ -45268,11 +49401,6 @@ export namespace Prisma {
     _count?: NestedIntFilter<$PrismaModel>
     _min?: NestedEnumPatientFileTypeFilter<$PrismaModel>
     _max?: NestedEnumPatientFileTypeFilter<$PrismaModel>
-  }
-
-  export type TreatmentNullableScalarRelationFilter = {
-    is?: TreatmentWhereInput | null
-    isNot?: TreatmentWhereInput | null
   }
 
   export type BeforeAfterPhotoCountOrderByAggregateInput = {
@@ -46102,6 +50230,20 @@ export namespace Prisma {
     connect?: PaymentWhereUniqueInput | PaymentWhereUniqueInput[]
   }
 
+  export type InvoiceCreateNestedManyWithoutPatientInput = {
+    create?: XOR<InvoiceCreateWithoutPatientInput, InvoiceUncheckedCreateWithoutPatientInput> | InvoiceCreateWithoutPatientInput[] | InvoiceUncheckedCreateWithoutPatientInput[]
+    connectOrCreate?: InvoiceCreateOrConnectWithoutPatientInput | InvoiceCreateOrConnectWithoutPatientInput[]
+    createMany?: InvoiceCreateManyPatientInputEnvelope
+    connect?: InvoiceWhereUniqueInput | InvoiceWhereUniqueInput[]
+  }
+
+  export type InvoiceCreateNestedManyWithoutCreatedByInput = {
+    create?: XOR<InvoiceCreateWithoutCreatedByInput, InvoiceUncheckedCreateWithoutCreatedByInput> | InvoiceCreateWithoutCreatedByInput[] | InvoiceUncheckedCreateWithoutCreatedByInput[]
+    connectOrCreate?: InvoiceCreateOrConnectWithoutCreatedByInput | InvoiceCreateOrConnectWithoutCreatedByInput[]
+    createMany?: InvoiceCreateManyCreatedByInputEnvelope
+    connect?: InvoiceWhereUniqueInput | InvoiceWhereUniqueInput[]
+  }
+
   export type LabOrderCreateNestedManyWithoutPatientInput = {
     create?: XOR<LabOrderCreateWithoutPatientInput, LabOrderUncheckedCreateWithoutPatientInput> | LabOrderCreateWithoutPatientInput[] | LabOrderUncheckedCreateWithoutPatientInput[]
     connectOrCreate?: LabOrderCreateOrConnectWithoutPatientInput | LabOrderCreateOrConnectWithoutPatientInput[]
@@ -46267,6 +50409,20 @@ export namespace Prisma {
     connectOrCreate?: PaymentCreateOrConnectWithoutRecordedByInput | PaymentCreateOrConnectWithoutRecordedByInput[]
     createMany?: PaymentCreateManyRecordedByInputEnvelope
     connect?: PaymentWhereUniqueInput | PaymentWhereUniqueInput[]
+  }
+
+  export type InvoiceUncheckedCreateNestedManyWithoutPatientInput = {
+    create?: XOR<InvoiceCreateWithoutPatientInput, InvoiceUncheckedCreateWithoutPatientInput> | InvoiceCreateWithoutPatientInput[] | InvoiceUncheckedCreateWithoutPatientInput[]
+    connectOrCreate?: InvoiceCreateOrConnectWithoutPatientInput | InvoiceCreateOrConnectWithoutPatientInput[]
+    createMany?: InvoiceCreateManyPatientInputEnvelope
+    connect?: InvoiceWhereUniqueInput | InvoiceWhereUniqueInput[]
+  }
+
+  export type InvoiceUncheckedCreateNestedManyWithoutCreatedByInput = {
+    create?: XOR<InvoiceCreateWithoutCreatedByInput, InvoiceUncheckedCreateWithoutCreatedByInput> | InvoiceCreateWithoutCreatedByInput[] | InvoiceUncheckedCreateWithoutCreatedByInput[]
+    connectOrCreate?: InvoiceCreateOrConnectWithoutCreatedByInput | InvoiceCreateOrConnectWithoutCreatedByInput[]
+    createMany?: InvoiceCreateManyCreatedByInputEnvelope
+    connect?: InvoiceWhereUniqueInput | InvoiceWhereUniqueInput[]
   }
 
   export type LabOrderUncheckedCreateNestedManyWithoutPatientInput = {
@@ -46558,6 +50714,34 @@ export namespace Prisma {
     update?: PaymentUpdateWithWhereUniqueWithoutRecordedByInput | PaymentUpdateWithWhereUniqueWithoutRecordedByInput[]
     updateMany?: PaymentUpdateManyWithWhereWithoutRecordedByInput | PaymentUpdateManyWithWhereWithoutRecordedByInput[]
     deleteMany?: PaymentScalarWhereInput | PaymentScalarWhereInput[]
+  }
+
+  export type InvoiceUpdateManyWithoutPatientNestedInput = {
+    create?: XOR<InvoiceCreateWithoutPatientInput, InvoiceUncheckedCreateWithoutPatientInput> | InvoiceCreateWithoutPatientInput[] | InvoiceUncheckedCreateWithoutPatientInput[]
+    connectOrCreate?: InvoiceCreateOrConnectWithoutPatientInput | InvoiceCreateOrConnectWithoutPatientInput[]
+    upsert?: InvoiceUpsertWithWhereUniqueWithoutPatientInput | InvoiceUpsertWithWhereUniqueWithoutPatientInput[]
+    createMany?: InvoiceCreateManyPatientInputEnvelope
+    set?: InvoiceWhereUniqueInput | InvoiceWhereUniqueInput[]
+    disconnect?: InvoiceWhereUniqueInput | InvoiceWhereUniqueInput[]
+    delete?: InvoiceWhereUniqueInput | InvoiceWhereUniqueInput[]
+    connect?: InvoiceWhereUniqueInput | InvoiceWhereUniqueInput[]
+    update?: InvoiceUpdateWithWhereUniqueWithoutPatientInput | InvoiceUpdateWithWhereUniqueWithoutPatientInput[]
+    updateMany?: InvoiceUpdateManyWithWhereWithoutPatientInput | InvoiceUpdateManyWithWhereWithoutPatientInput[]
+    deleteMany?: InvoiceScalarWhereInput | InvoiceScalarWhereInput[]
+  }
+
+  export type InvoiceUpdateManyWithoutCreatedByNestedInput = {
+    create?: XOR<InvoiceCreateWithoutCreatedByInput, InvoiceUncheckedCreateWithoutCreatedByInput> | InvoiceCreateWithoutCreatedByInput[] | InvoiceUncheckedCreateWithoutCreatedByInput[]
+    connectOrCreate?: InvoiceCreateOrConnectWithoutCreatedByInput | InvoiceCreateOrConnectWithoutCreatedByInput[]
+    upsert?: InvoiceUpsertWithWhereUniqueWithoutCreatedByInput | InvoiceUpsertWithWhereUniqueWithoutCreatedByInput[]
+    createMany?: InvoiceCreateManyCreatedByInputEnvelope
+    set?: InvoiceWhereUniqueInput | InvoiceWhereUniqueInput[]
+    disconnect?: InvoiceWhereUniqueInput | InvoiceWhereUniqueInput[]
+    delete?: InvoiceWhereUniqueInput | InvoiceWhereUniqueInput[]
+    connect?: InvoiceWhereUniqueInput | InvoiceWhereUniqueInput[]
+    update?: InvoiceUpdateWithWhereUniqueWithoutCreatedByInput | InvoiceUpdateWithWhereUniqueWithoutCreatedByInput[]
+    updateMany?: InvoiceUpdateManyWithWhereWithoutCreatedByInput | InvoiceUpdateManyWithWhereWithoutCreatedByInput[]
+    deleteMany?: InvoiceScalarWhereInput | InvoiceScalarWhereInput[]
   }
 
   export type LabOrderUpdateManyWithoutPatientNestedInput = {
@@ -46892,6 +51076,34 @@ export namespace Prisma {
     deleteMany?: PaymentScalarWhereInput | PaymentScalarWhereInput[]
   }
 
+  export type InvoiceUncheckedUpdateManyWithoutPatientNestedInput = {
+    create?: XOR<InvoiceCreateWithoutPatientInput, InvoiceUncheckedCreateWithoutPatientInput> | InvoiceCreateWithoutPatientInput[] | InvoiceUncheckedCreateWithoutPatientInput[]
+    connectOrCreate?: InvoiceCreateOrConnectWithoutPatientInput | InvoiceCreateOrConnectWithoutPatientInput[]
+    upsert?: InvoiceUpsertWithWhereUniqueWithoutPatientInput | InvoiceUpsertWithWhereUniqueWithoutPatientInput[]
+    createMany?: InvoiceCreateManyPatientInputEnvelope
+    set?: InvoiceWhereUniqueInput | InvoiceWhereUniqueInput[]
+    disconnect?: InvoiceWhereUniqueInput | InvoiceWhereUniqueInput[]
+    delete?: InvoiceWhereUniqueInput | InvoiceWhereUniqueInput[]
+    connect?: InvoiceWhereUniqueInput | InvoiceWhereUniqueInput[]
+    update?: InvoiceUpdateWithWhereUniqueWithoutPatientInput | InvoiceUpdateWithWhereUniqueWithoutPatientInput[]
+    updateMany?: InvoiceUpdateManyWithWhereWithoutPatientInput | InvoiceUpdateManyWithWhereWithoutPatientInput[]
+    deleteMany?: InvoiceScalarWhereInput | InvoiceScalarWhereInput[]
+  }
+
+  export type InvoiceUncheckedUpdateManyWithoutCreatedByNestedInput = {
+    create?: XOR<InvoiceCreateWithoutCreatedByInput, InvoiceUncheckedCreateWithoutCreatedByInput> | InvoiceCreateWithoutCreatedByInput[] | InvoiceUncheckedCreateWithoutCreatedByInput[]
+    connectOrCreate?: InvoiceCreateOrConnectWithoutCreatedByInput | InvoiceCreateOrConnectWithoutCreatedByInput[]
+    upsert?: InvoiceUpsertWithWhereUniqueWithoutCreatedByInput | InvoiceUpsertWithWhereUniqueWithoutCreatedByInput[]
+    createMany?: InvoiceCreateManyCreatedByInputEnvelope
+    set?: InvoiceWhereUniqueInput | InvoiceWhereUniqueInput[]
+    disconnect?: InvoiceWhereUniqueInput | InvoiceWhereUniqueInput[]
+    delete?: InvoiceWhereUniqueInput | InvoiceWhereUniqueInput[]
+    connect?: InvoiceWhereUniqueInput | InvoiceWhereUniqueInput[]
+    update?: InvoiceUpdateWithWhereUniqueWithoutCreatedByInput | InvoiceUpdateWithWhereUniqueWithoutCreatedByInput[]
+    updateMany?: InvoiceUpdateManyWithWhereWithoutCreatedByInput | InvoiceUpdateManyWithWhereWithoutCreatedByInput[]
+    deleteMany?: InvoiceScalarWhereInput | InvoiceScalarWhereInput[]
+  }
+
   export type LabOrderUncheckedUpdateManyWithoutPatientNestedInput = {
     create?: XOR<LabOrderCreateWithoutPatientInput, LabOrderUncheckedCreateWithoutPatientInput> | LabOrderCreateWithoutPatientInput[] | LabOrderUncheckedCreateWithoutPatientInput[]
     connectOrCreate?: LabOrderCreateOrConnectWithoutPatientInput | LabOrderCreateOrConnectWithoutPatientInput[]
@@ -47112,6 +51324,13 @@ export namespace Prisma {
     connect?: PaymentWhereUniqueInput | PaymentWhereUniqueInput[]
   }
 
+  export type InvoiceCreateNestedManyWithoutAppointmentInput = {
+    create?: XOR<InvoiceCreateWithoutAppointmentInput, InvoiceUncheckedCreateWithoutAppointmentInput> | InvoiceCreateWithoutAppointmentInput[] | InvoiceUncheckedCreateWithoutAppointmentInput[]
+    connectOrCreate?: InvoiceCreateOrConnectWithoutAppointmentInput | InvoiceCreateOrConnectWithoutAppointmentInput[]
+    createMany?: InvoiceCreateManyAppointmentInputEnvelope
+    connect?: InvoiceWhereUniqueInput | InvoiceWhereUniqueInput[]
+  }
+
   export type LabOrderCreateNestedManyWithoutAppointmentInput = {
     create?: XOR<LabOrderCreateWithoutAppointmentInput, LabOrderUncheckedCreateWithoutAppointmentInput> | LabOrderCreateWithoutAppointmentInput[] | LabOrderUncheckedCreateWithoutAppointmentInput[]
     connectOrCreate?: LabOrderCreateOrConnectWithoutAppointmentInput | LabOrderCreateOrConnectWithoutAppointmentInput[]
@@ -47166,6 +51385,13 @@ export namespace Prisma {
     connectOrCreate?: PaymentCreateOrConnectWithoutAppointmentInput | PaymentCreateOrConnectWithoutAppointmentInput[]
     createMany?: PaymentCreateManyAppointmentInputEnvelope
     connect?: PaymentWhereUniqueInput | PaymentWhereUniqueInput[]
+  }
+
+  export type InvoiceUncheckedCreateNestedManyWithoutAppointmentInput = {
+    create?: XOR<InvoiceCreateWithoutAppointmentInput, InvoiceUncheckedCreateWithoutAppointmentInput> | InvoiceCreateWithoutAppointmentInput[] | InvoiceUncheckedCreateWithoutAppointmentInput[]
+    connectOrCreate?: InvoiceCreateOrConnectWithoutAppointmentInput | InvoiceCreateOrConnectWithoutAppointmentInput[]
+    createMany?: InvoiceCreateManyAppointmentInputEnvelope
+    connect?: InvoiceWhereUniqueInput | InvoiceWhereUniqueInput[]
   }
 
   export type LabOrderUncheckedCreateNestedManyWithoutAppointmentInput = {
@@ -47282,6 +51508,20 @@ export namespace Prisma {
     deleteMany?: PaymentScalarWhereInput | PaymentScalarWhereInput[]
   }
 
+  export type InvoiceUpdateManyWithoutAppointmentNestedInput = {
+    create?: XOR<InvoiceCreateWithoutAppointmentInput, InvoiceUncheckedCreateWithoutAppointmentInput> | InvoiceCreateWithoutAppointmentInput[] | InvoiceUncheckedCreateWithoutAppointmentInput[]
+    connectOrCreate?: InvoiceCreateOrConnectWithoutAppointmentInput | InvoiceCreateOrConnectWithoutAppointmentInput[]
+    upsert?: InvoiceUpsertWithWhereUniqueWithoutAppointmentInput | InvoiceUpsertWithWhereUniqueWithoutAppointmentInput[]
+    createMany?: InvoiceCreateManyAppointmentInputEnvelope
+    set?: InvoiceWhereUniqueInput | InvoiceWhereUniqueInput[]
+    disconnect?: InvoiceWhereUniqueInput | InvoiceWhereUniqueInput[]
+    delete?: InvoiceWhereUniqueInput | InvoiceWhereUniqueInput[]
+    connect?: InvoiceWhereUniqueInput | InvoiceWhereUniqueInput[]
+    update?: InvoiceUpdateWithWhereUniqueWithoutAppointmentInput | InvoiceUpdateWithWhereUniqueWithoutAppointmentInput[]
+    updateMany?: InvoiceUpdateManyWithWhereWithoutAppointmentInput | InvoiceUpdateManyWithWhereWithoutAppointmentInput[]
+    deleteMany?: InvoiceScalarWhereInput | InvoiceScalarWhereInput[]
+  }
+
   export type LabOrderUpdateManyWithoutAppointmentNestedInput = {
     create?: XOR<LabOrderCreateWithoutAppointmentInput, LabOrderUncheckedCreateWithoutAppointmentInput> | LabOrderCreateWithoutAppointmentInput[] | LabOrderUncheckedCreateWithoutAppointmentInput[]
     connectOrCreate?: LabOrderCreateOrConnectWithoutAppointmentInput | LabOrderCreateOrConnectWithoutAppointmentInput[]
@@ -47392,6 +51632,20 @@ export namespace Prisma {
     update?: PaymentUpdateWithWhereUniqueWithoutAppointmentInput | PaymentUpdateWithWhereUniqueWithoutAppointmentInput[]
     updateMany?: PaymentUpdateManyWithWhereWithoutAppointmentInput | PaymentUpdateManyWithWhereWithoutAppointmentInput[]
     deleteMany?: PaymentScalarWhereInput | PaymentScalarWhereInput[]
+  }
+
+  export type InvoiceUncheckedUpdateManyWithoutAppointmentNestedInput = {
+    create?: XOR<InvoiceCreateWithoutAppointmentInput, InvoiceUncheckedCreateWithoutAppointmentInput> | InvoiceCreateWithoutAppointmentInput[] | InvoiceUncheckedCreateWithoutAppointmentInput[]
+    connectOrCreate?: InvoiceCreateOrConnectWithoutAppointmentInput | InvoiceCreateOrConnectWithoutAppointmentInput[]
+    upsert?: InvoiceUpsertWithWhereUniqueWithoutAppointmentInput | InvoiceUpsertWithWhereUniqueWithoutAppointmentInput[]
+    createMany?: InvoiceCreateManyAppointmentInputEnvelope
+    set?: InvoiceWhereUniqueInput | InvoiceWhereUniqueInput[]
+    disconnect?: InvoiceWhereUniqueInput | InvoiceWhereUniqueInput[]
+    delete?: InvoiceWhereUniqueInput | InvoiceWhereUniqueInput[]
+    connect?: InvoiceWhereUniqueInput | InvoiceWhereUniqueInput[]
+    update?: InvoiceUpdateWithWhereUniqueWithoutAppointmentInput | InvoiceUpdateWithWhereUniqueWithoutAppointmentInput[]
+    updateMany?: InvoiceUpdateManyWithWhereWithoutAppointmentInput | InvoiceUpdateManyWithWhereWithoutAppointmentInput[]
+    deleteMany?: InvoiceScalarWhereInput | InvoiceScalarWhereInput[]
   }
 
   export type LabOrderUncheckedUpdateManyWithoutAppointmentNestedInput = {
@@ -47506,6 +51760,13 @@ export namespace Prisma {
     connect?: PatientTreatmentWhereUniqueInput | PatientTreatmentWhereUniqueInput[]
   }
 
+  export type InvoiceItemCreateNestedManyWithoutTreatmentInput = {
+    create?: XOR<InvoiceItemCreateWithoutTreatmentInput, InvoiceItemUncheckedCreateWithoutTreatmentInput> | InvoiceItemCreateWithoutTreatmentInput[] | InvoiceItemUncheckedCreateWithoutTreatmentInput[]
+    connectOrCreate?: InvoiceItemCreateOrConnectWithoutTreatmentInput | InvoiceItemCreateOrConnectWithoutTreatmentInput[]
+    createMany?: InvoiceItemCreateManyTreatmentInputEnvelope
+    connect?: InvoiceItemWhereUniqueInput | InvoiceItemWhereUniqueInput[]
+  }
+
   export type BeforeAfterPhotoCreateNestedManyWithoutTreatmentInput = {
     create?: XOR<BeforeAfterPhotoCreateWithoutTreatmentInput, BeforeAfterPhotoUncheckedCreateWithoutTreatmentInput> | BeforeAfterPhotoCreateWithoutTreatmentInput[] | BeforeAfterPhotoUncheckedCreateWithoutTreatmentInput[]
     connectOrCreate?: BeforeAfterPhotoCreateOrConnectWithoutTreatmentInput | BeforeAfterPhotoCreateOrConnectWithoutTreatmentInput[]
@@ -47546,6 +51807,13 @@ export namespace Prisma {
     connectOrCreate?: PatientTreatmentCreateOrConnectWithoutTreatmentInput | PatientTreatmentCreateOrConnectWithoutTreatmentInput[]
     createMany?: PatientTreatmentCreateManyTreatmentInputEnvelope
     connect?: PatientTreatmentWhereUniqueInput | PatientTreatmentWhereUniqueInput[]
+  }
+
+  export type InvoiceItemUncheckedCreateNestedManyWithoutTreatmentInput = {
+    create?: XOR<InvoiceItemCreateWithoutTreatmentInput, InvoiceItemUncheckedCreateWithoutTreatmentInput> | InvoiceItemCreateWithoutTreatmentInput[] | InvoiceItemUncheckedCreateWithoutTreatmentInput[]
+    connectOrCreate?: InvoiceItemCreateOrConnectWithoutTreatmentInput | InvoiceItemCreateOrConnectWithoutTreatmentInput[]
+    createMany?: InvoiceItemCreateManyTreatmentInputEnvelope
+    connect?: InvoiceItemWhereUniqueInput | InvoiceItemWhereUniqueInput[]
   }
 
   export type BeforeAfterPhotoUncheckedCreateNestedManyWithoutTreatmentInput = {
@@ -47602,6 +51870,20 @@ export namespace Prisma {
     update?: PatientTreatmentUpdateWithWhereUniqueWithoutTreatmentInput | PatientTreatmentUpdateWithWhereUniqueWithoutTreatmentInput[]
     updateMany?: PatientTreatmentUpdateManyWithWhereWithoutTreatmentInput | PatientTreatmentUpdateManyWithWhereWithoutTreatmentInput[]
     deleteMany?: PatientTreatmentScalarWhereInput | PatientTreatmentScalarWhereInput[]
+  }
+
+  export type InvoiceItemUpdateManyWithoutTreatmentNestedInput = {
+    create?: XOR<InvoiceItemCreateWithoutTreatmentInput, InvoiceItemUncheckedCreateWithoutTreatmentInput> | InvoiceItemCreateWithoutTreatmentInput[] | InvoiceItemUncheckedCreateWithoutTreatmentInput[]
+    connectOrCreate?: InvoiceItemCreateOrConnectWithoutTreatmentInput | InvoiceItemCreateOrConnectWithoutTreatmentInput[]
+    upsert?: InvoiceItemUpsertWithWhereUniqueWithoutTreatmentInput | InvoiceItemUpsertWithWhereUniqueWithoutTreatmentInput[]
+    createMany?: InvoiceItemCreateManyTreatmentInputEnvelope
+    set?: InvoiceItemWhereUniqueInput | InvoiceItemWhereUniqueInput[]
+    disconnect?: InvoiceItemWhereUniqueInput | InvoiceItemWhereUniqueInput[]
+    delete?: InvoiceItemWhereUniqueInput | InvoiceItemWhereUniqueInput[]
+    connect?: InvoiceItemWhereUniqueInput | InvoiceItemWhereUniqueInput[]
+    update?: InvoiceItemUpdateWithWhereUniqueWithoutTreatmentInput | InvoiceItemUpdateWithWhereUniqueWithoutTreatmentInput[]
+    updateMany?: InvoiceItemUpdateManyWithWhereWithoutTreatmentInput | InvoiceItemUpdateManyWithWhereWithoutTreatmentInput[]
+    deleteMany?: InvoiceItemScalarWhereInput | InvoiceItemScalarWhereInput[]
   }
 
   export type BeforeAfterPhotoUpdateManyWithoutTreatmentNestedInput = {
@@ -47686,6 +51968,20 @@ export namespace Prisma {
     update?: PatientTreatmentUpdateWithWhereUniqueWithoutTreatmentInput | PatientTreatmentUpdateWithWhereUniqueWithoutTreatmentInput[]
     updateMany?: PatientTreatmentUpdateManyWithWhereWithoutTreatmentInput | PatientTreatmentUpdateManyWithWhereWithoutTreatmentInput[]
     deleteMany?: PatientTreatmentScalarWhereInput | PatientTreatmentScalarWhereInput[]
+  }
+
+  export type InvoiceItemUncheckedUpdateManyWithoutTreatmentNestedInput = {
+    create?: XOR<InvoiceItemCreateWithoutTreatmentInput, InvoiceItemUncheckedCreateWithoutTreatmentInput> | InvoiceItemCreateWithoutTreatmentInput[] | InvoiceItemUncheckedCreateWithoutTreatmentInput[]
+    connectOrCreate?: InvoiceItemCreateOrConnectWithoutTreatmentInput | InvoiceItemCreateOrConnectWithoutTreatmentInput[]
+    upsert?: InvoiceItemUpsertWithWhereUniqueWithoutTreatmentInput | InvoiceItemUpsertWithWhereUniqueWithoutTreatmentInput[]
+    createMany?: InvoiceItemCreateManyTreatmentInputEnvelope
+    set?: InvoiceItemWhereUniqueInput | InvoiceItemWhereUniqueInput[]
+    disconnect?: InvoiceItemWhereUniqueInput | InvoiceItemWhereUniqueInput[]
+    delete?: InvoiceItemWhereUniqueInput | InvoiceItemWhereUniqueInput[]
+    connect?: InvoiceItemWhereUniqueInput | InvoiceItemWhereUniqueInput[]
+    update?: InvoiceItemUpdateWithWhereUniqueWithoutTreatmentInput | InvoiceItemUpdateWithWhereUniqueWithoutTreatmentInput[]
+    updateMany?: InvoiceItemUpdateManyWithWhereWithoutTreatmentInput | InvoiceItemUpdateManyWithWhereWithoutTreatmentInput[]
+    deleteMany?: InvoiceItemScalarWhereInput | InvoiceItemScalarWhereInput[]
   }
 
   export type BeforeAfterPhotoUncheckedUpdateManyWithoutTreatmentNestedInput = {
@@ -47971,6 +52267,12 @@ export namespace Prisma {
     connect?: AppointmentWhereUniqueInput
   }
 
+  export type InvoiceCreateNestedOneWithoutPaymentsInput = {
+    create?: XOR<InvoiceCreateWithoutPaymentsInput, InvoiceUncheckedCreateWithoutPaymentsInput>
+    connectOrCreate?: InvoiceCreateOrConnectWithoutPaymentsInput
+    connect?: InvoiceWhereUniqueInput
+  }
+
   export type PaymentUncheckedCreateNestedManyWithoutRefundedPaymentInput = {
     create?: XOR<PaymentCreateWithoutRefundedPaymentInput, PaymentUncheckedCreateWithoutRefundedPaymentInput> | PaymentCreateWithoutRefundedPaymentInput[] | PaymentUncheckedCreateWithoutRefundedPaymentInput[]
     connectOrCreate?: PaymentCreateOrConnectWithoutRefundedPaymentInput | PaymentCreateOrConnectWithoutRefundedPaymentInput[]
@@ -48038,6 +52340,16 @@ export namespace Prisma {
     update?: XOR<XOR<AppointmentUpdateToOneWithWhereWithoutPaymentsInput, AppointmentUpdateWithoutPaymentsInput>, AppointmentUncheckedUpdateWithoutPaymentsInput>
   }
 
+  export type InvoiceUpdateOneWithoutPaymentsNestedInput = {
+    create?: XOR<InvoiceCreateWithoutPaymentsInput, InvoiceUncheckedCreateWithoutPaymentsInput>
+    connectOrCreate?: InvoiceCreateOrConnectWithoutPaymentsInput
+    upsert?: InvoiceUpsertWithoutPaymentsInput
+    disconnect?: InvoiceWhereInput | boolean
+    delete?: InvoiceWhereInput | boolean
+    connect?: InvoiceWhereUniqueInput
+    update?: XOR<XOR<InvoiceUpdateToOneWithWhereWithoutPaymentsInput, InvoiceUpdateWithoutPaymentsInput>, InvoiceUncheckedUpdateWithoutPaymentsInput>
+  }
+
   export type PaymentUncheckedUpdateManyWithoutRefundedPaymentNestedInput = {
     create?: XOR<PaymentCreateWithoutRefundedPaymentInput, PaymentUncheckedCreateWithoutRefundedPaymentInput> | PaymentCreateWithoutRefundedPaymentInput[] | PaymentUncheckedCreateWithoutRefundedPaymentInput[]
     connectOrCreate?: PaymentCreateOrConnectWithoutRefundedPaymentInput | PaymentCreateOrConnectWithoutRefundedPaymentInput[]
@@ -48050,6 +52362,182 @@ export namespace Prisma {
     update?: PaymentUpdateWithWhereUniqueWithoutRefundedPaymentInput | PaymentUpdateWithWhereUniqueWithoutRefundedPaymentInput[]
     updateMany?: PaymentUpdateManyWithWhereWithoutRefundedPaymentInput | PaymentUpdateManyWithWhereWithoutRefundedPaymentInput[]
     deleteMany?: PaymentScalarWhereInput | PaymentScalarWhereInput[]
+  }
+
+  export type UserCreateNestedOneWithoutInvoicesInput = {
+    create?: XOR<UserCreateWithoutInvoicesInput, UserUncheckedCreateWithoutInvoicesInput>
+    connectOrCreate?: UserCreateOrConnectWithoutInvoicesInput
+    connect?: UserWhereUniqueInput
+  }
+
+  export type AppointmentCreateNestedOneWithoutInvoicesInput = {
+    create?: XOR<AppointmentCreateWithoutInvoicesInput, AppointmentUncheckedCreateWithoutInvoicesInput>
+    connectOrCreate?: AppointmentCreateOrConnectWithoutInvoicesInput
+    connect?: AppointmentWhereUniqueInput
+  }
+
+  export type UserCreateNestedOneWithoutCreatedInvoicesInput = {
+    create?: XOR<UserCreateWithoutCreatedInvoicesInput, UserUncheckedCreateWithoutCreatedInvoicesInput>
+    connectOrCreate?: UserCreateOrConnectWithoutCreatedInvoicesInput
+    connect?: UserWhereUniqueInput
+  }
+
+  export type InvoiceItemCreateNestedManyWithoutInvoiceInput = {
+    create?: XOR<InvoiceItemCreateWithoutInvoiceInput, InvoiceItemUncheckedCreateWithoutInvoiceInput> | InvoiceItemCreateWithoutInvoiceInput[] | InvoiceItemUncheckedCreateWithoutInvoiceInput[]
+    connectOrCreate?: InvoiceItemCreateOrConnectWithoutInvoiceInput | InvoiceItemCreateOrConnectWithoutInvoiceInput[]
+    createMany?: InvoiceItemCreateManyInvoiceInputEnvelope
+    connect?: InvoiceItemWhereUniqueInput | InvoiceItemWhereUniqueInput[]
+  }
+
+  export type PaymentCreateNestedManyWithoutInvoiceInput = {
+    create?: XOR<PaymentCreateWithoutInvoiceInput, PaymentUncheckedCreateWithoutInvoiceInput> | PaymentCreateWithoutInvoiceInput[] | PaymentUncheckedCreateWithoutInvoiceInput[]
+    connectOrCreate?: PaymentCreateOrConnectWithoutInvoiceInput | PaymentCreateOrConnectWithoutInvoiceInput[]
+    createMany?: PaymentCreateManyInvoiceInputEnvelope
+    connect?: PaymentWhereUniqueInput | PaymentWhereUniqueInput[]
+  }
+
+  export type InvoiceItemUncheckedCreateNestedManyWithoutInvoiceInput = {
+    create?: XOR<InvoiceItemCreateWithoutInvoiceInput, InvoiceItemUncheckedCreateWithoutInvoiceInput> | InvoiceItemCreateWithoutInvoiceInput[] | InvoiceItemUncheckedCreateWithoutInvoiceInput[]
+    connectOrCreate?: InvoiceItemCreateOrConnectWithoutInvoiceInput | InvoiceItemCreateOrConnectWithoutInvoiceInput[]
+    createMany?: InvoiceItemCreateManyInvoiceInputEnvelope
+    connect?: InvoiceItemWhereUniqueInput | InvoiceItemWhereUniqueInput[]
+  }
+
+  export type PaymentUncheckedCreateNestedManyWithoutInvoiceInput = {
+    create?: XOR<PaymentCreateWithoutInvoiceInput, PaymentUncheckedCreateWithoutInvoiceInput> | PaymentCreateWithoutInvoiceInput[] | PaymentUncheckedCreateWithoutInvoiceInput[]
+    connectOrCreate?: PaymentCreateOrConnectWithoutInvoiceInput | PaymentCreateOrConnectWithoutInvoiceInput[]
+    createMany?: PaymentCreateManyInvoiceInputEnvelope
+    connect?: PaymentWhereUniqueInput | PaymentWhereUniqueInput[]
+  }
+
+  export type UserUpdateOneRequiredWithoutInvoicesNestedInput = {
+    create?: XOR<UserCreateWithoutInvoicesInput, UserUncheckedCreateWithoutInvoicesInput>
+    connectOrCreate?: UserCreateOrConnectWithoutInvoicesInput
+    upsert?: UserUpsertWithoutInvoicesInput
+    connect?: UserWhereUniqueInput
+    update?: XOR<XOR<UserUpdateToOneWithWhereWithoutInvoicesInput, UserUpdateWithoutInvoicesInput>, UserUncheckedUpdateWithoutInvoicesInput>
+  }
+
+  export type AppointmentUpdateOneWithoutInvoicesNestedInput = {
+    create?: XOR<AppointmentCreateWithoutInvoicesInput, AppointmentUncheckedCreateWithoutInvoicesInput>
+    connectOrCreate?: AppointmentCreateOrConnectWithoutInvoicesInput
+    upsert?: AppointmentUpsertWithoutInvoicesInput
+    disconnect?: AppointmentWhereInput | boolean
+    delete?: AppointmentWhereInput | boolean
+    connect?: AppointmentWhereUniqueInput
+    update?: XOR<XOR<AppointmentUpdateToOneWithWhereWithoutInvoicesInput, AppointmentUpdateWithoutInvoicesInput>, AppointmentUncheckedUpdateWithoutInvoicesInput>
+  }
+
+  export type UserUpdateOneWithoutCreatedInvoicesNestedInput = {
+    create?: XOR<UserCreateWithoutCreatedInvoicesInput, UserUncheckedCreateWithoutCreatedInvoicesInput>
+    connectOrCreate?: UserCreateOrConnectWithoutCreatedInvoicesInput
+    upsert?: UserUpsertWithoutCreatedInvoicesInput
+    disconnect?: UserWhereInput | boolean
+    delete?: UserWhereInput | boolean
+    connect?: UserWhereUniqueInput
+    update?: XOR<XOR<UserUpdateToOneWithWhereWithoutCreatedInvoicesInput, UserUpdateWithoutCreatedInvoicesInput>, UserUncheckedUpdateWithoutCreatedInvoicesInput>
+  }
+
+  export type InvoiceItemUpdateManyWithoutInvoiceNestedInput = {
+    create?: XOR<InvoiceItemCreateWithoutInvoiceInput, InvoiceItemUncheckedCreateWithoutInvoiceInput> | InvoiceItemCreateWithoutInvoiceInput[] | InvoiceItemUncheckedCreateWithoutInvoiceInput[]
+    connectOrCreate?: InvoiceItemCreateOrConnectWithoutInvoiceInput | InvoiceItemCreateOrConnectWithoutInvoiceInput[]
+    upsert?: InvoiceItemUpsertWithWhereUniqueWithoutInvoiceInput | InvoiceItemUpsertWithWhereUniqueWithoutInvoiceInput[]
+    createMany?: InvoiceItemCreateManyInvoiceInputEnvelope
+    set?: InvoiceItemWhereUniqueInput | InvoiceItemWhereUniqueInput[]
+    disconnect?: InvoiceItemWhereUniqueInput | InvoiceItemWhereUniqueInput[]
+    delete?: InvoiceItemWhereUniqueInput | InvoiceItemWhereUniqueInput[]
+    connect?: InvoiceItemWhereUniqueInput | InvoiceItemWhereUniqueInput[]
+    update?: InvoiceItemUpdateWithWhereUniqueWithoutInvoiceInput | InvoiceItemUpdateWithWhereUniqueWithoutInvoiceInput[]
+    updateMany?: InvoiceItemUpdateManyWithWhereWithoutInvoiceInput | InvoiceItemUpdateManyWithWhereWithoutInvoiceInput[]
+    deleteMany?: InvoiceItemScalarWhereInput | InvoiceItemScalarWhereInput[]
+  }
+
+  export type PaymentUpdateManyWithoutInvoiceNestedInput = {
+    create?: XOR<PaymentCreateWithoutInvoiceInput, PaymentUncheckedCreateWithoutInvoiceInput> | PaymentCreateWithoutInvoiceInput[] | PaymentUncheckedCreateWithoutInvoiceInput[]
+    connectOrCreate?: PaymentCreateOrConnectWithoutInvoiceInput | PaymentCreateOrConnectWithoutInvoiceInput[]
+    upsert?: PaymentUpsertWithWhereUniqueWithoutInvoiceInput | PaymentUpsertWithWhereUniqueWithoutInvoiceInput[]
+    createMany?: PaymentCreateManyInvoiceInputEnvelope
+    set?: PaymentWhereUniqueInput | PaymentWhereUniqueInput[]
+    disconnect?: PaymentWhereUniqueInput | PaymentWhereUniqueInput[]
+    delete?: PaymentWhereUniqueInput | PaymentWhereUniqueInput[]
+    connect?: PaymentWhereUniqueInput | PaymentWhereUniqueInput[]
+    update?: PaymentUpdateWithWhereUniqueWithoutInvoiceInput | PaymentUpdateWithWhereUniqueWithoutInvoiceInput[]
+    updateMany?: PaymentUpdateManyWithWhereWithoutInvoiceInput | PaymentUpdateManyWithWhereWithoutInvoiceInput[]
+    deleteMany?: PaymentScalarWhereInput | PaymentScalarWhereInput[]
+  }
+
+  export type InvoiceItemUncheckedUpdateManyWithoutInvoiceNestedInput = {
+    create?: XOR<InvoiceItemCreateWithoutInvoiceInput, InvoiceItemUncheckedCreateWithoutInvoiceInput> | InvoiceItemCreateWithoutInvoiceInput[] | InvoiceItemUncheckedCreateWithoutInvoiceInput[]
+    connectOrCreate?: InvoiceItemCreateOrConnectWithoutInvoiceInput | InvoiceItemCreateOrConnectWithoutInvoiceInput[]
+    upsert?: InvoiceItemUpsertWithWhereUniqueWithoutInvoiceInput | InvoiceItemUpsertWithWhereUniqueWithoutInvoiceInput[]
+    createMany?: InvoiceItemCreateManyInvoiceInputEnvelope
+    set?: InvoiceItemWhereUniqueInput | InvoiceItemWhereUniqueInput[]
+    disconnect?: InvoiceItemWhereUniqueInput | InvoiceItemWhereUniqueInput[]
+    delete?: InvoiceItemWhereUniqueInput | InvoiceItemWhereUniqueInput[]
+    connect?: InvoiceItemWhereUniqueInput | InvoiceItemWhereUniqueInput[]
+    update?: InvoiceItemUpdateWithWhereUniqueWithoutInvoiceInput | InvoiceItemUpdateWithWhereUniqueWithoutInvoiceInput[]
+    updateMany?: InvoiceItemUpdateManyWithWhereWithoutInvoiceInput | InvoiceItemUpdateManyWithWhereWithoutInvoiceInput[]
+    deleteMany?: InvoiceItemScalarWhereInput | InvoiceItemScalarWhereInput[]
+  }
+
+  export type PaymentUncheckedUpdateManyWithoutInvoiceNestedInput = {
+    create?: XOR<PaymentCreateWithoutInvoiceInput, PaymentUncheckedCreateWithoutInvoiceInput> | PaymentCreateWithoutInvoiceInput[] | PaymentUncheckedCreateWithoutInvoiceInput[]
+    connectOrCreate?: PaymentCreateOrConnectWithoutInvoiceInput | PaymentCreateOrConnectWithoutInvoiceInput[]
+    upsert?: PaymentUpsertWithWhereUniqueWithoutInvoiceInput | PaymentUpsertWithWhereUniqueWithoutInvoiceInput[]
+    createMany?: PaymentCreateManyInvoiceInputEnvelope
+    set?: PaymentWhereUniqueInput | PaymentWhereUniqueInput[]
+    disconnect?: PaymentWhereUniqueInput | PaymentWhereUniqueInput[]
+    delete?: PaymentWhereUniqueInput | PaymentWhereUniqueInput[]
+    connect?: PaymentWhereUniqueInput | PaymentWhereUniqueInput[]
+    update?: PaymentUpdateWithWhereUniqueWithoutInvoiceInput | PaymentUpdateWithWhereUniqueWithoutInvoiceInput[]
+    updateMany?: PaymentUpdateManyWithWhereWithoutInvoiceInput | PaymentUpdateManyWithWhereWithoutInvoiceInput[]
+    deleteMany?: PaymentScalarWhereInput | PaymentScalarWhereInput[]
+  }
+
+  export type InvoiceCreateNestedOneWithoutItemsInput = {
+    create?: XOR<InvoiceCreateWithoutItemsInput, InvoiceUncheckedCreateWithoutItemsInput>
+    connectOrCreate?: InvoiceCreateOrConnectWithoutItemsInput
+    connect?: InvoiceWhereUniqueInput
+  }
+
+  export type TreatmentCreateNestedOneWithoutInvoiceItemsInput = {
+    create?: XOR<TreatmentCreateWithoutInvoiceItemsInput, TreatmentUncheckedCreateWithoutInvoiceItemsInput>
+    connectOrCreate?: TreatmentCreateOrConnectWithoutInvoiceItemsInput
+    connect?: TreatmentWhereUniqueInput
+  }
+
+  export type DoctorCreateNestedOneWithoutPerformedInvoiceItemsInput = {
+    create?: XOR<DoctorCreateWithoutPerformedInvoiceItemsInput, DoctorUncheckedCreateWithoutPerformedInvoiceItemsInput>
+    connectOrCreate?: DoctorCreateOrConnectWithoutPerformedInvoiceItemsInput
+    connect?: DoctorWhereUniqueInput
+  }
+
+  export type InvoiceUpdateOneRequiredWithoutItemsNestedInput = {
+    create?: XOR<InvoiceCreateWithoutItemsInput, InvoiceUncheckedCreateWithoutItemsInput>
+    connectOrCreate?: InvoiceCreateOrConnectWithoutItemsInput
+    upsert?: InvoiceUpsertWithoutItemsInput
+    connect?: InvoiceWhereUniqueInput
+    update?: XOR<XOR<InvoiceUpdateToOneWithWhereWithoutItemsInput, InvoiceUpdateWithoutItemsInput>, InvoiceUncheckedUpdateWithoutItemsInput>
+  }
+
+  export type TreatmentUpdateOneWithoutInvoiceItemsNestedInput = {
+    create?: XOR<TreatmentCreateWithoutInvoiceItemsInput, TreatmentUncheckedCreateWithoutInvoiceItemsInput>
+    connectOrCreate?: TreatmentCreateOrConnectWithoutInvoiceItemsInput
+    upsert?: TreatmentUpsertWithoutInvoiceItemsInput
+    disconnect?: TreatmentWhereInput | boolean
+    delete?: TreatmentWhereInput | boolean
+    connect?: TreatmentWhereUniqueInput
+    update?: XOR<XOR<TreatmentUpdateToOneWithWhereWithoutInvoiceItemsInput, TreatmentUpdateWithoutInvoiceItemsInput>, TreatmentUncheckedUpdateWithoutInvoiceItemsInput>
+  }
+
+  export type DoctorUpdateOneWithoutPerformedInvoiceItemsNestedInput = {
+    create?: XOR<DoctorCreateWithoutPerformedInvoiceItemsInput, DoctorUncheckedCreateWithoutPerformedInvoiceItemsInput>
+    connectOrCreate?: DoctorCreateOrConnectWithoutPerformedInvoiceItemsInput
+    upsert?: DoctorUpsertWithoutPerformedInvoiceItemsInput
+    disconnect?: DoctorWhereInput | boolean
+    delete?: DoctorWhereInput | boolean
+    connect?: DoctorWhereUniqueInput
+    update?: XOR<XOR<DoctorUpdateToOneWithWhereWithoutPerformedInvoiceItemsInput, DoctorUpdateWithoutPerformedInvoiceItemsInput>, DoctorUncheckedUpdateWithoutPerformedInvoiceItemsInput>
   }
 
   export type UserCreateNestedOneWithoutExpensesRecordedInput = {
@@ -48146,6 +52634,12 @@ export namespace Prisma {
     connect?: UserWhereUniqueInput
   }
 
+  export type DoctorCreateNestedOneWithoutLabOrdersInput = {
+    create?: XOR<DoctorCreateWithoutLabOrdersInput, DoctorUncheckedCreateWithoutLabOrdersInput>
+    connectOrCreate?: DoctorCreateOrConnectWithoutLabOrdersInput
+    connect?: DoctorWhereUniqueInput
+  }
+
   export type AppointmentCreateNestedOneWithoutLabOrdersInput = {
     create?: XOR<AppointmentCreateWithoutLabOrdersInput, AppointmentUncheckedCreateWithoutLabOrdersInput>
     connectOrCreate?: AppointmentCreateOrConnectWithoutLabOrdersInput
@@ -48162,6 +52656,16 @@ export namespace Prisma {
     upsert?: UserUpsertWithoutLabOrdersInput
     connect?: UserWhereUniqueInput
     update?: XOR<XOR<UserUpdateToOneWithWhereWithoutLabOrdersInput, UserUpdateWithoutLabOrdersInput>, UserUncheckedUpdateWithoutLabOrdersInput>
+  }
+
+  export type DoctorUpdateOneWithoutLabOrdersNestedInput = {
+    create?: XOR<DoctorCreateWithoutLabOrdersInput, DoctorUncheckedCreateWithoutLabOrdersInput>
+    connectOrCreate?: DoctorCreateOrConnectWithoutLabOrdersInput
+    upsert?: DoctorUpsertWithoutLabOrdersInput
+    disconnect?: DoctorWhereInput | boolean
+    delete?: DoctorWhereInput | boolean
+    connect?: DoctorWhereUniqueInput
+    update?: XOR<XOR<DoctorUpdateToOneWithWhereWithoutLabOrdersInput, DoctorUpdateWithoutLabOrdersInput>, DoctorUncheckedUpdateWithoutLabOrdersInput>
   }
 
   export type AppointmentUpdateOneWithoutLabOrdersNestedInput = {
@@ -48604,6 +53108,20 @@ export namespace Prisma {
     connect?: DoctorLeaveRequestWhereUniqueInput | DoctorLeaveRequestWhereUniqueInput[]
   }
 
+  export type InvoiceItemCreateNestedManyWithoutPerformedByDoctorInput = {
+    create?: XOR<InvoiceItemCreateWithoutPerformedByDoctorInput, InvoiceItemUncheckedCreateWithoutPerformedByDoctorInput> | InvoiceItemCreateWithoutPerformedByDoctorInput[] | InvoiceItemUncheckedCreateWithoutPerformedByDoctorInput[]
+    connectOrCreate?: InvoiceItemCreateOrConnectWithoutPerformedByDoctorInput | InvoiceItemCreateOrConnectWithoutPerformedByDoctorInput[]
+    createMany?: InvoiceItemCreateManyPerformedByDoctorInputEnvelope
+    connect?: InvoiceItemWhereUniqueInput | InvoiceItemWhereUniqueInput[]
+  }
+
+  export type LabOrderCreateNestedManyWithoutDoctorInput = {
+    create?: XOR<LabOrderCreateWithoutDoctorInput, LabOrderUncheckedCreateWithoutDoctorInput> | LabOrderCreateWithoutDoctorInput[] | LabOrderUncheckedCreateWithoutDoctorInput[]
+    connectOrCreate?: LabOrderCreateOrConnectWithoutDoctorInput | LabOrderCreateOrConnectWithoutDoctorInput[]
+    createMany?: LabOrderCreateManyDoctorInputEnvelope
+    connect?: LabOrderWhereUniqueInput | LabOrderWhereUniqueInput[]
+  }
+
   export type AppointmentUncheckedCreateNestedManyWithoutDoctorInput = {
     create?: XOR<AppointmentCreateWithoutDoctorInput, AppointmentUncheckedCreateWithoutDoctorInput> | AppointmentCreateWithoutDoctorInput[] | AppointmentUncheckedCreateWithoutDoctorInput[]
     connectOrCreate?: AppointmentCreateOrConnectWithoutDoctorInput | AppointmentCreateOrConnectWithoutDoctorInput[]
@@ -48630,6 +53148,20 @@ export namespace Prisma {
     connectOrCreate?: DoctorLeaveRequestCreateOrConnectWithoutDoctorInput | DoctorLeaveRequestCreateOrConnectWithoutDoctorInput[]
     createMany?: DoctorLeaveRequestCreateManyDoctorInputEnvelope
     connect?: DoctorLeaveRequestWhereUniqueInput | DoctorLeaveRequestWhereUniqueInput[]
+  }
+
+  export type InvoiceItemUncheckedCreateNestedManyWithoutPerformedByDoctorInput = {
+    create?: XOR<InvoiceItemCreateWithoutPerformedByDoctorInput, InvoiceItemUncheckedCreateWithoutPerformedByDoctorInput> | InvoiceItemCreateWithoutPerformedByDoctorInput[] | InvoiceItemUncheckedCreateWithoutPerformedByDoctorInput[]
+    connectOrCreate?: InvoiceItemCreateOrConnectWithoutPerformedByDoctorInput | InvoiceItemCreateOrConnectWithoutPerformedByDoctorInput[]
+    createMany?: InvoiceItemCreateManyPerformedByDoctorInputEnvelope
+    connect?: InvoiceItemWhereUniqueInput | InvoiceItemWhereUniqueInput[]
+  }
+
+  export type LabOrderUncheckedCreateNestedManyWithoutDoctorInput = {
+    create?: XOR<LabOrderCreateWithoutDoctorInput, LabOrderUncheckedCreateWithoutDoctorInput> | LabOrderCreateWithoutDoctorInput[] | LabOrderUncheckedCreateWithoutDoctorInput[]
+    connectOrCreate?: LabOrderCreateOrConnectWithoutDoctorInput | LabOrderCreateOrConnectWithoutDoctorInput[]
+    createMany?: LabOrderCreateManyDoctorInputEnvelope
+    connect?: LabOrderWhereUniqueInput | LabOrderWhereUniqueInput[]
   }
 
   export type UserUpdateOneWithoutDoctorProfileNestedInput = {
@@ -48698,6 +53230,34 @@ export namespace Prisma {
     deleteMany?: DoctorLeaveRequestScalarWhereInput | DoctorLeaveRequestScalarWhereInput[]
   }
 
+  export type InvoiceItemUpdateManyWithoutPerformedByDoctorNestedInput = {
+    create?: XOR<InvoiceItemCreateWithoutPerformedByDoctorInput, InvoiceItemUncheckedCreateWithoutPerformedByDoctorInput> | InvoiceItemCreateWithoutPerformedByDoctorInput[] | InvoiceItemUncheckedCreateWithoutPerformedByDoctorInput[]
+    connectOrCreate?: InvoiceItemCreateOrConnectWithoutPerformedByDoctorInput | InvoiceItemCreateOrConnectWithoutPerformedByDoctorInput[]
+    upsert?: InvoiceItemUpsertWithWhereUniqueWithoutPerformedByDoctorInput | InvoiceItemUpsertWithWhereUniqueWithoutPerformedByDoctorInput[]
+    createMany?: InvoiceItemCreateManyPerformedByDoctorInputEnvelope
+    set?: InvoiceItemWhereUniqueInput | InvoiceItemWhereUniqueInput[]
+    disconnect?: InvoiceItemWhereUniqueInput | InvoiceItemWhereUniqueInput[]
+    delete?: InvoiceItemWhereUniqueInput | InvoiceItemWhereUniqueInput[]
+    connect?: InvoiceItemWhereUniqueInput | InvoiceItemWhereUniqueInput[]
+    update?: InvoiceItemUpdateWithWhereUniqueWithoutPerformedByDoctorInput | InvoiceItemUpdateWithWhereUniqueWithoutPerformedByDoctorInput[]
+    updateMany?: InvoiceItemUpdateManyWithWhereWithoutPerformedByDoctorInput | InvoiceItemUpdateManyWithWhereWithoutPerformedByDoctorInput[]
+    deleteMany?: InvoiceItemScalarWhereInput | InvoiceItemScalarWhereInput[]
+  }
+
+  export type LabOrderUpdateManyWithoutDoctorNestedInput = {
+    create?: XOR<LabOrderCreateWithoutDoctorInput, LabOrderUncheckedCreateWithoutDoctorInput> | LabOrderCreateWithoutDoctorInput[] | LabOrderUncheckedCreateWithoutDoctorInput[]
+    connectOrCreate?: LabOrderCreateOrConnectWithoutDoctorInput | LabOrderCreateOrConnectWithoutDoctorInput[]
+    upsert?: LabOrderUpsertWithWhereUniqueWithoutDoctorInput | LabOrderUpsertWithWhereUniqueWithoutDoctorInput[]
+    createMany?: LabOrderCreateManyDoctorInputEnvelope
+    set?: LabOrderWhereUniqueInput | LabOrderWhereUniqueInput[]
+    disconnect?: LabOrderWhereUniqueInput | LabOrderWhereUniqueInput[]
+    delete?: LabOrderWhereUniqueInput | LabOrderWhereUniqueInput[]
+    connect?: LabOrderWhereUniqueInput | LabOrderWhereUniqueInput[]
+    update?: LabOrderUpdateWithWhereUniqueWithoutDoctorInput | LabOrderUpdateWithWhereUniqueWithoutDoctorInput[]
+    updateMany?: LabOrderUpdateManyWithWhereWithoutDoctorInput | LabOrderUpdateManyWithWhereWithoutDoctorInput[]
+    deleteMany?: LabOrderScalarWhereInput | LabOrderScalarWhereInput[]
+  }
+
   export type AppointmentUncheckedUpdateManyWithoutDoctorNestedInput = {
     create?: XOR<AppointmentCreateWithoutDoctorInput, AppointmentUncheckedCreateWithoutDoctorInput> | AppointmentCreateWithoutDoctorInput[] | AppointmentUncheckedCreateWithoutDoctorInput[]
     connectOrCreate?: AppointmentCreateOrConnectWithoutDoctorInput | AppointmentCreateOrConnectWithoutDoctorInput[]
@@ -48752,6 +53312,34 @@ export namespace Prisma {
     update?: DoctorLeaveRequestUpdateWithWhereUniqueWithoutDoctorInput | DoctorLeaveRequestUpdateWithWhereUniqueWithoutDoctorInput[]
     updateMany?: DoctorLeaveRequestUpdateManyWithWhereWithoutDoctorInput | DoctorLeaveRequestUpdateManyWithWhereWithoutDoctorInput[]
     deleteMany?: DoctorLeaveRequestScalarWhereInput | DoctorLeaveRequestScalarWhereInput[]
+  }
+
+  export type InvoiceItemUncheckedUpdateManyWithoutPerformedByDoctorNestedInput = {
+    create?: XOR<InvoiceItemCreateWithoutPerformedByDoctorInput, InvoiceItemUncheckedCreateWithoutPerformedByDoctorInput> | InvoiceItemCreateWithoutPerformedByDoctorInput[] | InvoiceItemUncheckedCreateWithoutPerformedByDoctorInput[]
+    connectOrCreate?: InvoiceItemCreateOrConnectWithoutPerformedByDoctorInput | InvoiceItemCreateOrConnectWithoutPerformedByDoctorInput[]
+    upsert?: InvoiceItemUpsertWithWhereUniqueWithoutPerformedByDoctorInput | InvoiceItemUpsertWithWhereUniqueWithoutPerformedByDoctorInput[]
+    createMany?: InvoiceItemCreateManyPerformedByDoctorInputEnvelope
+    set?: InvoiceItemWhereUniqueInput | InvoiceItemWhereUniqueInput[]
+    disconnect?: InvoiceItemWhereUniqueInput | InvoiceItemWhereUniqueInput[]
+    delete?: InvoiceItemWhereUniqueInput | InvoiceItemWhereUniqueInput[]
+    connect?: InvoiceItemWhereUniqueInput | InvoiceItemWhereUniqueInput[]
+    update?: InvoiceItemUpdateWithWhereUniqueWithoutPerformedByDoctorInput | InvoiceItemUpdateWithWhereUniqueWithoutPerformedByDoctorInput[]
+    updateMany?: InvoiceItemUpdateManyWithWhereWithoutPerformedByDoctorInput | InvoiceItemUpdateManyWithWhereWithoutPerformedByDoctorInput[]
+    deleteMany?: InvoiceItemScalarWhereInput | InvoiceItemScalarWhereInput[]
+  }
+
+  export type LabOrderUncheckedUpdateManyWithoutDoctorNestedInput = {
+    create?: XOR<LabOrderCreateWithoutDoctorInput, LabOrderUncheckedCreateWithoutDoctorInput> | LabOrderCreateWithoutDoctorInput[] | LabOrderUncheckedCreateWithoutDoctorInput[]
+    connectOrCreate?: LabOrderCreateOrConnectWithoutDoctorInput | LabOrderCreateOrConnectWithoutDoctorInput[]
+    upsert?: LabOrderUpsertWithWhereUniqueWithoutDoctorInput | LabOrderUpsertWithWhereUniqueWithoutDoctorInput[]
+    createMany?: LabOrderCreateManyDoctorInputEnvelope
+    set?: LabOrderWhereUniqueInput | LabOrderWhereUniqueInput[]
+    disconnect?: LabOrderWhereUniqueInput | LabOrderWhereUniqueInput[]
+    delete?: LabOrderWhereUniqueInput | LabOrderWhereUniqueInput[]
+    connect?: LabOrderWhereUniqueInput | LabOrderWhereUniqueInput[]
+    update?: LabOrderUpdateWithWhereUniqueWithoutDoctorInput | LabOrderUpdateWithWhereUniqueWithoutDoctorInput[]
+    updateMany?: LabOrderUpdateManyWithWhereWithoutDoctorInput | LabOrderUpdateManyWithWhereWithoutDoctorInput[]
+    deleteMany?: LabOrderScalarWhereInput | LabOrderScalarWhereInput[]
   }
 
   export type DoctorCreateNestedOneWithoutLeaveRequestsInput = {
@@ -49415,6 +54003,8 @@ export namespace Prisma {
     appointments?: AppointmentCreateNestedManyWithoutDoctorInput
     assignedServices?: DoctorServiceCreateNestedManyWithoutDoctorInput
     leaveRequests?: DoctorLeaveRequestCreateNestedManyWithoutDoctorInput
+    performedInvoiceItems?: InvoiceItemCreateNestedManyWithoutPerformedByDoctorInput
+    labOrders?: LabOrderCreateNestedManyWithoutDoctorInput
   }
 
   export type DoctorUncheckedCreateWithoutPrimaryPatientsInput = {
@@ -49446,6 +54036,8 @@ export namespace Prisma {
     appointments?: AppointmentUncheckedCreateNestedManyWithoutDoctorInput
     assignedServices?: DoctorServiceUncheckedCreateNestedManyWithoutDoctorInput
     leaveRequests?: DoctorLeaveRequestUncheckedCreateNestedManyWithoutDoctorInput
+    performedInvoiceItems?: InvoiceItemUncheckedCreateNestedManyWithoutPerformedByDoctorInput
+    labOrders?: LabOrderUncheckedCreateNestedManyWithoutDoctorInput
   }
 
   export type DoctorCreateOrConnectWithoutPrimaryPatientsInput = {
@@ -49482,6 +54074,8 @@ export namespace Prisma {
     primaryPatients?: UserCreateNestedManyWithoutPrimaryDoctorInput
     assignedServices?: DoctorServiceCreateNestedManyWithoutDoctorInput
     leaveRequests?: DoctorLeaveRequestCreateNestedManyWithoutDoctorInput
+    performedInvoiceItems?: InvoiceItemCreateNestedManyWithoutPerformedByDoctorInput
+    labOrders?: LabOrderCreateNestedManyWithoutDoctorInput
   }
 
   export type DoctorUncheckedCreateWithoutUserInput = {
@@ -49513,6 +54107,8 @@ export namespace Prisma {
     primaryPatients?: UserUncheckedCreateNestedManyWithoutPrimaryDoctorInput
     assignedServices?: DoctorServiceUncheckedCreateNestedManyWithoutDoctorInput
     leaveRequests?: DoctorLeaveRequestUncheckedCreateNestedManyWithoutDoctorInput
+    performedInvoiceItems?: InvoiceItemUncheckedCreateNestedManyWithoutPerformedByDoctorInput
+    labOrders?: LabOrderUncheckedCreateNestedManyWithoutDoctorInput
   }
 
   export type DoctorCreateOrConnectWithoutUserInput = {
@@ -49547,6 +54143,7 @@ export namespace Prisma {
     clinicalNotes?: ClinicalNoteCreateNestedManyWithoutAppointmentInput
     patientTreatment?: PatientTreatmentCreateNestedOneWithoutAppointmentsInput
     payments?: PaymentCreateNestedManyWithoutAppointmentInput
+    invoices?: InvoiceCreateNestedManyWithoutAppointmentInput
     labOrders?: LabOrderCreateNestedManyWithoutAppointmentInput
     consentForms?: ConsentFormCreateNestedManyWithoutAppointmentInput
     patientFiles?: PatientFileCreateNestedManyWithoutAppointmentInput
@@ -49582,6 +54179,7 @@ export namespace Prisma {
     plannedFee?: number | null
     clinicalNotes?: ClinicalNoteUncheckedCreateNestedManyWithoutAppointmentInput
     payments?: PaymentUncheckedCreateNestedManyWithoutAppointmentInput
+    invoices?: InvoiceUncheckedCreateNestedManyWithoutAppointmentInput
     labOrders?: LabOrderUncheckedCreateNestedManyWithoutAppointmentInput
     consentForms?: ConsentFormUncheckedCreateNestedManyWithoutAppointmentInput
     patientFiles?: PatientFileUncheckedCreateNestedManyWithoutAppointmentInput
@@ -50037,6 +54635,7 @@ export namespace Prisma {
     refunds?: PaymentCreateNestedManyWithoutRefundedPaymentInput
     patientTreatment: PatientTreatmentCreateNestedOneWithoutPaymentsInput
     appointment?: AppointmentCreateNestedOneWithoutPaymentsInput
+    invoice?: InvoiceCreateNestedOneWithoutPaymentsInput
   }
 
   export type PaymentUncheckedCreateWithoutRecordedByInput = {
@@ -50049,6 +54648,7 @@ export namespace Prisma {
     refundedPaymentId?: string | null
     patientTreatmentId: string
     appointmentId?: string | null
+    invoiceId?: string | null
     refunds?: PaymentUncheckedCreateNestedManyWithoutRefundedPaymentInput
   }
 
@@ -50059,6 +54659,110 @@ export namespace Prisma {
 
   export type PaymentCreateManyRecordedByInputEnvelope = {
     data: PaymentCreateManyRecordedByInput | PaymentCreateManyRecordedByInput[]
+    skipDuplicates?: boolean
+  }
+
+  export type InvoiceCreateWithoutPatientInput = {
+    id?: string
+    invoiceNumber?: number
+    subTotal: number
+    itemDiscount?: number
+    extraDiscount?: number
+    discount?: number
+    grandTotal: number
+    paidAmount?: number
+    dueAmount?: number
+    advanceAmount?: number
+    status?: string
+    notes?: string | null
+    createdAt?: Date | string
+    updatedAt?: Date | string
+    appointment?: AppointmentCreateNestedOneWithoutInvoicesInput
+    createdBy?: UserCreateNestedOneWithoutCreatedInvoicesInput
+    items?: InvoiceItemCreateNestedManyWithoutInvoiceInput
+    payments?: PaymentCreateNestedManyWithoutInvoiceInput
+  }
+
+  export type InvoiceUncheckedCreateWithoutPatientInput = {
+    id?: string
+    invoiceNumber?: number
+    appointmentId?: string | null
+    subTotal: number
+    itemDiscount?: number
+    extraDiscount?: number
+    discount?: number
+    grandTotal: number
+    paidAmount?: number
+    dueAmount?: number
+    advanceAmount?: number
+    status?: string
+    notes?: string | null
+    createdById?: string | null
+    createdAt?: Date | string
+    updatedAt?: Date | string
+    items?: InvoiceItemUncheckedCreateNestedManyWithoutInvoiceInput
+    payments?: PaymentUncheckedCreateNestedManyWithoutInvoiceInput
+  }
+
+  export type InvoiceCreateOrConnectWithoutPatientInput = {
+    where: InvoiceWhereUniqueInput
+    create: XOR<InvoiceCreateWithoutPatientInput, InvoiceUncheckedCreateWithoutPatientInput>
+  }
+
+  export type InvoiceCreateManyPatientInputEnvelope = {
+    data: InvoiceCreateManyPatientInput | InvoiceCreateManyPatientInput[]
+    skipDuplicates?: boolean
+  }
+
+  export type InvoiceCreateWithoutCreatedByInput = {
+    id?: string
+    invoiceNumber?: number
+    subTotal: number
+    itemDiscount?: number
+    extraDiscount?: number
+    discount?: number
+    grandTotal: number
+    paidAmount?: number
+    dueAmount?: number
+    advanceAmount?: number
+    status?: string
+    notes?: string | null
+    createdAt?: Date | string
+    updatedAt?: Date | string
+    patient: UserCreateNestedOneWithoutInvoicesInput
+    appointment?: AppointmentCreateNestedOneWithoutInvoicesInput
+    items?: InvoiceItemCreateNestedManyWithoutInvoiceInput
+    payments?: PaymentCreateNestedManyWithoutInvoiceInput
+  }
+
+  export type InvoiceUncheckedCreateWithoutCreatedByInput = {
+    id?: string
+    invoiceNumber?: number
+    patientId: string
+    appointmentId?: string | null
+    subTotal: number
+    itemDiscount?: number
+    extraDiscount?: number
+    discount?: number
+    grandTotal: number
+    paidAmount?: number
+    dueAmount?: number
+    advanceAmount?: number
+    status?: string
+    notes?: string | null
+    createdAt?: Date | string
+    updatedAt?: Date | string
+    items?: InvoiceItemUncheckedCreateNestedManyWithoutInvoiceInput
+    payments?: PaymentUncheckedCreateNestedManyWithoutInvoiceInput
+  }
+
+  export type InvoiceCreateOrConnectWithoutCreatedByInput = {
+    where: InvoiceWhereUniqueInput
+    create: XOR<InvoiceCreateWithoutCreatedByInput, InvoiceUncheckedCreateWithoutCreatedByInput>
+  }
+
+  export type InvoiceCreateManyCreatedByInputEnvelope = {
+    data: InvoiceCreateManyCreatedByInput | InvoiceCreateManyCreatedByInput[]
     skipDuplicates?: boolean
   }
 
@@ -50077,11 +54781,13 @@ export namespace Prisma {
     notes?: string | null
     createdAt?: Date | string
     updatedAt?: Date | string
+    doctor?: DoctorCreateNestedOneWithoutLabOrdersInput
     appointment?: AppointmentCreateNestedOneWithoutLabOrdersInput
   }
 
   export type LabOrderUncheckedCreateWithoutPatientInput = {
     id?: string
+    doctorId?: string | null
     appointmentId?: string | null
     labName: string
     workType: string
@@ -50626,6 +55332,8 @@ export namespace Prisma {
     appointments?: AppointmentUpdateManyWithoutDoctorNestedInput
     assignedServices?: DoctorServiceUpdateManyWithoutDoctorNestedInput
     leaveRequests?: DoctorLeaveRequestUpdateManyWithoutDoctorNestedInput
+    performedInvoiceItems?: InvoiceItemUpdateManyWithoutPerformedByDoctorNestedInput
+    labOrders?: LabOrderUpdateManyWithoutDoctorNestedInput
   }
 
   export type DoctorUncheckedUpdateWithoutPrimaryPatientsInput = {
@@ -50657,6 +55365,8 @@ export namespace Prisma {
     appointments?: AppointmentUncheckedUpdateManyWithoutDoctorNestedInput
     assignedServices?: DoctorServiceUncheckedUpdateManyWithoutDoctorNestedInput
     leaveRequests?: DoctorLeaveRequestUncheckedUpdateManyWithoutDoctorNestedInput
+    performedInvoiceItems?: InvoiceItemUncheckedUpdateManyWithoutPerformedByDoctorNestedInput
+    labOrders?: LabOrderUncheckedUpdateManyWithoutDoctorNestedInput
   }
 
   export type DoctorUpsertWithoutUserInput = {
@@ -50699,6 +55409,8 @@ export namespace Prisma {
     primaryPatients?: UserUpdateManyWithoutPrimaryDoctorNestedInput
     assignedServices?: DoctorServiceUpdateManyWithoutDoctorNestedInput
     leaveRequests?: DoctorLeaveRequestUpdateManyWithoutDoctorNestedInput
+    performedInvoiceItems?: InvoiceItemUpdateManyWithoutPerformedByDoctorNestedInput
+    labOrders?: LabOrderUpdateManyWithoutDoctorNestedInput
   }
 
   export type DoctorUncheckedUpdateWithoutUserInput = {
@@ -50730,6 +55442,8 @@ export namespace Prisma {
     primaryPatients?: UserUncheckedUpdateManyWithoutPrimaryDoctorNestedInput
     assignedServices?: DoctorServiceUncheckedUpdateManyWithoutDoctorNestedInput
     leaveRequests?: DoctorLeaveRequestUncheckedUpdateManyWithoutDoctorNestedInput
+    performedInvoiceItems?: InvoiceItemUncheckedUpdateManyWithoutPerformedByDoctorNestedInput
+    labOrders?: LabOrderUncheckedUpdateManyWithoutDoctorNestedInput
   }
 
   export type AppointmentUpsertWithWhereUniqueWithoutPatientInput = {
@@ -51037,6 +55751,62 @@ export namespace Prisma {
     recordedById?: StringNullableFilter<"Payment"> | string | null
     patientTreatmentId?: StringFilter<"Payment"> | string
     appointmentId?: StringNullableFilter<"Payment"> | string | null
+    invoiceId?: StringNullableFilter<"Payment"> | string | null
+  }
+
+  export type InvoiceUpsertWithWhereUniqueWithoutPatientInput = {
+    where: InvoiceWhereUniqueInput
+    update: XOR<InvoiceUpdateWithoutPatientInput, InvoiceUncheckedUpdateWithoutPatientInput>
+    create: XOR<InvoiceCreateWithoutPatientInput, InvoiceUncheckedCreateWithoutPatientInput>
+  }
+
+  export type InvoiceUpdateWithWhereUniqueWithoutPatientInput = {
+    where: InvoiceWhereUniqueInput
+    data: XOR<InvoiceUpdateWithoutPatientInput, InvoiceUncheckedUpdateWithoutPatientInput>
+  }
+
+  export type InvoiceUpdateManyWithWhereWithoutPatientInput = {
+    where: InvoiceScalarWhereInput
+    data: XOR<InvoiceUpdateManyMutationInput, InvoiceUncheckedUpdateManyWithoutPatientInput>
+  }
+
+  export type InvoiceScalarWhereInput = {
+    AND?: InvoiceScalarWhereInput | InvoiceScalarWhereInput[]
+    OR?: InvoiceScalarWhereInput[]
+    NOT?: InvoiceScalarWhereInput | InvoiceScalarWhereInput[]
+    id?: StringFilter<"Invoice"> | string
+    invoiceNumber?: IntFilter<"Invoice"> | number
+    patientId?: StringFilter<"Invoice"> | string
+    appointmentId?: StringNullableFilter<"Invoice"> | string | null
+    subTotal?: IntFilter<"Invoice"> | number
+    itemDiscount?: IntFilter<"Invoice"> | number
+    extraDiscount?: IntFilter<"Invoice"> | number
+    discount?: IntFilter<"Invoice"> | number
+    grandTotal?: IntFilter<"Invoice"> | number
+    paidAmount?: IntFilter<"Invoice"> | number
+    dueAmount?: IntFilter<"Invoice"> | number
+    advanceAmount?: IntFilter<"Invoice"> | number
+    status?: StringFilter<"Invoice"> | string
+    notes?: StringNullableFilter<"Invoice"> | string | null
+    createdById?: StringNullableFilter<"Invoice"> | string | null
+    createdAt?: DateTimeFilter<"Invoice"> | Date | string
+    updatedAt?: DateTimeFilter<"Invoice"> | Date | string
+  }
+
+  export type InvoiceUpsertWithWhereUniqueWithoutCreatedByInput = {
+    where: InvoiceWhereUniqueInput
+    update: XOR<InvoiceUpdateWithoutCreatedByInput, InvoiceUncheckedUpdateWithoutCreatedByInput>
+    create: XOR<InvoiceCreateWithoutCreatedByInput, InvoiceUncheckedCreateWithoutCreatedByInput>
+  }
+
+  export type InvoiceUpdateWithWhereUniqueWithoutCreatedByInput = {
+    where: InvoiceWhereUniqueInput
+    data: XOR<InvoiceUpdateWithoutCreatedByInput, InvoiceUncheckedUpdateWithoutCreatedByInput>
+  }
+
+  export type InvoiceUpdateManyWithWhereWithoutCreatedByInput = {
+    where: InvoiceScalarWhereInput
+    data: XOR<InvoiceUpdateManyMutationInput, InvoiceUncheckedUpdateManyWithoutCreatedByInput>
   }
 
   export type LabOrderUpsertWithWhereUniqueWithoutPatientInput = {
@@ -51061,6 +55831,7 @@ export namespace Prisma {
     NOT?: LabOrderScalarWhereInput | LabOrderScalarWhereInput[]
     id?: StringFilter<"LabOrder"> | string
     patientId?: StringFilter<"LabOrder"> | string
+    doctorId?: StringNullableFilter<"LabOrder"> | string | null
     appointmentId?: StringNullableFilter<"LabOrder"> | string | null
     labName?: StringFilter<"LabOrder"> | string
     workType?: StringFilter<"LabOrder"> | string
@@ -51455,6 +56226,8 @@ export namespace Prisma {
     approvedClosings?: DailyClosingCreateNestedManyWithoutApprovedByInput
     reopenedClosings?: DailyClosingCreateNestedManyWithoutReopenedByInput
     recordedPayments?: PaymentCreateNestedManyWithoutRecordedByInput
+    invoices?: InvoiceCreateNestedManyWithoutPatientInput
+    createdInvoices?: InvoiceCreateNestedManyWithoutCreatedByInput
     labOrders?: LabOrderCreateNestedManyWithoutPatientInput
     consentForms?: ConsentFormCreateNestedManyWithoutPatientInput
     consentsWitnessed?: ConsentFormCreateNestedManyWithoutCreatedByInput
@@ -51507,6 +56280,8 @@ export namespace Prisma {
     approvedClosings?: DailyClosingUncheckedCreateNestedManyWithoutApprovedByInput
     reopenedClosings?: DailyClosingUncheckedCreateNestedManyWithoutReopenedByInput
     recordedPayments?: PaymentUncheckedCreateNestedManyWithoutRecordedByInput
+    invoices?: InvoiceUncheckedCreateNestedManyWithoutPatientInput
+    createdInvoices?: InvoiceUncheckedCreateNestedManyWithoutCreatedByInput
     labOrders?: LabOrderUncheckedCreateNestedManyWithoutPatientInput
     consentForms?: ConsentFormUncheckedCreateNestedManyWithoutPatientInput
     consentsWitnessed?: ConsentFormUncheckedCreateNestedManyWithoutCreatedByInput
@@ -51543,6 +56318,7 @@ export namespace Prisma {
     isMultiSession?: boolean
     defaultSessions?: number
     patientTreatments?: PatientTreatmentCreateNestedManyWithoutTreatmentInput
+    invoiceItems?: InvoiceItemCreateNestedManyWithoutTreatmentInput
     beforeAfterPhotos?: BeforeAfterPhotoCreateNestedManyWithoutTreatmentInput
     waitlistEntries?: WaitlistEntryCreateNestedManyWithoutTreatmentInput
     recallReminders?: RecallReminderCreateNestedManyWithoutTreatmentInput
@@ -51565,6 +56341,7 @@ export namespace Prisma {
     isMultiSession?: boolean
     defaultSessions?: number
     patientTreatments?: PatientTreatmentUncheckedCreateNestedManyWithoutTreatmentInput
+    invoiceItems?: InvoiceItemUncheckedCreateNestedManyWithoutTreatmentInput
     beforeAfterPhotos?: BeforeAfterPhotoUncheckedCreateNestedManyWithoutTreatmentInput
     waitlistEntries?: WaitlistEntryUncheckedCreateNestedManyWithoutTreatmentInput
     recallReminders?: RecallReminderUncheckedCreateNestedManyWithoutTreatmentInput
@@ -51605,6 +56382,8 @@ export namespace Prisma {
     primaryPatients?: UserCreateNestedManyWithoutPrimaryDoctorInput
     assignedServices?: DoctorServiceCreateNestedManyWithoutDoctorInput
     leaveRequests?: DoctorLeaveRequestCreateNestedManyWithoutDoctorInput
+    performedInvoiceItems?: InvoiceItemCreateNestedManyWithoutPerformedByDoctorInput
+    labOrders?: LabOrderCreateNestedManyWithoutDoctorInput
   }
 
   export type DoctorUncheckedCreateWithoutAppointmentsInput = {
@@ -51636,6 +56415,8 @@ export namespace Prisma {
     primaryPatients?: UserUncheckedCreateNestedManyWithoutPrimaryDoctorInput
     assignedServices?: DoctorServiceUncheckedCreateNestedManyWithoutDoctorInput
     leaveRequests?: DoctorLeaveRequestUncheckedCreateNestedManyWithoutDoctorInput
+    performedInvoiceItems?: InvoiceItemUncheckedCreateNestedManyWithoutPerformedByDoctorInput
+    labOrders?: LabOrderUncheckedCreateNestedManyWithoutDoctorInput
   }
 
   export type DoctorCreateOrConnectWithoutAppointmentsInput = {
@@ -51721,6 +56502,7 @@ export namespace Prisma {
     refunds?: PaymentCreateNestedManyWithoutRefundedPaymentInput
     recordedBy?: UserCreateNestedOneWithoutRecordedPaymentsInput
     patientTreatment: PatientTreatmentCreateNestedOneWithoutPaymentsInput
+    invoice?: InvoiceCreateNestedOneWithoutPaymentsInput
   }
 
   export type PaymentUncheckedCreateWithoutAppointmentInput = {
@@ -51733,6 +56515,7 @@ export namespace Prisma {
     refundedPaymentId?: string | null
     recordedById?: string | null
     patientTreatmentId: string
+    invoiceId?: string | null
     refunds?: PaymentUncheckedCreateNestedManyWithoutRefundedPaymentInput
   }
 
@@ -51743,6 +56526,58 @@ export namespace Prisma {
 
   export type PaymentCreateManyAppointmentInputEnvelope = {
     data: PaymentCreateManyAppointmentInput | PaymentCreateManyAppointmentInput[]
+    skipDuplicates?: boolean
+  }
+
+  export type InvoiceCreateWithoutAppointmentInput = {
+    id?: string
+    invoiceNumber?: number
+    subTotal: number
+    itemDiscount?: number
+    extraDiscount?: number
+    discount?: number
+    grandTotal: number
+    paidAmount?: number
+    dueAmount?: number
+    advanceAmount?: number
+    status?: string
+    notes?: string | null
+    createdAt?: Date | string
+    updatedAt?: Date | string
+    patient: UserCreateNestedOneWithoutInvoicesInput
+    createdBy?: UserCreateNestedOneWithoutCreatedInvoicesInput
+    items?: InvoiceItemCreateNestedManyWithoutInvoiceInput
+    payments?: PaymentCreateNestedManyWithoutInvoiceInput
+  }
+
+  export type InvoiceUncheckedCreateWithoutAppointmentInput = {
+    id?: string
+    invoiceNumber?: number
+    patientId: string
+    subTotal: number
+    itemDiscount?: number
+    extraDiscount?: number
+    discount?: number
+    grandTotal: number
+    paidAmount?: number
+    dueAmount?: number
+    advanceAmount?: number
+    status?: string
+    notes?: string | null
+    createdById?: string | null
+    createdAt?: Date | string
+    updatedAt?: Date | string
+    items?: InvoiceItemUncheckedCreateNestedManyWithoutInvoiceInput
+    payments?: PaymentUncheckedCreateNestedManyWithoutInvoiceInput
+  }
+
+  export type InvoiceCreateOrConnectWithoutAppointmentInput = {
+    where: InvoiceWhereUniqueInput
+    create: XOR<InvoiceCreateWithoutAppointmentInput, InvoiceUncheckedCreateWithoutAppointmentInput>
+  }
+
+  export type InvoiceCreateManyAppointmentInputEnvelope = {
+    data: InvoiceCreateManyAppointmentInput | InvoiceCreateManyAppointmentInput[]
     skipDuplicates?: boolean
   }
 
@@ -51762,11 +56597,13 @@ export namespace Prisma {
     createdAt?: Date | string
     updatedAt?: Date | string
     patient: UserCreateNestedOneWithoutLabOrdersInput
+    doctor?: DoctorCreateNestedOneWithoutLabOrdersInput
   }
 
   export type LabOrderUncheckedCreateWithoutAppointmentInput = {
     id?: string
     patientId: string
+    doctorId?: string | null
     labName: string
     workType: string
     toothNumbers?: string | null
@@ -52042,6 +56879,8 @@ export namespace Prisma {
     approvedClosings?: DailyClosingUpdateManyWithoutApprovedByNestedInput
     reopenedClosings?: DailyClosingUpdateManyWithoutReopenedByNestedInput
     recordedPayments?: PaymentUpdateManyWithoutRecordedByNestedInput
+    invoices?: InvoiceUpdateManyWithoutPatientNestedInput
+    createdInvoices?: InvoiceUpdateManyWithoutCreatedByNestedInput
     labOrders?: LabOrderUpdateManyWithoutPatientNestedInput
     consentForms?: ConsentFormUpdateManyWithoutPatientNestedInput
     consentsWitnessed?: ConsentFormUpdateManyWithoutCreatedByNestedInput
@@ -52094,6 +56933,8 @@ export namespace Prisma {
     approvedClosings?: DailyClosingUncheckedUpdateManyWithoutApprovedByNestedInput
     reopenedClosings?: DailyClosingUncheckedUpdateManyWithoutReopenedByNestedInput
     recordedPayments?: PaymentUncheckedUpdateManyWithoutRecordedByNestedInput
+    invoices?: InvoiceUncheckedUpdateManyWithoutPatientNestedInput
+    createdInvoices?: InvoiceUncheckedUpdateManyWithoutCreatedByNestedInput
     labOrders?: LabOrderUncheckedUpdateManyWithoutPatientNestedInput
     consentForms?: ConsentFormUncheckedUpdateManyWithoutPatientNestedInput
     consentsWitnessed?: ConsentFormUncheckedUpdateManyWithoutCreatedByNestedInput
@@ -52136,6 +56977,7 @@ export namespace Prisma {
     isMultiSession?: BoolFieldUpdateOperationsInput | boolean
     defaultSessions?: IntFieldUpdateOperationsInput | number
     patientTreatments?: PatientTreatmentUpdateManyWithoutTreatmentNestedInput
+    invoiceItems?: InvoiceItemUpdateManyWithoutTreatmentNestedInput
     beforeAfterPhotos?: BeforeAfterPhotoUpdateManyWithoutTreatmentNestedInput
     waitlistEntries?: WaitlistEntryUpdateManyWithoutTreatmentNestedInput
     recallReminders?: RecallReminderUpdateManyWithoutTreatmentNestedInput
@@ -52158,6 +57000,7 @@ export namespace Prisma {
     isMultiSession?: BoolFieldUpdateOperationsInput | boolean
     defaultSessions?: IntFieldUpdateOperationsInput | number
     patientTreatments?: PatientTreatmentUncheckedUpdateManyWithoutTreatmentNestedInput
+    invoiceItems?: InvoiceItemUncheckedUpdateManyWithoutTreatmentNestedInput
     beforeAfterPhotos?: BeforeAfterPhotoUncheckedUpdateManyWithoutTreatmentNestedInput
     waitlistEntries?: WaitlistEntryUncheckedUpdateManyWithoutTreatmentNestedInput
     recallReminders?: RecallReminderUncheckedUpdateManyWithoutTreatmentNestedInput
@@ -52204,6 +57047,8 @@ export namespace Prisma {
     primaryPatients?: UserUpdateManyWithoutPrimaryDoctorNestedInput
     assignedServices?: DoctorServiceUpdateManyWithoutDoctorNestedInput
     leaveRequests?: DoctorLeaveRequestUpdateManyWithoutDoctorNestedInput
+    performedInvoiceItems?: InvoiceItemUpdateManyWithoutPerformedByDoctorNestedInput
+    labOrders?: LabOrderUpdateManyWithoutDoctorNestedInput
   }
 
   export type DoctorUncheckedUpdateWithoutAppointmentsInput = {
@@ -52235,6 +57080,8 @@ export namespace Prisma {
     primaryPatients?: UserUncheckedUpdateManyWithoutPrimaryDoctorNestedInput
     assignedServices?: DoctorServiceUncheckedUpdateManyWithoutDoctorNestedInput
     leaveRequests?: DoctorLeaveRequestUncheckedUpdateManyWithoutDoctorNestedInput
+    performedInvoiceItems?: InvoiceItemUncheckedUpdateManyWithoutPerformedByDoctorNestedInput
+    labOrders?: LabOrderUncheckedUpdateManyWithoutDoctorNestedInput
   }
 
   export type ClinicalNoteUpsertWithWhereUniqueWithoutAppointmentInput = {
@@ -52323,6 +57170,22 @@ export namespace Prisma {
   export type PaymentUpdateManyWithWhereWithoutAppointmentInput = {
     where: PaymentScalarWhereInput
     data: XOR<PaymentUpdateManyMutationInput, PaymentUncheckedUpdateManyWithoutAppointmentInput>
+  }
+
+  export type InvoiceUpsertWithWhereUniqueWithoutAppointmentInput = {
+    where: InvoiceWhereUniqueInput
+    update: XOR<InvoiceUpdateWithoutAppointmentInput, InvoiceUncheckedUpdateWithoutAppointmentInput>
+    create: XOR<InvoiceCreateWithoutAppointmentInput, InvoiceUncheckedCreateWithoutAppointmentInput>
+  }
+
+  export type InvoiceUpdateWithWhereUniqueWithoutAppointmentInput = {
+    where: InvoiceWhereUniqueInput
+    data: XOR<InvoiceUpdateWithoutAppointmentInput, InvoiceUncheckedUpdateWithoutAppointmentInput>
+  }
+
+  export type InvoiceUpdateManyWithWhereWithoutAppointmentInput = {
+    where: InvoiceScalarWhereInput
+    data: XOR<InvoiceUpdateManyMutationInput, InvoiceUncheckedUpdateManyWithoutAppointmentInput>
   }
 
   export type LabOrderUpsertWithWhereUniqueWithoutAppointmentInput = {
@@ -52448,6 +57311,7 @@ export namespace Prisma {
     doctor?: DoctorCreateNestedOneWithoutAppointmentsInput
     patientTreatment?: PatientTreatmentCreateNestedOneWithoutAppointmentsInput
     payments?: PaymentCreateNestedManyWithoutAppointmentInput
+    invoices?: InvoiceCreateNestedManyWithoutAppointmentInput
     labOrders?: LabOrderCreateNestedManyWithoutAppointmentInput
     consentForms?: ConsentFormCreateNestedManyWithoutAppointmentInput
     patientFiles?: PatientFileCreateNestedManyWithoutAppointmentInput
@@ -52483,6 +57347,7 @@ export namespace Prisma {
     sessionLabel?: string | null
     plannedFee?: number | null
     payments?: PaymentUncheckedCreateNestedManyWithoutAppointmentInput
+    invoices?: InvoiceUncheckedCreateNestedManyWithoutAppointmentInput
     labOrders?: LabOrderUncheckedCreateNestedManyWithoutAppointmentInput
     consentForms?: ConsentFormUncheckedCreateNestedManyWithoutAppointmentInput
     patientFiles?: PatientFileUncheckedCreateNestedManyWithoutAppointmentInput
@@ -52534,6 +57399,7 @@ export namespace Prisma {
     doctor?: DoctorUpdateOneWithoutAppointmentsNestedInput
     patientTreatment?: PatientTreatmentUpdateOneWithoutAppointmentsNestedInput
     payments?: PaymentUpdateManyWithoutAppointmentNestedInput
+    invoices?: InvoiceUpdateManyWithoutAppointmentNestedInput
     labOrders?: LabOrderUpdateManyWithoutAppointmentNestedInput
     consentForms?: ConsentFormUpdateManyWithoutAppointmentNestedInput
     patientFiles?: PatientFileUpdateManyWithoutAppointmentNestedInput
@@ -52569,6 +57435,7 @@ export namespace Prisma {
     sessionLabel?: NullableStringFieldUpdateOperationsInput | string | null
     plannedFee?: NullableIntFieldUpdateOperationsInput | number | null
     payments?: PaymentUncheckedUpdateManyWithoutAppointmentNestedInput
+    invoices?: InvoiceUncheckedUpdateManyWithoutAppointmentNestedInput
     labOrders?: LabOrderUncheckedUpdateManyWithoutAppointmentNestedInput
     consentForms?: ConsentFormUncheckedUpdateManyWithoutAppointmentNestedInput
     patientFiles?: PatientFileUncheckedUpdateManyWithoutAppointmentNestedInput
@@ -52604,6 +57471,7 @@ export namespace Prisma {
     clinicalNotes?: ClinicalNoteCreateNestedManyWithoutAppointmentInput
     patientTreatment?: PatientTreatmentCreateNestedOneWithoutAppointmentsInput
     payments?: PaymentCreateNestedManyWithoutAppointmentInput
+    invoices?: InvoiceCreateNestedManyWithoutAppointmentInput
     labOrders?: LabOrderCreateNestedManyWithoutAppointmentInput
     consentForms?: ConsentFormCreateNestedManyWithoutAppointmentInput
     patientFiles?: PatientFileCreateNestedManyWithoutAppointmentInput
@@ -52639,6 +57507,7 @@ export namespace Prisma {
     plannedFee?: number | null
     clinicalNotes?: ClinicalNoteUncheckedCreateNestedManyWithoutAppointmentInput
     payments?: PaymentUncheckedCreateNestedManyWithoutAppointmentInput
+    invoices?: InvoiceUncheckedCreateNestedManyWithoutAppointmentInput
     labOrders?: LabOrderUncheckedCreateNestedManyWithoutAppointmentInput
     consentForms?: ConsentFormUncheckedCreateNestedManyWithoutAppointmentInput
     patientFiles?: PatientFileUncheckedCreateNestedManyWithoutAppointmentInput
@@ -52694,6 +57563,52 @@ export namespace Prisma {
 
   export type PatientTreatmentCreateManyTreatmentInputEnvelope = {
     data: PatientTreatmentCreateManyTreatmentInput | PatientTreatmentCreateManyTreatmentInput[]
+    skipDuplicates?: boolean
+  }
+
+  export type InvoiceItemCreateWithoutTreatmentInput = {
+    id?: string
+    description: string
+    detail?: string | null
+    rate: number
+    quantity?: number
+    discountValue?: number
+    discountType?: string
+    discountAmount?: number
+    amount: number
+    doctorSharePercent?: number | null
+    doctorShareAmount?: number | null
+    clinicShareAmount?: number | null
+    createdAt?: Date | string
+    invoice: InvoiceCreateNestedOneWithoutItemsInput
+    performedByDoctor?: DoctorCreateNestedOneWithoutPerformedInvoiceItemsInput
+  }
+
+  export type InvoiceItemUncheckedCreateWithoutTreatmentInput = {
+    id?: string
+    invoiceId: string
+    description: string
+    detail?: string | null
+    rate: number
+    quantity?: number
+    discountValue?: number
+    discountType?: string
+    discountAmount?: number
+    amount: number
+    performedByDoctorId?: string | null
+    doctorSharePercent?: number | null
+    doctorShareAmount?: number | null
+    clinicShareAmount?: number | null
+    createdAt?: Date | string
+  }
+
+  export type InvoiceItemCreateOrConnectWithoutTreatmentInput = {
+    where: InvoiceItemWhereUniqueInput
+    create: XOR<InvoiceItemCreateWithoutTreatmentInput, InvoiceItemUncheckedCreateWithoutTreatmentInput>
+  }
+
+  export type InvoiceItemCreateManyTreatmentInputEnvelope = {
+    data: InvoiceItemCreateManyTreatmentInput | InvoiceItemCreateManyTreatmentInput[]
     skipDuplicates?: boolean
   }
 
@@ -52863,6 +57778,44 @@ export namespace Prisma {
     data: XOR<PatientTreatmentUpdateManyMutationInput, PatientTreatmentUncheckedUpdateManyWithoutTreatmentInput>
   }
 
+  export type InvoiceItemUpsertWithWhereUniqueWithoutTreatmentInput = {
+    where: InvoiceItemWhereUniqueInput
+    update: XOR<InvoiceItemUpdateWithoutTreatmentInput, InvoiceItemUncheckedUpdateWithoutTreatmentInput>
+    create: XOR<InvoiceItemCreateWithoutTreatmentInput, InvoiceItemUncheckedCreateWithoutTreatmentInput>
+  }
+
+  export type InvoiceItemUpdateWithWhereUniqueWithoutTreatmentInput = {
+    where: InvoiceItemWhereUniqueInput
+    data: XOR<InvoiceItemUpdateWithoutTreatmentInput, InvoiceItemUncheckedUpdateWithoutTreatmentInput>
+  }
+
+  export type InvoiceItemUpdateManyWithWhereWithoutTreatmentInput = {
+    where: InvoiceItemScalarWhereInput
+    data: XOR<InvoiceItemUpdateManyMutationInput, InvoiceItemUncheckedUpdateManyWithoutTreatmentInput>
+  }
+
+  export type InvoiceItemScalarWhereInput = {
+    AND?: InvoiceItemScalarWhereInput | InvoiceItemScalarWhereInput[]
+    OR?: InvoiceItemScalarWhereInput[]
+    NOT?: InvoiceItemScalarWhereInput | InvoiceItemScalarWhereInput[]
+    id?: StringFilter<"InvoiceItem"> | string
+    invoiceId?: StringFilter<"InvoiceItem"> | string
+    treatmentId?: StringNullableFilter<"InvoiceItem"> | string | null
+    description?: StringFilter<"InvoiceItem"> | string
+    detail?: StringNullableFilter<"InvoiceItem"> | string | null
+    rate?: IntFilter<"InvoiceItem"> | number
+    quantity?: IntFilter<"InvoiceItem"> | number
+    discountValue?: IntFilter<"InvoiceItem"> | number
+    discountType?: StringFilter<"InvoiceItem"> | string
+    discountAmount?: IntFilter<"InvoiceItem"> | number
+    amount?: IntFilter<"InvoiceItem"> | number
+    performedByDoctorId?: StringNullableFilter<"InvoiceItem"> | string | null
+    doctorSharePercent?: IntNullableFilter<"InvoiceItem"> | number | null
+    doctorShareAmount?: IntNullableFilter<"InvoiceItem"> | number | null
+    clinicShareAmount?: IntNullableFilter<"InvoiceItem"> | number | null
+    createdAt?: DateTimeFilter<"InvoiceItem"> | Date | string
+  }
+
   export type BeforeAfterPhotoUpsertWithWhereUniqueWithoutTreatmentInput = {
     where: BeforeAfterPhotoWhereUniqueInput
     update: XOR<BeforeAfterPhotoUpdateWithoutTreatmentInput, BeforeAfterPhotoUncheckedUpdateWithoutTreatmentInput>
@@ -52973,6 +57926,8 @@ export namespace Prisma {
     approvedClosings?: DailyClosingCreateNestedManyWithoutApprovedByInput
     reopenedClosings?: DailyClosingCreateNestedManyWithoutReopenedByInput
     recordedPayments?: PaymentCreateNestedManyWithoutRecordedByInput
+    invoices?: InvoiceCreateNestedManyWithoutPatientInput
+    createdInvoices?: InvoiceCreateNestedManyWithoutCreatedByInput
     labOrders?: LabOrderCreateNestedManyWithoutPatientInput
     consentForms?: ConsentFormCreateNestedManyWithoutPatientInput
     consentsWitnessed?: ConsentFormCreateNestedManyWithoutCreatedByInput
@@ -53025,6 +57980,8 @@ export namespace Prisma {
     approvedClosings?: DailyClosingUncheckedCreateNestedManyWithoutApprovedByInput
     reopenedClosings?: DailyClosingUncheckedCreateNestedManyWithoutReopenedByInput
     recordedPayments?: PaymentUncheckedCreateNestedManyWithoutRecordedByInput
+    invoices?: InvoiceUncheckedCreateNestedManyWithoutPatientInput
+    createdInvoices?: InvoiceUncheckedCreateNestedManyWithoutCreatedByInput
     labOrders?: LabOrderUncheckedCreateNestedManyWithoutPatientInput
     consentForms?: ConsentFormUncheckedCreateNestedManyWithoutPatientInput
     consentsWitnessed?: ConsentFormUncheckedCreateNestedManyWithoutCreatedByInput
@@ -53061,6 +58018,7 @@ export namespace Prisma {
     isMultiSession?: boolean
     defaultSessions?: number
     appointments?: AppointmentCreateNestedManyWithoutTreatmentInput
+    invoiceItems?: InvoiceItemCreateNestedManyWithoutTreatmentInput
     beforeAfterPhotos?: BeforeAfterPhotoCreateNestedManyWithoutTreatmentInput
     waitlistEntries?: WaitlistEntryCreateNestedManyWithoutTreatmentInput
     recallReminders?: RecallReminderCreateNestedManyWithoutTreatmentInput
@@ -53083,6 +58041,7 @@ export namespace Prisma {
     isMultiSession?: boolean
     defaultSessions?: number
     appointments?: AppointmentUncheckedCreateNestedManyWithoutTreatmentInput
+    invoiceItems?: InvoiceItemUncheckedCreateNestedManyWithoutTreatmentInput
     beforeAfterPhotos?: BeforeAfterPhotoUncheckedCreateNestedManyWithoutTreatmentInput
     waitlistEntries?: WaitlistEntryUncheckedCreateNestedManyWithoutTreatmentInput
     recallReminders?: RecallReminderUncheckedCreateNestedManyWithoutTreatmentInput
@@ -53121,6 +58080,7 @@ export namespace Prisma {
     doctor?: DoctorCreateNestedOneWithoutAppointmentsInput
     clinicalNotes?: ClinicalNoteCreateNestedManyWithoutAppointmentInput
     payments?: PaymentCreateNestedManyWithoutAppointmentInput
+    invoices?: InvoiceCreateNestedManyWithoutAppointmentInput
     labOrders?: LabOrderCreateNestedManyWithoutAppointmentInput
     consentForms?: ConsentFormCreateNestedManyWithoutAppointmentInput
     patientFiles?: PatientFileCreateNestedManyWithoutAppointmentInput
@@ -53156,6 +58116,7 @@ export namespace Prisma {
     plannedFee?: number | null
     clinicalNotes?: ClinicalNoteUncheckedCreateNestedManyWithoutAppointmentInput
     payments?: PaymentUncheckedCreateNestedManyWithoutAppointmentInput
+    invoices?: InvoiceUncheckedCreateNestedManyWithoutAppointmentInput
     labOrders?: LabOrderUncheckedCreateNestedManyWithoutAppointmentInput
     consentForms?: ConsentFormUncheckedCreateNestedManyWithoutAppointmentInput
     patientFiles?: PatientFileUncheckedCreateNestedManyWithoutAppointmentInput
@@ -53185,6 +58146,7 @@ export namespace Prisma {
     refunds?: PaymentCreateNestedManyWithoutRefundedPaymentInput
     recordedBy?: UserCreateNestedOneWithoutRecordedPaymentsInput
     appointment?: AppointmentCreateNestedOneWithoutPaymentsInput
+    invoice?: InvoiceCreateNestedOneWithoutPaymentsInput
   }
 
   export type PaymentUncheckedCreateWithoutPatientTreatmentInput = {
@@ -53197,6 +58159,7 @@ export namespace Prisma {
     refundedPaymentId?: string | null
     recordedById?: string | null
     appointmentId?: string | null
+    invoiceId?: string | null
     refunds?: PaymentUncheckedCreateNestedManyWithoutRefundedPaymentInput
   }
 
@@ -53286,6 +58249,8 @@ export namespace Prisma {
     approvedClosings?: DailyClosingUpdateManyWithoutApprovedByNestedInput
     reopenedClosings?: DailyClosingUpdateManyWithoutReopenedByNestedInput
     recordedPayments?: PaymentUpdateManyWithoutRecordedByNestedInput
+    invoices?: InvoiceUpdateManyWithoutPatientNestedInput
+    createdInvoices?: InvoiceUpdateManyWithoutCreatedByNestedInput
     labOrders?: LabOrderUpdateManyWithoutPatientNestedInput
     consentForms?: ConsentFormUpdateManyWithoutPatientNestedInput
     consentsWitnessed?: ConsentFormUpdateManyWithoutCreatedByNestedInput
@@ -53338,6 +58303,8 @@ export namespace Prisma {
     approvedClosings?: DailyClosingUncheckedUpdateManyWithoutApprovedByNestedInput
     reopenedClosings?: DailyClosingUncheckedUpdateManyWithoutReopenedByNestedInput
     recordedPayments?: PaymentUncheckedUpdateManyWithoutRecordedByNestedInput
+    invoices?: InvoiceUncheckedUpdateManyWithoutPatientNestedInput
+    createdInvoices?: InvoiceUncheckedUpdateManyWithoutCreatedByNestedInput
     labOrders?: LabOrderUncheckedUpdateManyWithoutPatientNestedInput
     consentForms?: ConsentFormUncheckedUpdateManyWithoutPatientNestedInput
     consentsWitnessed?: ConsentFormUncheckedUpdateManyWithoutCreatedByNestedInput
@@ -53380,6 +58347,7 @@ export namespace Prisma {
     isMultiSession?: BoolFieldUpdateOperationsInput | boolean
     defaultSessions?: IntFieldUpdateOperationsInput | number
     appointments?: AppointmentUpdateManyWithoutTreatmentNestedInput
+    invoiceItems?: InvoiceItemUpdateManyWithoutTreatmentNestedInput
     beforeAfterPhotos?: BeforeAfterPhotoUpdateManyWithoutTreatmentNestedInput
     waitlistEntries?: WaitlistEntryUpdateManyWithoutTreatmentNestedInput
     recallReminders?: RecallReminderUpdateManyWithoutTreatmentNestedInput
@@ -53402,6 +58370,7 @@ export namespace Prisma {
     isMultiSession?: BoolFieldUpdateOperationsInput | boolean
     defaultSessions?: IntFieldUpdateOperationsInput | number
     appointments?: AppointmentUncheckedUpdateManyWithoutTreatmentNestedInput
+    invoiceItems?: InvoiceItemUncheckedUpdateManyWithoutTreatmentNestedInput
     beforeAfterPhotos?: BeforeAfterPhotoUncheckedUpdateManyWithoutTreatmentNestedInput
     waitlistEntries?: WaitlistEntryUncheckedUpdateManyWithoutTreatmentNestedInput
     recallReminders?: RecallReminderUncheckedUpdateManyWithoutTreatmentNestedInput
@@ -53528,6 +58497,8 @@ export namespace Prisma {
     approvedClosings?: DailyClosingCreateNestedManyWithoutApprovedByInput
     reopenedClosings?: DailyClosingCreateNestedManyWithoutReopenedByInput
     recordedPayments?: PaymentCreateNestedManyWithoutRecordedByInput
+    invoices?: InvoiceCreateNestedManyWithoutPatientInput
+    createdInvoices?: InvoiceCreateNestedManyWithoutCreatedByInput
     labOrders?: LabOrderCreateNestedManyWithoutPatientInput
     consentForms?: ConsentFormCreateNestedManyWithoutPatientInput
     consentsWitnessed?: ConsentFormCreateNestedManyWithoutCreatedByInput
@@ -53580,6 +58551,8 @@ export namespace Prisma {
     approvedClosings?: DailyClosingUncheckedCreateNestedManyWithoutApprovedByInput
     reopenedClosings?: DailyClosingUncheckedCreateNestedManyWithoutReopenedByInput
     recordedPayments?: PaymentUncheckedCreateNestedManyWithoutRecordedByInput
+    invoices?: InvoiceUncheckedCreateNestedManyWithoutPatientInput
+    createdInvoices?: InvoiceUncheckedCreateNestedManyWithoutCreatedByInput
     labOrders?: LabOrderUncheckedCreateNestedManyWithoutPatientInput
     consentForms?: ConsentFormUncheckedCreateNestedManyWithoutPatientInput
     consentsWitnessed?: ConsentFormUncheckedCreateNestedManyWithoutCreatedByInput
@@ -53689,6 +58662,8 @@ export namespace Prisma {
     approvedClosings?: DailyClosingUpdateManyWithoutApprovedByNestedInput
     reopenedClosings?: DailyClosingUpdateManyWithoutReopenedByNestedInput
     recordedPayments?: PaymentUpdateManyWithoutRecordedByNestedInput
+    invoices?: InvoiceUpdateManyWithoutPatientNestedInput
+    createdInvoices?: InvoiceUpdateManyWithoutCreatedByNestedInput
     labOrders?: LabOrderUpdateManyWithoutPatientNestedInput
     consentForms?: ConsentFormUpdateManyWithoutPatientNestedInput
     consentsWitnessed?: ConsentFormUpdateManyWithoutCreatedByNestedInput
@@ -53741,6 +58716,8 @@ export namespace Prisma {
     approvedClosings?: DailyClosingUncheckedUpdateManyWithoutApprovedByNestedInput
     reopenedClosings?: DailyClosingUncheckedUpdateManyWithoutReopenedByNestedInput
     recordedPayments?: PaymentUncheckedUpdateManyWithoutRecordedByNestedInput
+    invoices?: InvoiceUncheckedUpdateManyWithoutPatientNestedInput
+    createdInvoices?: InvoiceUncheckedUpdateManyWithoutCreatedByNestedInput
     labOrders?: LabOrderUncheckedUpdateManyWithoutPatientNestedInput
     consentForms?: ConsentFormUncheckedUpdateManyWithoutPatientNestedInput
     consentsWitnessed?: ConsentFormUncheckedUpdateManyWithoutCreatedByNestedInput
@@ -53767,6 +58744,7 @@ export namespace Prisma {
     recordedBy?: UserCreateNestedOneWithoutRecordedPaymentsInput
     patientTreatment: PatientTreatmentCreateNestedOneWithoutPaymentsInput
     appointment?: AppointmentCreateNestedOneWithoutPaymentsInput
+    invoice?: InvoiceCreateNestedOneWithoutPaymentsInput
   }
 
   export type PaymentUncheckedCreateWithoutRefundsInput = {
@@ -53780,6 +58758,7 @@ export namespace Prisma {
     recordedById?: string | null
     patientTreatmentId: string
     appointmentId?: string | null
+    invoiceId?: string | null
   }
 
   export type PaymentCreateOrConnectWithoutRefundsInput = {
@@ -53798,6 +58777,7 @@ export namespace Prisma {
     recordedBy?: UserCreateNestedOneWithoutRecordedPaymentsInput
     patientTreatment: PatientTreatmentCreateNestedOneWithoutPaymentsInput
     appointment?: AppointmentCreateNestedOneWithoutPaymentsInput
+    invoice?: InvoiceCreateNestedOneWithoutPaymentsInput
   }
 
   export type PaymentUncheckedCreateWithoutRefundedPaymentInput = {
@@ -53810,6 +58790,7 @@ export namespace Prisma {
     recordedById?: string | null
     patientTreatmentId: string
     appointmentId?: string | null
+    invoiceId?: string | null
     refunds?: PaymentUncheckedCreateNestedManyWithoutRefundedPaymentInput
   }
 
@@ -53860,6 +58841,8 @@ export namespace Prisma {
     submittedClosings?: DailyClosingCreateNestedManyWithoutSubmittedByInput
     approvedClosings?: DailyClosingCreateNestedManyWithoutApprovedByInput
     reopenedClosings?: DailyClosingCreateNestedManyWithoutReopenedByInput
+    invoices?: InvoiceCreateNestedManyWithoutPatientInput
+    createdInvoices?: InvoiceCreateNestedManyWithoutCreatedByInput
     labOrders?: LabOrderCreateNestedManyWithoutPatientInput
     consentForms?: ConsentFormCreateNestedManyWithoutPatientInput
     consentsWitnessed?: ConsentFormCreateNestedManyWithoutCreatedByInput
@@ -53912,6 +58895,8 @@ export namespace Prisma {
     submittedClosings?: DailyClosingUncheckedCreateNestedManyWithoutSubmittedByInput
     approvedClosings?: DailyClosingUncheckedCreateNestedManyWithoutApprovedByInput
     reopenedClosings?: DailyClosingUncheckedCreateNestedManyWithoutReopenedByInput
+    invoices?: InvoiceUncheckedCreateNestedManyWithoutPatientInput
+    createdInvoices?: InvoiceUncheckedCreateNestedManyWithoutCreatedByInput
     labOrders?: LabOrderUncheckedCreateNestedManyWithoutPatientInput
     consentForms?: ConsentFormUncheckedCreateNestedManyWithoutPatientInput
     consentsWitnessed?: ConsentFormUncheckedCreateNestedManyWithoutCreatedByInput
@@ -53994,6 +58979,7 @@ export namespace Prisma {
     doctor?: DoctorCreateNestedOneWithoutAppointmentsInput
     clinicalNotes?: ClinicalNoteCreateNestedManyWithoutAppointmentInput
     patientTreatment?: PatientTreatmentCreateNestedOneWithoutAppointmentsInput
+    invoices?: InvoiceCreateNestedManyWithoutAppointmentInput
     labOrders?: LabOrderCreateNestedManyWithoutAppointmentInput
     consentForms?: ConsentFormCreateNestedManyWithoutAppointmentInput
     patientFiles?: PatientFileCreateNestedManyWithoutAppointmentInput
@@ -54029,6 +59015,7 @@ export namespace Prisma {
     sessionLabel?: string | null
     plannedFee?: number | null
     clinicalNotes?: ClinicalNoteUncheckedCreateNestedManyWithoutAppointmentInput
+    invoices?: InvoiceUncheckedCreateNestedManyWithoutAppointmentInput
     labOrders?: LabOrderUncheckedCreateNestedManyWithoutAppointmentInput
     consentForms?: ConsentFormUncheckedCreateNestedManyWithoutAppointmentInput
     patientFiles?: PatientFileUncheckedCreateNestedManyWithoutAppointmentInput
@@ -54040,6 +59027,53 @@ export namespace Prisma {
   export type AppointmentCreateOrConnectWithoutPaymentsInput = {
     where: AppointmentWhereUniqueInput
     create: XOR<AppointmentCreateWithoutPaymentsInput, AppointmentUncheckedCreateWithoutPaymentsInput>
+  }
+
+  export type InvoiceCreateWithoutPaymentsInput = {
+    id?: string
+    invoiceNumber?: number
+    subTotal: number
+    itemDiscount?: number
+    extraDiscount?: number
+    discount?: number
+    grandTotal: number
+    paidAmount?: number
+    dueAmount?: number
+    advanceAmount?: number
+    status?: string
+    notes?: string | null
+    createdAt?: Date | string
+    updatedAt?: Date | string
+    patient: UserCreateNestedOneWithoutInvoicesInput
+    appointment?: AppointmentCreateNestedOneWithoutInvoicesInput
+    createdBy?: UserCreateNestedOneWithoutCreatedInvoicesInput
+    items?: InvoiceItemCreateNestedManyWithoutInvoiceInput
+  }
+
+  export type InvoiceUncheckedCreateWithoutPaymentsInput = {
+    id?: string
+    invoiceNumber?: number
+    patientId: string
+    appointmentId?: string | null
+    subTotal: number
+    itemDiscount?: number
+    extraDiscount?: number
+    discount?: number
+    grandTotal: number
+    paidAmount?: number
+    dueAmount?: number
+    advanceAmount?: number
+    status?: string
+    notes?: string | null
+    createdById?: string | null
+    createdAt?: Date | string
+    updatedAt?: Date | string
+    items?: InvoiceItemUncheckedCreateNestedManyWithoutInvoiceInput
+  }
+
+  export type InvoiceCreateOrConnectWithoutPaymentsInput = {
+    where: InvoiceWhereUniqueInput
+    create: XOR<InvoiceCreateWithoutPaymentsInput, InvoiceUncheckedCreateWithoutPaymentsInput>
   }
 
   export type PaymentUpsertWithoutRefundsInput = {
@@ -54064,6 +59098,7 @@ export namespace Prisma {
     recordedBy?: UserUpdateOneWithoutRecordedPaymentsNestedInput
     patientTreatment?: PatientTreatmentUpdateOneRequiredWithoutPaymentsNestedInput
     appointment?: AppointmentUpdateOneWithoutPaymentsNestedInput
+    invoice?: InvoiceUpdateOneWithoutPaymentsNestedInput
   }
 
   export type PaymentUncheckedUpdateWithoutRefundsInput = {
@@ -54077,6 +59112,7 @@ export namespace Prisma {
     recordedById?: NullableStringFieldUpdateOperationsInput | string | null
     patientTreatmentId?: StringFieldUpdateOperationsInput | string
     appointmentId?: NullableStringFieldUpdateOperationsInput | string | null
+    invoiceId?: NullableStringFieldUpdateOperationsInput | string | null
   }
 
   export type PaymentUpsertWithWhereUniqueWithoutRefundedPaymentInput = {
@@ -54143,6 +59179,8 @@ export namespace Prisma {
     submittedClosings?: DailyClosingUpdateManyWithoutSubmittedByNestedInput
     approvedClosings?: DailyClosingUpdateManyWithoutApprovedByNestedInput
     reopenedClosings?: DailyClosingUpdateManyWithoutReopenedByNestedInput
+    invoices?: InvoiceUpdateManyWithoutPatientNestedInput
+    createdInvoices?: InvoiceUpdateManyWithoutCreatedByNestedInput
     labOrders?: LabOrderUpdateManyWithoutPatientNestedInput
     consentForms?: ConsentFormUpdateManyWithoutPatientNestedInput
     consentsWitnessed?: ConsentFormUpdateManyWithoutCreatedByNestedInput
@@ -54195,6 +59233,8 @@ export namespace Prisma {
     submittedClosings?: DailyClosingUncheckedUpdateManyWithoutSubmittedByNestedInput
     approvedClosings?: DailyClosingUncheckedUpdateManyWithoutApprovedByNestedInput
     reopenedClosings?: DailyClosingUncheckedUpdateManyWithoutReopenedByNestedInput
+    invoices?: InvoiceUncheckedUpdateManyWithoutPatientNestedInput
+    createdInvoices?: InvoiceUncheckedUpdateManyWithoutCreatedByNestedInput
     labOrders?: LabOrderUncheckedUpdateManyWithoutPatientNestedInput
     consentForms?: ConsentFormUncheckedUpdateManyWithoutPatientNestedInput
     consentsWitnessed?: ConsentFormUncheckedUpdateManyWithoutCreatedByNestedInput
@@ -54289,6 +59329,7 @@ export namespace Prisma {
     doctor?: DoctorUpdateOneWithoutAppointmentsNestedInput
     clinicalNotes?: ClinicalNoteUpdateManyWithoutAppointmentNestedInput
     patientTreatment?: PatientTreatmentUpdateOneWithoutAppointmentsNestedInput
+    invoices?: InvoiceUpdateManyWithoutAppointmentNestedInput
     labOrders?: LabOrderUpdateManyWithoutAppointmentNestedInput
     consentForms?: ConsentFormUpdateManyWithoutAppointmentNestedInput
     patientFiles?: PatientFileUpdateManyWithoutAppointmentNestedInput
@@ -54324,12 +59365,1160 @@ export namespace Prisma {
     sessionLabel?: NullableStringFieldUpdateOperationsInput | string | null
     plannedFee?: NullableIntFieldUpdateOperationsInput | number | null
     clinicalNotes?: ClinicalNoteUncheckedUpdateManyWithoutAppointmentNestedInput
+    invoices?: InvoiceUncheckedUpdateManyWithoutAppointmentNestedInput
     labOrders?: LabOrderUncheckedUpdateManyWithoutAppointmentNestedInput
     consentForms?: ConsentFormUncheckedUpdateManyWithoutAppointmentNestedInput
     patientFiles?: PatientFileUncheckedUpdateManyWithoutAppointmentNestedInput
     prescriptions?: PrescriptionUncheckedUpdateManyWithoutAppointmentNestedInput
     notificationLogs?: NotificationLogUncheckedUpdateManyWithoutAppointmentNestedInput
     feedbacks?: FeedbackUncheckedUpdateManyWithoutAppointmentNestedInput
+  }
+
+  export type InvoiceUpsertWithoutPaymentsInput = {
+    update: XOR<InvoiceUpdateWithoutPaymentsInput, InvoiceUncheckedUpdateWithoutPaymentsInput>
+    create: XOR<InvoiceCreateWithoutPaymentsInput, InvoiceUncheckedCreateWithoutPaymentsInput>
+    where?: InvoiceWhereInput
+  }
+
+  export type InvoiceUpdateToOneWithWhereWithoutPaymentsInput = {
+    where?: InvoiceWhereInput
+    data: XOR<InvoiceUpdateWithoutPaymentsInput, InvoiceUncheckedUpdateWithoutPaymentsInput>
+  }
+
+  export type InvoiceUpdateWithoutPaymentsInput = {
+    id?: StringFieldUpdateOperationsInput | string
+    subTotal?: IntFieldUpdateOperationsInput | number
+    itemDiscount?: IntFieldUpdateOperationsInput | number
+    extraDiscount?: IntFieldUpdateOperationsInput | number
+    discount?: IntFieldUpdateOperationsInput | number
+    grandTotal?: IntFieldUpdateOperationsInput | number
+    paidAmount?: IntFieldUpdateOperationsInput | number
+    dueAmount?: IntFieldUpdateOperationsInput | number
+    advanceAmount?: IntFieldUpdateOperationsInput | number
+    status?: StringFieldUpdateOperationsInput | string
+    notes?: NullableStringFieldUpdateOperationsInput | string | null
+    createdAt?: DateTimeFieldUpdateOperationsInput | Date | string
+    updatedAt?: DateTimeFieldUpdateOperationsInput | Date | string
+    patient?: UserUpdateOneRequiredWithoutInvoicesNestedInput
+    appointment?: AppointmentUpdateOneWithoutInvoicesNestedInput
+    createdBy?: UserUpdateOneWithoutCreatedInvoicesNestedInput
+    items?: InvoiceItemUpdateManyWithoutInvoiceNestedInput
+  }
+
+  export type InvoiceUncheckedUpdateWithoutPaymentsInput = {
+    id?: StringFieldUpdateOperationsInput | string
+    invoiceNumber?: IntFieldUpdateOperationsInput | number
+    patientId?: StringFieldUpdateOperationsInput | string
+    appointmentId?: NullableStringFieldUpdateOperationsInput | string | null
+    subTotal?: IntFieldUpdateOperationsInput | number
+    itemDiscount?: IntFieldUpdateOperationsInput | number
+    extraDiscount?: IntFieldUpdateOperationsInput | number
+    discount?: IntFieldUpdateOperationsInput | number
+    grandTotal?: IntFieldUpdateOperationsInput | number
+    paidAmount?: IntFieldUpdateOperationsInput | number
+    dueAmount?: IntFieldUpdateOperationsInput | number
+    advanceAmount?: IntFieldUpdateOperationsInput | number
+    status?: StringFieldUpdateOperationsInput | string
+    notes?: NullableStringFieldUpdateOperationsInput | string | null
+    createdById?: NullableStringFieldUpdateOperationsInput | string | null
+    createdAt?: DateTimeFieldUpdateOperationsInput | Date | string
+    updatedAt?: DateTimeFieldUpdateOperationsInput | Date | string
+    items?: InvoiceItemUncheckedUpdateManyWithoutInvoiceNestedInput
+  }
+
+  export type UserCreateWithoutInvoicesInput = {
+    id?: string
+    email?: string | null
+    phone?: string | null
+    password?: string | null
+    name: string
+    role?: $Enums.Role
+    patientCode?: number | null
+    noShowCount?: number
+    isActive?: boolean
+    deletedAt?: Date | string | null
+    tokenVersion?: number
+    mustChangePassword?: boolean
+    recallOptOut?: boolean
+    createdAt?: Date | string
+    dateOfBirth?: Date | string | null
+    gender?: string | null
+    address?: string | null
+    medicalAlerts?: string | null
+    allergies?: NullableJsonNullValueInput | InputJsonValue
+    medications?: NullableJsonNullValueInput | InputJsonValue
+    googleCalendarToken?: string | null
+    googleCalendarRefreshToken?: string | null
+    googleCalendarConnected?: boolean
+    resetToken?: string | null
+    resetTokenExpiry?: Date | string | null
+    primaryDoctor?: DoctorCreateNestedOneWithoutPrimaryPatientsInput
+    doctorProfile?: DoctorCreateNestedOneWithoutUserInput
+    appointments?: AppointmentCreateNestedManyWithoutPatientInput
+    patientTreatments?: PatientTreatmentCreateNestedManyWithoutPatientInput
+    planChangeLogs?: PlanChangeLogCreateNestedManyWithoutChangedByUserInput
+    auditLogs?: AuditLogCreateNestedManyWithoutUserInput
+    expensesRecorded?: ExpenseCreateNestedManyWithoutRecordedByInput
+    dailyClosings?: DailyClosingCreateNestedManyWithoutClosedByInput
+    submittedClosings?: DailyClosingCreateNestedManyWithoutSubmittedByInput
+    approvedClosings?: DailyClosingCreateNestedManyWithoutApprovedByInput
+    reopenedClosings?: DailyClosingCreateNestedManyWithoutReopenedByInput
+    recordedPayments?: PaymentCreateNestedManyWithoutRecordedByInput
+    createdInvoices?: InvoiceCreateNestedManyWithoutCreatedByInput
+    labOrders?: LabOrderCreateNestedManyWithoutPatientInput
+    consentForms?: ConsentFormCreateNestedManyWithoutPatientInput
+    consentsWitnessed?: ConsentFormCreateNestedManyWithoutCreatedByInput
+    patientFiles?: PatientFileCreateNestedManyWithoutPatientInput
+    uploadedFiles?: PatientFileCreateNestedManyWithoutUploadedByInput
+    beforeAfterPhotos?: BeforeAfterPhotoCreateNestedManyWithoutPatientInput
+    createdBeforeAfterPhotos?: BeforeAfterPhotoCreateNestedManyWithoutCreatedByInput
+    prescriptions?: PrescriptionCreateNestedManyWithoutPatientInput
+    prescriptionsIssued?: PrescriptionCreateNestedManyWithoutPrescribedByInput
+    waitlistEntries?: WaitlistEntryCreateNestedManyWithoutPatientInput
+    recallReminders?: RecallReminderCreateNestedManyWithoutPatientInput
+    notificationLogs?: NotificationLogCreateNestedManyWithoutPatientInput
+    feedbacks?: FeedbackCreateNestedManyWithoutPatientInput
+  }
+
+  export type UserUncheckedCreateWithoutInvoicesInput = {
+    id?: string
+    email?: string | null
+    phone?: string | null
+    password?: string | null
+    name: string
+    role?: $Enums.Role
+    patientCode?: number | null
+    noShowCount?: number
+    isActive?: boolean
+    deletedAt?: Date | string | null
+    tokenVersion?: number
+    mustChangePassword?: boolean
+    recallOptOut?: boolean
+    createdAt?: Date | string
+    dateOfBirth?: Date | string | null
+    gender?: string | null
+    address?: string | null
+    medicalAlerts?: string | null
+    allergies?: NullableJsonNullValueInput | InputJsonValue
+    medications?: NullableJsonNullValueInput | InputJsonValue
+    primaryDoctorId?: string | null
+    googleCalendarToken?: string | null
+    googleCalendarRefreshToken?: string | null
+    googleCalendarConnected?: boolean
+    resetToken?: string | null
+    resetTokenExpiry?: Date | string | null
+    doctorProfile?: DoctorUncheckedCreateNestedOneWithoutUserInput
+    appointments?: AppointmentUncheckedCreateNestedManyWithoutPatientInput
+    patientTreatments?: PatientTreatmentUncheckedCreateNestedManyWithoutPatientInput
+    planChangeLogs?: PlanChangeLogUncheckedCreateNestedManyWithoutChangedByUserInput
+    auditLogs?: AuditLogUncheckedCreateNestedManyWithoutUserInput
+    expensesRecorded?: ExpenseUncheckedCreateNestedManyWithoutRecordedByInput
+    dailyClosings?: DailyClosingUncheckedCreateNestedManyWithoutClosedByInput
+    submittedClosings?: DailyClosingUncheckedCreateNestedManyWithoutSubmittedByInput
+    approvedClosings?: DailyClosingUncheckedCreateNestedManyWithoutApprovedByInput
+    reopenedClosings?: DailyClosingUncheckedCreateNestedManyWithoutReopenedByInput
+    recordedPayments?: PaymentUncheckedCreateNestedManyWithoutRecordedByInput
+    createdInvoices?: InvoiceUncheckedCreateNestedManyWithoutCreatedByInput
+    labOrders?: LabOrderUncheckedCreateNestedManyWithoutPatientInput
+    consentForms?: ConsentFormUncheckedCreateNestedManyWithoutPatientInput
+    consentsWitnessed?: ConsentFormUncheckedCreateNestedManyWithoutCreatedByInput
+    patientFiles?: PatientFileUncheckedCreateNestedManyWithoutPatientInput
+    uploadedFiles?: PatientFileUncheckedCreateNestedManyWithoutUploadedByInput
+    beforeAfterPhotos?: BeforeAfterPhotoUncheckedCreateNestedManyWithoutPatientInput
+    createdBeforeAfterPhotos?: BeforeAfterPhotoUncheckedCreateNestedManyWithoutCreatedByInput
+    prescriptions?: PrescriptionUncheckedCreateNestedManyWithoutPatientInput
+    prescriptionsIssued?: PrescriptionUncheckedCreateNestedManyWithoutPrescribedByInput
+    waitlistEntries?: WaitlistEntryUncheckedCreateNestedManyWithoutPatientInput
+    recallReminders?: RecallReminderUncheckedCreateNestedManyWithoutPatientInput
+    notificationLogs?: NotificationLogUncheckedCreateNestedManyWithoutPatientInput
+    feedbacks?: FeedbackUncheckedCreateNestedManyWithoutPatientInput
+  }
+
+  export type UserCreateOrConnectWithoutInvoicesInput = {
+    where: UserWhereUniqueInput
+    create: XOR<UserCreateWithoutInvoicesInput, UserUncheckedCreateWithoutInvoicesInput>
+  }
+
+  export type AppointmentCreateWithoutInvoicesInput = {
+    id?: string
+    startTime: Date | string
+    endTime: Date | string
+    status?: $Enums.ApptStatus
+    notes?: string | null
+    googleEventId?: string | null
+    bookedBy?: $Enums.BookingSource
+    amountPaid?: number | null
+    price?: number
+    discount?: number
+    isEmergency?: boolean
+    createdAt?: Date | string
+    updatedAt?: Date | string
+    checkoutTime?: Date | string | null
+    guestName?: string | null
+    guestPhone?: string | null
+    guestEmail?: string | null
+    guestDob?: Date | string | null
+    sessionNumber?: number | null
+    sessionLabel?: string | null
+    plannedFee?: number | null
+    patient: UserCreateNestedOneWithoutAppointmentsInput
+    treatment: TreatmentCreateNestedOneWithoutAppointmentsInput
+    doctor?: DoctorCreateNestedOneWithoutAppointmentsInput
+    clinicalNotes?: ClinicalNoteCreateNestedManyWithoutAppointmentInput
+    patientTreatment?: PatientTreatmentCreateNestedOneWithoutAppointmentsInput
+    payments?: PaymentCreateNestedManyWithoutAppointmentInput
+    labOrders?: LabOrderCreateNestedManyWithoutAppointmentInput
+    consentForms?: ConsentFormCreateNestedManyWithoutAppointmentInput
+    patientFiles?: PatientFileCreateNestedManyWithoutAppointmentInput
+    prescriptions?: PrescriptionCreateNestedManyWithoutAppointmentInput
+    notificationLogs?: NotificationLogCreateNestedManyWithoutAppointmentInput
+    feedbacks?: FeedbackCreateNestedManyWithoutAppointmentInput
+  }
+
+  export type AppointmentUncheckedCreateWithoutInvoicesInput = {
+    id?: string
+    startTime: Date | string
+    endTime: Date | string
+    status?: $Enums.ApptStatus
+    notes?: string | null
+    patientId: string
+    treatmentId: string
+    doctorId?: string | null
+    googleEventId?: string | null
+    bookedBy?: $Enums.BookingSource
+    amountPaid?: number | null
+    price?: number
+    discount?: number
+    isEmergency?: boolean
+    createdAt?: Date | string
+    updatedAt?: Date | string
+    checkoutTime?: Date | string | null
+    guestName?: string | null
+    guestPhone?: string | null
+    guestEmail?: string | null
+    guestDob?: Date | string | null
+    patientTreatmentId?: string | null
+    sessionNumber?: number | null
+    sessionLabel?: string | null
+    plannedFee?: number | null
+    clinicalNotes?: ClinicalNoteUncheckedCreateNestedManyWithoutAppointmentInput
+    payments?: PaymentUncheckedCreateNestedManyWithoutAppointmentInput
+    labOrders?: LabOrderUncheckedCreateNestedManyWithoutAppointmentInput
+    consentForms?: ConsentFormUncheckedCreateNestedManyWithoutAppointmentInput
+    patientFiles?: PatientFileUncheckedCreateNestedManyWithoutAppointmentInput
+    prescriptions?: PrescriptionUncheckedCreateNestedManyWithoutAppointmentInput
+    notificationLogs?: NotificationLogUncheckedCreateNestedManyWithoutAppointmentInput
+    feedbacks?: FeedbackUncheckedCreateNestedManyWithoutAppointmentInput
+  }
+
+  export type AppointmentCreateOrConnectWithoutInvoicesInput = {
+    where: AppointmentWhereUniqueInput
+    create: XOR<AppointmentCreateWithoutInvoicesInput, AppointmentUncheckedCreateWithoutInvoicesInput>
+  }
+
+  export type UserCreateWithoutCreatedInvoicesInput = {
+    id?: string
+    email?: string | null
+    phone?: string | null
+    password?: string | null
+    name: string
+    role?: $Enums.Role
+    patientCode?: number | null
+    noShowCount?: number
+    isActive?: boolean
+    deletedAt?: Date | string | null
+    tokenVersion?: number
+    mustChangePassword?: boolean
+    recallOptOut?: boolean
+    createdAt?: Date | string
+    dateOfBirth?: Date | string | null
+    gender?: string | null
+    address?: string | null
+    medicalAlerts?: string | null
+    allergies?: NullableJsonNullValueInput | InputJsonValue
+    medications?: NullableJsonNullValueInput | InputJsonValue
+    googleCalendarToken?: string | null
+    googleCalendarRefreshToken?: string | null
+    googleCalendarConnected?: boolean
+    resetToken?: string | null
+    resetTokenExpiry?: Date | string | null
+    primaryDoctor?: DoctorCreateNestedOneWithoutPrimaryPatientsInput
+    doctorProfile?: DoctorCreateNestedOneWithoutUserInput
+    appointments?: AppointmentCreateNestedManyWithoutPatientInput
+    patientTreatments?: PatientTreatmentCreateNestedManyWithoutPatientInput
+    planChangeLogs?: PlanChangeLogCreateNestedManyWithoutChangedByUserInput
+    auditLogs?: AuditLogCreateNestedManyWithoutUserInput
+    expensesRecorded?: ExpenseCreateNestedManyWithoutRecordedByInput
+    dailyClosings?: DailyClosingCreateNestedManyWithoutClosedByInput
+    submittedClosings?: DailyClosingCreateNestedManyWithoutSubmittedByInput
+    approvedClosings?: DailyClosingCreateNestedManyWithoutApprovedByInput
+    reopenedClosings?: DailyClosingCreateNestedManyWithoutReopenedByInput
+    recordedPayments?: PaymentCreateNestedManyWithoutRecordedByInput
+    invoices?: InvoiceCreateNestedManyWithoutPatientInput
+    labOrders?: LabOrderCreateNestedManyWithoutPatientInput
+    consentForms?: ConsentFormCreateNestedManyWithoutPatientInput
+    consentsWitnessed?: ConsentFormCreateNestedManyWithoutCreatedByInput
+    patientFiles?: PatientFileCreateNestedManyWithoutPatientInput
+    uploadedFiles?: PatientFileCreateNestedManyWithoutUploadedByInput
+    beforeAfterPhotos?: BeforeAfterPhotoCreateNestedManyWithoutPatientInput
+    createdBeforeAfterPhotos?: BeforeAfterPhotoCreateNestedManyWithoutCreatedByInput
+    prescriptions?: PrescriptionCreateNestedManyWithoutPatientInput
+    prescriptionsIssued?: PrescriptionCreateNestedManyWithoutPrescribedByInput
+    waitlistEntries?: WaitlistEntryCreateNestedManyWithoutPatientInput
+    recallReminders?: RecallReminderCreateNestedManyWithoutPatientInput
+    notificationLogs?: NotificationLogCreateNestedManyWithoutPatientInput
+    feedbacks?: FeedbackCreateNestedManyWithoutPatientInput
+  }
+
+  export type UserUncheckedCreateWithoutCreatedInvoicesInput = {
+    id?: string
+    email?: string | null
+    phone?: string | null
+    password?: string | null
+    name: string
+    role?: $Enums.Role
+    patientCode?: number | null
+    noShowCount?: number
+    isActive?: boolean
+    deletedAt?: Date | string | null
+    tokenVersion?: number
+    mustChangePassword?: boolean
+    recallOptOut?: boolean
+    createdAt?: Date | string
+    dateOfBirth?: Date | string | null
+    gender?: string | null
+    address?: string | null
+    medicalAlerts?: string | null
+    allergies?: NullableJsonNullValueInput | InputJsonValue
+    medications?: NullableJsonNullValueInput | InputJsonValue
+    primaryDoctorId?: string | null
+    googleCalendarToken?: string | null
+    googleCalendarRefreshToken?: string | null
+    googleCalendarConnected?: boolean
+    resetToken?: string | null
+    resetTokenExpiry?: Date | string | null
+    doctorProfile?: DoctorUncheckedCreateNestedOneWithoutUserInput
+    appointments?: AppointmentUncheckedCreateNestedManyWithoutPatientInput
+    patientTreatments?: PatientTreatmentUncheckedCreateNestedManyWithoutPatientInput
+    planChangeLogs?: PlanChangeLogUncheckedCreateNestedManyWithoutChangedByUserInput
+    auditLogs?: AuditLogUncheckedCreateNestedManyWithoutUserInput
+    expensesRecorded?: ExpenseUncheckedCreateNestedManyWithoutRecordedByInput
+    dailyClosings?: DailyClosingUncheckedCreateNestedManyWithoutClosedByInput
+    submittedClosings?: DailyClosingUncheckedCreateNestedManyWithoutSubmittedByInput
+    approvedClosings?: DailyClosingUncheckedCreateNestedManyWithoutApprovedByInput
+    reopenedClosings?: DailyClosingUncheckedCreateNestedManyWithoutReopenedByInput
+    recordedPayments?: PaymentUncheckedCreateNestedManyWithoutRecordedByInput
+    invoices?: InvoiceUncheckedCreateNestedManyWithoutPatientInput
+    labOrders?: LabOrderUncheckedCreateNestedManyWithoutPatientInput
+    consentForms?: ConsentFormUncheckedCreateNestedManyWithoutPatientInput
+    consentsWitnessed?: ConsentFormUncheckedCreateNestedManyWithoutCreatedByInput
+    patientFiles?: PatientFileUncheckedCreateNestedManyWithoutPatientInput
+    uploadedFiles?: PatientFileUncheckedCreateNestedManyWithoutUploadedByInput
+    beforeAfterPhotos?: BeforeAfterPhotoUncheckedCreateNestedManyWithoutPatientInput
+    createdBeforeAfterPhotos?: BeforeAfterPhotoUncheckedCreateNestedManyWithoutCreatedByInput
+    prescriptions?: PrescriptionUncheckedCreateNestedManyWithoutPatientInput
+    prescriptionsIssued?: PrescriptionUncheckedCreateNestedManyWithoutPrescribedByInput
+    waitlistEntries?: WaitlistEntryUncheckedCreateNestedManyWithoutPatientInput
+    recallReminders?: RecallReminderUncheckedCreateNestedManyWithoutPatientInput
+    notificationLogs?: NotificationLogUncheckedCreateNestedManyWithoutPatientInput
+    feedbacks?: FeedbackUncheckedCreateNestedManyWithoutPatientInput
+  }
+
+  export type UserCreateOrConnectWithoutCreatedInvoicesInput = {
+    where: UserWhereUniqueInput
+    create: XOR<UserCreateWithoutCreatedInvoicesInput, UserUncheckedCreateWithoutCreatedInvoicesInput>
+  }
+
+  export type InvoiceItemCreateWithoutInvoiceInput = {
+    id?: string
+    description: string
+    detail?: string | null
+    rate: number
+    quantity?: number
+    discountValue?: number
+    discountType?: string
+    discountAmount?: number
+    amount: number
+    doctorSharePercent?: number | null
+    doctorShareAmount?: number | null
+    clinicShareAmount?: number | null
+    createdAt?: Date | string
+    treatment?: TreatmentCreateNestedOneWithoutInvoiceItemsInput
+    performedByDoctor?: DoctorCreateNestedOneWithoutPerformedInvoiceItemsInput
+  }
+
+  export type InvoiceItemUncheckedCreateWithoutInvoiceInput = {
+    id?: string
+    treatmentId?: string | null
+    description: string
+    detail?: string | null
+    rate: number
+    quantity?: number
+    discountValue?: number
+    discountType?: string
+    discountAmount?: number
+    amount: number
+    performedByDoctorId?: string | null
+    doctorSharePercent?: number | null
+    doctorShareAmount?: number | null
+    clinicShareAmount?: number | null
+    createdAt?: Date | string
+  }
+
+  export type InvoiceItemCreateOrConnectWithoutInvoiceInput = {
+    where: InvoiceItemWhereUniqueInput
+    create: XOR<InvoiceItemCreateWithoutInvoiceInput, InvoiceItemUncheckedCreateWithoutInvoiceInput>
+  }
+
+  export type InvoiceItemCreateManyInvoiceInputEnvelope = {
+    data: InvoiceItemCreateManyInvoiceInput | InvoiceItemCreateManyInvoiceInput[]
+    skipDuplicates?: boolean
+  }
+
+  export type PaymentCreateWithoutInvoiceInput = {
+    id?: string
+    amount: number
+    type?: $Enums.PaymentType
+    method?: $Enums.PaymentMethod
+    date?: Date | string
+    notes?: string | null
+    refundedPayment?: PaymentCreateNestedOneWithoutRefundsInput
+    refunds?: PaymentCreateNestedManyWithoutRefundedPaymentInput
+    recordedBy?: UserCreateNestedOneWithoutRecordedPaymentsInput
+    patientTreatment: PatientTreatmentCreateNestedOneWithoutPaymentsInput
+    appointment?: AppointmentCreateNestedOneWithoutPaymentsInput
+  }
+
+  export type PaymentUncheckedCreateWithoutInvoiceInput = {
+    id?: string
+    amount: number
+    type?: $Enums.PaymentType
+    method?: $Enums.PaymentMethod
+    date?: Date | string
+    notes?: string | null
+    refundedPaymentId?: string | null
+    recordedById?: string | null
+    patientTreatmentId: string
+    appointmentId?: string | null
+    refunds?: PaymentUncheckedCreateNestedManyWithoutRefundedPaymentInput
+  }
+
+  export type PaymentCreateOrConnectWithoutInvoiceInput = {
+    where: PaymentWhereUniqueInput
+    create: XOR<PaymentCreateWithoutInvoiceInput, PaymentUncheckedCreateWithoutInvoiceInput>
+  }
+
+  export type PaymentCreateManyInvoiceInputEnvelope = {
+    data: PaymentCreateManyInvoiceInput | PaymentCreateManyInvoiceInput[]
+    skipDuplicates?: boolean
+  }
+
+  export type UserUpsertWithoutInvoicesInput = {
+    update: XOR<UserUpdateWithoutInvoicesInput, UserUncheckedUpdateWithoutInvoicesInput>
+    create: XOR<UserCreateWithoutInvoicesInput, UserUncheckedCreateWithoutInvoicesInput>
+    where?: UserWhereInput
+  }
+
+  export type UserUpdateToOneWithWhereWithoutInvoicesInput = {
+    where?: UserWhereInput
+    data: XOR<UserUpdateWithoutInvoicesInput, UserUncheckedUpdateWithoutInvoicesInput>
+  }
+
+  export type UserUpdateWithoutInvoicesInput = {
+    id?: StringFieldUpdateOperationsInput | string
+    email?: NullableStringFieldUpdateOperationsInput | string | null
+    phone?: NullableStringFieldUpdateOperationsInput | string | null
+    password?: NullableStringFieldUpdateOperationsInput | string | null
+    name?: StringFieldUpdateOperationsInput | string
+    role?: EnumRoleFieldUpdateOperationsInput | $Enums.Role
+    patientCode?: NullableIntFieldUpdateOperationsInput | number | null
+    noShowCount?: IntFieldUpdateOperationsInput | number
+    isActive?: BoolFieldUpdateOperationsInput | boolean
+    deletedAt?: NullableDateTimeFieldUpdateOperationsInput | Date | string | null
+    tokenVersion?: IntFieldUpdateOperationsInput | number
+    mustChangePassword?: BoolFieldUpdateOperationsInput | boolean
+    recallOptOut?: BoolFieldUpdateOperationsInput | boolean
+    createdAt?: DateTimeFieldUpdateOperationsInput | Date | string
+    dateOfBirth?: NullableDateTimeFieldUpdateOperationsInput | Date | string | null
+    gender?: NullableStringFieldUpdateOperationsInput | string | null
+    address?: NullableStringFieldUpdateOperationsInput | string | null
+    medicalAlerts?: NullableStringFieldUpdateOperationsInput | string | null
+    allergies?: NullableJsonNullValueInput | InputJsonValue
+    medications?: NullableJsonNullValueInput | InputJsonValue
+    googleCalendarToken?: NullableStringFieldUpdateOperationsInput | string | null
+    googleCalendarRefreshToken?: NullableStringFieldUpdateOperationsInput | string | null
+    googleCalendarConnected?: BoolFieldUpdateOperationsInput | boolean
+    resetToken?: NullableStringFieldUpdateOperationsInput | string | null
+    resetTokenExpiry?: NullableDateTimeFieldUpdateOperationsInput | Date | string | null
+    primaryDoctor?: DoctorUpdateOneWithoutPrimaryPatientsNestedInput
+    doctorProfile?: DoctorUpdateOneWithoutUserNestedInput
+    appointments?: AppointmentUpdateManyWithoutPatientNestedInput
+    patientTreatments?: PatientTreatmentUpdateManyWithoutPatientNestedInput
+    planChangeLogs?: PlanChangeLogUpdateManyWithoutChangedByUserNestedInput
+    auditLogs?: AuditLogUpdateManyWithoutUserNestedInput
+    expensesRecorded?: ExpenseUpdateManyWithoutRecordedByNestedInput
+    dailyClosings?: DailyClosingUpdateManyWithoutClosedByNestedInput
+    submittedClosings?: DailyClosingUpdateManyWithoutSubmittedByNestedInput
+    approvedClosings?: DailyClosingUpdateManyWithoutApprovedByNestedInput
+    reopenedClosings?: DailyClosingUpdateManyWithoutReopenedByNestedInput
+    recordedPayments?: PaymentUpdateManyWithoutRecordedByNestedInput
+    createdInvoices?: InvoiceUpdateManyWithoutCreatedByNestedInput
+    labOrders?: LabOrderUpdateManyWithoutPatientNestedInput
+    consentForms?: ConsentFormUpdateManyWithoutPatientNestedInput
+    consentsWitnessed?: ConsentFormUpdateManyWithoutCreatedByNestedInput
+    patientFiles?: PatientFileUpdateManyWithoutPatientNestedInput
+    uploadedFiles?: PatientFileUpdateManyWithoutUploadedByNestedInput
+    beforeAfterPhotos?: BeforeAfterPhotoUpdateManyWithoutPatientNestedInput
+    createdBeforeAfterPhotos?: BeforeAfterPhotoUpdateManyWithoutCreatedByNestedInput
+    prescriptions?: PrescriptionUpdateManyWithoutPatientNestedInput
+    prescriptionsIssued?: PrescriptionUpdateManyWithoutPrescribedByNestedInput
+    waitlistEntries?: WaitlistEntryUpdateManyWithoutPatientNestedInput
+    recallReminders?: RecallReminderUpdateManyWithoutPatientNestedInput
+    notificationLogs?: NotificationLogUpdateManyWithoutPatientNestedInput
+    feedbacks?: FeedbackUpdateManyWithoutPatientNestedInput
+  }
+
+  export type UserUncheckedUpdateWithoutInvoicesInput = {
+    id?: StringFieldUpdateOperationsInput | string
+    email?: NullableStringFieldUpdateOperationsInput | string | null
+    phone?: NullableStringFieldUpdateOperationsInput | string | null
+    password?: NullableStringFieldUpdateOperationsInput | string | null
+    name?: StringFieldUpdateOperationsInput | string
+    role?: EnumRoleFieldUpdateOperationsInput | $Enums.Role
+    patientCode?: NullableIntFieldUpdateOperationsInput | number | null
+    noShowCount?: IntFieldUpdateOperationsInput | number
+    isActive?: BoolFieldUpdateOperationsInput | boolean
+    deletedAt?: NullableDateTimeFieldUpdateOperationsInput | Date | string | null
+    tokenVersion?: IntFieldUpdateOperationsInput | number
+    mustChangePassword?: BoolFieldUpdateOperationsInput | boolean
+    recallOptOut?: BoolFieldUpdateOperationsInput | boolean
+    createdAt?: DateTimeFieldUpdateOperationsInput | Date | string
+    dateOfBirth?: NullableDateTimeFieldUpdateOperationsInput | Date | string | null
+    gender?: NullableStringFieldUpdateOperationsInput | string | null
+    address?: NullableStringFieldUpdateOperationsInput | string | null
+    medicalAlerts?: NullableStringFieldUpdateOperationsInput | string | null
+    allergies?: NullableJsonNullValueInput | InputJsonValue
+    medications?: NullableJsonNullValueInput | InputJsonValue
+    primaryDoctorId?: NullableStringFieldUpdateOperationsInput | string | null
+    googleCalendarToken?: NullableStringFieldUpdateOperationsInput | string | null
+    googleCalendarRefreshToken?: NullableStringFieldUpdateOperationsInput | string | null
+    googleCalendarConnected?: BoolFieldUpdateOperationsInput | boolean
+    resetToken?: NullableStringFieldUpdateOperationsInput | string | null
+    resetTokenExpiry?: NullableDateTimeFieldUpdateOperationsInput | Date | string | null
+    doctorProfile?: DoctorUncheckedUpdateOneWithoutUserNestedInput
+    appointments?: AppointmentUncheckedUpdateManyWithoutPatientNestedInput
+    patientTreatments?: PatientTreatmentUncheckedUpdateManyWithoutPatientNestedInput
+    planChangeLogs?: PlanChangeLogUncheckedUpdateManyWithoutChangedByUserNestedInput
+    auditLogs?: AuditLogUncheckedUpdateManyWithoutUserNestedInput
+    expensesRecorded?: ExpenseUncheckedUpdateManyWithoutRecordedByNestedInput
+    dailyClosings?: DailyClosingUncheckedUpdateManyWithoutClosedByNestedInput
+    submittedClosings?: DailyClosingUncheckedUpdateManyWithoutSubmittedByNestedInput
+    approvedClosings?: DailyClosingUncheckedUpdateManyWithoutApprovedByNestedInput
+    reopenedClosings?: DailyClosingUncheckedUpdateManyWithoutReopenedByNestedInput
+    recordedPayments?: PaymentUncheckedUpdateManyWithoutRecordedByNestedInput
+    createdInvoices?: InvoiceUncheckedUpdateManyWithoutCreatedByNestedInput
+    labOrders?: LabOrderUncheckedUpdateManyWithoutPatientNestedInput
+    consentForms?: ConsentFormUncheckedUpdateManyWithoutPatientNestedInput
+    consentsWitnessed?: ConsentFormUncheckedUpdateManyWithoutCreatedByNestedInput
+    patientFiles?: PatientFileUncheckedUpdateManyWithoutPatientNestedInput
+    uploadedFiles?: PatientFileUncheckedUpdateManyWithoutUploadedByNestedInput
+    beforeAfterPhotos?: BeforeAfterPhotoUncheckedUpdateManyWithoutPatientNestedInput
+    createdBeforeAfterPhotos?: BeforeAfterPhotoUncheckedUpdateManyWithoutCreatedByNestedInput
+    prescriptions?: PrescriptionUncheckedUpdateManyWithoutPatientNestedInput
+    prescriptionsIssued?: PrescriptionUncheckedUpdateManyWithoutPrescribedByNestedInput
+    waitlistEntries?: WaitlistEntryUncheckedUpdateManyWithoutPatientNestedInput
+    recallReminders?: RecallReminderUncheckedUpdateManyWithoutPatientNestedInput
+    notificationLogs?: NotificationLogUncheckedUpdateManyWithoutPatientNestedInput
+    feedbacks?: FeedbackUncheckedUpdateManyWithoutPatientNestedInput
+  }
+
+  export type AppointmentUpsertWithoutInvoicesInput = {
+    update: XOR<AppointmentUpdateWithoutInvoicesInput, AppointmentUncheckedUpdateWithoutInvoicesInput>
+    create: XOR<AppointmentCreateWithoutInvoicesInput, AppointmentUncheckedCreateWithoutInvoicesInput>
+    where?: AppointmentWhereInput
+  }
+
+  export type AppointmentUpdateToOneWithWhereWithoutInvoicesInput = {
+    where?: AppointmentWhereInput
+    data: XOR<AppointmentUpdateWithoutInvoicesInput, AppointmentUncheckedUpdateWithoutInvoicesInput>
+  }
+
+  export type AppointmentUpdateWithoutInvoicesInput = {
+    id?: StringFieldUpdateOperationsInput | string
+    startTime?: DateTimeFieldUpdateOperationsInput | Date | string
+    endTime?: DateTimeFieldUpdateOperationsInput | Date | string
+    status?: EnumApptStatusFieldUpdateOperationsInput | $Enums.ApptStatus
+    notes?: NullableStringFieldUpdateOperationsInput | string | null
+    googleEventId?: NullableStringFieldUpdateOperationsInput | string | null
+    bookedBy?: EnumBookingSourceFieldUpdateOperationsInput | $Enums.BookingSource
+    amountPaid?: NullableIntFieldUpdateOperationsInput | number | null
+    price?: IntFieldUpdateOperationsInput | number
+    discount?: IntFieldUpdateOperationsInput | number
+    isEmergency?: BoolFieldUpdateOperationsInput | boolean
+    createdAt?: DateTimeFieldUpdateOperationsInput | Date | string
+    updatedAt?: DateTimeFieldUpdateOperationsInput | Date | string
+    checkoutTime?: NullableDateTimeFieldUpdateOperationsInput | Date | string | null
+    guestName?: NullableStringFieldUpdateOperationsInput | string | null
+    guestPhone?: NullableStringFieldUpdateOperationsInput | string | null
+    guestEmail?: NullableStringFieldUpdateOperationsInput | string | null
+    guestDob?: NullableDateTimeFieldUpdateOperationsInput | Date | string | null
+    sessionNumber?: NullableIntFieldUpdateOperationsInput | number | null
+    sessionLabel?: NullableStringFieldUpdateOperationsInput | string | null
+    plannedFee?: NullableIntFieldUpdateOperationsInput | number | null
+    patient?: UserUpdateOneRequiredWithoutAppointmentsNestedInput
+    treatment?: TreatmentUpdateOneRequiredWithoutAppointmentsNestedInput
+    doctor?: DoctorUpdateOneWithoutAppointmentsNestedInput
+    clinicalNotes?: ClinicalNoteUpdateManyWithoutAppointmentNestedInput
+    patientTreatment?: PatientTreatmentUpdateOneWithoutAppointmentsNestedInput
+    payments?: PaymentUpdateManyWithoutAppointmentNestedInput
+    labOrders?: LabOrderUpdateManyWithoutAppointmentNestedInput
+    consentForms?: ConsentFormUpdateManyWithoutAppointmentNestedInput
+    patientFiles?: PatientFileUpdateManyWithoutAppointmentNestedInput
+    prescriptions?: PrescriptionUpdateManyWithoutAppointmentNestedInput
+    notificationLogs?: NotificationLogUpdateManyWithoutAppointmentNestedInput
+    feedbacks?: FeedbackUpdateManyWithoutAppointmentNestedInput
+  }
+
+  export type AppointmentUncheckedUpdateWithoutInvoicesInput = {
+    id?: StringFieldUpdateOperationsInput | string
+    startTime?: DateTimeFieldUpdateOperationsInput | Date | string
+    endTime?: DateTimeFieldUpdateOperationsInput | Date | string
+    status?: EnumApptStatusFieldUpdateOperationsInput | $Enums.ApptStatus
+    notes?: NullableStringFieldUpdateOperationsInput | string | null
+    patientId?: StringFieldUpdateOperationsInput | string
+    treatmentId?: StringFieldUpdateOperationsInput | string
+    doctorId?: NullableStringFieldUpdateOperationsInput | string | null
+    googleEventId?: NullableStringFieldUpdateOperationsInput | string | null
+    bookedBy?: EnumBookingSourceFieldUpdateOperationsInput | $Enums.BookingSource
+    amountPaid?: NullableIntFieldUpdateOperationsInput | number | null
+    price?: IntFieldUpdateOperationsInput | number
+    discount?: IntFieldUpdateOperationsInput | number
+    isEmergency?: BoolFieldUpdateOperationsInput | boolean
+    createdAt?: DateTimeFieldUpdateOperationsInput | Date | string
+    updatedAt?: DateTimeFieldUpdateOperationsInput | Date | string
+    checkoutTime?: NullableDateTimeFieldUpdateOperationsInput | Date | string | null
+    guestName?: NullableStringFieldUpdateOperationsInput | string | null
+    guestPhone?: NullableStringFieldUpdateOperationsInput | string | null
+    guestEmail?: NullableStringFieldUpdateOperationsInput | string | null
+    guestDob?: NullableDateTimeFieldUpdateOperationsInput | Date | string | null
+    patientTreatmentId?: NullableStringFieldUpdateOperationsInput | string | null
+    sessionNumber?: NullableIntFieldUpdateOperationsInput | number | null
+    sessionLabel?: NullableStringFieldUpdateOperationsInput | string | null
+    plannedFee?: NullableIntFieldUpdateOperationsInput | number | null
+    clinicalNotes?: ClinicalNoteUncheckedUpdateManyWithoutAppointmentNestedInput
+    payments?: PaymentUncheckedUpdateManyWithoutAppointmentNestedInput
+    labOrders?: LabOrderUncheckedUpdateManyWithoutAppointmentNestedInput
+    consentForms?: ConsentFormUncheckedUpdateManyWithoutAppointmentNestedInput
+    patientFiles?: PatientFileUncheckedUpdateManyWithoutAppointmentNestedInput
+    prescriptions?: PrescriptionUncheckedUpdateManyWithoutAppointmentNestedInput
+    notificationLogs?: NotificationLogUncheckedUpdateManyWithoutAppointmentNestedInput
+    feedbacks?: FeedbackUncheckedUpdateManyWithoutAppointmentNestedInput
+  }
+
+  export type UserUpsertWithoutCreatedInvoicesInput = {
+    update: XOR<UserUpdateWithoutCreatedInvoicesInput, UserUncheckedUpdateWithoutCreatedInvoicesInput>
+    create: XOR<UserCreateWithoutCreatedInvoicesInput, UserUncheckedCreateWithoutCreatedInvoicesInput>
+    where?: UserWhereInput
+  }
+
+  export type UserUpdateToOneWithWhereWithoutCreatedInvoicesInput = {
+    where?: UserWhereInput
+    data: XOR<UserUpdateWithoutCreatedInvoicesInput, UserUncheckedUpdateWithoutCreatedInvoicesInput>
+  }
+
+  export type UserUpdateWithoutCreatedInvoicesInput = {
+    id?: StringFieldUpdateOperationsInput | string
+    email?: NullableStringFieldUpdateOperationsInput | string | null
+    phone?: NullableStringFieldUpdateOperationsInput | string | null
+    password?: NullableStringFieldUpdateOperationsInput | string | null
+    name?: StringFieldUpdateOperationsInput | string
+    role?: EnumRoleFieldUpdateOperationsInput | $Enums.Role
+    patientCode?: NullableIntFieldUpdateOperationsInput | number | null
+    noShowCount?: IntFieldUpdateOperationsInput | number
+    isActive?: BoolFieldUpdateOperationsInput | boolean
+    deletedAt?: NullableDateTimeFieldUpdateOperationsInput | Date | string | null
+    tokenVersion?: IntFieldUpdateOperationsInput | number
+    mustChangePassword?: BoolFieldUpdateOperationsInput | boolean
+    recallOptOut?: BoolFieldUpdateOperationsInput | boolean
+    createdAt?: DateTimeFieldUpdateOperationsInput | Date | string
+    dateOfBirth?: NullableDateTimeFieldUpdateOperationsInput | Date | string | null
+    gender?: NullableStringFieldUpdateOperationsInput | string | null
+    address?: NullableStringFieldUpdateOperationsInput | string | null
+    medicalAlerts?: NullableStringFieldUpdateOperationsInput | string | null
+    allergies?: NullableJsonNullValueInput | InputJsonValue
+    medications?: NullableJsonNullValueInput | InputJsonValue
+    googleCalendarToken?: NullableStringFieldUpdateOperationsInput | string | null
+    googleCalendarRefreshToken?: NullableStringFieldUpdateOperationsInput | string | null
+    googleCalendarConnected?: BoolFieldUpdateOperationsInput | boolean
+    resetToken?: NullableStringFieldUpdateOperationsInput | string | null
+    resetTokenExpiry?: NullableDateTimeFieldUpdateOperationsInput | Date | string | null
+    primaryDoctor?: DoctorUpdateOneWithoutPrimaryPatientsNestedInput
+    doctorProfile?: DoctorUpdateOneWithoutUserNestedInput
+    appointments?: AppointmentUpdateManyWithoutPatientNestedInput
+    patientTreatments?: PatientTreatmentUpdateManyWithoutPatientNestedInput
+    planChangeLogs?: PlanChangeLogUpdateManyWithoutChangedByUserNestedInput
+    auditLogs?: AuditLogUpdateManyWithoutUserNestedInput
+    expensesRecorded?: ExpenseUpdateManyWithoutRecordedByNestedInput
+    dailyClosings?: DailyClosingUpdateManyWithoutClosedByNestedInput
+    submittedClosings?: DailyClosingUpdateManyWithoutSubmittedByNestedInput
+    approvedClosings?: DailyClosingUpdateManyWithoutApprovedByNestedInput
+    reopenedClosings?: DailyClosingUpdateManyWithoutReopenedByNestedInput
+    recordedPayments?: PaymentUpdateManyWithoutRecordedByNestedInput
+    invoices?: InvoiceUpdateManyWithoutPatientNestedInput
+    labOrders?: LabOrderUpdateManyWithoutPatientNestedInput
+    consentForms?: ConsentFormUpdateManyWithoutPatientNestedInput
+    consentsWitnessed?: ConsentFormUpdateManyWithoutCreatedByNestedInput
+    patientFiles?: PatientFileUpdateManyWithoutPatientNestedInput
+    uploadedFiles?: PatientFileUpdateManyWithoutUploadedByNestedInput
+    beforeAfterPhotos?: BeforeAfterPhotoUpdateManyWithoutPatientNestedInput
+    createdBeforeAfterPhotos?: BeforeAfterPhotoUpdateManyWithoutCreatedByNestedInput
+    prescriptions?: PrescriptionUpdateManyWithoutPatientNestedInput
+    prescriptionsIssued?: PrescriptionUpdateManyWithoutPrescribedByNestedInput
+    waitlistEntries?: WaitlistEntryUpdateManyWithoutPatientNestedInput
+    recallReminders?: RecallReminderUpdateManyWithoutPatientNestedInput
+    notificationLogs?: NotificationLogUpdateManyWithoutPatientNestedInput
+    feedbacks?: FeedbackUpdateManyWithoutPatientNestedInput
+  }
+
+  export type UserUncheckedUpdateWithoutCreatedInvoicesInput = {
+    id?: StringFieldUpdateOperationsInput | string
+    email?: NullableStringFieldUpdateOperationsInput | string | null
+    phone?: NullableStringFieldUpdateOperationsInput | string | null
+    password?: NullableStringFieldUpdateOperationsInput | string | null
+    name?: StringFieldUpdateOperationsInput | string
+    role?: EnumRoleFieldUpdateOperationsInput | $Enums.Role
+    patientCode?: NullableIntFieldUpdateOperationsInput | number | null
+    noShowCount?: IntFieldUpdateOperationsInput | number
+    isActive?: BoolFieldUpdateOperationsInput | boolean
+    deletedAt?: NullableDateTimeFieldUpdateOperationsInput | Date | string | null
+    tokenVersion?: IntFieldUpdateOperationsInput | number
+    mustChangePassword?: BoolFieldUpdateOperationsInput | boolean
+    recallOptOut?: BoolFieldUpdateOperationsInput | boolean
+    createdAt?: DateTimeFieldUpdateOperationsInput | Date | string
+    dateOfBirth?: NullableDateTimeFieldUpdateOperationsInput | Date | string | null
+    gender?: NullableStringFieldUpdateOperationsInput | string | null
+    address?: NullableStringFieldUpdateOperationsInput | string | null
+    medicalAlerts?: NullableStringFieldUpdateOperationsInput | string | null
+    allergies?: NullableJsonNullValueInput | InputJsonValue
+    medications?: NullableJsonNullValueInput | InputJsonValue
+    primaryDoctorId?: NullableStringFieldUpdateOperationsInput | string | null
+    googleCalendarToken?: NullableStringFieldUpdateOperationsInput | string | null
+    googleCalendarRefreshToken?: NullableStringFieldUpdateOperationsInput | string | null
+    googleCalendarConnected?: BoolFieldUpdateOperationsInput | boolean
+    resetToken?: NullableStringFieldUpdateOperationsInput | string | null
+    resetTokenExpiry?: NullableDateTimeFieldUpdateOperationsInput | Date | string | null
+    doctorProfile?: DoctorUncheckedUpdateOneWithoutUserNestedInput
+    appointments?: AppointmentUncheckedUpdateManyWithoutPatientNestedInput
+    patientTreatments?: PatientTreatmentUncheckedUpdateManyWithoutPatientNestedInput
+    planChangeLogs?: PlanChangeLogUncheckedUpdateManyWithoutChangedByUserNestedInput
+    auditLogs?: AuditLogUncheckedUpdateManyWithoutUserNestedInput
+    expensesRecorded?: ExpenseUncheckedUpdateManyWithoutRecordedByNestedInput
+    dailyClosings?: DailyClosingUncheckedUpdateManyWithoutClosedByNestedInput
+    submittedClosings?: DailyClosingUncheckedUpdateManyWithoutSubmittedByNestedInput
+    approvedClosings?: DailyClosingUncheckedUpdateManyWithoutApprovedByNestedInput
+    reopenedClosings?: DailyClosingUncheckedUpdateManyWithoutReopenedByNestedInput
+    recordedPayments?: PaymentUncheckedUpdateManyWithoutRecordedByNestedInput
+    invoices?: InvoiceUncheckedUpdateManyWithoutPatientNestedInput
+    labOrders?: LabOrderUncheckedUpdateManyWithoutPatientNestedInput
+    consentForms?: ConsentFormUncheckedUpdateManyWithoutPatientNestedInput
+    consentsWitnessed?: ConsentFormUncheckedUpdateManyWithoutCreatedByNestedInput
+    patientFiles?: PatientFileUncheckedUpdateManyWithoutPatientNestedInput
+    uploadedFiles?: PatientFileUncheckedUpdateManyWithoutUploadedByNestedInput
+    beforeAfterPhotos?: BeforeAfterPhotoUncheckedUpdateManyWithoutPatientNestedInput
+    createdBeforeAfterPhotos?: BeforeAfterPhotoUncheckedUpdateManyWithoutCreatedByNestedInput
+    prescriptions?: PrescriptionUncheckedUpdateManyWithoutPatientNestedInput
+    prescriptionsIssued?: PrescriptionUncheckedUpdateManyWithoutPrescribedByNestedInput
+    waitlistEntries?: WaitlistEntryUncheckedUpdateManyWithoutPatientNestedInput
+    recallReminders?: RecallReminderUncheckedUpdateManyWithoutPatientNestedInput
+    notificationLogs?: NotificationLogUncheckedUpdateManyWithoutPatientNestedInput
+    feedbacks?: FeedbackUncheckedUpdateManyWithoutPatientNestedInput
+  }
+
+  export type InvoiceItemUpsertWithWhereUniqueWithoutInvoiceInput = {
+    where: InvoiceItemWhereUniqueInput
+    update: XOR<InvoiceItemUpdateWithoutInvoiceInput, InvoiceItemUncheckedUpdateWithoutInvoiceInput>
+    create: XOR<InvoiceItemCreateWithoutInvoiceInput, InvoiceItemUncheckedCreateWithoutInvoiceInput>
+  }
+
+  export type InvoiceItemUpdateWithWhereUniqueWithoutInvoiceInput = {
+    where: InvoiceItemWhereUniqueInput
+    data: XOR<InvoiceItemUpdateWithoutInvoiceInput, InvoiceItemUncheckedUpdateWithoutInvoiceInput>
+  }
+
+  export type InvoiceItemUpdateManyWithWhereWithoutInvoiceInput = {
+    where: InvoiceItemScalarWhereInput
+    data: XOR<InvoiceItemUpdateManyMutationInput, InvoiceItemUncheckedUpdateManyWithoutInvoiceInput>
+  }
+
+  export type PaymentUpsertWithWhereUniqueWithoutInvoiceInput = {
+    where: PaymentWhereUniqueInput
+    update: XOR<PaymentUpdateWithoutInvoiceInput, PaymentUncheckedUpdateWithoutInvoiceInput>
+    create: XOR<PaymentCreateWithoutInvoiceInput, PaymentUncheckedCreateWithoutInvoiceInput>
+  }
+
+  export type PaymentUpdateWithWhereUniqueWithoutInvoiceInput = {
+    where: PaymentWhereUniqueInput
+    data: XOR<PaymentUpdateWithoutInvoiceInput, PaymentUncheckedUpdateWithoutInvoiceInput>
+  }
+
+  export type PaymentUpdateManyWithWhereWithoutInvoiceInput = {
+    where: PaymentScalarWhereInput
+    data: XOR<PaymentUpdateManyMutationInput, PaymentUncheckedUpdateManyWithoutInvoiceInput>
+  }
+
+  export type InvoiceCreateWithoutItemsInput = {
+    id?: string
+    invoiceNumber?: number
+    subTotal: number
+    itemDiscount?: number
+    extraDiscount?: number
+    discount?: number
+    grandTotal: number
+    paidAmount?: number
+    dueAmount?: number
+    advanceAmount?: number
+    status?: string
+    notes?: string | null
+    createdAt?: Date | string
+    updatedAt?: Date | string
+    patient: UserCreateNestedOneWithoutInvoicesInput
+    appointment?: AppointmentCreateNestedOneWithoutInvoicesInput
+    createdBy?: UserCreateNestedOneWithoutCreatedInvoicesInput
+    payments?: PaymentCreateNestedManyWithoutInvoiceInput
+  }
+
+  export type InvoiceUncheckedCreateWithoutItemsInput = {
+    id?: string
+    invoiceNumber?: number
+    patientId: string
+    appointmentId?: string | null
+    subTotal: number
+    itemDiscount?: number
+    extraDiscount?: number
+    discount?: number
+    grandTotal: number
+    paidAmount?: number
+    dueAmount?: number
+    advanceAmount?: number
+    status?: string
+    notes?: string | null
+    createdById?: string | null
+    createdAt?: Date | string
+    updatedAt?: Date | string
+    payments?: PaymentUncheckedCreateNestedManyWithoutInvoiceInput
+  }
+
+  export type InvoiceCreateOrConnectWithoutItemsInput = {
+    where: InvoiceWhereUniqueInput
+    create: XOR<InvoiceCreateWithoutItemsInput, InvoiceUncheckedCreateWithoutItemsInput>
+  }
+
+  export type TreatmentCreateWithoutInvoiceItemsInput = {
+    id?: string
+    name: string
+    durationMin: number
+    price: number
+    discountedPrice?: number | null
+    description?: string | null
+    instructions?: string | null
+    isActive?: boolean
+    showOnWeb?: boolean
+    deletedAt?: Date | string | null
+    imageUrl?: string | null
+    category?: string
+    isMultiSession?: boolean
+    defaultSessions?: number
+    appointments?: AppointmentCreateNestedManyWithoutTreatmentInput
+    patientTreatments?: PatientTreatmentCreateNestedManyWithoutTreatmentInput
+    beforeAfterPhotos?: BeforeAfterPhotoCreateNestedManyWithoutTreatmentInput
+    waitlistEntries?: WaitlistEntryCreateNestedManyWithoutTreatmentInput
+    recallReminders?: RecallReminderCreateNestedManyWithoutTreatmentInput
+    doctorServices?: DoctorServiceCreateNestedManyWithoutTreatmentInput
+  }
+
+  export type TreatmentUncheckedCreateWithoutInvoiceItemsInput = {
+    id?: string
+    name: string
+    durationMin: number
+    price: number
+    discountedPrice?: number | null
+    description?: string | null
+    instructions?: string | null
+    isActive?: boolean
+    showOnWeb?: boolean
+    deletedAt?: Date | string | null
+    imageUrl?: string | null
+    category?: string
+    isMultiSession?: boolean
+    defaultSessions?: number
+    appointments?: AppointmentUncheckedCreateNestedManyWithoutTreatmentInput
+    patientTreatments?: PatientTreatmentUncheckedCreateNestedManyWithoutTreatmentInput
+    beforeAfterPhotos?: BeforeAfterPhotoUncheckedCreateNestedManyWithoutTreatmentInput
+    waitlistEntries?: WaitlistEntryUncheckedCreateNestedManyWithoutTreatmentInput
+    recallReminders?: RecallReminderUncheckedCreateNestedManyWithoutTreatmentInput
+    doctorServices?: DoctorServiceUncheckedCreateNestedManyWithoutTreatmentInput
+  }
+
+  export type TreatmentCreateOrConnectWithoutInvoiceItemsInput = {
+    where: TreatmentWhereUniqueInput
+    create: XOR<TreatmentCreateWithoutInvoiceItemsInput, TreatmentUncheckedCreateWithoutInvoiceItemsInput>
+  }
+
+  export type DoctorCreateWithoutPerformedInvoiceItemsInput = {
+    id?: string
+    name: string
+    role: string
+    pmdcReg: string
+    qualifications: string
+    experience: string
+    specialty: string
+    operatory: string
+    schedule: string
+    consultationFee?: number
+    patientsThisMonth?: number
+    image?: string | null
+    isLead?: boolean
+    isActive?: boolean
+    workingDays?: string
+    workStart?: string
+    workEnd?: string
+    breakStart?: string | null
+    breakEnd?: string | null
+    unavailableFrom?: Date | string | null
+    unavailableTo?: Date | string | null
+    unavailableReason?: string | null
+    createdAt?: Date | string
+    updatedAt?: Date | string
+    user?: UserCreateNestedOneWithoutDoctorProfileInput
+    appointments?: AppointmentCreateNestedManyWithoutDoctorInput
+    primaryPatients?: UserCreateNestedManyWithoutPrimaryDoctorInput
+    assignedServices?: DoctorServiceCreateNestedManyWithoutDoctorInput
+    leaveRequests?: DoctorLeaveRequestCreateNestedManyWithoutDoctorInput
+    labOrders?: LabOrderCreateNestedManyWithoutDoctorInput
+  }
+
+  export type DoctorUncheckedCreateWithoutPerformedInvoiceItemsInput = {
+    id?: string
+    userId?: string | null
+    name: string
+    role: string
+    pmdcReg: string
+    qualifications: string
+    experience: string
+    specialty: string
+    operatory: string
+    schedule: string
+    consultationFee?: number
+    patientsThisMonth?: number
+    image?: string | null
+    isLead?: boolean
+    isActive?: boolean
+    workingDays?: string
+    workStart?: string
+    workEnd?: string
+    breakStart?: string | null
+    breakEnd?: string | null
+    unavailableFrom?: Date | string | null
+    unavailableTo?: Date | string | null
+    unavailableReason?: string | null
+    createdAt?: Date | string
+    updatedAt?: Date | string
+    appointments?: AppointmentUncheckedCreateNestedManyWithoutDoctorInput
+    primaryPatients?: UserUncheckedCreateNestedManyWithoutPrimaryDoctorInput
+    assignedServices?: DoctorServiceUncheckedCreateNestedManyWithoutDoctorInput
+    leaveRequests?: DoctorLeaveRequestUncheckedCreateNestedManyWithoutDoctorInput
+    labOrders?: LabOrderUncheckedCreateNestedManyWithoutDoctorInput
+  }
+
+  export type DoctorCreateOrConnectWithoutPerformedInvoiceItemsInput = {
+    where: DoctorWhereUniqueInput
+    create: XOR<DoctorCreateWithoutPerformedInvoiceItemsInput, DoctorUncheckedCreateWithoutPerformedInvoiceItemsInput>
+  }
+
+  export type InvoiceUpsertWithoutItemsInput = {
+    update: XOR<InvoiceUpdateWithoutItemsInput, InvoiceUncheckedUpdateWithoutItemsInput>
+    create: XOR<InvoiceCreateWithoutItemsInput, InvoiceUncheckedCreateWithoutItemsInput>
+    where?: InvoiceWhereInput
+  }
+
+  export type InvoiceUpdateToOneWithWhereWithoutItemsInput = {
+    where?: InvoiceWhereInput
+    data: XOR<InvoiceUpdateWithoutItemsInput, InvoiceUncheckedUpdateWithoutItemsInput>
+  }
+
+  export type InvoiceUpdateWithoutItemsInput = {
+    id?: StringFieldUpdateOperationsInput | string
+    subTotal?: IntFieldUpdateOperationsInput | number
+    itemDiscount?: IntFieldUpdateOperationsInput | number
+    extraDiscount?: IntFieldUpdateOperationsInput | number
+    discount?: IntFieldUpdateOperationsInput | number
+    grandTotal?: IntFieldUpdateOperationsInput | number
+    paidAmount?: IntFieldUpdateOperationsInput | number
+    dueAmount?: IntFieldUpdateOperationsInput | number
+    advanceAmount?: IntFieldUpdateOperationsInput | number
+    status?: StringFieldUpdateOperationsInput | string
+    notes?: NullableStringFieldUpdateOperationsInput | string | null
+    createdAt?: DateTimeFieldUpdateOperationsInput | Date | string
+    updatedAt?: DateTimeFieldUpdateOperationsInput | Date | string
+    patient?: UserUpdateOneRequiredWithoutInvoicesNestedInput
+    appointment?: AppointmentUpdateOneWithoutInvoicesNestedInput
+    createdBy?: UserUpdateOneWithoutCreatedInvoicesNestedInput
+    payments?: PaymentUpdateManyWithoutInvoiceNestedInput
+  }
+
+  export type InvoiceUncheckedUpdateWithoutItemsInput = {
+    id?: StringFieldUpdateOperationsInput | string
+    invoiceNumber?: IntFieldUpdateOperationsInput | number
+    patientId?: StringFieldUpdateOperationsInput | string
+    appointmentId?: NullableStringFieldUpdateOperationsInput | string | null
+    subTotal?: IntFieldUpdateOperationsInput | number
+    itemDiscount?: IntFieldUpdateOperationsInput | number
+    extraDiscount?: IntFieldUpdateOperationsInput | number
+    discount?: IntFieldUpdateOperationsInput | number
+    grandTotal?: IntFieldUpdateOperationsInput | number
+    paidAmount?: IntFieldUpdateOperationsInput | number
+    dueAmount?: IntFieldUpdateOperationsInput | number
+    advanceAmount?: IntFieldUpdateOperationsInput | number
+    status?: StringFieldUpdateOperationsInput | string
+    notes?: NullableStringFieldUpdateOperationsInput | string | null
+    createdById?: NullableStringFieldUpdateOperationsInput | string | null
+    createdAt?: DateTimeFieldUpdateOperationsInput | Date | string
+    updatedAt?: DateTimeFieldUpdateOperationsInput | Date | string
+    payments?: PaymentUncheckedUpdateManyWithoutInvoiceNestedInput
+  }
+
+  export type TreatmentUpsertWithoutInvoiceItemsInput = {
+    update: XOR<TreatmentUpdateWithoutInvoiceItemsInput, TreatmentUncheckedUpdateWithoutInvoiceItemsInput>
+    create: XOR<TreatmentCreateWithoutInvoiceItemsInput, TreatmentUncheckedCreateWithoutInvoiceItemsInput>
+    where?: TreatmentWhereInput
+  }
+
+  export type TreatmentUpdateToOneWithWhereWithoutInvoiceItemsInput = {
+    where?: TreatmentWhereInput
+    data: XOR<TreatmentUpdateWithoutInvoiceItemsInput, TreatmentUncheckedUpdateWithoutInvoiceItemsInput>
+  }
+
+  export type TreatmentUpdateWithoutInvoiceItemsInput = {
+    id?: StringFieldUpdateOperationsInput | string
+    name?: StringFieldUpdateOperationsInput | string
+    durationMin?: IntFieldUpdateOperationsInput | number
+    price?: IntFieldUpdateOperationsInput | number
+    discountedPrice?: NullableIntFieldUpdateOperationsInput | number | null
+    description?: NullableStringFieldUpdateOperationsInput | string | null
+    instructions?: NullableStringFieldUpdateOperationsInput | string | null
+    isActive?: BoolFieldUpdateOperationsInput | boolean
+    showOnWeb?: BoolFieldUpdateOperationsInput | boolean
+    deletedAt?: NullableDateTimeFieldUpdateOperationsInput | Date | string | null
+    imageUrl?: NullableStringFieldUpdateOperationsInput | string | null
+    category?: StringFieldUpdateOperationsInput | string
+    isMultiSession?: BoolFieldUpdateOperationsInput | boolean
+    defaultSessions?: IntFieldUpdateOperationsInput | number
+    appointments?: AppointmentUpdateManyWithoutTreatmentNestedInput
+    patientTreatments?: PatientTreatmentUpdateManyWithoutTreatmentNestedInput
+    beforeAfterPhotos?: BeforeAfterPhotoUpdateManyWithoutTreatmentNestedInput
+    waitlistEntries?: WaitlistEntryUpdateManyWithoutTreatmentNestedInput
+    recallReminders?: RecallReminderUpdateManyWithoutTreatmentNestedInput
+    doctorServices?: DoctorServiceUpdateManyWithoutTreatmentNestedInput
+  }
+
+  export type TreatmentUncheckedUpdateWithoutInvoiceItemsInput = {
+    id?: StringFieldUpdateOperationsInput | string
+    name?: StringFieldUpdateOperationsInput | string
+    durationMin?: IntFieldUpdateOperationsInput | number
+    price?: IntFieldUpdateOperationsInput | number
+    discountedPrice?: NullableIntFieldUpdateOperationsInput | number | null
+    description?: NullableStringFieldUpdateOperationsInput | string | null
+    instructions?: NullableStringFieldUpdateOperationsInput | string | null
+    isActive?: BoolFieldUpdateOperationsInput | boolean
+    showOnWeb?: BoolFieldUpdateOperationsInput | boolean
+    deletedAt?: NullableDateTimeFieldUpdateOperationsInput | Date | string | null
+    imageUrl?: NullableStringFieldUpdateOperationsInput | string | null
+    category?: StringFieldUpdateOperationsInput | string
+    isMultiSession?: BoolFieldUpdateOperationsInput | boolean
+    defaultSessions?: IntFieldUpdateOperationsInput | number
+    appointments?: AppointmentUncheckedUpdateManyWithoutTreatmentNestedInput
+    patientTreatments?: PatientTreatmentUncheckedUpdateManyWithoutTreatmentNestedInput
+    beforeAfterPhotos?: BeforeAfterPhotoUncheckedUpdateManyWithoutTreatmentNestedInput
+    waitlistEntries?: WaitlistEntryUncheckedUpdateManyWithoutTreatmentNestedInput
+    recallReminders?: RecallReminderUncheckedUpdateManyWithoutTreatmentNestedInput
+    doctorServices?: DoctorServiceUncheckedUpdateManyWithoutTreatmentNestedInput
+  }
+
+  export type DoctorUpsertWithoutPerformedInvoiceItemsInput = {
+    update: XOR<DoctorUpdateWithoutPerformedInvoiceItemsInput, DoctorUncheckedUpdateWithoutPerformedInvoiceItemsInput>
+    create: XOR<DoctorCreateWithoutPerformedInvoiceItemsInput, DoctorUncheckedCreateWithoutPerformedInvoiceItemsInput>
+    where?: DoctorWhereInput
+  }
+
+  export type DoctorUpdateToOneWithWhereWithoutPerformedInvoiceItemsInput = {
+    where?: DoctorWhereInput
+    data: XOR<DoctorUpdateWithoutPerformedInvoiceItemsInput, DoctorUncheckedUpdateWithoutPerformedInvoiceItemsInput>
+  }
+
+  export type DoctorUpdateWithoutPerformedInvoiceItemsInput = {
+    id?: StringFieldUpdateOperationsInput | string
+    name?: StringFieldUpdateOperationsInput | string
+    role?: StringFieldUpdateOperationsInput | string
+    pmdcReg?: StringFieldUpdateOperationsInput | string
+    qualifications?: StringFieldUpdateOperationsInput | string
+    experience?: StringFieldUpdateOperationsInput | string
+    specialty?: StringFieldUpdateOperationsInput | string
+    operatory?: StringFieldUpdateOperationsInput | string
+    schedule?: StringFieldUpdateOperationsInput | string
+    consultationFee?: IntFieldUpdateOperationsInput | number
+    patientsThisMonth?: IntFieldUpdateOperationsInput | number
+    image?: NullableStringFieldUpdateOperationsInput | string | null
+    isLead?: BoolFieldUpdateOperationsInput | boolean
+    isActive?: BoolFieldUpdateOperationsInput | boolean
+    workingDays?: StringFieldUpdateOperationsInput | string
+    workStart?: StringFieldUpdateOperationsInput | string
+    workEnd?: StringFieldUpdateOperationsInput | string
+    breakStart?: NullableStringFieldUpdateOperationsInput | string | null
+    breakEnd?: NullableStringFieldUpdateOperationsInput | string | null
+    unavailableFrom?: NullableDateTimeFieldUpdateOperationsInput | Date | string | null
+    unavailableTo?: NullableDateTimeFieldUpdateOperationsInput | Date | string | null
+    unavailableReason?: NullableStringFieldUpdateOperationsInput | string | null
+    createdAt?: DateTimeFieldUpdateOperationsInput | Date | string
+    updatedAt?: DateTimeFieldUpdateOperationsInput | Date | string
+    user?: UserUpdateOneWithoutDoctorProfileNestedInput
+    appointments?: AppointmentUpdateManyWithoutDoctorNestedInput
+    primaryPatients?: UserUpdateManyWithoutPrimaryDoctorNestedInput
+    assignedServices?: DoctorServiceUpdateManyWithoutDoctorNestedInput
+    leaveRequests?: DoctorLeaveRequestUpdateManyWithoutDoctorNestedInput
+    labOrders?: LabOrderUpdateManyWithoutDoctorNestedInput
+  }
+
+  export type DoctorUncheckedUpdateWithoutPerformedInvoiceItemsInput = {
+    id?: StringFieldUpdateOperationsInput | string
+    userId?: NullableStringFieldUpdateOperationsInput | string | null
+    name?: StringFieldUpdateOperationsInput | string
+    role?: StringFieldUpdateOperationsInput | string
+    pmdcReg?: StringFieldUpdateOperationsInput | string
+    qualifications?: StringFieldUpdateOperationsInput | string
+    experience?: StringFieldUpdateOperationsInput | string
+    specialty?: StringFieldUpdateOperationsInput | string
+    operatory?: StringFieldUpdateOperationsInput | string
+    schedule?: StringFieldUpdateOperationsInput | string
+    consultationFee?: IntFieldUpdateOperationsInput | number
+    patientsThisMonth?: IntFieldUpdateOperationsInput | number
+    image?: NullableStringFieldUpdateOperationsInput | string | null
+    isLead?: BoolFieldUpdateOperationsInput | boolean
+    isActive?: BoolFieldUpdateOperationsInput | boolean
+    workingDays?: StringFieldUpdateOperationsInput | string
+    workStart?: StringFieldUpdateOperationsInput | string
+    workEnd?: StringFieldUpdateOperationsInput | string
+    breakStart?: NullableStringFieldUpdateOperationsInput | string | null
+    breakEnd?: NullableStringFieldUpdateOperationsInput | string | null
+    unavailableFrom?: NullableDateTimeFieldUpdateOperationsInput | Date | string | null
+    unavailableTo?: NullableDateTimeFieldUpdateOperationsInput | Date | string | null
+    unavailableReason?: NullableStringFieldUpdateOperationsInput | string | null
+    createdAt?: DateTimeFieldUpdateOperationsInput | Date | string
+    updatedAt?: DateTimeFieldUpdateOperationsInput | Date | string
+    appointments?: AppointmentUncheckedUpdateManyWithoutDoctorNestedInput
+    primaryPatients?: UserUncheckedUpdateManyWithoutPrimaryDoctorNestedInput
+    assignedServices?: DoctorServiceUncheckedUpdateManyWithoutDoctorNestedInput
+    leaveRequests?: DoctorLeaveRequestUncheckedUpdateManyWithoutDoctorNestedInput
+    labOrders?: LabOrderUncheckedUpdateManyWithoutDoctorNestedInput
   }
 
   export type UserCreateWithoutExpensesRecordedInput = {
@@ -54369,6 +60558,8 @@ export namespace Prisma {
     approvedClosings?: DailyClosingCreateNestedManyWithoutApprovedByInput
     reopenedClosings?: DailyClosingCreateNestedManyWithoutReopenedByInput
     recordedPayments?: PaymentCreateNestedManyWithoutRecordedByInput
+    invoices?: InvoiceCreateNestedManyWithoutPatientInput
+    createdInvoices?: InvoiceCreateNestedManyWithoutCreatedByInput
     labOrders?: LabOrderCreateNestedManyWithoutPatientInput
     consentForms?: ConsentFormCreateNestedManyWithoutPatientInput
     consentsWitnessed?: ConsentFormCreateNestedManyWithoutCreatedByInput
@@ -54421,6 +60612,8 @@ export namespace Prisma {
     approvedClosings?: DailyClosingUncheckedCreateNestedManyWithoutApprovedByInput
     reopenedClosings?: DailyClosingUncheckedCreateNestedManyWithoutReopenedByInput
     recordedPayments?: PaymentUncheckedCreateNestedManyWithoutRecordedByInput
+    invoices?: InvoiceUncheckedCreateNestedManyWithoutPatientInput
+    createdInvoices?: InvoiceUncheckedCreateNestedManyWithoutCreatedByInput
     labOrders?: LabOrderUncheckedCreateNestedManyWithoutPatientInput
     consentForms?: ConsentFormUncheckedCreateNestedManyWithoutPatientInput
     consentsWitnessed?: ConsentFormUncheckedCreateNestedManyWithoutCreatedByInput
@@ -54489,6 +60682,8 @@ export namespace Prisma {
     approvedClosings?: DailyClosingUpdateManyWithoutApprovedByNestedInput
     reopenedClosings?: DailyClosingUpdateManyWithoutReopenedByNestedInput
     recordedPayments?: PaymentUpdateManyWithoutRecordedByNestedInput
+    invoices?: InvoiceUpdateManyWithoutPatientNestedInput
+    createdInvoices?: InvoiceUpdateManyWithoutCreatedByNestedInput
     labOrders?: LabOrderUpdateManyWithoutPatientNestedInput
     consentForms?: ConsentFormUpdateManyWithoutPatientNestedInput
     consentsWitnessed?: ConsentFormUpdateManyWithoutCreatedByNestedInput
@@ -54541,6 +60736,8 @@ export namespace Prisma {
     approvedClosings?: DailyClosingUncheckedUpdateManyWithoutApprovedByNestedInput
     reopenedClosings?: DailyClosingUncheckedUpdateManyWithoutReopenedByNestedInput
     recordedPayments?: PaymentUncheckedUpdateManyWithoutRecordedByNestedInput
+    invoices?: InvoiceUncheckedUpdateManyWithoutPatientNestedInput
+    createdInvoices?: InvoiceUncheckedUpdateManyWithoutCreatedByNestedInput
     labOrders?: LabOrderUncheckedUpdateManyWithoutPatientNestedInput
     consentForms?: ConsentFormUncheckedUpdateManyWithoutPatientNestedInput
     consentsWitnessed?: ConsentFormUncheckedUpdateManyWithoutCreatedByNestedInput
@@ -54593,6 +60790,8 @@ export namespace Prisma {
     approvedClosings?: DailyClosingCreateNestedManyWithoutApprovedByInput
     reopenedClosings?: DailyClosingCreateNestedManyWithoutReopenedByInput
     recordedPayments?: PaymentCreateNestedManyWithoutRecordedByInput
+    invoices?: InvoiceCreateNestedManyWithoutPatientInput
+    createdInvoices?: InvoiceCreateNestedManyWithoutCreatedByInput
     labOrders?: LabOrderCreateNestedManyWithoutPatientInput
     consentForms?: ConsentFormCreateNestedManyWithoutPatientInput
     consentsWitnessed?: ConsentFormCreateNestedManyWithoutCreatedByInput
@@ -54645,6 +60844,8 @@ export namespace Prisma {
     approvedClosings?: DailyClosingUncheckedCreateNestedManyWithoutApprovedByInput
     reopenedClosings?: DailyClosingUncheckedCreateNestedManyWithoutReopenedByInput
     recordedPayments?: PaymentUncheckedCreateNestedManyWithoutRecordedByInput
+    invoices?: InvoiceUncheckedCreateNestedManyWithoutPatientInput
+    createdInvoices?: InvoiceUncheckedCreateNestedManyWithoutCreatedByInput
     labOrders?: LabOrderUncheckedCreateNestedManyWithoutPatientInput
     consentForms?: ConsentFormUncheckedCreateNestedManyWithoutPatientInput
     consentsWitnessed?: ConsentFormUncheckedCreateNestedManyWithoutCreatedByInput
@@ -54702,6 +60903,8 @@ export namespace Prisma {
     submittedClosings?: DailyClosingCreateNestedManyWithoutSubmittedByInput
     reopenedClosings?: DailyClosingCreateNestedManyWithoutReopenedByInput
     recordedPayments?: PaymentCreateNestedManyWithoutRecordedByInput
+    invoices?: InvoiceCreateNestedManyWithoutPatientInput
+    createdInvoices?: InvoiceCreateNestedManyWithoutCreatedByInput
     labOrders?: LabOrderCreateNestedManyWithoutPatientInput
     consentForms?: ConsentFormCreateNestedManyWithoutPatientInput
     consentsWitnessed?: ConsentFormCreateNestedManyWithoutCreatedByInput
@@ -54754,6 +60957,8 @@ export namespace Prisma {
     submittedClosings?: DailyClosingUncheckedCreateNestedManyWithoutSubmittedByInput
     reopenedClosings?: DailyClosingUncheckedCreateNestedManyWithoutReopenedByInput
     recordedPayments?: PaymentUncheckedCreateNestedManyWithoutRecordedByInput
+    invoices?: InvoiceUncheckedCreateNestedManyWithoutPatientInput
+    createdInvoices?: InvoiceUncheckedCreateNestedManyWithoutCreatedByInput
     labOrders?: LabOrderUncheckedCreateNestedManyWithoutPatientInput
     consentForms?: ConsentFormUncheckedCreateNestedManyWithoutPatientInput
     consentsWitnessed?: ConsentFormUncheckedCreateNestedManyWithoutCreatedByInput
@@ -54811,6 +61016,8 @@ export namespace Prisma {
     submittedClosings?: DailyClosingCreateNestedManyWithoutSubmittedByInput
     approvedClosings?: DailyClosingCreateNestedManyWithoutApprovedByInput
     recordedPayments?: PaymentCreateNestedManyWithoutRecordedByInput
+    invoices?: InvoiceCreateNestedManyWithoutPatientInput
+    createdInvoices?: InvoiceCreateNestedManyWithoutCreatedByInput
     labOrders?: LabOrderCreateNestedManyWithoutPatientInput
     consentForms?: ConsentFormCreateNestedManyWithoutPatientInput
     consentsWitnessed?: ConsentFormCreateNestedManyWithoutCreatedByInput
@@ -54863,6 +61070,8 @@ export namespace Prisma {
     submittedClosings?: DailyClosingUncheckedCreateNestedManyWithoutSubmittedByInput
     approvedClosings?: DailyClosingUncheckedCreateNestedManyWithoutApprovedByInput
     recordedPayments?: PaymentUncheckedCreateNestedManyWithoutRecordedByInput
+    invoices?: InvoiceUncheckedCreateNestedManyWithoutPatientInput
+    createdInvoices?: InvoiceUncheckedCreateNestedManyWithoutCreatedByInput
     labOrders?: LabOrderUncheckedCreateNestedManyWithoutPatientInput
     consentForms?: ConsentFormUncheckedCreateNestedManyWithoutPatientInput
     consentsWitnessed?: ConsentFormUncheckedCreateNestedManyWithoutCreatedByInput
@@ -54920,6 +61129,8 @@ export namespace Prisma {
     approvedClosings?: DailyClosingCreateNestedManyWithoutApprovedByInput
     reopenedClosings?: DailyClosingCreateNestedManyWithoutReopenedByInput
     recordedPayments?: PaymentCreateNestedManyWithoutRecordedByInput
+    invoices?: InvoiceCreateNestedManyWithoutPatientInput
+    createdInvoices?: InvoiceCreateNestedManyWithoutCreatedByInput
     labOrders?: LabOrderCreateNestedManyWithoutPatientInput
     consentForms?: ConsentFormCreateNestedManyWithoutPatientInput
     consentsWitnessed?: ConsentFormCreateNestedManyWithoutCreatedByInput
@@ -54972,6 +61183,8 @@ export namespace Prisma {
     approvedClosings?: DailyClosingUncheckedCreateNestedManyWithoutApprovedByInput
     reopenedClosings?: DailyClosingUncheckedCreateNestedManyWithoutReopenedByInput
     recordedPayments?: PaymentUncheckedCreateNestedManyWithoutRecordedByInput
+    invoices?: InvoiceUncheckedCreateNestedManyWithoutPatientInput
+    createdInvoices?: InvoiceUncheckedCreateNestedManyWithoutCreatedByInput
     labOrders?: LabOrderUncheckedCreateNestedManyWithoutPatientInput
     consentForms?: ConsentFormUncheckedCreateNestedManyWithoutPatientInput
     consentsWitnessed?: ConsentFormUncheckedCreateNestedManyWithoutCreatedByInput
@@ -55040,6 +61253,8 @@ export namespace Prisma {
     approvedClosings?: DailyClosingUpdateManyWithoutApprovedByNestedInput
     reopenedClosings?: DailyClosingUpdateManyWithoutReopenedByNestedInput
     recordedPayments?: PaymentUpdateManyWithoutRecordedByNestedInput
+    invoices?: InvoiceUpdateManyWithoutPatientNestedInput
+    createdInvoices?: InvoiceUpdateManyWithoutCreatedByNestedInput
     labOrders?: LabOrderUpdateManyWithoutPatientNestedInput
     consentForms?: ConsentFormUpdateManyWithoutPatientNestedInput
     consentsWitnessed?: ConsentFormUpdateManyWithoutCreatedByNestedInput
@@ -55092,6 +61307,8 @@ export namespace Prisma {
     approvedClosings?: DailyClosingUncheckedUpdateManyWithoutApprovedByNestedInput
     reopenedClosings?: DailyClosingUncheckedUpdateManyWithoutReopenedByNestedInput
     recordedPayments?: PaymentUncheckedUpdateManyWithoutRecordedByNestedInput
+    invoices?: InvoiceUncheckedUpdateManyWithoutPatientNestedInput
+    createdInvoices?: InvoiceUncheckedUpdateManyWithoutCreatedByNestedInput
     labOrders?: LabOrderUncheckedUpdateManyWithoutPatientNestedInput
     consentForms?: ConsentFormUncheckedUpdateManyWithoutPatientNestedInput
     consentsWitnessed?: ConsentFormUncheckedUpdateManyWithoutCreatedByNestedInput
@@ -55155,6 +61372,8 @@ export namespace Prisma {
     submittedClosings?: DailyClosingUpdateManyWithoutSubmittedByNestedInput
     reopenedClosings?: DailyClosingUpdateManyWithoutReopenedByNestedInput
     recordedPayments?: PaymentUpdateManyWithoutRecordedByNestedInput
+    invoices?: InvoiceUpdateManyWithoutPatientNestedInput
+    createdInvoices?: InvoiceUpdateManyWithoutCreatedByNestedInput
     labOrders?: LabOrderUpdateManyWithoutPatientNestedInput
     consentForms?: ConsentFormUpdateManyWithoutPatientNestedInput
     consentsWitnessed?: ConsentFormUpdateManyWithoutCreatedByNestedInput
@@ -55207,6 +61426,8 @@ export namespace Prisma {
     submittedClosings?: DailyClosingUncheckedUpdateManyWithoutSubmittedByNestedInput
     reopenedClosings?: DailyClosingUncheckedUpdateManyWithoutReopenedByNestedInput
     recordedPayments?: PaymentUncheckedUpdateManyWithoutRecordedByNestedInput
+    invoices?: InvoiceUncheckedUpdateManyWithoutPatientNestedInput
+    createdInvoices?: InvoiceUncheckedUpdateManyWithoutCreatedByNestedInput
     labOrders?: LabOrderUncheckedUpdateManyWithoutPatientNestedInput
     consentForms?: ConsentFormUncheckedUpdateManyWithoutPatientNestedInput
     consentsWitnessed?: ConsentFormUncheckedUpdateManyWithoutCreatedByNestedInput
@@ -55270,6 +61491,8 @@ export namespace Prisma {
     submittedClosings?: DailyClosingUpdateManyWithoutSubmittedByNestedInput
     approvedClosings?: DailyClosingUpdateManyWithoutApprovedByNestedInput
     recordedPayments?: PaymentUpdateManyWithoutRecordedByNestedInput
+    invoices?: InvoiceUpdateManyWithoutPatientNestedInput
+    createdInvoices?: InvoiceUpdateManyWithoutCreatedByNestedInput
     labOrders?: LabOrderUpdateManyWithoutPatientNestedInput
     consentForms?: ConsentFormUpdateManyWithoutPatientNestedInput
     consentsWitnessed?: ConsentFormUpdateManyWithoutCreatedByNestedInput
@@ -55322,6 +61545,8 @@ export namespace Prisma {
     submittedClosings?: DailyClosingUncheckedUpdateManyWithoutSubmittedByNestedInput
     approvedClosings?: DailyClosingUncheckedUpdateManyWithoutApprovedByNestedInput
     recordedPayments?: PaymentUncheckedUpdateManyWithoutRecordedByNestedInput
+    invoices?: InvoiceUncheckedUpdateManyWithoutPatientNestedInput
+    createdInvoices?: InvoiceUncheckedUpdateManyWithoutCreatedByNestedInput
     labOrders?: LabOrderUncheckedUpdateManyWithoutPatientNestedInput
     consentForms?: ConsentFormUncheckedUpdateManyWithoutPatientNestedInput
     consentsWitnessed?: ConsentFormUncheckedUpdateManyWithoutCreatedByNestedInput
@@ -55385,6 +61610,8 @@ export namespace Prisma {
     approvedClosings?: DailyClosingUpdateManyWithoutApprovedByNestedInput
     reopenedClosings?: DailyClosingUpdateManyWithoutReopenedByNestedInput
     recordedPayments?: PaymentUpdateManyWithoutRecordedByNestedInput
+    invoices?: InvoiceUpdateManyWithoutPatientNestedInput
+    createdInvoices?: InvoiceUpdateManyWithoutCreatedByNestedInput
     labOrders?: LabOrderUpdateManyWithoutPatientNestedInput
     consentForms?: ConsentFormUpdateManyWithoutPatientNestedInput
     consentsWitnessed?: ConsentFormUpdateManyWithoutCreatedByNestedInput
@@ -55437,6 +61664,8 @@ export namespace Prisma {
     approvedClosings?: DailyClosingUncheckedUpdateManyWithoutApprovedByNestedInput
     reopenedClosings?: DailyClosingUncheckedUpdateManyWithoutReopenedByNestedInput
     recordedPayments?: PaymentUncheckedUpdateManyWithoutRecordedByNestedInput
+    invoices?: InvoiceUncheckedUpdateManyWithoutPatientNestedInput
+    createdInvoices?: InvoiceUncheckedUpdateManyWithoutCreatedByNestedInput
     labOrders?: LabOrderUncheckedUpdateManyWithoutPatientNestedInput
     consentForms?: ConsentFormUncheckedUpdateManyWithoutPatientNestedInput
     consentsWitnessed?: ConsentFormUncheckedUpdateManyWithoutCreatedByNestedInput
@@ -55490,6 +61719,8 @@ export namespace Prisma {
     approvedClosings?: DailyClosingCreateNestedManyWithoutApprovedByInput
     reopenedClosings?: DailyClosingCreateNestedManyWithoutReopenedByInput
     recordedPayments?: PaymentCreateNestedManyWithoutRecordedByInput
+    invoices?: InvoiceCreateNestedManyWithoutPatientInput
+    createdInvoices?: InvoiceCreateNestedManyWithoutCreatedByInput
     consentForms?: ConsentFormCreateNestedManyWithoutPatientInput
     consentsWitnessed?: ConsentFormCreateNestedManyWithoutCreatedByInput
     patientFiles?: PatientFileCreateNestedManyWithoutPatientInput
@@ -55542,6 +61773,8 @@ export namespace Prisma {
     approvedClosings?: DailyClosingUncheckedCreateNestedManyWithoutApprovedByInput
     reopenedClosings?: DailyClosingUncheckedCreateNestedManyWithoutReopenedByInput
     recordedPayments?: PaymentUncheckedCreateNestedManyWithoutRecordedByInput
+    invoices?: InvoiceUncheckedCreateNestedManyWithoutPatientInput
+    createdInvoices?: InvoiceUncheckedCreateNestedManyWithoutCreatedByInput
     consentForms?: ConsentFormUncheckedCreateNestedManyWithoutPatientInput
     consentsWitnessed?: ConsentFormUncheckedCreateNestedManyWithoutCreatedByInput
     patientFiles?: PatientFileUncheckedCreateNestedManyWithoutPatientInput
@@ -55559,6 +61792,77 @@ export namespace Prisma {
   export type UserCreateOrConnectWithoutLabOrdersInput = {
     where: UserWhereUniqueInput
     create: XOR<UserCreateWithoutLabOrdersInput, UserUncheckedCreateWithoutLabOrdersInput>
+  }
+
+  export type DoctorCreateWithoutLabOrdersInput = {
+    id?: string
+    name: string
+    role: string
+    pmdcReg: string
+    qualifications: string
+    experience: string
+    specialty: string
+    operatory: string
+    schedule: string
+    consultationFee?: number
+    patientsThisMonth?: number
+    image?: string | null
+    isLead?: boolean
+    isActive?: boolean
+    workingDays?: string
+    workStart?: string
+    workEnd?: string
+    breakStart?: string | null
+    breakEnd?: string | null
+    unavailableFrom?: Date | string | null
+    unavailableTo?: Date | string | null
+    unavailableReason?: string | null
+    createdAt?: Date | string
+    updatedAt?: Date | string
+    user?: UserCreateNestedOneWithoutDoctorProfileInput
+    appointments?: AppointmentCreateNestedManyWithoutDoctorInput
+    primaryPatients?: UserCreateNestedManyWithoutPrimaryDoctorInput
+    assignedServices?: DoctorServiceCreateNestedManyWithoutDoctorInput
+    leaveRequests?: DoctorLeaveRequestCreateNestedManyWithoutDoctorInput
+    performedInvoiceItems?: InvoiceItemCreateNestedManyWithoutPerformedByDoctorInput
+  }
+
+  export type DoctorUncheckedCreateWithoutLabOrdersInput = {
+    id?: string
+    userId?: string | null
+    name: string
+    role: string
+    pmdcReg: string
+    qualifications: string
+    experience: string
+    specialty: string
+    operatory: string
+    schedule: string
+    consultationFee?: number
+    patientsThisMonth?: number
+    image?: string | null
+    isLead?: boolean
+    isActive?: boolean
+    workingDays?: string
+    workStart?: string
+    workEnd?: string
+    breakStart?: string | null
+    breakEnd?: string | null
+    unavailableFrom?: Date | string | null
+    unavailableTo?: Date | string | null
+    unavailableReason?: string | null
+    createdAt?: Date | string
+    updatedAt?: Date | string
+    appointments?: AppointmentUncheckedCreateNestedManyWithoutDoctorInput
+    primaryPatients?: UserUncheckedCreateNestedManyWithoutPrimaryDoctorInput
+    assignedServices?: DoctorServiceUncheckedCreateNestedManyWithoutDoctorInput
+    leaveRequests?: DoctorLeaveRequestUncheckedCreateNestedManyWithoutDoctorInput
+    performedInvoiceItems?: InvoiceItemUncheckedCreateNestedManyWithoutPerformedByDoctorInput
+  }
+
+  export type DoctorCreateOrConnectWithoutLabOrdersInput = {
+    where: DoctorWhereUniqueInput
+    create: XOR<DoctorCreateWithoutLabOrdersInput, DoctorUncheckedCreateWithoutLabOrdersInput>
   }
 
   export type AppointmentCreateWithoutLabOrdersInput = {
@@ -55589,6 +61893,7 @@ export namespace Prisma {
     clinicalNotes?: ClinicalNoteCreateNestedManyWithoutAppointmentInput
     patientTreatment?: PatientTreatmentCreateNestedOneWithoutAppointmentsInput
     payments?: PaymentCreateNestedManyWithoutAppointmentInput
+    invoices?: InvoiceCreateNestedManyWithoutAppointmentInput
     consentForms?: ConsentFormCreateNestedManyWithoutAppointmentInput
     patientFiles?: PatientFileCreateNestedManyWithoutAppointmentInput
     prescriptions?: PrescriptionCreateNestedManyWithoutAppointmentInput
@@ -55624,6 +61929,7 @@ export namespace Prisma {
     plannedFee?: number | null
     clinicalNotes?: ClinicalNoteUncheckedCreateNestedManyWithoutAppointmentInput
     payments?: PaymentUncheckedCreateNestedManyWithoutAppointmentInput
+    invoices?: InvoiceUncheckedCreateNestedManyWithoutAppointmentInput
     consentForms?: ConsentFormUncheckedCreateNestedManyWithoutAppointmentInput
     patientFiles?: PatientFileUncheckedCreateNestedManyWithoutAppointmentInput
     prescriptions?: PrescriptionUncheckedCreateNestedManyWithoutAppointmentInput
@@ -55685,6 +61991,8 @@ export namespace Prisma {
     approvedClosings?: DailyClosingUpdateManyWithoutApprovedByNestedInput
     reopenedClosings?: DailyClosingUpdateManyWithoutReopenedByNestedInput
     recordedPayments?: PaymentUpdateManyWithoutRecordedByNestedInput
+    invoices?: InvoiceUpdateManyWithoutPatientNestedInput
+    createdInvoices?: InvoiceUpdateManyWithoutCreatedByNestedInput
     consentForms?: ConsentFormUpdateManyWithoutPatientNestedInput
     consentsWitnessed?: ConsentFormUpdateManyWithoutCreatedByNestedInput
     patientFiles?: PatientFileUpdateManyWithoutPatientNestedInput
@@ -55737,6 +62045,8 @@ export namespace Prisma {
     approvedClosings?: DailyClosingUncheckedUpdateManyWithoutApprovedByNestedInput
     reopenedClosings?: DailyClosingUncheckedUpdateManyWithoutReopenedByNestedInput
     recordedPayments?: PaymentUncheckedUpdateManyWithoutRecordedByNestedInput
+    invoices?: InvoiceUncheckedUpdateManyWithoutPatientNestedInput
+    createdInvoices?: InvoiceUncheckedUpdateManyWithoutCreatedByNestedInput
     consentForms?: ConsentFormUncheckedUpdateManyWithoutPatientNestedInput
     consentsWitnessed?: ConsentFormUncheckedUpdateManyWithoutCreatedByNestedInput
     patientFiles?: PatientFileUncheckedUpdateManyWithoutPatientNestedInput
@@ -55749,6 +62059,83 @@ export namespace Prisma {
     recallReminders?: RecallReminderUncheckedUpdateManyWithoutPatientNestedInput
     notificationLogs?: NotificationLogUncheckedUpdateManyWithoutPatientNestedInput
     feedbacks?: FeedbackUncheckedUpdateManyWithoutPatientNestedInput
+  }
+
+  export type DoctorUpsertWithoutLabOrdersInput = {
+    update: XOR<DoctorUpdateWithoutLabOrdersInput, DoctorUncheckedUpdateWithoutLabOrdersInput>
+    create: XOR<DoctorCreateWithoutLabOrdersInput, DoctorUncheckedCreateWithoutLabOrdersInput>
+    where?: DoctorWhereInput
+  }
+
+  export type DoctorUpdateToOneWithWhereWithoutLabOrdersInput = {
+    where?: DoctorWhereInput
+    data: XOR<DoctorUpdateWithoutLabOrdersInput, DoctorUncheckedUpdateWithoutLabOrdersInput>
+  }
+
+  export type DoctorUpdateWithoutLabOrdersInput = {
+    id?: StringFieldUpdateOperationsInput | string
+    name?: StringFieldUpdateOperationsInput | string
+    role?: StringFieldUpdateOperationsInput | string
+    pmdcReg?: StringFieldUpdateOperationsInput | string
+    qualifications?: StringFieldUpdateOperationsInput | string
+    experience?: StringFieldUpdateOperationsInput | string
+    specialty?: StringFieldUpdateOperationsInput | string
+    operatory?: StringFieldUpdateOperationsInput | string
+    schedule?: StringFieldUpdateOperationsInput | string
+    consultationFee?: IntFieldUpdateOperationsInput | number
+    patientsThisMonth?: IntFieldUpdateOperationsInput | number
+    image?: NullableStringFieldUpdateOperationsInput | string | null
+    isLead?: BoolFieldUpdateOperationsInput | boolean
+    isActive?: BoolFieldUpdateOperationsInput | boolean
+    workingDays?: StringFieldUpdateOperationsInput | string
+    workStart?: StringFieldUpdateOperationsInput | string
+    workEnd?: StringFieldUpdateOperationsInput | string
+    breakStart?: NullableStringFieldUpdateOperationsInput | string | null
+    breakEnd?: NullableStringFieldUpdateOperationsInput | string | null
+    unavailableFrom?: NullableDateTimeFieldUpdateOperationsInput | Date | string | null
+    unavailableTo?: NullableDateTimeFieldUpdateOperationsInput | Date | string | null
+    unavailableReason?: NullableStringFieldUpdateOperationsInput | string | null
+    createdAt?: DateTimeFieldUpdateOperationsInput | Date | string
+    updatedAt?: DateTimeFieldUpdateOperationsInput | Date | string
+    user?: UserUpdateOneWithoutDoctorProfileNestedInput
+    appointments?: AppointmentUpdateManyWithoutDoctorNestedInput
+    primaryPatients?: UserUpdateManyWithoutPrimaryDoctorNestedInput
+    assignedServices?: DoctorServiceUpdateManyWithoutDoctorNestedInput
+    leaveRequests?: DoctorLeaveRequestUpdateManyWithoutDoctorNestedInput
+    performedInvoiceItems?: InvoiceItemUpdateManyWithoutPerformedByDoctorNestedInput
+  }
+
+  export type DoctorUncheckedUpdateWithoutLabOrdersInput = {
+    id?: StringFieldUpdateOperationsInput | string
+    userId?: NullableStringFieldUpdateOperationsInput | string | null
+    name?: StringFieldUpdateOperationsInput | string
+    role?: StringFieldUpdateOperationsInput | string
+    pmdcReg?: StringFieldUpdateOperationsInput | string
+    qualifications?: StringFieldUpdateOperationsInput | string
+    experience?: StringFieldUpdateOperationsInput | string
+    specialty?: StringFieldUpdateOperationsInput | string
+    operatory?: StringFieldUpdateOperationsInput | string
+    schedule?: StringFieldUpdateOperationsInput | string
+    consultationFee?: IntFieldUpdateOperationsInput | number
+    patientsThisMonth?: IntFieldUpdateOperationsInput | number
+    image?: NullableStringFieldUpdateOperationsInput | string | null
+    isLead?: BoolFieldUpdateOperationsInput | boolean
+    isActive?: BoolFieldUpdateOperationsInput | boolean
+    workingDays?: StringFieldUpdateOperationsInput | string
+    workStart?: StringFieldUpdateOperationsInput | string
+    workEnd?: StringFieldUpdateOperationsInput | string
+    breakStart?: NullableStringFieldUpdateOperationsInput | string | null
+    breakEnd?: NullableStringFieldUpdateOperationsInput | string | null
+    unavailableFrom?: NullableDateTimeFieldUpdateOperationsInput | Date | string | null
+    unavailableTo?: NullableDateTimeFieldUpdateOperationsInput | Date | string | null
+    unavailableReason?: NullableStringFieldUpdateOperationsInput | string | null
+    createdAt?: DateTimeFieldUpdateOperationsInput | Date | string
+    updatedAt?: DateTimeFieldUpdateOperationsInput | Date | string
+    appointments?: AppointmentUncheckedUpdateManyWithoutDoctorNestedInput
+    primaryPatients?: UserUncheckedUpdateManyWithoutPrimaryDoctorNestedInput
+    assignedServices?: DoctorServiceUncheckedUpdateManyWithoutDoctorNestedInput
+    leaveRequests?: DoctorLeaveRequestUncheckedUpdateManyWithoutDoctorNestedInput
+    performedInvoiceItems?: InvoiceItemUncheckedUpdateManyWithoutPerformedByDoctorNestedInput
   }
 
   export type AppointmentUpsertWithoutLabOrdersInput = {
@@ -55790,6 +62177,7 @@ export namespace Prisma {
     clinicalNotes?: ClinicalNoteUpdateManyWithoutAppointmentNestedInput
     patientTreatment?: PatientTreatmentUpdateOneWithoutAppointmentsNestedInput
     payments?: PaymentUpdateManyWithoutAppointmentNestedInput
+    invoices?: InvoiceUpdateManyWithoutAppointmentNestedInput
     consentForms?: ConsentFormUpdateManyWithoutAppointmentNestedInput
     patientFiles?: PatientFileUpdateManyWithoutAppointmentNestedInput
     prescriptions?: PrescriptionUpdateManyWithoutAppointmentNestedInput
@@ -55825,6 +62213,7 @@ export namespace Prisma {
     plannedFee?: NullableIntFieldUpdateOperationsInput | number | null
     clinicalNotes?: ClinicalNoteUncheckedUpdateManyWithoutAppointmentNestedInput
     payments?: PaymentUncheckedUpdateManyWithoutAppointmentNestedInput
+    invoices?: InvoiceUncheckedUpdateManyWithoutAppointmentNestedInput
     consentForms?: ConsentFormUncheckedUpdateManyWithoutAppointmentNestedInput
     patientFiles?: PatientFileUncheckedUpdateManyWithoutAppointmentNestedInput
     prescriptions?: PrescriptionUncheckedUpdateManyWithoutAppointmentNestedInput
@@ -55870,6 +62259,8 @@ export namespace Prisma {
     approvedClosings?: DailyClosingCreateNestedManyWithoutApprovedByInput
     reopenedClosings?: DailyClosingCreateNestedManyWithoutReopenedByInput
     recordedPayments?: PaymentCreateNestedManyWithoutRecordedByInput
+    invoices?: InvoiceCreateNestedManyWithoutPatientInput
+    createdInvoices?: InvoiceCreateNestedManyWithoutCreatedByInput
     labOrders?: LabOrderCreateNestedManyWithoutPatientInput
     consentsWitnessed?: ConsentFormCreateNestedManyWithoutCreatedByInput
     patientFiles?: PatientFileCreateNestedManyWithoutPatientInput
@@ -55922,6 +62313,8 @@ export namespace Prisma {
     approvedClosings?: DailyClosingUncheckedCreateNestedManyWithoutApprovedByInput
     reopenedClosings?: DailyClosingUncheckedCreateNestedManyWithoutReopenedByInput
     recordedPayments?: PaymentUncheckedCreateNestedManyWithoutRecordedByInput
+    invoices?: InvoiceUncheckedCreateNestedManyWithoutPatientInput
+    createdInvoices?: InvoiceUncheckedCreateNestedManyWithoutCreatedByInput
     labOrders?: LabOrderUncheckedCreateNestedManyWithoutPatientInput
     consentsWitnessed?: ConsentFormUncheckedCreateNestedManyWithoutCreatedByInput
     patientFiles?: PatientFileUncheckedCreateNestedManyWithoutPatientInput
@@ -55969,6 +62362,7 @@ export namespace Prisma {
     clinicalNotes?: ClinicalNoteCreateNestedManyWithoutAppointmentInput
     patientTreatment?: PatientTreatmentCreateNestedOneWithoutAppointmentsInput
     payments?: PaymentCreateNestedManyWithoutAppointmentInput
+    invoices?: InvoiceCreateNestedManyWithoutAppointmentInput
     labOrders?: LabOrderCreateNestedManyWithoutAppointmentInput
     patientFiles?: PatientFileCreateNestedManyWithoutAppointmentInput
     prescriptions?: PrescriptionCreateNestedManyWithoutAppointmentInput
@@ -56004,6 +62398,7 @@ export namespace Prisma {
     plannedFee?: number | null
     clinicalNotes?: ClinicalNoteUncheckedCreateNestedManyWithoutAppointmentInput
     payments?: PaymentUncheckedCreateNestedManyWithoutAppointmentInput
+    invoices?: InvoiceUncheckedCreateNestedManyWithoutAppointmentInput
     labOrders?: LabOrderUncheckedCreateNestedManyWithoutAppointmentInput
     patientFiles?: PatientFileUncheckedCreateNestedManyWithoutAppointmentInput
     prescriptions?: PrescriptionUncheckedCreateNestedManyWithoutAppointmentInput
@@ -56137,6 +62532,8 @@ export namespace Prisma {
     approvedClosings?: DailyClosingCreateNestedManyWithoutApprovedByInput
     reopenedClosings?: DailyClosingCreateNestedManyWithoutReopenedByInput
     recordedPayments?: PaymentCreateNestedManyWithoutRecordedByInput
+    invoices?: InvoiceCreateNestedManyWithoutPatientInput
+    createdInvoices?: InvoiceCreateNestedManyWithoutCreatedByInput
     labOrders?: LabOrderCreateNestedManyWithoutPatientInput
     consentForms?: ConsentFormCreateNestedManyWithoutPatientInput
     patientFiles?: PatientFileCreateNestedManyWithoutPatientInput
@@ -56189,6 +62586,8 @@ export namespace Prisma {
     approvedClosings?: DailyClosingUncheckedCreateNestedManyWithoutApprovedByInput
     reopenedClosings?: DailyClosingUncheckedCreateNestedManyWithoutReopenedByInput
     recordedPayments?: PaymentUncheckedCreateNestedManyWithoutRecordedByInput
+    invoices?: InvoiceUncheckedCreateNestedManyWithoutPatientInput
+    createdInvoices?: InvoiceUncheckedCreateNestedManyWithoutCreatedByInput
     labOrders?: LabOrderUncheckedCreateNestedManyWithoutPatientInput
     consentForms?: ConsentFormUncheckedCreateNestedManyWithoutPatientInput
     patientFiles?: PatientFileUncheckedCreateNestedManyWithoutPatientInput
@@ -56257,6 +62656,8 @@ export namespace Prisma {
     approvedClosings?: DailyClosingUpdateManyWithoutApprovedByNestedInput
     reopenedClosings?: DailyClosingUpdateManyWithoutReopenedByNestedInput
     recordedPayments?: PaymentUpdateManyWithoutRecordedByNestedInput
+    invoices?: InvoiceUpdateManyWithoutPatientNestedInput
+    createdInvoices?: InvoiceUpdateManyWithoutCreatedByNestedInput
     labOrders?: LabOrderUpdateManyWithoutPatientNestedInput
     consentsWitnessed?: ConsentFormUpdateManyWithoutCreatedByNestedInput
     patientFiles?: PatientFileUpdateManyWithoutPatientNestedInput
@@ -56309,6 +62710,8 @@ export namespace Prisma {
     approvedClosings?: DailyClosingUncheckedUpdateManyWithoutApprovedByNestedInput
     reopenedClosings?: DailyClosingUncheckedUpdateManyWithoutReopenedByNestedInput
     recordedPayments?: PaymentUncheckedUpdateManyWithoutRecordedByNestedInput
+    invoices?: InvoiceUncheckedUpdateManyWithoutPatientNestedInput
+    createdInvoices?: InvoiceUncheckedUpdateManyWithoutCreatedByNestedInput
     labOrders?: LabOrderUncheckedUpdateManyWithoutPatientNestedInput
     consentsWitnessed?: ConsentFormUncheckedUpdateManyWithoutCreatedByNestedInput
     patientFiles?: PatientFileUncheckedUpdateManyWithoutPatientNestedInput
@@ -56362,6 +62765,7 @@ export namespace Prisma {
     clinicalNotes?: ClinicalNoteUpdateManyWithoutAppointmentNestedInput
     patientTreatment?: PatientTreatmentUpdateOneWithoutAppointmentsNestedInput
     payments?: PaymentUpdateManyWithoutAppointmentNestedInput
+    invoices?: InvoiceUpdateManyWithoutAppointmentNestedInput
     labOrders?: LabOrderUpdateManyWithoutAppointmentNestedInput
     patientFiles?: PatientFileUpdateManyWithoutAppointmentNestedInput
     prescriptions?: PrescriptionUpdateManyWithoutAppointmentNestedInput
@@ -56397,6 +62801,7 @@ export namespace Prisma {
     plannedFee?: NullableIntFieldUpdateOperationsInput | number | null
     clinicalNotes?: ClinicalNoteUncheckedUpdateManyWithoutAppointmentNestedInput
     payments?: PaymentUncheckedUpdateManyWithoutAppointmentNestedInput
+    invoices?: InvoiceUncheckedUpdateManyWithoutAppointmentNestedInput
     labOrders?: LabOrderUncheckedUpdateManyWithoutAppointmentNestedInput
     patientFiles?: PatientFileUncheckedUpdateManyWithoutAppointmentNestedInput
     prescriptions?: PrescriptionUncheckedUpdateManyWithoutAppointmentNestedInput
@@ -56514,6 +62919,8 @@ export namespace Prisma {
     approvedClosings?: DailyClosingUpdateManyWithoutApprovedByNestedInput
     reopenedClosings?: DailyClosingUpdateManyWithoutReopenedByNestedInput
     recordedPayments?: PaymentUpdateManyWithoutRecordedByNestedInput
+    invoices?: InvoiceUpdateManyWithoutPatientNestedInput
+    createdInvoices?: InvoiceUpdateManyWithoutCreatedByNestedInput
     labOrders?: LabOrderUpdateManyWithoutPatientNestedInput
     consentForms?: ConsentFormUpdateManyWithoutPatientNestedInput
     patientFiles?: PatientFileUpdateManyWithoutPatientNestedInput
@@ -56566,6 +62973,8 @@ export namespace Prisma {
     approvedClosings?: DailyClosingUncheckedUpdateManyWithoutApprovedByNestedInput
     reopenedClosings?: DailyClosingUncheckedUpdateManyWithoutReopenedByNestedInput
     recordedPayments?: PaymentUncheckedUpdateManyWithoutRecordedByNestedInput
+    invoices?: InvoiceUncheckedUpdateManyWithoutPatientNestedInput
+    createdInvoices?: InvoiceUncheckedUpdateManyWithoutCreatedByNestedInput
     labOrders?: LabOrderUncheckedUpdateManyWithoutPatientNestedInput
     consentForms?: ConsentFormUncheckedUpdateManyWithoutPatientNestedInput
     patientFiles?: PatientFileUncheckedUpdateManyWithoutPatientNestedInput
@@ -56618,6 +63027,8 @@ export namespace Prisma {
     approvedClosings?: DailyClosingCreateNestedManyWithoutApprovedByInput
     reopenedClosings?: DailyClosingCreateNestedManyWithoutReopenedByInput
     recordedPayments?: PaymentCreateNestedManyWithoutRecordedByInput
+    invoices?: InvoiceCreateNestedManyWithoutPatientInput
+    createdInvoices?: InvoiceCreateNestedManyWithoutCreatedByInput
     labOrders?: LabOrderCreateNestedManyWithoutPatientInput
     consentForms?: ConsentFormCreateNestedManyWithoutPatientInput
     consentsWitnessed?: ConsentFormCreateNestedManyWithoutCreatedByInput
@@ -56670,6 +63081,8 @@ export namespace Prisma {
     approvedClosings?: DailyClosingUncheckedCreateNestedManyWithoutApprovedByInput
     reopenedClosings?: DailyClosingUncheckedCreateNestedManyWithoutReopenedByInput
     recordedPayments?: PaymentUncheckedCreateNestedManyWithoutRecordedByInput
+    invoices?: InvoiceUncheckedCreateNestedManyWithoutPatientInput
+    createdInvoices?: InvoiceUncheckedCreateNestedManyWithoutCreatedByInput
     labOrders?: LabOrderUncheckedCreateNestedManyWithoutPatientInput
     consentForms?: ConsentFormUncheckedCreateNestedManyWithoutPatientInput
     consentsWitnessed?: ConsentFormUncheckedCreateNestedManyWithoutCreatedByInput
@@ -56717,6 +63130,7 @@ export namespace Prisma {
     clinicalNotes?: ClinicalNoteCreateNestedManyWithoutAppointmentInput
     patientTreatment?: PatientTreatmentCreateNestedOneWithoutAppointmentsInput
     payments?: PaymentCreateNestedManyWithoutAppointmentInput
+    invoices?: InvoiceCreateNestedManyWithoutAppointmentInput
     labOrders?: LabOrderCreateNestedManyWithoutAppointmentInput
     consentForms?: ConsentFormCreateNestedManyWithoutAppointmentInput
     prescriptions?: PrescriptionCreateNestedManyWithoutAppointmentInput
@@ -56752,6 +63166,7 @@ export namespace Prisma {
     plannedFee?: number | null
     clinicalNotes?: ClinicalNoteUncheckedCreateNestedManyWithoutAppointmentInput
     payments?: PaymentUncheckedCreateNestedManyWithoutAppointmentInput
+    invoices?: InvoiceUncheckedCreateNestedManyWithoutAppointmentInput
     labOrders?: LabOrderUncheckedCreateNestedManyWithoutAppointmentInput
     consentForms?: ConsentFormUncheckedCreateNestedManyWithoutAppointmentInput
     prescriptions?: PrescriptionUncheckedCreateNestedManyWithoutAppointmentInput
@@ -56802,6 +63217,8 @@ export namespace Prisma {
     approvedClosings?: DailyClosingCreateNestedManyWithoutApprovedByInput
     reopenedClosings?: DailyClosingCreateNestedManyWithoutReopenedByInput
     recordedPayments?: PaymentCreateNestedManyWithoutRecordedByInput
+    invoices?: InvoiceCreateNestedManyWithoutPatientInput
+    createdInvoices?: InvoiceCreateNestedManyWithoutCreatedByInput
     labOrders?: LabOrderCreateNestedManyWithoutPatientInput
     consentForms?: ConsentFormCreateNestedManyWithoutPatientInput
     consentsWitnessed?: ConsentFormCreateNestedManyWithoutCreatedByInput
@@ -56854,6 +63271,8 @@ export namespace Prisma {
     approvedClosings?: DailyClosingUncheckedCreateNestedManyWithoutApprovedByInput
     reopenedClosings?: DailyClosingUncheckedCreateNestedManyWithoutReopenedByInput
     recordedPayments?: PaymentUncheckedCreateNestedManyWithoutRecordedByInput
+    invoices?: InvoiceUncheckedCreateNestedManyWithoutPatientInput
+    createdInvoices?: InvoiceUncheckedCreateNestedManyWithoutCreatedByInput
     labOrders?: LabOrderUncheckedCreateNestedManyWithoutPatientInput
     consentForms?: ConsentFormUncheckedCreateNestedManyWithoutPatientInput
     consentsWitnessed?: ConsentFormUncheckedCreateNestedManyWithoutCreatedByInput
@@ -56922,6 +63341,8 @@ export namespace Prisma {
     approvedClosings?: DailyClosingUpdateManyWithoutApprovedByNestedInput
     reopenedClosings?: DailyClosingUpdateManyWithoutReopenedByNestedInput
     recordedPayments?: PaymentUpdateManyWithoutRecordedByNestedInput
+    invoices?: InvoiceUpdateManyWithoutPatientNestedInput
+    createdInvoices?: InvoiceUpdateManyWithoutCreatedByNestedInput
     labOrders?: LabOrderUpdateManyWithoutPatientNestedInput
     consentForms?: ConsentFormUpdateManyWithoutPatientNestedInput
     consentsWitnessed?: ConsentFormUpdateManyWithoutCreatedByNestedInput
@@ -56974,6 +63395,8 @@ export namespace Prisma {
     approvedClosings?: DailyClosingUncheckedUpdateManyWithoutApprovedByNestedInput
     reopenedClosings?: DailyClosingUncheckedUpdateManyWithoutReopenedByNestedInput
     recordedPayments?: PaymentUncheckedUpdateManyWithoutRecordedByNestedInput
+    invoices?: InvoiceUncheckedUpdateManyWithoutPatientNestedInput
+    createdInvoices?: InvoiceUncheckedUpdateManyWithoutCreatedByNestedInput
     labOrders?: LabOrderUncheckedUpdateManyWithoutPatientNestedInput
     consentForms?: ConsentFormUncheckedUpdateManyWithoutPatientNestedInput
     consentsWitnessed?: ConsentFormUncheckedUpdateManyWithoutCreatedByNestedInput
@@ -57027,6 +63450,7 @@ export namespace Prisma {
     clinicalNotes?: ClinicalNoteUpdateManyWithoutAppointmentNestedInput
     patientTreatment?: PatientTreatmentUpdateOneWithoutAppointmentsNestedInput
     payments?: PaymentUpdateManyWithoutAppointmentNestedInput
+    invoices?: InvoiceUpdateManyWithoutAppointmentNestedInput
     labOrders?: LabOrderUpdateManyWithoutAppointmentNestedInput
     consentForms?: ConsentFormUpdateManyWithoutAppointmentNestedInput
     prescriptions?: PrescriptionUpdateManyWithoutAppointmentNestedInput
@@ -57062,6 +63486,7 @@ export namespace Prisma {
     plannedFee?: NullableIntFieldUpdateOperationsInput | number | null
     clinicalNotes?: ClinicalNoteUncheckedUpdateManyWithoutAppointmentNestedInput
     payments?: PaymentUncheckedUpdateManyWithoutAppointmentNestedInput
+    invoices?: InvoiceUncheckedUpdateManyWithoutAppointmentNestedInput
     labOrders?: LabOrderUncheckedUpdateManyWithoutAppointmentNestedInput
     consentForms?: ConsentFormUncheckedUpdateManyWithoutAppointmentNestedInput
     prescriptions?: PrescriptionUncheckedUpdateManyWithoutAppointmentNestedInput
@@ -57118,6 +63543,8 @@ export namespace Prisma {
     approvedClosings?: DailyClosingUpdateManyWithoutApprovedByNestedInput
     reopenedClosings?: DailyClosingUpdateManyWithoutReopenedByNestedInput
     recordedPayments?: PaymentUpdateManyWithoutRecordedByNestedInput
+    invoices?: InvoiceUpdateManyWithoutPatientNestedInput
+    createdInvoices?: InvoiceUpdateManyWithoutCreatedByNestedInput
     labOrders?: LabOrderUpdateManyWithoutPatientNestedInput
     consentForms?: ConsentFormUpdateManyWithoutPatientNestedInput
     consentsWitnessed?: ConsentFormUpdateManyWithoutCreatedByNestedInput
@@ -57170,6 +63597,8 @@ export namespace Prisma {
     approvedClosings?: DailyClosingUncheckedUpdateManyWithoutApprovedByNestedInput
     reopenedClosings?: DailyClosingUncheckedUpdateManyWithoutReopenedByNestedInput
     recordedPayments?: PaymentUncheckedUpdateManyWithoutRecordedByNestedInput
+    invoices?: InvoiceUncheckedUpdateManyWithoutPatientNestedInput
+    createdInvoices?: InvoiceUncheckedUpdateManyWithoutCreatedByNestedInput
     labOrders?: LabOrderUncheckedUpdateManyWithoutPatientNestedInput
     consentForms?: ConsentFormUncheckedUpdateManyWithoutPatientNestedInput
     consentsWitnessed?: ConsentFormUncheckedUpdateManyWithoutCreatedByNestedInput
@@ -57222,6 +63651,8 @@ export namespace Prisma {
     approvedClosings?: DailyClosingCreateNestedManyWithoutApprovedByInput
     reopenedClosings?: DailyClosingCreateNestedManyWithoutReopenedByInput
     recordedPayments?: PaymentCreateNestedManyWithoutRecordedByInput
+    invoices?: InvoiceCreateNestedManyWithoutPatientInput
+    createdInvoices?: InvoiceCreateNestedManyWithoutCreatedByInput
     labOrders?: LabOrderCreateNestedManyWithoutPatientInput
     consentForms?: ConsentFormCreateNestedManyWithoutPatientInput
     consentsWitnessed?: ConsentFormCreateNestedManyWithoutCreatedByInput
@@ -57274,6 +63705,8 @@ export namespace Prisma {
     approvedClosings?: DailyClosingUncheckedCreateNestedManyWithoutApprovedByInput
     reopenedClosings?: DailyClosingUncheckedCreateNestedManyWithoutReopenedByInput
     recordedPayments?: PaymentUncheckedCreateNestedManyWithoutRecordedByInput
+    invoices?: InvoiceUncheckedCreateNestedManyWithoutPatientInput
+    createdInvoices?: InvoiceUncheckedCreateNestedManyWithoutCreatedByInput
     labOrders?: LabOrderUncheckedCreateNestedManyWithoutPatientInput
     consentForms?: ConsentFormUncheckedCreateNestedManyWithoutPatientInput
     consentsWitnessed?: ConsentFormUncheckedCreateNestedManyWithoutCreatedByInput
@@ -57310,6 +63743,7 @@ export namespace Prisma {
     defaultSessions?: number
     appointments?: AppointmentCreateNestedManyWithoutTreatmentInput
     patientTreatments?: PatientTreatmentCreateNestedManyWithoutTreatmentInput
+    invoiceItems?: InvoiceItemCreateNestedManyWithoutTreatmentInput
     waitlistEntries?: WaitlistEntryCreateNestedManyWithoutTreatmentInput
     recallReminders?: RecallReminderCreateNestedManyWithoutTreatmentInput
     doctorServices?: DoctorServiceCreateNestedManyWithoutTreatmentInput
@@ -57332,6 +63766,7 @@ export namespace Prisma {
     defaultSessions?: number
     appointments?: AppointmentUncheckedCreateNestedManyWithoutTreatmentInput
     patientTreatments?: PatientTreatmentUncheckedCreateNestedManyWithoutTreatmentInput
+    invoiceItems?: InvoiceItemUncheckedCreateNestedManyWithoutTreatmentInput
     waitlistEntries?: WaitlistEntryUncheckedCreateNestedManyWithoutTreatmentInput
     recallReminders?: RecallReminderUncheckedCreateNestedManyWithoutTreatmentInput
     doctorServices?: DoctorServiceUncheckedCreateNestedManyWithoutTreatmentInput
@@ -57380,6 +63815,8 @@ export namespace Prisma {
     approvedClosings?: DailyClosingCreateNestedManyWithoutApprovedByInput
     reopenedClosings?: DailyClosingCreateNestedManyWithoutReopenedByInput
     recordedPayments?: PaymentCreateNestedManyWithoutRecordedByInput
+    invoices?: InvoiceCreateNestedManyWithoutPatientInput
+    createdInvoices?: InvoiceCreateNestedManyWithoutCreatedByInput
     labOrders?: LabOrderCreateNestedManyWithoutPatientInput
     consentForms?: ConsentFormCreateNestedManyWithoutPatientInput
     consentsWitnessed?: ConsentFormCreateNestedManyWithoutCreatedByInput
@@ -57432,6 +63869,8 @@ export namespace Prisma {
     approvedClosings?: DailyClosingUncheckedCreateNestedManyWithoutApprovedByInput
     reopenedClosings?: DailyClosingUncheckedCreateNestedManyWithoutReopenedByInput
     recordedPayments?: PaymentUncheckedCreateNestedManyWithoutRecordedByInput
+    invoices?: InvoiceUncheckedCreateNestedManyWithoutPatientInput
+    createdInvoices?: InvoiceUncheckedCreateNestedManyWithoutCreatedByInput
     labOrders?: LabOrderUncheckedCreateNestedManyWithoutPatientInput
     consentForms?: ConsentFormUncheckedCreateNestedManyWithoutPatientInput
     consentsWitnessed?: ConsentFormUncheckedCreateNestedManyWithoutCreatedByInput
@@ -57500,6 +63939,8 @@ export namespace Prisma {
     approvedClosings?: DailyClosingUpdateManyWithoutApprovedByNestedInput
     reopenedClosings?: DailyClosingUpdateManyWithoutReopenedByNestedInput
     recordedPayments?: PaymentUpdateManyWithoutRecordedByNestedInput
+    invoices?: InvoiceUpdateManyWithoutPatientNestedInput
+    createdInvoices?: InvoiceUpdateManyWithoutCreatedByNestedInput
     labOrders?: LabOrderUpdateManyWithoutPatientNestedInput
     consentForms?: ConsentFormUpdateManyWithoutPatientNestedInput
     consentsWitnessed?: ConsentFormUpdateManyWithoutCreatedByNestedInput
@@ -57552,6 +63993,8 @@ export namespace Prisma {
     approvedClosings?: DailyClosingUncheckedUpdateManyWithoutApprovedByNestedInput
     reopenedClosings?: DailyClosingUncheckedUpdateManyWithoutReopenedByNestedInput
     recordedPayments?: PaymentUncheckedUpdateManyWithoutRecordedByNestedInput
+    invoices?: InvoiceUncheckedUpdateManyWithoutPatientNestedInput
+    createdInvoices?: InvoiceUncheckedUpdateManyWithoutCreatedByNestedInput
     labOrders?: LabOrderUncheckedUpdateManyWithoutPatientNestedInput
     consentForms?: ConsentFormUncheckedUpdateManyWithoutPatientNestedInput
     consentsWitnessed?: ConsentFormUncheckedUpdateManyWithoutCreatedByNestedInput
@@ -57594,6 +64037,7 @@ export namespace Prisma {
     defaultSessions?: IntFieldUpdateOperationsInput | number
     appointments?: AppointmentUpdateManyWithoutTreatmentNestedInput
     patientTreatments?: PatientTreatmentUpdateManyWithoutTreatmentNestedInput
+    invoiceItems?: InvoiceItemUpdateManyWithoutTreatmentNestedInput
     waitlistEntries?: WaitlistEntryUpdateManyWithoutTreatmentNestedInput
     recallReminders?: RecallReminderUpdateManyWithoutTreatmentNestedInput
     doctorServices?: DoctorServiceUpdateManyWithoutTreatmentNestedInput
@@ -57616,6 +64060,7 @@ export namespace Prisma {
     defaultSessions?: IntFieldUpdateOperationsInput | number
     appointments?: AppointmentUncheckedUpdateManyWithoutTreatmentNestedInput
     patientTreatments?: PatientTreatmentUncheckedUpdateManyWithoutTreatmentNestedInput
+    invoiceItems?: InvoiceItemUncheckedUpdateManyWithoutTreatmentNestedInput
     waitlistEntries?: WaitlistEntryUncheckedUpdateManyWithoutTreatmentNestedInput
     recallReminders?: RecallReminderUncheckedUpdateManyWithoutTreatmentNestedInput
     doctorServices?: DoctorServiceUncheckedUpdateManyWithoutTreatmentNestedInput
@@ -57670,6 +64115,8 @@ export namespace Prisma {
     approvedClosings?: DailyClosingUpdateManyWithoutApprovedByNestedInput
     reopenedClosings?: DailyClosingUpdateManyWithoutReopenedByNestedInput
     recordedPayments?: PaymentUpdateManyWithoutRecordedByNestedInput
+    invoices?: InvoiceUpdateManyWithoutPatientNestedInput
+    createdInvoices?: InvoiceUpdateManyWithoutCreatedByNestedInput
     labOrders?: LabOrderUpdateManyWithoutPatientNestedInput
     consentForms?: ConsentFormUpdateManyWithoutPatientNestedInput
     consentsWitnessed?: ConsentFormUpdateManyWithoutCreatedByNestedInput
@@ -57722,6 +64169,8 @@ export namespace Prisma {
     approvedClosings?: DailyClosingUncheckedUpdateManyWithoutApprovedByNestedInput
     reopenedClosings?: DailyClosingUncheckedUpdateManyWithoutReopenedByNestedInput
     recordedPayments?: PaymentUncheckedUpdateManyWithoutRecordedByNestedInput
+    invoices?: InvoiceUncheckedUpdateManyWithoutPatientNestedInput
+    createdInvoices?: InvoiceUncheckedUpdateManyWithoutCreatedByNestedInput
     labOrders?: LabOrderUncheckedUpdateManyWithoutPatientNestedInput
     consentForms?: ConsentFormUncheckedUpdateManyWithoutPatientNestedInput
     consentsWitnessed?: ConsentFormUncheckedUpdateManyWithoutCreatedByNestedInput
@@ -57774,6 +64223,8 @@ export namespace Prisma {
     approvedClosings?: DailyClosingCreateNestedManyWithoutApprovedByInput
     reopenedClosings?: DailyClosingCreateNestedManyWithoutReopenedByInput
     recordedPayments?: PaymentCreateNestedManyWithoutRecordedByInput
+    invoices?: InvoiceCreateNestedManyWithoutPatientInput
+    createdInvoices?: InvoiceCreateNestedManyWithoutCreatedByInput
     labOrders?: LabOrderCreateNestedManyWithoutPatientInput
     consentForms?: ConsentFormCreateNestedManyWithoutPatientInput
     consentsWitnessed?: ConsentFormCreateNestedManyWithoutCreatedByInput
@@ -57826,6 +64277,8 @@ export namespace Prisma {
     approvedClosings?: DailyClosingUncheckedCreateNestedManyWithoutApprovedByInput
     reopenedClosings?: DailyClosingUncheckedCreateNestedManyWithoutReopenedByInput
     recordedPayments?: PaymentUncheckedCreateNestedManyWithoutRecordedByInput
+    invoices?: InvoiceUncheckedCreateNestedManyWithoutPatientInput
+    createdInvoices?: InvoiceUncheckedCreateNestedManyWithoutCreatedByInput
     labOrders?: LabOrderUncheckedCreateNestedManyWithoutPatientInput
     consentForms?: ConsentFormUncheckedCreateNestedManyWithoutPatientInput
     consentsWitnessed?: ConsentFormUncheckedCreateNestedManyWithoutCreatedByInput
@@ -57873,6 +64326,7 @@ export namespace Prisma {
     clinicalNotes?: ClinicalNoteCreateNestedManyWithoutAppointmentInput
     patientTreatment?: PatientTreatmentCreateNestedOneWithoutAppointmentsInput
     payments?: PaymentCreateNestedManyWithoutAppointmentInput
+    invoices?: InvoiceCreateNestedManyWithoutAppointmentInput
     labOrders?: LabOrderCreateNestedManyWithoutAppointmentInput
     consentForms?: ConsentFormCreateNestedManyWithoutAppointmentInput
     patientFiles?: PatientFileCreateNestedManyWithoutAppointmentInput
@@ -57908,6 +64362,7 @@ export namespace Prisma {
     plannedFee?: number | null
     clinicalNotes?: ClinicalNoteUncheckedCreateNestedManyWithoutAppointmentInput
     payments?: PaymentUncheckedCreateNestedManyWithoutAppointmentInput
+    invoices?: InvoiceUncheckedCreateNestedManyWithoutAppointmentInput
     labOrders?: LabOrderUncheckedCreateNestedManyWithoutAppointmentInput
     consentForms?: ConsentFormUncheckedCreateNestedManyWithoutAppointmentInput
     patientFiles?: PatientFileUncheckedCreateNestedManyWithoutAppointmentInput
@@ -57958,6 +64413,8 @@ export namespace Prisma {
     approvedClosings?: DailyClosingCreateNestedManyWithoutApprovedByInput
     reopenedClosings?: DailyClosingCreateNestedManyWithoutReopenedByInput
     recordedPayments?: PaymentCreateNestedManyWithoutRecordedByInput
+    invoices?: InvoiceCreateNestedManyWithoutPatientInput
+    createdInvoices?: InvoiceCreateNestedManyWithoutCreatedByInput
     labOrders?: LabOrderCreateNestedManyWithoutPatientInput
     consentForms?: ConsentFormCreateNestedManyWithoutPatientInput
     consentsWitnessed?: ConsentFormCreateNestedManyWithoutCreatedByInput
@@ -58010,6 +64467,8 @@ export namespace Prisma {
     approvedClosings?: DailyClosingUncheckedCreateNestedManyWithoutApprovedByInput
     reopenedClosings?: DailyClosingUncheckedCreateNestedManyWithoutReopenedByInput
     recordedPayments?: PaymentUncheckedCreateNestedManyWithoutRecordedByInput
+    invoices?: InvoiceUncheckedCreateNestedManyWithoutPatientInput
+    createdInvoices?: InvoiceUncheckedCreateNestedManyWithoutCreatedByInput
     labOrders?: LabOrderUncheckedCreateNestedManyWithoutPatientInput
     consentForms?: ConsentFormUncheckedCreateNestedManyWithoutPatientInput
     consentsWitnessed?: ConsentFormUncheckedCreateNestedManyWithoutCreatedByInput
@@ -58078,6 +64537,8 @@ export namespace Prisma {
     approvedClosings?: DailyClosingUpdateManyWithoutApprovedByNestedInput
     reopenedClosings?: DailyClosingUpdateManyWithoutReopenedByNestedInput
     recordedPayments?: PaymentUpdateManyWithoutRecordedByNestedInput
+    invoices?: InvoiceUpdateManyWithoutPatientNestedInput
+    createdInvoices?: InvoiceUpdateManyWithoutCreatedByNestedInput
     labOrders?: LabOrderUpdateManyWithoutPatientNestedInput
     consentForms?: ConsentFormUpdateManyWithoutPatientNestedInput
     consentsWitnessed?: ConsentFormUpdateManyWithoutCreatedByNestedInput
@@ -58130,6 +64591,8 @@ export namespace Prisma {
     approvedClosings?: DailyClosingUncheckedUpdateManyWithoutApprovedByNestedInput
     reopenedClosings?: DailyClosingUncheckedUpdateManyWithoutReopenedByNestedInput
     recordedPayments?: PaymentUncheckedUpdateManyWithoutRecordedByNestedInput
+    invoices?: InvoiceUncheckedUpdateManyWithoutPatientNestedInput
+    createdInvoices?: InvoiceUncheckedUpdateManyWithoutCreatedByNestedInput
     labOrders?: LabOrderUncheckedUpdateManyWithoutPatientNestedInput
     consentForms?: ConsentFormUncheckedUpdateManyWithoutPatientNestedInput
     consentsWitnessed?: ConsentFormUncheckedUpdateManyWithoutCreatedByNestedInput
@@ -58183,6 +64646,7 @@ export namespace Prisma {
     clinicalNotes?: ClinicalNoteUpdateManyWithoutAppointmentNestedInput
     patientTreatment?: PatientTreatmentUpdateOneWithoutAppointmentsNestedInput
     payments?: PaymentUpdateManyWithoutAppointmentNestedInput
+    invoices?: InvoiceUpdateManyWithoutAppointmentNestedInput
     labOrders?: LabOrderUpdateManyWithoutAppointmentNestedInput
     consentForms?: ConsentFormUpdateManyWithoutAppointmentNestedInput
     patientFiles?: PatientFileUpdateManyWithoutAppointmentNestedInput
@@ -58218,6 +64682,7 @@ export namespace Prisma {
     plannedFee?: NullableIntFieldUpdateOperationsInput | number | null
     clinicalNotes?: ClinicalNoteUncheckedUpdateManyWithoutAppointmentNestedInput
     payments?: PaymentUncheckedUpdateManyWithoutAppointmentNestedInput
+    invoices?: InvoiceUncheckedUpdateManyWithoutAppointmentNestedInput
     labOrders?: LabOrderUncheckedUpdateManyWithoutAppointmentNestedInput
     consentForms?: ConsentFormUncheckedUpdateManyWithoutAppointmentNestedInput
     patientFiles?: PatientFileUncheckedUpdateManyWithoutAppointmentNestedInput
@@ -58274,6 +64739,8 @@ export namespace Prisma {
     approvedClosings?: DailyClosingUpdateManyWithoutApprovedByNestedInput
     reopenedClosings?: DailyClosingUpdateManyWithoutReopenedByNestedInput
     recordedPayments?: PaymentUpdateManyWithoutRecordedByNestedInput
+    invoices?: InvoiceUpdateManyWithoutPatientNestedInput
+    createdInvoices?: InvoiceUpdateManyWithoutCreatedByNestedInput
     labOrders?: LabOrderUpdateManyWithoutPatientNestedInput
     consentForms?: ConsentFormUpdateManyWithoutPatientNestedInput
     consentsWitnessed?: ConsentFormUpdateManyWithoutCreatedByNestedInput
@@ -58326,6 +64793,8 @@ export namespace Prisma {
     approvedClosings?: DailyClosingUncheckedUpdateManyWithoutApprovedByNestedInput
     reopenedClosings?: DailyClosingUncheckedUpdateManyWithoutReopenedByNestedInput
     recordedPayments?: PaymentUncheckedUpdateManyWithoutRecordedByNestedInput
+    invoices?: InvoiceUncheckedUpdateManyWithoutPatientNestedInput
+    createdInvoices?: InvoiceUncheckedUpdateManyWithoutCreatedByNestedInput
     labOrders?: LabOrderUncheckedUpdateManyWithoutPatientNestedInput
     consentForms?: ConsentFormUncheckedUpdateManyWithoutPatientNestedInput
     consentsWitnessed?: ConsentFormUncheckedUpdateManyWithoutCreatedByNestedInput
@@ -58378,6 +64847,8 @@ export namespace Prisma {
     approvedClosings?: DailyClosingCreateNestedManyWithoutApprovedByInput
     reopenedClosings?: DailyClosingCreateNestedManyWithoutReopenedByInput
     recordedPayments?: PaymentCreateNestedManyWithoutRecordedByInput
+    invoices?: InvoiceCreateNestedManyWithoutPatientInput
+    createdInvoices?: InvoiceCreateNestedManyWithoutCreatedByInput
     labOrders?: LabOrderCreateNestedManyWithoutPatientInput
     consentForms?: ConsentFormCreateNestedManyWithoutPatientInput
     consentsWitnessed?: ConsentFormCreateNestedManyWithoutCreatedByInput
@@ -58430,6 +64901,8 @@ export namespace Prisma {
     approvedClosings?: DailyClosingUncheckedCreateNestedManyWithoutApprovedByInput
     reopenedClosings?: DailyClosingUncheckedCreateNestedManyWithoutReopenedByInput
     recordedPayments?: PaymentUncheckedCreateNestedManyWithoutRecordedByInput
+    invoices?: InvoiceUncheckedCreateNestedManyWithoutPatientInput
+    createdInvoices?: InvoiceUncheckedCreateNestedManyWithoutCreatedByInput
     labOrders?: LabOrderUncheckedCreateNestedManyWithoutPatientInput
     consentForms?: ConsentFormUncheckedCreateNestedManyWithoutPatientInput
     consentsWitnessed?: ConsentFormUncheckedCreateNestedManyWithoutCreatedByInput
@@ -58466,6 +64939,7 @@ export namespace Prisma {
     defaultSessions?: number
     appointments?: AppointmentCreateNestedManyWithoutTreatmentInput
     patientTreatments?: PatientTreatmentCreateNestedManyWithoutTreatmentInput
+    invoiceItems?: InvoiceItemCreateNestedManyWithoutTreatmentInput
     beforeAfterPhotos?: BeforeAfterPhotoCreateNestedManyWithoutTreatmentInput
     recallReminders?: RecallReminderCreateNestedManyWithoutTreatmentInput
     doctorServices?: DoctorServiceCreateNestedManyWithoutTreatmentInput
@@ -58488,6 +64962,7 @@ export namespace Prisma {
     defaultSessions?: number
     appointments?: AppointmentUncheckedCreateNestedManyWithoutTreatmentInput
     patientTreatments?: PatientTreatmentUncheckedCreateNestedManyWithoutTreatmentInput
+    invoiceItems?: InvoiceItemUncheckedCreateNestedManyWithoutTreatmentInput
     beforeAfterPhotos?: BeforeAfterPhotoUncheckedCreateNestedManyWithoutTreatmentInput
     recallReminders?: RecallReminderUncheckedCreateNestedManyWithoutTreatmentInput
     doctorServices?: DoctorServiceUncheckedCreateNestedManyWithoutTreatmentInput
@@ -58547,6 +65022,8 @@ export namespace Prisma {
     approvedClosings?: DailyClosingUpdateManyWithoutApprovedByNestedInput
     reopenedClosings?: DailyClosingUpdateManyWithoutReopenedByNestedInput
     recordedPayments?: PaymentUpdateManyWithoutRecordedByNestedInput
+    invoices?: InvoiceUpdateManyWithoutPatientNestedInput
+    createdInvoices?: InvoiceUpdateManyWithoutCreatedByNestedInput
     labOrders?: LabOrderUpdateManyWithoutPatientNestedInput
     consentForms?: ConsentFormUpdateManyWithoutPatientNestedInput
     consentsWitnessed?: ConsentFormUpdateManyWithoutCreatedByNestedInput
@@ -58599,6 +65076,8 @@ export namespace Prisma {
     approvedClosings?: DailyClosingUncheckedUpdateManyWithoutApprovedByNestedInput
     reopenedClosings?: DailyClosingUncheckedUpdateManyWithoutReopenedByNestedInput
     recordedPayments?: PaymentUncheckedUpdateManyWithoutRecordedByNestedInput
+    invoices?: InvoiceUncheckedUpdateManyWithoutPatientNestedInput
+    createdInvoices?: InvoiceUncheckedUpdateManyWithoutCreatedByNestedInput
     labOrders?: LabOrderUncheckedUpdateManyWithoutPatientNestedInput
     consentForms?: ConsentFormUncheckedUpdateManyWithoutPatientNestedInput
     consentsWitnessed?: ConsentFormUncheckedUpdateManyWithoutCreatedByNestedInput
@@ -58641,6 +65120,7 @@ export namespace Prisma {
     defaultSessions?: IntFieldUpdateOperationsInput | number
     appointments?: AppointmentUpdateManyWithoutTreatmentNestedInput
     patientTreatments?: PatientTreatmentUpdateManyWithoutTreatmentNestedInput
+    invoiceItems?: InvoiceItemUpdateManyWithoutTreatmentNestedInput
     beforeAfterPhotos?: BeforeAfterPhotoUpdateManyWithoutTreatmentNestedInput
     recallReminders?: RecallReminderUpdateManyWithoutTreatmentNestedInput
     doctorServices?: DoctorServiceUpdateManyWithoutTreatmentNestedInput
@@ -58663,6 +65143,7 @@ export namespace Prisma {
     defaultSessions?: IntFieldUpdateOperationsInput | number
     appointments?: AppointmentUncheckedUpdateManyWithoutTreatmentNestedInput
     patientTreatments?: PatientTreatmentUncheckedUpdateManyWithoutTreatmentNestedInput
+    invoiceItems?: InvoiceItemUncheckedUpdateManyWithoutTreatmentNestedInput
     beforeAfterPhotos?: BeforeAfterPhotoUncheckedUpdateManyWithoutTreatmentNestedInput
     recallReminders?: RecallReminderUncheckedUpdateManyWithoutTreatmentNestedInput
     doctorServices?: DoctorServiceUncheckedUpdateManyWithoutTreatmentNestedInput
@@ -58706,6 +65187,8 @@ export namespace Prisma {
     approvedClosings?: DailyClosingCreateNestedManyWithoutApprovedByInput
     reopenedClosings?: DailyClosingCreateNestedManyWithoutReopenedByInput
     recordedPayments?: PaymentCreateNestedManyWithoutRecordedByInput
+    invoices?: InvoiceCreateNestedManyWithoutPatientInput
+    createdInvoices?: InvoiceCreateNestedManyWithoutCreatedByInput
     labOrders?: LabOrderCreateNestedManyWithoutPatientInput
     consentForms?: ConsentFormCreateNestedManyWithoutPatientInput
     consentsWitnessed?: ConsentFormCreateNestedManyWithoutCreatedByInput
@@ -58758,6 +65241,8 @@ export namespace Prisma {
     approvedClosings?: DailyClosingUncheckedCreateNestedManyWithoutApprovedByInput
     reopenedClosings?: DailyClosingUncheckedCreateNestedManyWithoutReopenedByInput
     recordedPayments?: PaymentUncheckedCreateNestedManyWithoutRecordedByInput
+    invoices?: InvoiceUncheckedCreateNestedManyWithoutPatientInput
+    createdInvoices?: InvoiceUncheckedCreateNestedManyWithoutCreatedByInput
     labOrders?: LabOrderUncheckedCreateNestedManyWithoutPatientInput
     consentForms?: ConsentFormUncheckedCreateNestedManyWithoutPatientInput
     consentsWitnessed?: ConsentFormUncheckedCreateNestedManyWithoutCreatedByInput
@@ -58794,6 +65279,7 @@ export namespace Prisma {
     defaultSessions?: number
     appointments?: AppointmentCreateNestedManyWithoutTreatmentInput
     patientTreatments?: PatientTreatmentCreateNestedManyWithoutTreatmentInput
+    invoiceItems?: InvoiceItemCreateNestedManyWithoutTreatmentInput
     beforeAfterPhotos?: BeforeAfterPhotoCreateNestedManyWithoutTreatmentInput
     waitlistEntries?: WaitlistEntryCreateNestedManyWithoutTreatmentInput
     doctorServices?: DoctorServiceCreateNestedManyWithoutTreatmentInput
@@ -58816,6 +65302,7 @@ export namespace Prisma {
     defaultSessions?: number
     appointments?: AppointmentUncheckedCreateNestedManyWithoutTreatmentInput
     patientTreatments?: PatientTreatmentUncheckedCreateNestedManyWithoutTreatmentInput
+    invoiceItems?: InvoiceItemUncheckedCreateNestedManyWithoutTreatmentInput
     beforeAfterPhotos?: BeforeAfterPhotoUncheckedCreateNestedManyWithoutTreatmentInput
     waitlistEntries?: WaitlistEntryUncheckedCreateNestedManyWithoutTreatmentInput
     doctorServices?: DoctorServiceUncheckedCreateNestedManyWithoutTreatmentInput
@@ -58875,6 +65362,8 @@ export namespace Prisma {
     approvedClosings?: DailyClosingUpdateManyWithoutApprovedByNestedInput
     reopenedClosings?: DailyClosingUpdateManyWithoutReopenedByNestedInput
     recordedPayments?: PaymentUpdateManyWithoutRecordedByNestedInput
+    invoices?: InvoiceUpdateManyWithoutPatientNestedInput
+    createdInvoices?: InvoiceUpdateManyWithoutCreatedByNestedInput
     labOrders?: LabOrderUpdateManyWithoutPatientNestedInput
     consentForms?: ConsentFormUpdateManyWithoutPatientNestedInput
     consentsWitnessed?: ConsentFormUpdateManyWithoutCreatedByNestedInput
@@ -58927,6 +65416,8 @@ export namespace Prisma {
     approvedClosings?: DailyClosingUncheckedUpdateManyWithoutApprovedByNestedInput
     reopenedClosings?: DailyClosingUncheckedUpdateManyWithoutReopenedByNestedInput
     recordedPayments?: PaymentUncheckedUpdateManyWithoutRecordedByNestedInput
+    invoices?: InvoiceUncheckedUpdateManyWithoutPatientNestedInput
+    createdInvoices?: InvoiceUncheckedUpdateManyWithoutCreatedByNestedInput
     labOrders?: LabOrderUncheckedUpdateManyWithoutPatientNestedInput
     consentForms?: ConsentFormUncheckedUpdateManyWithoutPatientNestedInput
     consentsWitnessed?: ConsentFormUncheckedUpdateManyWithoutCreatedByNestedInput
@@ -58969,6 +65460,7 @@ export namespace Prisma {
     defaultSessions?: IntFieldUpdateOperationsInput | number
     appointments?: AppointmentUpdateManyWithoutTreatmentNestedInput
     patientTreatments?: PatientTreatmentUpdateManyWithoutTreatmentNestedInput
+    invoiceItems?: InvoiceItemUpdateManyWithoutTreatmentNestedInput
     beforeAfterPhotos?: BeforeAfterPhotoUpdateManyWithoutTreatmentNestedInput
     waitlistEntries?: WaitlistEntryUpdateManyWithoutTreatmentNestedInput
     doctorServices?: DoctorServiceUpdateManyWithoutTreatmentNestedInput
@@ -58991,6 +65483,7 @@ export namespace Prisma {
     defaultSessions?: IntFieldUpdateOperationsInput | number
     appointments?: AppointmentUncheckedUpdateManyWithoutTreatmentNestedInput
     patientTreatments?: PatientTreatmentUncheckedUpdateManyWithoutTreatmentNestedInput
+    invoiceItems?: InvoiceItemUncheckedUpdateManyWithoutTreatmentNestedInput
     beforeAfterPhotos?: BeforeAfterPhotoUncheckedUpdateManyWithoutTreatmentNestedInput
     waitlistEntries?: WaitlistEntryUncheckedUpdateManyWithoutTreatmentNestedInput
     doctorServices?: DoctorServiceUncheckedUpdateManyWithoutTreatmentNestedInput
@@ -59034,6 +65527,8 @@ export namespace Prisma {
     approvedClosings?: DailyClosingCreateNestedManyWithoutApprovedByInput
     reopenedClosings?: DailyClosingCreateNestedManyWithoutReopenedByInput
     recordedPayments?: PaymentCreateNestedManyWithoutRecordedByInput
+    invoices?: InvoiceCreateNestedManyWithoutPatientInput
+    createdInvoices?: InvoiceCreateNestedManyWithoutCreatedByInput
     labOrders?: LabOrderCreateNestedManyWithoutPatientInput
     consentForms?: ConsentFormCreateNestedManyWithoutPatientInput
     consentsWitnessed?: ConsentFormCreateNestedManyWithoutCreatedByInput
@@ -59086,6 +65581,8 @@ export namespace Prisma {
     approvedClosings?: DailyClosingUncheckedCreateNestedManyWithoutApprovedByInput
     reopenedClosings?: DailyClosingUncheckedCreateNestedManyWithoutReopenedByInput
     recordedPayments?: PaymentUncheckedCreateNestedManyWithoutRecordedByInput
+    invoices?: InvoiceUncheckedCreateNestedManyWithoutPatientInput
+    createdInvoices?: InvoiceUncheckedCreateNestedManyWithoutCreatedByInput
     labOrders?: LabOrderUncheckedCreateNestedManyWithoutPatientInput
     consentForms?: ConsentFormUncheckedCreateNestedManyWithoutPatientInput
     consentsWitnessed?: ConsentFormUncheckedCreateNestedManyWithoutCreatedByInput
@@ -59133,6 +65630,7 @@ export namespace Prisma {
     clinicalNotes?: ClinicalNoteCreateNestedManyWithoutAppointmentInput
     patientTreatment?: PatientTreatmentCreateNestedOneWithoutAppointmentsInput
     payments?: PaymentCreateNestedManyWithoutAppointmentInput
+    invoices?: InvoiceCreateNestedManyWithoutAppointmentInput
     labOrders?: LabOrderCreateNestedManyWithoutAppointmentInput
     consentForms?: ConsentFormCreateNestedManyWithoutAppointmentInput
     patientFiles?: PatientFileCreateNestedManyWithoutAppointmentInput
@@ -59168,6 +65666,7 @@ export namespace Prisma {
     plannedFee?: number | null
     clinicalNotes?: ClinicalNoteUncheckedCreateNestedManyWithoutAppointmentInput
     payments?: PaymentUncheckedCreateNestedManyWithoutAppointmentInput
+    invoices?: InvoiceUncheckedCreateNestedManyWithoutAppointmentInput
     labOrders?: LabOrderUncheckedCreateNestedManyWithoutAppointmentInput
     consentForms?: ConsentFormUncheckedCreateNestedManyWithoutAppointmentInput
     patientFiles?: PatientFileUncheckedCreateNestedManyWithoutAppointmentInput
@@ -59229,6 +65728,8 @@ export namespace Prisma {
     approvedClosings?: DailyClosingUpdateManyWithoutApprovedByNestedInput
     reopenedClosings?: DailyClosingUpdateManyWithoutReopenedByNestedInput
     recordedPayments?: PaymentUpdateManyWithoutRecordedByNestedInput
+    invoices?: InvoiceUpdateManyWithoutPatientNestedInput
+    createdInvoices?: InvoiceUpdateManyWithoutCreatedByNestedInput
     labOrders?: LabOrderUpdateManyWithoutPatientNestedInput
     consentForms?: ConsentFormUpdateManyWithoutPatientNestedInput
     consentsWitnessed?: ConsentFormUpdateManyWithoutCreatedByNestedInput
@@ -59281,6 +65782,8 @@ export namespace Prisma {
     approvedClosings?: DailyClosingUncheckedUpdateManyWithoutApprovedByNestedInput
     reopenedClosings?: DailyClosingUncheckedUpdateManyWithoutReopenedByNestedInput
     recordedPayments?: PaymentUncheckedUpdateManyWithoutRecordedByNestedInput
+    invoices?: InvoiceUncheckedUpdateManyWithoutPatientNestedInput
+    createdInvoices?: InvoiceUncheckedUpdateManyWithoutCreatedByNestedInput
     labOrders?: LabOrderUncheckedUpdateManyWithoutPatientNestedInput
     consentForms?: ConsentFormUncheckedUpdateManyWithoutPatientNestedInput
     consentsWitnessed?: ConsentFormUncheckedUpdateManyWithoutCreatedByNestedInput
@@ -59334,6 +65837,7 @@ export namespace Prisma {
     clinicalNotes?: ClinicalNoteUpdateManyWithoutAppointmentNestedInput
     patientTreatment?: PatientTreatmentUpdateOneWithoutAppointmentsNestedInput
     payments?: PaymentUpdateManyWithoutAppointmentNestedInput
+    invoices?: InvoiceUpdateManyWithoutAppointmentNestedInput
     labOrders?: LabOrderUpdateManyWithoutAppointmentNestedInput
     consentForms?: ConsentFormUpdateManyWithoutAppointmentNestedInput
     patientFiles?: PatientFileUpdateManyWithoutAppointmentNestedInput
@@ -59369,6 +65873,7 @@ export namespace Prisma {
     plannedFee?: NullableIntFieldUpdateOperationsInput | number | null
     clinicalNotes?: ClinicalNoteUncheckedUpdateManyWithoutAppointmentNestedInput
     payments?: PaymentUncheckedUpdateManyWithoutAppointmentNestedInput
+    invoices?: InvoiceUncheckedUpdateManyWithoutAppointmentNestedInput
     labOrders?: LabOrderUncheckedUpdateManyWithoutAppointmentNestedInput
     consentForms?: ConsentFormUncheckedUpdateManyWithoutAppointmentNestedInput
     patientFiles?: PatientFileUncheckedUpdateManyWithoutAppointmentNestedInput
@@ -59404,6 +65909,7 @@ export namespace Prisma {
     clinicalNotes?: ClinicalNoteCreateNestedManyWithoutAppointmentInput
     patientTreatment?: PatientTreatmentCreateNestedOneWithoutAppointmentsInput
     payments?: PaymentCreateNestedManyWithoutAppointmentInput
+    invoices?: InvoiceCreateNestedManyWithoutAppointmentInput
     labOrders?: LabOrderCreateNestedManyWithoutAppointmentInput
     consentForms?: ConsentFormCreateNestedManyWithoutAppointmentInput
     patientFiles?: PatientFileCreateNestedManyWithoutAppointmentInput
@@ -59439,6 +65945,7 @@ export namespace Prisma {
     plannedFee?: number | null
     clinicalNotes?: ClinicalNoteUncheckedCreateNestedManyWithoutAppointmentInput
     payments?: PaymentUncheckedCreateNestedManyWithoutAppointmentInput
+    invoices?: InvoiceUncheckedCreateNestedManyWithoutAppointmentInput
     labOrders?: LabOrderUncheckedCreateNestedManyWithoutAppointmentInput
     consentForms?: ConsentFormUncheckedCreateNestedManyWithoutAppointmentInput
     patientFiles?: PatientFileUncheckedCreateNestedManyWithoutAppointmentInput
@@ -59489,6 +65996,8 @@ export namespace Prisma {
     approvedClosings?: DailyClosingCreateNestedManyWithoutApprovedByInput
     reopenedClosings?: DailyClosingCreateNestedManyWithoutReopenedByInput
     recordedPayments?: PaymentCreateNestedManyWithoutRecordedByInput
+    invoices?: InvoiceCreateNestedManyWithoutPatientInput
+    createdInvoices?: InvoiceCreateNestedManyWithoutCreatedByInput
     labOrders?: LabOrderCreateNestedManyWithoutPatientInput
     consentForms?: ConsentFormCreateNestedManyWithoutPatientInput
     consentsWitnessed?: ConsentFormCreateNestedManyWithoutCreatedByInput
@@ -59541,6 +66050,8 @@ export namespace Prisma {
     approvedClosings?: DailyClosingUncheckedCreateNestedManyWithoutApprovedByInput
     reopenedClosings?: DailyClosingUncheckedCreateNestedManyWithoutReopenedByInput
     recordedPayments?: PaymentUncheckedCreateNestedManyWithoutRecordedByInput
+    invoices?: InvoiceUncheckedCreateNestedManyWithoutPatientInput
+    createdInvoices?: InvoiceUncheckedCreateNestedManyWithoutCreatedByInput
     labOrders?: LabOrderUncheckedCreateNestedManyWithoutPatientInput
     consentForms?: ConsentFormUncheckedCreateNestedManyWithoutPatientInput
     consentsWitnessed?: ConsentFormUncheckedCreateNestedManyWithoutCreatedByInput
@@ -59599,6 +66110,7 @@ export namespace Prisma {
     clinicalNotes?: ClinicalNoteUpdateManyWithoutAppointmentNestedInput
     patientTreatment?: PatientTreatmentUpdateOneWithoutAppointmentsNestedInput
     payments?: PaymentUpdateManyWithoutAppointmentNestedInput
+    invoices?: InvoiceUpdateManyWithoutAppointmentNestedInput
     labOrders?: LabOrderUpdateManyWithoutAppointmentNestedInput
     consentForms?: ConsentFormUpdateManyWithoutAppointmentNestedInput
     patientFiles?: PatientFileUpdateManyWithoutAppointmentNestedInput
@@ -59634,6 +66146,7 @@ export namespace Prisma {
     plannedFee?: NullableIntFieldUpdateOperationsInput | number | null
     clinicalNotes?: ClinicalNoteUncheckedUpdateManyWithoutAppointmentNestedInput
     payments?: PaymentUncheckedUpdateManyWithoutAppointmentNestedInput
+    invoices?: InvoiceUncheckedUpdateManyWithoutAppointmentNestedInput
     labOrders?: LabOrderUncheckedUpdateManyWithoutAppointmentNestedInput
     consentForms?: ConsentFormUncheckedUpdateManyWithoutAppointmentNestedInput
     patientFiles?: PatientFileUncheckedUpdateManyWithoutAppointmentNestedInput
@@ -59690,6 +66203,8 @@ export namespace Prisma {
     approvedClosings?: DailyClosingUpdateManyWithoutApprovedByNestedInput
     reopenedClosings?: DailyClosingUpdateManyWithoutReopenedByNestedInput
     recordedPayments?: PaymentUpdateManyWithoutRecordedByNestedInput
+    invoices?: InvoiceUpdateManyWithoutPatientNestedInput
+    createdInvoices?: InvoiceUpdateManyWithoutCreatedByNestedInput
     labOrders?: LabOrderUpdateManyWithoutPatientNestedInput
     consentForms?: ConsentFormUpdateManyWithoutPatientNestedInput
     consentsWitnessed?: ConsentFormUpdateManyWithoutCreatedByNestedInput
@@ -59742,6 +66257,8 @@ export namespace Prisma {
     approvedClosings?: DailyClosingUncheckedUpdateManyWithoutApprovedByNestedInput
     reopenedClosings?: DailyClosingUncheckedUpdateManyWithoutReopenedByNestedInput
     recordedPayments?: PaymentUncheckedUpdateManyWithoutRecordedByNestedInput
+    invoices?: InvoiceUncheckedUpdateManyWithoutPatientNestedInput
+    createdInvoices?: InvoiceUncheckedUpdateManyWithoutCreatedByNestedInput
     labOrders?: LabOrderUncheckedUpdateManyWithoutPatientNestedInput
     consentForms?: ConsentFormUncheckedUpdateManyWithoutPatientNestedInput
     consentsWitnessed?: ConsentFormUncheckedUpdateManyWithoutCreatedByNestedInput
@@ -59793,6 +66310,8 @@ export namespace Prisma {
     approvedClosings?: DailyClosingCreateNestedManyWithoutApprovedByInput
     reopenedClosings?: DailyClosingCreateNestedManyWithoutReopenedByInput
     recordedPayments?: PaymentCreateNestedManyWithoutRecordedByInput
+    invoices?: InvoiceCreateNestedManyWithoutPatientInput
+    createdInvoices?: InvoiceCreateNestedManyWithoutCreatedByInput
     labOrders?: LabOrderCreateNestedManyWithoutPatientInput
     consentForms?: ConsentFormCreateNestedManyWithoutPatientInput
     consentsWitnessed?: ConsentFormCreateNestedManyWithoutCreatedByInput
@@ -59845,6 +66364,8 @@ export namespace Prisma {
     approvedClosings?: DailyClosingUncheckedCreateNestedManyWithoutApprovedByInput
     reopenedClosings?: DailyClosingUncheckedCreateNestedManyWithoutReopenedByInput
     recordedPayments?: PaymentUncheckedCreateNestedManyWithoutRecordedByInput
+    invoices?: InvoiceUncheckedCreateNestedManyWithoutPatientInput
+    createdInvoices?: InvoiceUncheckedCreateNestedManyWithoutCreatedByInput
     labOrders?: LabOrderUncheckedCreateNestedManyWithoutPatientInput
     consentForms?: ConsentFormUncheckedCreateNestedManyWithoutPatientInput
     consentsWitnessed?: ConsentFormUncheckedCreateNestedManyWithoutCreatedByInput
@@ -59892,6 +66413,7 @@ export namespace Prisma {
     clinicalNotes?: ClinicalNoteCreateNestedManyWithoutAppointmentInput
     patientTreatment?: PatientTreatmentCreateNestedOneWithoutAppointmentsInput
     payments?: PaymentCreateNestedManyWithoutAppointmentInput
+    invoices?: InvoiceCreateNestedManyWithoutAppointmentInput
     labOrders?: LabOrderCreateNestedManyWithoutAppointmentInput
     consentForms?: ConsentFormCreateNestedManyWithoutAppointmentInput
     patientFiles?: PatientFileCreateNestedManyWithoutAppointmentInput
@@ -59927,6 +66449,7 @@ export namespace Prisma {
     plannedFee?: number | null
     clinicalNotes?: ClinicalNoteUncheckedCreateNestedManyWithoutAppointmentInput
     payments?: PaymentUncheckedCreateNestedManyWithoutAppointmentInput
+    invoices?: InvoiceUncheckedCreateNestedManyWithoutAppointmentInput
     labOrders?: LabOrderUncheckedCreateNestedManyWithoutAppointmentInput
     consentForms?: ConsentFormUncheckedCreateNestedManyWithoutAppointmentInput
     patientFiles?: PatientFileUncheckedCreateNestedManyWithoutAppointmentInput
@@ -59982,6 +66505,8 @@ export namespace Prisma {
     approvedClosings?: DailyClosingCreateNestedManyWithoutApprovedByInput
     reopenedClosings?: DailyClosingCreateNestedManyWithoutReopenedByInput
     recordedPayments?: PaymentCreateNestedManyWithoutRecordedByInput
+    invoices?: InvoiceCreateNestedManyWithoutPatientInput
+    createdInvoices?: InvoiceCreateNestedManyWithoutCreatedByInput
     labOrders?: LabOrderCreateNestedManyWithoutPatientInput
     consentForms?: ConsentFormCreateNestedManyWithoutPatientInput
     consentsWitnessed?: ConsentFormCreateNestedManyWithoutCreatedByInput
@@ -60034,6 +66559,8 @@ export namespace Prisma {
     approvedClosings?: DailyClosingUncheckedCreateNestedManyWithoutApprovedByInput
     reopenedClosings?: DailyClosingUncheckedCreateNestedManyWithoutReopenedByInput
     recordedPayments?: PaymentUncheckedCreateNestedManyWithoutRecordedByInput
+    invoices?: InvoiceUncheckedCreateNestedManyWithoutPatientInput
+    createdInvoices?: InvoiceUncheckedCreateNestedManyWithoutCreatedByInput
     labOrders?: LabOrderUncheckedCreateNestedManyWithoutPatientInput
     consentForms?: ConsentFormUncheckedCreateNestedManyWithoutPatientInput
     consentsWitnessed?: ConsentFormUncheckedCreateNestedManyWithoutCreatedByInput
@@ -60113,6 +66640,100 @@ export namespace Prisma {
     skipDuplicates?: boolean
   }
 
+  export type InvoiceItemCreateWithoutPerformedByDoctorInput = {
+    id?: string
+    description: string
+    detail?: string | null
+    rate: number
+    quantity?: number
+    discountValue?: number
+    discountType?: string
+    discountAmount?: number
+    amount: number
+    doctorSharePercent?: number | null
+    doctorShareAmount?: number | null
+    clinicShareAmount?: number | null
+    createdAt?: Date | string
+    invoice: InvoiceCreateNestedOneWithoutItemsInput
+    treatment?: TreatmentCreateNestedOneWithoutInvoiceItemsInput
+  }
+
+  export type InvoiceItemUncheckedCreateWithoutPerformedByDoctorInput = {
+    id?: string
+    invoiceId: string
+    treatmentId?: string | null
+    description: string
+    detail?: string | null
+    rate: number
+    quantity?: number
+    discountValue?: number
+    discountType?: string
+    discountAmount?: number
+    amount: number
+    doctorSharePercent?: number | null
+    doctorShareAmount?: number | null
+    clinicShareAmount?: number | null
+    createdAt?: Date | string
+  }
+
+  export type InvoiceItemCreateOrConnectWithoutPerformedByDoctorInput = {
+    where: InvoiceItemWhereUniqueInput
+    create: XOR<InvoiceItemCreateWithoutPerformedByDoctorInput, InvoiceItemUncheckedCreateWithoutPerformedByDoctorInput>
+  }
+
+  export type InvoiceItemCreateManyPerformedByDoctorInputEnvelope = {
+    data: InvoiceItemCreateManyPerformedByDoctorInput | InvoiceItemCreateManyPerformedByDoctorInput[]
+    skipDuplicates?: boolean
+  }
+
+  export type LabOrderCreateWithoutDoctorInput = {
+    id?: string
+    labName: string
+    workType: string
+    toothNumbers?: string | null
+    shade?: string | null
+    cost?: number
+    status?: $Enums.LabOrderStatus
+    sentDate?: Date | string
+    expectedDate?: Date | string | null
+    receivedDate?: Date | string | null
+    deliveredDate?: Date | string | null
+    notes?: string | null
+    createdAt?: Date | string
+    updatedAt?: Date | string
+    patient: UserCreateNestedOneWithoutLabOrdersInput
+    appointment?: AppointmentCreateNestedOneWithoutLabOrdersInput
+  }
+
+  export type LabOrderUncheckedCreateWithoutDoctorInput = {
+    id?: string
+    patientId: string
+    appointmentId?: string | null
+    labName: string
+    workType: string
+    toothNumbers?: string | null
+    shade?: string | null
+    cost?: number
+    status?: $Enums.LabOrderStatus
+    sentDate?: Date | string
+    expectedDate?: Date | string | null
+    receivedDate?: Date | string | null
+    deliveredDate?: Date | string | null
+    notes?: string | null
+    createdAt?: Date | string
+    updatedAt?: Date | string
+  }
+
+  export type LabOrderCreateOrConnectWithoutDoctorInput = {
+    where: LabOrderWhereUniqueInput
+    create: XOR<LabOrderCreateWithoutDoctorInput, LabOrderUncheckedCreateWithoutDoctorInput>
+  }
+
+  export type LabOrderCreateManyDoctorInputEnvelope = {
+    data: LabOrderCreateManyDoctorInput | LabOrderCreateManyDoctorInput[]
+    skipDuplicates?: boolean
+  }
+
   export type UserUpsertWithoutDoctorProfileInput = {
     update: XOR<UserUpdateWithoutDoctorProfileInput, UserUncheckedUpdateWithoutDoctorProfileInput>
     create: XOR<UserCreateWithoutDoctorProfileInput, UserUncheckedCreateWithoutDoctorProfileInput>
@@ -60161,6 +66782,8 @@ export namespace Prisma {
     approvedClosings?: DailyClosingUpdateManyWithoutApprovedByNestedInput
     reopenedClosings?: DailyClosingUpdateManyWithoutReopenedByNestedInput
     recordedPayments?: PaymentUpdateManyWithoutRecordedByNestedInput
+    invoices?: InvoiceUpdateManyWithoutPatientNestedInput
+    createdInvoices?: InvoiceUpdateManyWithoutCreatedByNestedInput
     labOrders?: LabOrderUpdateManyWithoutPatientNestedInput
     consentForms?: ConsentFormUpdateManyWithoutPatientNestedInput
     consentsWitnessed?: ConsentFormUpdateManyWithoutCreatedByNestedInput
@@ -60213,6 +66836,8 @@ export namespace Prisma {
     approvedClosings?: DailyClosingUncheckedUpdateManyWithoutApprovedByNestedInput
     reopenedClosings?: DailyClosingUncheckedUpdateManyWithoutReopenedByNestedInput
     recordedPayments?: PaymentUncheckedUpdateManyWithoutRecordedByNestedInput
+    invoices?: InvoiceUncheckedUpdateManyWithoutPatientNestedInput
+    createdInvoices?: InvoiceUncheckedUpdateManyWithoutCreatedByNestedInput
     labOrders?: LabOrderUncheckedUpdateManyWithoutPatientNestedInput
     consentForms?: ConsentFormUncheckedUpdateManyWithoutPatientNestedInput
     consentsWitnessed?: ConsentFormUncheckedUpdateManyWithoutCreatedByNestedInput
@@ -60340,6 +66965,38 @@ export namespace Prisma {
     updatedAt?: DateTimeFilter<"DoctorLeaveRequest"> | Date | string
   }
 
+  export type InvoiceItemUpsertWithWhereUniqueWithoutPerformedByDoctorInput = {
+    where: InvoiceItemWhereUniqueInput
+    update: XOR<InvoiceItemUpdateWithoutPerformedByDoctorInput, InvoiceItemUncheckedUpdateWithoutPerformedByDoctorInput>
+    create: XOR<InvoiceItemCreateWithoutPerformedByDoctorInput, InvoiceItemUncheckedCreateWithoutPerformedByDoctorInput>
+  }
+
+  export type InvoiceItemUpdateWithWhereUniqueWithoutPerformedByDoctorInput = {
+    where: InvoiceItemWhereUniqueInput
+    data: XOR<InvoiceItemUpdateWithoutPerformedByDoctorInput, InvoiceItemUncheckedUpdateWithoutPerformedByDoctorInput>
+  }
+
+  export type InvoiceItemUpdateManyWithWhereWithoutPerformedByDoctorInput = {
+    where: InvoiceItemScalarWhereInput
+    data: XOR<InvoiceItemUpdateManyMutationInput, InvoiceItemUncheckedUpdateManyWithoutPerformedByDoctorInput>
+  }
+
+  export type LabOrderUpsertWithWhereUniqueWithoutDoctorInput = {
+    where: LabOrderWhereUniqueInput
+    update: XOR<LabOrderUpdateWithoutDoctorInput, LabOrderUncheckedUpdateWithoutDoctorInput>
+    create: XOR<LabOrderCreateWithoutDoctorInput, LabOrderUncheckedCreateWithoutDoctorInput>
+  }
+
+  export type LabOrderUpdateWithWhereUniqueWithoutDoctorInput = {
+    where: LabOrderWhereUniqueInput
+    data: XOR<LabOrderUpdateWithoutDoctorInput, LabOrderUncheckedUpdateWithoutDoctorInput>
+  }
+
+  export type LabOrderUpdateManyWithWhereWithoutDoctorInput = {
+    where: LabOrderScalarWhereInput
+    data: XOR<LabOrderUpdateManyMutationInput, LabOrderUncheckedUpdateManyWithoutDoctorInput>
+  }
+
   export type DoctorCreateWithoutLeaveRequestsInput = {
     id?: string
     name: string
@@ -60369,6 +67026,8 @@ export namespace Prisma {
     appointments?: AppointmentCreateNestedManyWithoutDoctorInput
     primaryPatients?: UserCreateNestedManyWithoutPrimaryDoctorInput
     assignedServices?: DoctorServiceCreateNestedManyWithoutDoctorInput
+    performedInvoiceItems?: InvoiceItemCreateNestedManyWithoutPerformedByDoctorInput
+    labOrders?: LabOrderCreateNestedManyWithoutDoctorInput
   }
 
   export type DoctorUncheckedCreateWithoutLeaveRequestsInput = {
@@ -60400,6 +67059,8 @@ export namespace Prisma {
     appointments?: AppointmentUncheckedCreateNestedManyWithoutDoctorInput
     primaryPatients?: UserUncheckedCreateNestedManyWithoutPrimaryDoctorInput
     assignedServices?: DoctorServiceUncheckedCreateNestedManyWithoutDoctorInput
+    performedInvoiceItems?: InvoiceItemUncheckedCreateNestedManyWithoutPerformedByDoctorInput
+    labOrders?: LabOrderUncheckedCreateNestedManyWithoutDoctorInput
   }
 
   export type DoctorCreateOrConnectWithoutLeaveRequestsInput = {
@@ -60447,6 +67108,8 @@ export namespace Prisma {
     appointments?: AppointmentUpdateManyWithoutDoctorNestedInput
     primaryPatients?: UserUpdateManyWithoutPrimaryDoctorNestedInput
     assignedServices?: DoctorServiceUpdateManyWithoutDoctorNestedInput
+    performedInvoiceItems?: InvoiceItemUpdateManyWithoutPerformedByDoctorNestedInput
+    labOrders?: LabOrderUpdateManyWithoutDoctorNestedInput
   }
 
   export type DoctorUncheckedUpdateWithoutLeaveRequestsInput = {
@@ -60478,6 +67141,8 @@ export namespace Prisma {
     appointments?: AppointmentUncheckedUpdateManyWithoutDoctorNestedInput
     primaryPatients?: UserUncheckedUpdateManyWithoutPrimaryDoctorNestedInput
     assignedServices?: DoctorServiceUncheckedUpdateManyWithoutDoctorNestedInput
+    performedInvoiceItems?: InvoiceItemUncheckedUpdateManyWithoutPerformedByDoctorNestedInput
+    labOrders?: LabOrderUncheckedUpdateManyWithoutDoctorNestedInput
   }
 
   export type DoctorCreateWithoutAssignedServicesInput = {
@@ -60509,6 +67174,8 @@ export namespace Prisma {
     appointments?: AppointmentCreateNestedManyWithoutDoctorInput
     primaryPatients?: UserCreateNestedManyWithoutPrimaryDoctorInput
     leaveRequests?: DoctorLeaveRequestCreateNestedManyWithoutDoctorInput
+    performedInvoiceItems?: InvoiceItemCreateNestedManyWithoutPerformedByDoctorInput
+    labOrders?: LabOrderCreateNestedManyWithoutDoctorInput
   }
 
   export type DoctorUncheckedCreateWithoutAssignedServicesInput = {
@@ -60540,6 +67207,8 @@ export namespace Prisma {
     appointments?: AppointmentUncheckedCreateNestedManyWithoutDoctorInput
     primaryPatients?: UserUncheckedCreateNestedManyWithoutPrimaryDoctorInput
     leaveRequests?: DoctorLeaveRequestUncheckedCreateNestedManyWithoutDoctorInput
+    performedInvoiceItems?: InvoiceItemUncheckedCreateNestedManyWithoutPerformedByDoctorInput
+    labOrders?: LabOrderUncheckedCreateNestedManyWithoutDoctorInput
   }
 
   export type DoctorCreateOrConnectWithoutAssignedServicesInput = {
@@ -60564,6 +67233,7 @@ export namespace Prisma {
     defaultSessions?: number
     appointments?: AppointmentCreateNestedManyWithoutTreatmentInput
     patientTreatments?: PatientTreatmentCreateNestedManyWithoutTreatmentInput
+    invoiceItems?: InvoiceItemCreateNestedManyWithoutTreatmentInput
     beforeAfterPhotos?: BeforeAfterPhotoCreateNestedManyWithoutTreatmentInput
     waitlistEntries?: WaitlistEntryCreateNestedManyWithoutTreatmentInput
     recallReminders?: RecallReminderCreateNestedManyWithoutTreatmentInput
@@ -60586,6 +67256,7 @@ export namespace Prisma {
     defaultSessions?: number
     appointments?: AppointmentUncheckedCreateNestedManyWithoutTreatmentInput
     patientTreatments?: PatientTreatmentUncheckedCreateNestedManyWithoutTreatmentInput
+    invoiceItems?: InvoiceItemUncheckedCreateNestedManyWithoutTreatmentInput
     beforeAfterPhotos?: BeforeAfterPhotoUncheckedCreateNestedManyWithoutTreatmentInput
     waitlistEntries?: WaitlistEntryUncheckedCreateNestedManyWithoutTreatmentInput
     recallReminders?: RecallReminderUncheckedCreateNestedManyWithoutTreatmentInput
@@ -60636,6 +67307,8 @@ export namespace Prisma {
     appointments?: AppointmentUpdateManyWithoutDoctorNestedInput
     primaryPatients?: UserUpdateManyWithoutPrimaryDoctorNestedInput
     leaveRequests?: DoctorLeaveRequestUpdateManyWithoutDoctorNestedInput
+    performedInvoiceItems?: InvoiceItemUpdateManyWithoutPerformedByDoctorNestedInput
+    labOrders?: LabOrderUpdateManyWithoutDoctorNestedInput
   }
 
   export type DoctorUncheckedUpdateWithoutAssignedServicesInput = {
@@ -60667,6 +67340,8 @@ export namespace Prisma {
     appointments?: AppointmentUncheckedUpdateManyWithoutDoctorNestedInput
     primaryPatients?: UserUncheckedUpdateManyWithoutPrimaryDoctorNestedInput
     leaveRequests?: DoctorLeaveRequestUncheckedUpdateManyWithoutDoctorNestedInput
+    performedInvoiceItems?: InvoiceItemUncheckedUpdateManyWithoutPerformedByDoctorNestedInput
+    labOrders?: LabOrderUncheckedUpdateManyWithoutDoctorNestedInput
   }
 
   export type TreatmentUpsertWithoutDoctorServicesInput = {
@@ -60697,6 +67372,7 @@ export namespace Prisma {
     defaultSessions?: IntFieldUpdateOperationsInput | number
     appointments?: AppointmentUpdateManyWithoutTreatmentNestedInput
     patientTreatments?: PatientTreatmentUpdateManyWithoutTreatmentNestedInput
+    invoiceItems?: InvoiceItemUpdateManyWithoutTreatmentNestedInput
     beforeAfterPhotos?: BeforeAfterPhotoUpdateManyWithoutTreatmentNestedInput
     waitlistEntries?: WaitlistEntryUpdateManyWithoutTreatmentNestedInput
     recallReminders?: RecallReminderUpdateManyWithoutTreatmentNestedInput
@@ -60719,6 +67395,7 @@ export namespace Prisma {
     defaultSessions?: IntFieldUpdateOperationsInput | number
     appointments?: AppointmentUncheckedUpdateManyWithoutTreatmentNestedInput
     patientTreatments?: PatientTreatmentUncheckedUpdateManyWithoutTreatmentNestedInput
+    invoiceItems?: InvoiceItemUncheckedUpdateManyWithoutTreatmentNestedInput
     beforeAfterPhotos?: BeforeAfterPhotoUncheckedUpdateManyWithoutTreatmentNestedInput
     waitlistEntries?: WaitlistEntryUncheckedUpdateManyWithoutTreatmentNestedInput
     recallReminders?: RecallReminderUncheckedUpdateManyWithoutTreatmentNestedInput
@@ -60761,6 +67438,8 @@ export namespace Prisma {
     approvedClosings?: DailyClosingCreateNestedManyWithoutApprovedByInput
     reopenedClosings?: DailyClosingCreateNestedManyWithoutReopenedByInput
     recordedPayments?: PaymentCreateNestedManyWithoutRecordedByInput
+    invoices?: InvoiceCreateNestedManyWithoutPatientInput
+    createdInvoices?: InvoiceCreateNestedManyWithoutCreatedByInput
     labOrders?: LabOrderCreateNestedManyWithoutPatientInput
     consentForms?: ConsentFormCreateNestedManyWithoutPatientInput
     consentsWitnessed?: ConsentFormCreateNestedManyWithoutCreatedByInput
@@ -60813,6 +67492,8 @@ export namespace Prisma {
     approvedClosings?: DailyClosingUncheckedCreateNestedManyWithoutApprovedByInput
     reopenedClosings?: DailyClosingUncheckedCreateNestedManyWithoutReopenedByInput
     recordedPayments?: PaymentUncheckedCreateNestedManyWithoutRecordedByInput
+    invoices?: InvoiceUncheckedCreateNestedManyWithoutPatientInput
+    createdInvoices?: InvoiceUncheckedCreateNestedManyWithoutCreatedByInput
     labOrders?: LabOrderUncheckedCreateNestedManyWithoutPatientInput
     consentForms?: ConsentFormUncheckedCreateNestedManyWithoutPatientInput
     consentsWitnessed?: ConsentFormUncheckedCreateNestedManyWithoutCreatedByInput
@@ -60881,6 +67562,8 @@ export namespace Prisma {
     approvedClosings?: DailyClosingUpdateManyWithoutApprovedByNestedInput
     reopenedClosings?: DailyClosingUpdateManyWithoutReopenedByNestedInput
     recordedPayments?: PaymentUpdateManyWithoutRecordedByNestedInput
+    invoices?: InvoiceUpdateManyWithoutPatientNestedInput
+    createdInvoices?: InvoiceUpdateManyWithoutCreatedByNestedInput
     labOrders?: LabOrderUpdateManyWithoutPatientNestedInput
     consentForms?: ConsentFormUpdateManyWithoutPatientNestedInput
     consentsWitnessed?: ConsentFormUpdateManyWithoutCreatedByNestedInput
@@ -60933,6 +67616,8 @@ export namespace Prisma {
     approvedClosings?: DailyClosingUncheckedUpdateManyWithoutApprovedByNestedInput
     reopenedClosings?: DailyClosingUncheckedUpdateManyWithoutReopenedByNestedInput
     recordedPayments?: PaymentUncheckedUpdateManyWithoutRecordedByNestedInput
+    invoices?: InvoiceUncheckedUpdateManyWithoutPatientNestedInput
+    createdInvoices?: InvoiceUncheckedUpdateManyWithoutCreatedByNestedInput
     labOrders?: LabOrderUncheckedUpdateManyWithoutPatientNestedInput
     consentForms?: ConsentFormUncheckedUpdateManyWithoutPatientNestedInput
     consentsWitnessed?: ConsentFormUncheckedUpdateManyWithoutCreatedByNestedInput
@@ -61155,10 +67840,50 @@ export namespace Prisma {
     refundedPaymentId?: string | null
     patientTreatmentId: string
     appointmentId?: string | null
+    invoiceId?: string | null
+  }
+
+  export type InvoiceCreateManyPatientInput = {
+    id?: string
+    invoiceNumber?: number
+    appointmentId?: string | null
+    subTotal: number
+    itemDiscount?: number
+    extraDiscount?: number
+    discount?: number
+    grandTotal: number
+    paidAmount?: number
+    dueAmount?: number
+    advanceAmount?: number
+    status?: string
+    notes?: string | null
+    createdById?: string | null
+    createdAt?: Date | string
+    updatedAt?: Date | string
+  }
+
+  export type InvoiceCreateManyCreatedByInput = {
+    id?: string
+    invoiceNumber?: number
+    patientId: string
+    appointmentId?: string | null
+    subTotal: number
+    itemDiscount?: number
+    extraDiscount?: number
+    discount?: number
+    grandTotal: number
+    paidAmount?: number
+    dueAmount?: number
+    advanceAmount?: number
+    status?: string
+    notes?: string | null
+    createdAt?: Date | string
+    updatedAt?: Date | string
   }
 
   export type LabOrderCreateManyPatientInput = {
     id?: string
+    doctorId?: string | null
     appointmentId?: string | null
     labName: string
     workType: string
@@ -61379,6 +68104,7 @@ export namespace Prisma {
     clinicalNotes?: ClinicalNoteUpdateManyWithoutAppointmentNestedInput
     patientTreatment?: PatientTreatmentUpdateOneWithoutAppointmentsNestedInput
     payments?: PaymentUpdateManyWithoutAppointmentNestedInput
+    invoices?: InvoiceUpdateManyWithoutAppointmentNestedInput
     labOrders?: LabOrderUpdateManyWithoutAppointmentNestedInput
     consentForms?: ConsentFormUpdateManyWithoutAppointmentNestedInput
     patientFiles?: PatientFileUpdateManyWithoutAppointmentNestedInput
@@ -61414,6 +68140,7 @@ export namespace Prisma {
     plannedFee?: NullableIntFieldUpdateOperationsInput | number | null
     clinicalNotes?: ClinicalNoteUncheckedUpdateManyWithoutAppointmentNestedInput
     payments?: PaymentUncheckedUpdateManyWithoutAppointmentNestedInput
+    invoices?: InvoiceUncheckedUpdateManyWithoutAppointmentNestedInput
     labOrders?: LabOrderUncheckedUpdateManyWithoutAppointmentNestedInput
     consentForms?: ConsentFormUncheckedUpdateManyWithoutAppointmentNestedInput
     patientFiles?: PatientFileUncheckedUpdateManyWithoutAppointmentNestedInput
@@ -61976,6 +68703,7 @@ export namespace Prisma {
     refunds?: PaymentUpdateManyWithoutRefundedPaymentNestedInput
     patientTreatment?: PatientTreatmentUpdateOneRequiredWithoutPaymentsNestedInput
     appointment?: AppointmentUpdateOneWithoutPaymentsNestedInput
+    invoice?: InvoiceUpdateOneWithoutPaymentsNestedInput
   }
 
   export type PaymentUncheckedUpdateWithoutRecordedByInput = {
@@ -61988,6 +68716,7 @@ export namespace Prisma {
     refundedPaymentId?: NullableStringFieldUpdateOperationsInput | string | null
     patientTreatmentId?: StringFieldUpdateOperationsInput | string
     appointmentId?: NullableStringFieldUpdateOperationsInput | string | null
+    invoiceId?: NullableStringFieldUpdateOperationsInput | string | null
     refunds?: PaymentUncheckedUpdateManyWithoutRefundedPaymentNestedInput
   }
 
@@ -62001,6 +68730,127 @@ export namespace Prisma {
     refundedPaymentId?: NullableStringFieldUpdateOperationsInput | string | null
     patientTreatmentId?: StringFieldUpdateOperationsInput | string
     appointmentId?: NullableStringFieldUpdateOperationsInput | string | null
+    invoiceId?: NullableStringFieldUpdateOperationsInput | string | null
+  }
+
+  export type InvoiceUpdateWithoutPatientInput = {
+    id?: StringFieldUpdateOperationsInput | string
+    subTotal?: IntFieldUpdateOperationsInput | number
+    itemDiscount?: IntFieldUpdateOperationsInput | number
+    extraDiscount?: IntFieldUpdateOperationsInput | number
+    discount?: IntFieldUpdateOperationsInput | number
+    grandTotal?: IntFieldUpdateOperationsInput | number
+    paidAmount?: IntFieldUpdateOperationsInput | number
+    dueAmount?: IntFieldUpdateOperationsInput | number
+    advanceAmount?: IntFieldUpdateOperationsInput | number
+    status?: StringFieldUpdateOperationsInput | string
+    notes?: NullableStringFieldUpdateOperationsInput | string | null
+    createdAt?: DateTimeFieldUpdateOperationsInput | Date | string
+    updatedAt?: DateTimeFieldUpdateOperationsInput | Date | string
+    appointment?: AppointmentUpdateOneWithoutInvoicesNestedInput
+    createdBy?: UserUpdateOneWithoutCreatedInvoicesNestedInput
+    items?: InvoiceItemUpdateManyWithoutInvoiceNestedInput
+    payments?: PaymentUpdateManyWithoutInvoiceNestedInput
+  }
+
+  export type InvoiceUncheckedUpdateWithoutPatientInput = {
+    id?: StringFieldUpdateOperationsInput | string
+    invoiceNumber?: IntFieldUpdateOperationsInput | number
+    appointmentId?: NullableStringFieldUpdateOperationsInput | string | null
+    subTotal?: IntFieldUpdateOperationsInput | number
+    itemDiscount?: IntFieldUpdateOperationsInput | number
+    extraDiscount?: IntFieldUpdateOperationsInput | number
+    discount?: IntFieldUpdateOperationsInput | number
+    grandTotal?: IntFieldUpdateOperationsInput | number
+    paidAmount?: IntFieldUpdateOperationsInput | number
+    dueAmount?: IntFieldUpdateOperationsInput | number
+    advanceAmount?: IntFieldUpdateOperationsInput | number
+    status?: StringFieldUpdateOperationsInput | string
+    notes?: NullableStringFieldUpdateOperationsInput | string | null
+    createdById?: NullableStringFieldUpdateOperationsInput | string | null
+    createdAt?: DateTimeFieldUpdateOperationsInput | Date | string
+    updatedAt?: DateTimeFieldUpdateOperationsInput | Date | string
+    items?: InvoiceItemUncheckedUpdateManyWithoutInvoiceNestedInput
+    payments?: PaymentUncheckedUpdateManyWithoutInvoiceNestedInput
+  }
+
+  export type InvoiceUncheckedUpdateManyWithoutPatientInput = {
+    id?: StringFieldUpdateOperationsInput | string
+    invoiceNumber?: IntFieldUpdateOperationsInput | number
+    appointmentId?: NullableStringFieldUpdateOperationsInput | string | null
+    subTotal?: IntFieldUpdateOperationsInput | number
+    itemDiscount?: IntFieldUpdateOperationsInput | number
+    extraDiscount?: IntFieldUpdateOperationsInput | number
+    discount?: IntFieldUpdateOperationsInput | number
+    grandTotal?: IntFieldUpdateOperationsInput | number
+    paidAmount?: IntFieldUpdateOperationsInput | number
+    dueAmount?: IntFieldUpdateOperationsInput | number
+    advanceAmount?: IntFieldUpdateOperationsInput | number
+    status?: StringFieldUpdateOperationsInput | string
+    notes?: NullableStringFieldUpdateOperationsInput | string | null
+    createdById?: NullableStringFieldUpdateOperationsInput | string | null
+    createdAt?: DateTimeFieldUpdateOperationsInput | Date | string
+    updatedAt?: DateTimeFieldUpdateOperationsInput | Date | string
+  }
+
+  export type InvoiceUpdateWithoutCreatedByInput = {
+    id?: StringFieldUpdateOperationsInput | string
+    subTotal?: IntFieldUpdateOperationsInput | number
+    itemDiscount?: IntFieldUpdateOperationsInput | number
+    extraDiscount?: IntFieldUpdateOperationsInput | number
+    discount?: IntFieldUpdateOperationsInput | number
+    grandTotal?: IntFieldUpdateOperationsInput | number
+    paidAmount?: IntFieldUpdateOperationsInput | number
+    dueAmount?: IntFieldUpdateOperationsInput | number
+    advanceAmount?: IntFieldUpdateOperationsInput | number
+    status?: StringFieldUpdateOperationsInput | string
+    notes?: NullableStringFieldUpdateOperationsInput | string | null
+    createdAt?: DateTimeFieldUpdateOperationsInput | Date | string
+    updatedAt?: DateTimeFieldUpdateOperationsInput | Date | string
+    patient?: UserUpdateOneRequiredWithoutInvoicesNestedInput
+    appointment?: AppointmentUpdateOneWithoutInvoicesNestedInput
+    items?: InvoiceItemUpdateManyWithoutInvoiceNestedInput
+    payments?: PaymentUpdateManyWithoutInvoiceNestedInput
+  }
+
+  export type InvoiceUncheckedUpdateWithoutCreatedByInput = {
+    id?: StringFieldUpdateOperationsInput | string
+    invoiceNumber?: IntFieldUpdateOperationsInput | number
+    patientId?: StringFieldUpdateOperationsInput | string
+    appointmentId?: NullableStringFieldUpdateOperationsInput | string | null
+    subTotal?: IntFieldUpdateOperationsInput | number
+    itemDiscount?: IntFieldUpdateOperationsInput | number
+    extraDiscount?: IntFieldUpdateOperationsInput | number
+    discount?: IntFieldUpdateOperationsInput | number
+    grandTotal?: IntFieldUpdateOperationsInput | number
+    paidAmount?: IntFieldUpdateOperationsInput | number
+    dueAmount?: IntFieldUpdateOperationsInput | number
+    advanceAmount?: IntFieldUpdateOperationsInput | number
+    status?: StringFieldUpdateOperationsInput | string
+    notes?: NullableStringFieldUpdateOperationsInput | string | null
+    createdAt?: DateTimeFieldUpdateOperationsInput | Date | string
+    updatedAt?: DateTimeFieldUpdateOperationsInput | Date | string
+    items?: InvoiceItemUncheckedUpdateManyWithoutInvoiceNestedInput
+    payments?: PaymentUncheckedUpdateManyWithoutInvoiceNestedInput
+  }
+
+  export type InvoiceUncheckedUpdateManyWithoutCreatedByInput = {
+    id?: StringFieldUpdateOperationsInput | string
+    invoiceNumber?: IntFieldUpdateOperationsInput | number
+    patientId?: StringFieldUpdateOperationsInput | string
+    appointmentId?: NullableStringFieldUpdateOperationsInput | string | null
+    subTotal?: IntFieldUpdateOperationsInput | number
+    itemDiscount?: IntFieldUpdateOperationsInput | number
+    extraDiscount?: IntFieldUpdateOperationsInput | number
+    discount?: IntFieldUpdateOperationsInput | number
+    grandTotal?: IntFieldUpdateOperationsInput | number
+    paidAmount?: IntFieldUpdateOperationsInput | number
+    dueAmount?: IntFieldUpdateOperationsInput | number
+    advanceAmount?: IntFieldUpdateOperationsInput | number
+    status?: StringFieldUpdateOperationsInput | string
+    notes?: NullableStringFieldUpdateOperationsInput | string | null
+    createdAt?: DateTimeFieldUpdateOperationsInput | Date | string
+    updatedAt?: DateTimeFieldUpdateOperationsInput | Date | string
   }
 
   export type LabOrderUpdateWithoutPatientInput = {
@@ -62018,11 +68868,13 @@ export namespace Prisma {
     notes?: NullableStringFieldUpdateOperationsInput | string | null
     createdAt?: DateTimeFieldUpdateOperationsInput | Date | string
     updatedAt?: DateTimeFieldUpdateOperationsInput | Date | string
+    doctor?: DoctorUpdateOneWithoutLabOrdersNestedInput
     appointment?: AppointmentUpdateOneWithoutLabOrdersNestedInput
   }
 
   export type LabOrderUncheckedUpdateWithoutPatientInput = {
     id?: StringFieldUpdateOperationsInput | string
+    doctorId?: NullableStringFieldUpdateOperationsInput | string | null
     appointmentId?: NullableStringFieldUpdateOperationsInput | string | null
     labName?: StringFieldUpdateOperationsInput | string
     workType?: StringFieldUpdateOperationsInput | string
@@ -62041,6 +68893,7 @@ export namespace Prisma {
 
   export type LabOrderUncheckedUpdateManyWithoutPatientInput = {
     id?: StringFieldUpdateOperationsInput | string
+    doctorId?: NullableStringFieldUpdateOperationsInput | string | null
     appointmentId?: NullableStringFieldUpdateOperationsInput | string | null
     labName?: StringFieldUpdateOperationsInput | string
     workType?: StringFieldUpdateOperationsInput | string
@@ -62613,11 +69466,32 @@ export namespace Prisma {
     refundedPaymentId?: string | null
     recordedById?: string | null
     patientTreatmentId: string
+    invoiceId?: string | null
+  }
+
+  export type InvoiceCreateManyAppointmentInput = {
+    id?: string
+    invoiceNumber?: number
+    patientId: string
+    subTotal: number
+    itemDiscount?: number
+    extraDiscount?: number
+    discount?: number
+    grandTotal: number
+    paidAmount?: number
+    dueAmount?: number
+    advanceAmount?: number
+    status?: string
+    notes?: string | null
+    createdById?: string | null
+    createdAt?: Date | string
+    updatedAt?: Date | string
   }
 
   export type LabOrderCreateManyAppointmentInput = {
     id?: string
     patientId: string
+    doctorId?: string | null
     labName: string
     workType: string
     toothNumbers?: string | null
@@ -62752,6 +69626,7 @@ export namespace Prisma {
     refunds?: PaymentUpdateManyWithoutRefundedPaymentNestedInput
     recordedBy?: UserUpdateOneWithoutRecordedPaymentsNestedInput
     patientTreatment?: PatientTreatmentUpdateOneRequiredWithoutPaymentsNestedInput
+    invoice?: InvoiceUpdateOneWithoutPaymentsNestedInput
   }
 
   export type PaymentUncheckedUpdateWithoutAppointmentInput = {
@@ -62764,6 +69639,7 @@ export namespace Prisma {
     refundedPaymentId?: NullableStringFieldUpdateOperationsInput | string | null
     recordedById?: NullableStringFieldUpdateOperationsInput | string | null
     patientTreatmentId?: StringFieldUpdateOperationsInput | string
+    invoiceId?: NullableStringFieldUpdateOperationsInput | string | null
     refunds?: PaymentUncheckedUpdateManyWithoutRefundedPaymentNestedInput
   }
 
@@ -62777,6 +69653,67 @@ export namespace Prisma {
     refundedPaymentId?: NullableStringFieldUpdateOperationsInput | string | null
     recordedById?: NullableStringFieldUpdateOperationsInput | string | null
     patientTreatmentId?: StringFieldUpdateOperationsInput | string
+    invoiceId?: NullableStringFieldUpdateOperationsInput | string | null
+  }
+
+  export type InvoiceUpdateWithoutAppointmentInput = {
+    id?: StringFieldUpdateOperationsInput | string
+    subTotal?: IntFieldUpdateOperationsInput | number
+    itemDiscount?: IntFieldUpdateOperationsInput | number
+    extraDiscount?: IntFieldUpdateOperationsInput | number
+    discount?: IntFieldUpdateOperationsInput | number
+    grandTotal?: IntFieldUpdateOperationsInput | number
+    paidAmount?: IntFieldUpdateOperationsInput | number
+    dueAmount?: IntFieldUpdateOperationsInput | number
+    advanceAmount?: IntFieldUpdateOperationsInput | number
+    status?: StringFieldUpdateOperationsInput | string
+    notes?: NullableStringFieldUpdateOperationsInput | string | null
+    createdAt?: DateTimeFieldUpdateOperationsInput | Date | string
+    updatedAt?: DateTimeFieldUpdateOperationsInput | Date | string
+    patient?: UserUpdateOneRequiredWithoutInvoicesNestedInput
+    createdBy?: UserUpdateOneWithoutCreatedInvoicesNestedInput
+    items?: InvoiceItemUpdateManyWithoutInvoiceNestedInput
+    payments?: PaymentUpdateManyWithoutInvoiceNestedInput
+  }
+
+  export type InvoiceUncheckedUpdateWithoutAppointmentInput = {
+    id?: StringFieldUpdateOperationsInput | string
+    invoiceNumber?: IntFieldUpdateOperationsInput | number
+    patientId?: StringFieldUpdateOperationsInput | string
+    subTotal?: IntFieldUpdateOperationsInput | number
+    itemDiscount?: IntFieldUpdateOperationsInput | number
+    extraDiscount?: IntFieldUpdateOperationsInput | number
+    discount?: IntFieldUpdateOperationsInput | number
+    grandTotal?: IntFieldUpdateOperationsInput | number
+    paidAmount?: IntFieldUpdateOperationsInput | number
+    dueAmount?: IntFieldUpdateOperationsInput | number
+    advanceAmount?: IntFieldUpdateOperationsInput | number
+    status?: StringFieldUpdateOperationsInput | string
+    notes?: NullableStringFieldUpdateOperationsInput | string | null
+    createdById?: NullableStringFieldUpdateOperationsInput | string | null
+    createdAt?: DateTimeFieldUpdateOperationsInput | Date | string
+    updatedAt?: DateTimeFieldUpdateOperationsInput | Date | string
+    items?: InvoiceItemUncheckedUpdateManyWithoutInvoiceNestedInput
+    payments?: PaymentUncheckedUpdateManyWithoutInvoiceNestedInput
+  }
+
+  export type InvoiceUncheckedUpdateManyWithoutAppointmentInput = {
+    id?: StringFieldUpdateOperationsInput | string
+    invoiceNumber?: IntFieldUpdateOperationsInput | number
+    patientId?: StringFieldUpdateOperationsInput | string
+    subTotal?: IntFieldUpdateOperationsInput | number
+    itemDiscount?: IntFieldUpdateOperationsInput | number
+    extraDiscount?: IntFieldUpdateOperationsInput | number
+    discount?: IntFieldUpdateOperationsInput | number
+    grandTotal?: IntFieldUpdateOperationsInput | number
+    paidAmount?: IntFieldUpdateOperationsInput | number
+    dueAmount?: IntFieldUpdateOperationsInput | number
+    advanceAmount?: IntFieldUpdateOperationsInput | number
+    status?: StringFieldUpdateOperationsInput | string
+    notes?: NullableStringFieldUpdateOperationsInput | string | null
+    createdById?: NullableStringFieldUpdateOperationsInput | string | null
+    createdAt?: DateTimeFieldUpdateOperationsInput | Date | string
+    updatedAt?: DateTimeFieldUpdateOperationsInput | Date | string
   }
 
   export type LabOrderUpdateWithoutAppointmentInput = {
@@ -62795,11 +69732,13 @@ export namespace Prisma {
     createdAt?: DateTimeFieldUpdateOperationsInput | Date | string
     updatedAt?: DateTimeFieldUpdateOperationsInput | Date | string
     patient?: UserUpdateOneRequiredWithoutLabOrdersNestedInput
+    doctor?: DoctorUpdateOneWithoutLabOrdersNestedInput
   }
 
   export type LabOrderUncheckedUpdateWithoutAppointmentInput = {
     id?: StringFieldUpdateOperationsInput | string
     patientId?: StringFieldUpdateOperationsInput | string
+    doctorId?: NullableStringFieldUpdateOperationsInput | string | null
     labName?: StringFieldUpdateOperationsInput | string
     workType?: StringFieldUpdateOperationsInput | string
     toothNumbers?: NullableStringFieldUpdateOperationsInput | string | null
@@ -62818,6 +69757,7 @@ export namespace Prisma {
   export type LabOrderUncheckedUpdateManyWithoutAppointmentInput = {
     id?: StringFieldUpdateOperationsInput | string
     patientId?: StringFieldUpdateOperationsInput | string
+    doctorId?: NullableStringFieldUpdateOperationsInput | string | null
     labName?: StringFieldUpdateOperationsInput | string
     workType?: StringFieldUpdateOperationsInput | string
     toothNumbers?: NullableStringFieldUpdateOperationsInput | string | null
@@ -63099,6 +70039,24 @@ export namespace Prisma {
     updatedAt?: Date | string
   }
 
+  export type InvoiceItemCreateManyTreatmentInput = {
+    id?: string
+    invoiceId: string
+    description: string
+    detail?: string | null
+    rate: number
+    quantity?: number
+    discountValue?: number
+    discountType?: string
+    discountAmount?: number
+    amount: number
+    performedByDoctorId?: string | null
+    doctorSharePercent?: number | null
+    doctorShareAmount?: number | null
+    clinicShareAmount?: number | null
+    createdAt?: Date | string
+  }
+
   export type BeforeAfterPhotoCreateManyTreatmentInput = {
     id?: string
     patientId: string
@@ -63173,6 +70131,7 @@ export namespace Prisma {
     clinicalNotes?: ClinicalNoteUpdateManyWithoutAppointmentNestedInput
     patientTreatment?: PatientTreatmentUpdateOneWithoutAppointmentsNestedInput
     payments?: PaymentUpdateManyWithoutAppointmentNestedInput
+    invoices?: InvoiceUpdateManyWithoutAppointmentNestedInput
     labOrders?: LabOrderUpdateManyWithoutAppointmentNestedInput
     consentForms?: ConsentFormUpdateManyWithoutAppointmentNestedInput
     patientFiles?: PatientFileUpdateManyWithoutAppointmentNestedInput
@@ -63208,6 +70167,7 @@ export namespace Prisma {
     plannedFee?: NullableIntFieldUpdateOperationsInput | number | null
     clinicalNotes?: ClinicalNoteUncheckedUpdateManyWithoutAppointmentNestedInput
     payments?: PaymentUncheckedUpdateManyWithoutAppointmentNestedInput
+    invoices?: InvoiceUncheckedUpdateManyWithoutAppointmentNestedInput
     labOrders?: LabOrderUncheckedUpdateManyWithoutAppointmentNestedInput
     consentForms?: ConsentFormUncheckedUpdateManyWithoutAppointmentNestedInput
     patientFiles?: PatientFileUncheckedUpdateManyWithoutAppointmentNestedInput
@@ -63283,6 +70243,60 @@ export namespace Prisma {
     status?: EnumTreatmentStatusFieldUpdateOperationsInput | $Enums.TreatmentStatus
     startDate?: DateTimeFieldUpdateOperationsInput | Date | string
     updatedAt?: DateTimeFieldUpdateOperationsInput | Date | string
+  }
+
+  export type InvoiceItemUpdateWithoutTreatmentInput = {
+    id?: StringFieldUpdateOperationsInput | string
+    description?: StringFieldUpdateOperationsInput | string
+    detail?: NullableStringFieldUpdateOperationsInput | string | null
+    rate?: IntFieldUpdateOperationsInput | number
+    quantity?: IntFieldUpdateOperationsInput | number
+    discountValue?: IntFieldUpdateOperationsInput | number
+    discountType?: StringFieldUpdateOperationsInput | string
+    discountAmount?: IntFieldUpdateOperationsInput | number
+    amount?: IntFieldUpdateOperationsInput | number
+    doctorSharePercent?: NullableIntFieldUpdateOperationsInput | number | null
+    doctorShareAmount?: NullableIntFieldUpdateOperationsInput | number | null
+    clinicShareAmount?: NullableIntFieldUpdateOperationsInput | number | null
+    createdAt?: DateTimeFieldUpdateOperationsInput | Date | string
+    invoice?: InvoiceUpdateOneRequiredWithoutItemsNestedInput
+    performedByDoctor?: DoctorUpdateOneWithoutPerformedInvoiceItemsNestedInput
+  }
+
+  export type InvoiceItemUncheckedUpdateWithoutTreatmentInput = {
+    id?: StringFieldUpdateOperationsInput | string
+    invoiceId?: StringFieldUpdateOperationsInput | string
+    description?: StringFieldUpdateOperationsInput | string
+    detail?: NullableStringFieldUpdateOperationsInput | string | null
+    rate?: IntFieldUpdateOperationsInput | number
+    quantity?: IntFieldUpdateOperationsInput | number
+    discountValue?: IntFieldUpdateOperationsInput | number
+    discountType?: StringFieldUpdateOperationsInput | string
+    discountAmount?: IntFieldUpdateOperationsInput | number
+    amount?: IntFieldUpdateOperationsInput | number
+    performedByDoctorId?: NullableStringFieldUpdateOperationsInput | string | null
+    doctorSharePercent?: NullableIntFieldUpdateOperationsInput | number | null
+    doctorShareAmount?: NullableIntFieldUpdateOperationsInput | number | null
+    clinicShareAmount?: NullableIntFieldUpdateOperationsInput | number | null
+    createdAt?: DateTimeFieldUpdateOperationsInput | Date | string
+  }
+
+  export type InvoiceItemUncheckedUpdateManyWithoutTreatmentInput = {
+    id?: StringFieldUpdateOperationsInput | string
+    invoiceId?: StringFieldUpdateOperationsInput | string
+    description?: StringFieldUpdateOperationsInput | string
+    detail?: NullableStringFieldUpdateOperationsInput | string | null
+    rate?: IntFieldUpdateOperationsInput | number
+    quantity?: IntFieldUpdateOperationsInput | number
+    discountValue?: IntFieldUpdateOperationsInput | number
+    discountType?: StringFieldUpdateOperationsInput | string
+    discountAmount?: IntFieldUpdateOperationsInput | number
+    amount?: IntFieldUpdateOperationsInput | number
+    performedByDoctorId?: NullableStringFieldUpdateOperationsInput | string | null
+    doctorSharePercent?: NullableIntFieldUpdateOperationsInput | number | null
+    doctorShareAmount?: NullableIntFieldUpdateOperationsInput | number | null
+    clinicShareAmount?: NullableIntFieldUpdateOperationsInput | number | null
+    createdAt?: DateTimeFieldUpdateOperationsInput | Date | string
   }
 
   export type BeforeAfterPhotoUpdateWithoutTreatmentInput = {
@@ -63463,6 +70477,7 @@ export namespace Prisma {
     refundedPaymentId?: string | null
     recordedById?: string | null
     appointmentId?: string | null
+    invoiceId?: string | null
   }
 
   export type PlanChangeLogCreateManyPatientTreatmentInput = {
@@ -63501,6 +70516,7 @@ export namespace Prisma {
     doctor?: DoctorUpdateOneWithoutAppointmentsNestedInput
     clinicalNotes?: ClinicalNoteUpdateManyWithoutAppointmentNestedInput
     payments?: PaymentUpdateManyWithoutAppointmentNestedInput
+    invoices?: InvoiceUpdateManyWithoutAppointmentNestedInput
     labOrders?: LabOrderUpdateManyWithoutAppointmentNestedInput
     consentForms?: ConsentFormUpdateManyWithoutAppointmentNestedInput
     patientFiles?: PatientFileUpdateManyWithoutAppointmentNestedInput
@@ -63536,6 +70552,7 @@ export namespace Prisma {
     plannedFee?: NullableIntFieldUpdateOperationsInput | number | null
     clinicalNotes?: ClinicalNoteUncheckedUpdateManyWithoutAppointmentNestedInput
     payments?: PaymentUncheckedUpdateManyWithoutAppointmentNestedInput
+    invoices?: InvoiceUncheckedUpdateManyWithoutAppointmentNestedInput
     labOrders?: LabOrderUncheckedUpdateManyWithoutAppointmentNestedInput
     consentForms?: ConsentFormUncheckedUpdateManyWithoutAppointmentNestedInput
     patientFiles?: PatientFileUncheckedUpdateManyWithoutAppointmentNestedInput
@@ -63582,6 +70599,7 @@ export namespace Prisma {
     refunds?: PaymentUpdateManyWithoutRefundedPaymentNestedInput
     recordedBy?: UserUpdateOneWithoutRecordedPaymentsNestedInput
     appointment?: AppointmentUpdateOneWithoutPaymentsNestedInput
+    invoice?: InvoiceUpdateOneWithoutPaymentsNestedInput
   }
 
   export type PaymentUncheckedUpdateWithoutPatientTreatmentInput = {
@@ -63594,6 +70612,7 @@ export namespace Prisma {
     refundedPaymentId?: NullableStringFieldUpdateOperationsInput | string | null
     recordedById?: NullableStringFieldUpdateOperationsInput | string | null
     appointmentId?: NullableStringFieldUpdateOperationsInput | string | null
+    invoiceId?: NullableStringFieldUpdateOperationsInput | string | null
     refunds?: PaymentUncheckedUpdateManyWithoutRefundedPaymentNestedInput
   }
 
@@ -63607,6 +70626,7 @@ export namespace Prisma {
     refundedPaymentId?: NullableStringFieldUpdateOperationsInput | string | null
     recordedById?: NullableStringFieldUpdateOperationsInput | string | null
     appointmentId?: NullableStringFieldUpdateOperationsInput | string | null
+    invoiceId?: NullableStringFieldUpdateOperationsInput | string | null
   }
 
   export type PlanChangeLogUpdateWithoutPatientTreatmentInput = {
@@ -63646,6 +70666,7 @@ export namespace Prisma {
     recordedById?: string | null
     patientTreatmentId: string
     appointmentId?: string | null
+    invoiceId?: string | null
   }
 
   export type PaymentUpdateWithoutRefundedPaymentInput = {
@@ -63659,6 +70680,7 @@ export namespace Prisma {
     recordedBy?: UserUpdateOneWithoutRecordedPaymentsNestedInput
     patientTreatment?: PatientTreatmentUpdateOneRequiredWithoutPaymentsNestedInput
     appointment?: AppointmentUpdateOneWithoutPaymentsNestedInput
+    invoice?: InvoiceUpdateOneWithoutPaymentsNestedInput
   }
 
   export type PaymentUncheckedUpdateWithoutRefundedPaymentInput = {
@@ -63671,6 +70693,7 @@ export namespace Prisma {
     recordedById?: NullableStringFieldUpdateOperationsInput | string | null
     patientTreatmentId?: StringFieldUpdateOperationsInput | string
     appointmentId?: NullableStringFieldUpdateOperationsInput | string | null
+    invoiceId?: NullableStringFieldUpdateOperationsInput | string | null
     refunds?: PaymentUncheckedUpdateManyWithoutRefundedPaymentNestedInput
   }
 
@@ -63681,6 +70704,133 @@ export namespace Prisma {
     method?: EnumPaymentMethodFieldUpdateOperationsInput | $Enums.PaymentMethod
     date?: DateTimeFieldUpdateOperationsInput | Date | string
     notes?: NullableStringFieldUpdateOperationsInput | string | null
+    recordedById?: NullableStringFieldUpdateOperationsInput | string | null
+    patientTreatmentId?: StringFieldUpdateOperationsInput | string
+    appointmentId?: NullableStringFieldUpdateOperationsInput | string | null
+    invoiceId?: NullableStringFieldUpdateOperationsInput | string | null
+  }
+
+  export type InvoiceItemCreateManyInvoiceInput = {
+    id?: string
+    treatmentId?: string | null
+    description: string
+    detail?: string | null
+    rate: number
+    quantity?: number
+    discountValue?: number
+    discountType?: string
+    discountAmount?: number
+    amount: number
+    performedByDoctorId?: string | null
+    doctorSharePercent?: number | null
+    doctorShareAmount?: number | null
+    clinicShareAmount?: number | null
+    createdAt?: Date | string
+  }
+
+  export type PaymentCreateManyInvoiceInput = {
+    id?: string
+    amount: number
+    type?: $Enums.PaymentType
+    method?: $Enums.PaymentMethod
+    date?: Date | string
+    notes?: string | null
+    refundedPaymentId?: string | null
+    recordedById?: string | null
+    patientTreatmentId: string
+    appointmentId?: string | null
+  }
+
+  export type InvoiceItemUpdateWithoutInvoiceInput = {
+    id?: StringFieldUpdateOperationsInput | string
+    description?: StringFieldUpdateOperationsInput | string
+    detail?: NullableStringFieldUpdateOperationsInput | string | null
+    rate?: IntFieldUpdateOperationsInput | number
+    quantity?: IntFieldUpdateOperationsInput | number
+    discountValue?: IntFieldUpdateOperationsInput | number
+    discountType?: StringFieldUpdateOperationsInput | string
+    discountAmount?: IntFieldUpdateOperationsInput | number
+    amount?: IntFieldUpdateOperationsInput | number
+    doctorSharePercent?: NullableIntFieldUpdateOperationsInput | number | null
+    doctorShareAmount?: NullableIntFieldUpdateOperationsInput | number | null
+    clinicShareAmount?: NullableIntFieldUpdateOperationsInput | number | null
+    createdAt?: DateTimeFieldUpdateOperationsInput | Date | string
+    treatment?: TreatmentUpdateOneWithoutInvoiceItemsNestedInput
+    performedByDoctor?: DoctorUpdateOneWithoutPerformedInvoiceItemsNestedInput
+  }
+
+  export type InvoiceItemUncheckedUpdateWithoutInvoiceInput = {
+    id?: StringFieldUpdateOperationsInput | string
+    treatmentId?: NullableStringFieldUpdateOperationsInput | string | null
+    description?: StringFieldUpdateOperationsInput | string
+    detail?: NullableStringFieldUpdateOperationsInput | string | null
+    rate?: IntFieldUpdateOperationsInput | number
+    quantity?: IntFieldUpdateOperationsInput | number
+    discountValue?: IntFieldUpdateOperationsInput | number
+    discountType?: StringFieldUpdateOperationsInput | string
+    discountAmount?: IntFieldUpdateOperationsInput | number
+    amount?: IntFieldUpdateOperationsInput | number
+    performedByDoctorId?: NullableStringFieldUpdateOperationsInput | string | null
+    doctorSharePercent?: NullableIntFieldUpdateOperationsInput | number | null
+    doctorShareAmount?: NullableIntFieldUpdateOperationsInput | number | null
+    clinicShareAmount?: NullableIntFieldUpdateOperationsInput | number | null
+    createdAt?: DateTimeFieldUpdateOperationsInput | Date | string
+  }
+
+  export type InvoiceItemUncheckedUpdateManyWithoutInvoiceInput = {
+    id?: StringFieldUpdateOperationsInput | string
+    treatmentId?: NullableStringFieldUpdateOperationsInput | string | null
+    description?: StringFieldUpdateOperationsInput | string
+    detail?: NullableStringFieldUpdateOperationsInput | string | null
+    rate?: IntFieldUpdateOperationsInput | number
+    quantity?: IntFieldUpdateOperationsInput | number
+    discountValue?: IntFieldUpdateOperationsInput | number
+    discountType?: StringFieldUpdateOperationsInput | string
+    discountAmount?: IntFieldUpdateOperationsInput | number
+    amount?: IntFieldUpdateOperationsInput | number
+    performedByDoctorId?: NullableStringFieldUpdateOperationsInput | string | null
+    doctorSharePercent?: NullableIntFieldUpdateOperationsInput | number | null
+    doctorShareAmount?: NullableIntFieldUpdateOperationsInput | number | null
+    clinicShareAmount?: NullableIntFieldUpdateOperationsInput | number | null
+    createdAt?: DateTimeFieldUpdateOperationsInput | Date | string
+  }
+
+  export type PaymentUpdateWithoutInvoiceInput = {
+    id?: StringFieldUpdateOperationsInput | string
+    amount?: IntFieldUpdateOperationsInput | number
+    type?: EnumPaymentTypeFieldUpdateOperationsInput | $Enums.PaymentType
+    method?: EnumPaymentMethodFieldUpdateOperationsInput | $Enums.PaymentMethod
+    date?: DateTimeFieldUpdateOperationsInput | Date | string
+    notes?: NullableStringFieldUpdateOperationsInput | string | null
+    refundedPayment?: PaymentUpdateOneWithoutRefundsNestedInput
+    refunds?: PaymentUpdateManyWithoutRefundedPaymentNestedInput
+    recordedBy?: UserUpdateOneWithoutRecordedPaymentsNestedInput
+    patientTreatment?: PatientTreatmentUpdateOneRequiredWithoutPaymentsNestedInput
+    appointment?: AppointmentUpdateOneWithoutPaymentsNestedInput
+  }
+
+  export type PaymentUncheckedUpdateWithoutInvoiceInput = {
+    id?: StringFieldUpdateOperationsInput | string
+    amount?: IntFieldUpdateOperationsInput | number
+    type?: EnumPaymentTypeFieldUpdateOperationsInput | $Enums.PaymentType
+    method?: EnumPaymentMethodFieldUpdateOperationsInput | $Enums.PaymentMethod
+    date?: DateTimeFieldUpdateOperationsInput | Date | string
+    notes?: NullableStringFieldUpdateOperationsInput | string | null
+    refundedPaymentId?: NullableStringFieldUpdateOperationsInput | string | null
+    recordedById?: NullableStringFieldUpdateOperationsInput | string | null
+    patientTreatmentId?: StringFieldUpdateOperationsInput | string
+    appointmentId?: NullableStringFieldUpdateOperationsInput | string | null
+    refunds?: PaymentUncheckedUpdateManyWithoutRefundedPaymentNestedInput
+  }
+
+  export type PaymentUncheckedUpdateManyWithoutInvoiceInput = {
+    id?: StringFieldUpdateOperationsInput | string
+    amount?: IntFieldUpdateOperationsInput | number
+    type?: EnumPaymentTypeFieldUpdateOperationsInput | $Enums.PaymentType
+    method?: EnumPaymentMethodFieldUpdateOperationsInput | $Enums.PaymentMethod
+    date?: DateTimeFieldUpdateOperationsInput | Date | string
+    notes?: NullableStringFieldUpdateOperationsInput | string | null
+    refundedPaymentId?: NullableStringFieldUpdateOperationsInput | string | null
     recordedById?: NullableStringFieldUpdateOperationsInput | string | null
     patientTreatmentId?: StringFieldUpdateOperationsInput | string
     appointmentId?: NullableStringFieldUpdateOperationsInput | string | null
@@ -63824,6 +70974,43 @@ export namespace Prisma {
     updatedAt?: Date | string
   }
 
+  export type InvoiceItemCreateManyPerformedByDoctorInput = {
+    id?: string
+    invoiceId: string
+    treatmentId?: string | null
+    description: string
+    detail?: string | null
+    rate: number
+    quantity?: number
+    discountValue?: number
+    discountType?: string
+    discountAmount?: number
+    amount: number
+    doctorSharePercent?: number | null
+    doctorShareAmount?: number | null
+    clinicShareAmount?: number | null
+    createdAt?: Date | string
+  }
+
+  export type LabOrderCreateManyDoctorInput = {
+    id?: string
+    patientId: string
+    appointmentId?: string | null
+    labName: string
+    workType: string
+    toothNumbers?: string | null
+    shade?: string | null
+    cost?: number
+    status?: $Enums.LabOrderStatus
+    sentDate?: Date | string
+    expectedDate?: Date | string | null
+    receivedDate?: Date | string | null
+    deliveredDate?: Date | string | null
+    notes?: string | null
+    createdAt?: Date | string
+    updatedAt?: Date | string
+  }
+
   export type AppointmentUpdateWithoutDoctorInput = {
     id?: StringFieldUpdateOperationsInput | string
     startTime?: DateTimeFieldUpdateOperationsInput | Date | string
@@ -63851,6 +71038,7 @@ export namespace Prisma {
     clinicalNotes?: ClinicalNoteUpdateManyWithoutAppointmentNestedInput
     patientTreatment?: PatientTreatmentUpdateOneWithoutAppointmentsNestedInput
     payments?: PaymentUpdateManyWithoutAppointmentNestedInput
+    invoices?: InvoiceUpdateManyWithoutAppointmentNestedInput
     labOrders?: LabOrderUpdateManyWithoutAppointmentNestedInput
     consentForms?: ConsentFormUpdateManyWithoutAppointmentNestedInput
     patientFiles?: PatientFileUpdateManyWithoutAppointmentNestedInput
@@ -63886,6 +71074,7 @@ export namespace Prisma {
     plannedFee?: NullableIntFieldUpdateOperationsInput | number | null
     clinicalNotes?: ClinicalNoteUncheckedUpdateManyWithoutAppointmentNestedInput
     payments?: PaymentUncheckedUpdateManyWithoutAppointmentNestedInput
+    invoices?: InvoiceUncheckedUpdateManyWithoutAppointmentNestedInput
     labOrders?: LabOrderUncheckedUpdateManyWithoutAppointmentNestedInput
     consentForms?: ConsentFormUncheckedUpdateManyWithoutAppointmentNestedInput
     patientFiles?: PatientFileUncheckedUpdateManyWithoutAppointmentNestedInput
@@ -63958,6 +71147,8 @@ export namespace Prisma {
     approvedClosings?: DailyClosingUpdateManyWithoutApprovedByNestedInput
     reopenedClosings?: DailyClosingUpdateManyWithoutReopenedByNestedInput
     recordedPayments?: PaymentUpdateManyWithoutRecordedByNestedInput
+    invoices?: InvoiceUpdateManyWithoutPatientNestedInput
+    createdInvoices?: InvoiceUpdateManyWithoutCreatedByNestedInput
     labOrders?: LabOrderUpdateManyWithoutPatientNestedInput
     consentForms?: ConsentFormUpdateManyWithoutPatientNestedInput
     consentsWitnessed?: ConsentFormUpdateManyWithoutCreatedByNestedInput
@@ -64010,6 +71201,8 @@ export namespace Prisma {
     approvedClosings?: DailyClosingUncheckedUpdateManyWithoutApprovedByNestedInput
     reopenedClosings?: DailyClosingUncheckedUpdateManyWithoutReopenedByNestedInput
     recordedPayments?: PaymentUncheckedUpdateManyWithoutRecordedByNestedInput
+    invoices?: InvoiceUncheckedUpdateManyWithoutPatientNestedInput
+    createdInvoices?: InvoiceUncheckedUpdateManyWithoutCreatedByNestedInput
     labOrders?: LabOrderUncheckedUpdateManyWithoutPatientNestedInput
     consentForms?: ConsentFormUncheckedUpdateManyWithoutPatientNestedInput
     consentsWitnessed?: ConsentFormUncheckedUpdateManyWithoutCreatedByNestedInput
@@ -64100,6 +71293,117 @@ export namespace Prisma {
     status?: EnumLeaveRequestStatusFieldUpdateOperationsInput | $Enums.LeaveRequestStatus
     reviewedById?: NullableStringFieldUpdateOperationsInput | string | null
     reviewedAt?: NullableDateTimeFieldUpdateOperationsInput | Date | string | null
+    createdAt?: DateTimeFieldUpdateOperationsInput | Date | string
+    updatedAt?: DateTimeFieldUpdateOperationsInput | Date | string
+  }
+
+  export type InvoiceItemUpdateWithoutPerformedByDoctorInput = {
+    id?: StringFieldUpdateOperationsInput | string
+    description?: StringFieldUpdateOperationsInput | string
+    detail?: NullableStringFieldUpdateOperationsInput | string | null
+    rate?: IntFieldUpdateOperationsInput | number
+    quantity?: IntFieldUpdateOperationsInput | number
+    discountValue?: IntFieldUpdateOperationsInput | number
+    discountType?: StringFieldUpdateOperationsInput | string
+    discountAmount?: IntFieldUpdateOperationsInput | number
+    amount?: IntFieldUpdateOperationsInput | number
+    doctorSharePercent?: NullableIntFieldUpdateOperationsInput | number | null
+    doctorShareAmount?: NullableIntFieldUpdateOperationsInput | number | null
+    clinicShareAmount?: NullableIntFieldUpdateOperationsInput | number | null
+    createdAt?: DateTimeFieldUpdateOperationsInput | Date | string
+    invoice?: InvoiceUpdateOneRequiredWithoutItemsNestedInput
+    treatment?: TreatmentUpdateOneWithoutInvoiceItemsNestedInput
+  }
+
+  export type InvoiceItemUncheckedUpdateWithoutPerformedByDoctorInput = {
+    id?: StringFieldUpdateOperationsInput | string
+    invoiceId?: StringFieldUpdateOperationsInput | string
+    treatmentId?: NullableStringFieldUpdateOperationsInput | string | null
+    description?: StringFieldUpdateOperationsInput | string
+    detail?: NullableStringFieldUpdateOperationsInput | string | null
+    rate?: IntFieldUpdateOperationsInput | number
+    quantity?: IntFieldUpdateOperationsInput | number
+    discountValue?: IntFieldUpdateOperationsInput | number
+    discountType?: StringFieldUpdateOperationsInput | string
+    discountAmount?: IntFieldUpdateOperationsInput | number
+    amount?: IntFieldUpdateOperationsInput | number
+    doctorSharePercent?: NullableIntFieldUpdateOperationsInput | number | null
+    doctorShareAmount?: NullableIntFieldUpdateOperationsInput | number | null
+    clinicShareAmount?: NullableIntFieldUpdateOperationsInput | number | null
+    createdAt?: DateTimeFieldUpdateOperationsInput | Date | string
+  }
+
+  export type InvoiceItemUncheckedUpdateManyWithoutPerformedByDoctorInput = {
+    id?: StringFieldUpdateOperationsInput | string
+    invoiceId?: StringFieldUpdateOperationsInput | string
+    treatmentId?: NullableStringFieldUpdateOperationsInput | string | null
+    description?: StringFieldUpdateOperationsInput | string
+    detail?: NullableStringFieldUpdateOperationsInput | string | null
+    rate?: IntFieldUpdateOperationsInput | number
+    quantity?: IntFieldUpdateOperationsInput | number
+    discountValue?: IntFieldUpdateOperationsInput | number
+    discountType?: StringFieldUpdateOperationsInput | string
+    discountAmount?: IntFieldUpdateOperationsInput | number
+    amount?: IntFieldUpdateOperationsInput | number
+    doctorSharePercent?: NullableIntFieldUpdateOperationsInput | number | null
+    doctorShareAmount?: NullableIntFieldUpdateOperationsInput | number | null
+    clinicShareAmount?: NullableIntFieldUpdateOperationsInput | number | null
+    createdAt?: DateTimeFieldUpdateOperationsInput | Date | string
+  }
+
+  export type LabOrderUpdateWithoutDoctorInput = {
+    id?: StringFieldUpdateOperationsInput | string
+    labName?: StringFieldUpdateOperationsInput | string
+    workType?: StringFieldUpdateOperationsInput | string
+    toothNumbers?: NullableStringFieldUpdateOperationsInput | string | null
+    shade?: NullableStringFieldUpdateOperationsInput | string | null
+    cost?: IntFieldUpdateOperationsInput | number
+    status?: EnumLabOrderStatusFieldUpdateOperationsInput | $Enums.LabOrderStatus
+    sentDate?: DateTimeFieldUpdateOperationsInput | Date | string
+    expectedDate?: NullableDateTimeFieldUpdateOperationsInput | Date | string | null
+    receivedDate?: NullableDateTimeFieldUpdateOperationsInput | Date | string | null
+    deliveredDate?: NullableDateTimeFieldUpdateOperationsInput | Date | string | null
+    notes?: NullableStringFieldUpdateOperationsInput | string | null
+    createdAt?: DateTimeFieldUpdateOperationsInput | Date | string
+    updatedAt?: DateTimeFieldUpdateOperationsInput | Date | string
+    patient?: UserUpdateOneRequiredWithoutLabOrdersNestedInput
+    appointment?: AppointmentUpdateOneWithoutLabOrdersNestedInput
+  }
+
+  export type LabOrderUncheckedUpdateWithoutDoctorInput = {
+    id?: StringFieldUpdateOperationsInput | string
+    patientId?: StringFieldUpdateOperationsInput | string
+    appointmentId?: NullableStringFieldUpdateOperationsInput | string | null
+    labName?: StringFieldUpdateOperationsInput | string
+    workType?: StringFieldUpdateOperationsInput | string
+    toothNumbers?: NullableStringFieldUpdateOperationsInput | string | null
+    shade?: NullableStringFieldUpdateOperationsInput | string | null
+    cost?: IntFieldUpdateOperationsInput | number
+    status?: EnumLabOrderStatusFieldUpdateOperationsInput | $Enums.LabOrderStatus
+    sentDate?: DateTimeFieldUpdateOperationsInput | Date | string
+    expectedDate?: NullableDateTimeFieldUpdateOperationsInput | Date | string | null
+    receivedDate?: NullableDateTimeFieldUpdateOperationsInput | Date | string | null
+    deliveredDate?: NullableDateTimeFieldUpdateOperationsInput | Date | string | null
+    notes?: NullableStringFieldUpdateOperationsInput | string | null
+    createdAt?: DateTimeFieldUpdateOperationsInput | Date | string
+    updatedAt?: DateTimeFieldUpdateOperationsInput | Date | string
+  }
+
+  export type LabOrderUncheckedUpdateManyWithoutDoctorInput = {
+    id?: StringFieldUpdateOperationsInput | string
+    patientId?: StringFieldUpdateOperationsInput | string
+    appointmentId?: NullableStringFieldUpdateOperationsInput | string | null
+    labName?: StringFieldUpdateOperationsInput | string
+    workType?: StringFieldUpdateOperationsInput | string
+    toothNumbers?: NullableStringFieldUpdateOperationsInput | string | null
+    shade?: NullableStringFieldUpdateOperationsInput | string | null
+    cost?: IntFieldUpdateOperationsInput | number
+    status?: EnumLabOrderStatusFieldUpdateOperationsInput | $Enums.LabOrderStatus
+    sentDate?: DateTimeFieldUpdateOperationsInput | Date | string
+    expectedDate?: NullableDateTimeFieldUpdateOperationsInput | Date | string | null
+    receivedDate?: NullableDateTimeFieldUpdateOperationsInput | Date | string | null
+    deliveredDate?: NullableDateTimeFieldUpdateOperationsInput | Date | string | null
+    notes?: NullableStringFieldUpdateOperationsInput | string | null
     createdAt?: DateTimeFieldUpdateOperationsInput | Date | string
     updatedAt?: DateTimeFieldUpdateOperationsInput | Date | string
   }

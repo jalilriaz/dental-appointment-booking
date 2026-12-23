@@ -6,6 +6,7 @@ import { Dialog, DialogContent, DialogHeader, DialogTitle, DialogFooter } from "
 import { Input } from "@/components/ui/input";
 import { Label } from "@/components/ui/label";
 import { DatePicker } from "@/components/ui/date-picker";
+import { Select, SelectContent, SelectItem, SelectTrigger, SelectValue } from "@/components/ui/select";
 import { getKarachiDateKey } from "@/lib/format";
 import { EXPENSE_CATEGORIES, type PaymentMethodValue } from "@/lib/constants/payment-methods";
 import PaymentMethodSelector from "@/components/shared/PaymentMethodSelector";
@@ -75,11 +76,20 @@ export default function ExpenseFormDialog({ open, editing, onOpenChange, onSaved
                             <Label>Expense description</Label>
                             <Input required value={title} onChange={(e) => setTitle(e.target.value)} placeholder="e.g. Composite resin refill / Electricity bill" />
                         </div>
-                        <div>
+                        <div className="space-y-1">
                             <Label>Category</Label>
-                            <select value={category} onChange={(e) => setCategory(e.target.value)} className="w-full h-9 px-3 rounded-md border border-slate-200 bg-white text-xs">
-                                {EXPENSE_CATEGORIES.map((c) => <option key={c.value} value={c.value}>{c.label}</option>)}
-                            </select>
+                            <Select value={category} onValueChange={setCategory}>
+                                <SelectTrigger size="sm" className="h-9 bg-white text-xs">
+                                    <SelectValue placeholder="Select category" />
+                                </SelectTrigger>
+                                <SelectContent>
+                                    {EXPENSE_CATEGORIES.map((c) => (
+                                        <SelectItem key={c.value} value={c.value} className="text-xs">
+                                            {c.label}
+                                        </SelectItem>
+                                    ))}
+                                </SelectContent>
+                            </Select>
                         </div>
                         <div>
                             <Label>Amount (PKR)</Label>

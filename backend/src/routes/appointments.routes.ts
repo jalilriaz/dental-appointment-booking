@@ -252,7 +252,7 @@ router.get('/availability', optionalAuth, async (req: Request, res: Response) =>
         const slots = [];
         const now = new Date();
         const bufferMin = settings?.bufferMin ?? 0;
-        const advanceNoticeMin = settings?.advanceNoticeMin ?? 60;
+        const advanceNoticeMin = settings?.advanceNoticeMin ?? 0;
 
         for (let min = workStartMin; min < workEndMin; min += slotIncrement) {
             const slotH = Math.floor(min / 60);

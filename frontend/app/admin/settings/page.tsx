@@ -5,10 +5,12 @@ import DoctorAvailabilityCard from "@/features/operations/DoctorAvailabilityCard
 import MessageTemplatesEditor from "@/features/operations/MessageTemplatesEditor";
 import BookingRulesCard from "@/features/polish/BookingRulesCard";
 import PublicContentCard from "@/features/polish/PublicContentCard";
+import ReceiptTemplateCard from "@/features/polish/ReceiptTemplateCard";
 import BackupExportCard from "@/features/polish/BackupExportCard";
 import { getDoctorAvailabilityWithAffected } from "@/lib/services/doctorLeave";
 import { mergeSavedTemplates } from "@/lib/services/messageTemplates";
 import { mergePublicContent } from "@/lib/services/publicContent";
+import { mergeReceiptTemplate } from "@/lib/services/receiptTemplate";
 import TuneOutlinedIcon from "@mui/icons-material/TuneOutlined";
 
 export default async function AdminSettingsPage() {
@@ -109,13 +111,27 @@ export default async function AdminSettingsPage() {
                     breakStart: settings?.breakStart || "",
                     breakEnd: settings?.breakEnd || "",
                     bufferMin: settings?.bufferMin ?? 0,
-                    advanceNoticeMin: settings?.advanceNoticeMin ?? 60,
+                    advanceNoticeMin: settings?.advanceNoticeMin ?? 0,
                     maxBookingDaysAhead: settings?.maxBookingDaysAhead ?? 60,
                     cancellationCutoffHours: settings?.cancellationCutoffHours ?? 12,
+                    staffMaxDiscountPercent: settings?.staffMaxDiscountPercent ?? 10,
                 }}
             />
 
             <PublicContentCard initialContent={mergePublicContent(settings?.publicContent)} />
+
+            <ReceiptTemplateCard
+                initialTemplate={mergeReceiptTemplate(settings?.receiptTemplate)}
+                clinicMeta={{
+                    clinicName: settings?.clinicName || "Elite Dental & Aesthetic Centre",
+                    clinicAddress:
+                        settings?.clinicAddress ||
+                        "Office# 6, 1st Floor, Doctors Plaza, G-8 Markaz (next to IDC), Islamabad",
+                    clinicPhones: [settings?.landlinePhone, settings?.mobilePhone].filter(Boolean).join(", ") || "051-2340093, 0303-5080011",
+                    pmdcReg: settings?.pmdcRegNumber || doctor?.pmdcReg || "-",
+                    doctorName: doctor?.name || "Attending Dentist",
+                }}
+            />
 
             <BackupExportCard />
         </div>

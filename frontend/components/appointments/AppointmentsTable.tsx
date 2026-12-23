@@ -49,6 +49,9 @@ import { fetchApi } from "@/lib/api-client";
 import ReceiptDialog from "@/components/admin/ReceiptDialog";
 import PatientHistoryDialog from "@/components/shared/PatientHistoryDialog";
 import CheckoutDialog from "@/components/shared/CheckoutDialog";
+import CreateInvoiceModal from "@/features/billing/CreateInvoiceModal";
+import { buildInvoiceReceiptData } from "@/features/billing/types";
+import type { ReceiptData } from "@/components/admin/ReceiptDialog";
 import SendPrecautionsModal from "@/components/shared/SendPrecautionsModal";
 import { buildAppointmentReceiptData } from "@/lib/receipt";
 import StatusBadge from "@/components/shared/StatusBadge";
@@ -137,6 +140,9 @@ export default function AppointmentsTable({
     const [amountValue, setAmountValue] = useState<string>("");
     const [discountPercent, setDiscountPercent] = useState<string>("0");
     const [receiptApt, setReceiptApt] = useState<Appointment | null>(null);
+    const [invoiceReceiptData, setInvoiceReceiptData] = useState<ReceiptData | null>(null);
+    const [invoiceApt, setInvoiceApt] = useState<Appointment | null>(null);
+    const [autoPrintReceipt, setAutoPrintReceipt] = useState(false);
     const [historyPatientId, setHistoryPatientId] = useState<string | null>(null);
     const [precautionsApt, setPrecautionsApt] = useState<Appointment | null>(null);
     const [adminConfirmPastApt, setAdminConfirmPastApt] = useState<Appointment | null>(null);
@@ -627,7 +633,7 @@ export default function AppointmentsTable({
 
                 <div className="grid grid-cols-1 md:grid-cols-12 gap-3">
                     {/* Search */}
-                    <div className="relative md:col-span-7">
+                    <div className="relative md:col-span-5 min-w-0">
                         <SearchOutlinedIcon sx={{ fontSize: 16 }} className="absolute left-3.5 top-1/2 -translate-y-1/2 text-slate-400" />
                         <Input
                             placeholder="Search patient name, procedure, phone number..."
@@ -638,16 +644,16 @@ export default function AppointmentsTable({
                     </div>
 
                     {/* Treatment Selector */}
-                    <div className="md:col-span-3">
+                    <div className="md:col-span-4 min-w-0">
                         <Select
                             value={treatmentFilter || "ALL"}
                             onValueChange={(val) => { setTreatmentFilter(val === "ALL" ? "" : val); setPage(1); }}
                         >
-                            <SelectTrigger className="w-full truncate">
-                                <SelectValue placeholder="All Procedures &amp; Treatments" />
+                            <SelectTrigger className="w-full min-w-[200px] h-10 text-xs sm:text-sm">
+                                <SelectValue placeholder="All Procedures" />
                             </SelectTrigger>
                             <SelectContent position="popper" align="start" className="max-h-72">
-                                <SelectItem value="ALL">All Procedures &amp; Treatments</SelectItem>
+                                <SelectItem value="ALL">All Procedures</SelectItem>
                                 {uniqueTreatments.map((t) => (
                                     <SelectItem key={t} value={t}>{t}</SelectItem>
                                 ))}
@@ -656,12 +662,12 @@ export default function AppointmentsTable({
                     </div>
 
                     {/* Doctor Filter */}
-                    <div className="md:col-span-2">
+                    <div className="md:col-span-3 min-w-0">
                         <Select
                             value={doctorFilter || "ALL"}
                             onValueChange={(val) => { setDoctorFilter(val === "ALL" ? "" : val); setPage(1); }}
                         >
-                            <SelectTrigger className="w-full truncate">
+                            <SelectTrigger className="w-full min-w-[160px] h-10 text-xs sm:text-sm">
                                 <SelectValue placeholder="All Doctors" />
                             </SelectTrigger>
                             <SelectContent position="popper" align="start" className="max-h-72">
@@ -1318,6 +1324,22 @@ export default function AppointmentsTable({
                                 <div><p className="text-slate-500 text-xs font-semibold uppercase">Status</p><StatusBadge status={selectedApt.status} /></div>
                                 <div><p className="text-slate-500 text-xs font-semibold uppercase">Booked By</p><p className="font-semibold text-slate-900">{selectedApt.bookedBy?.replace("_", " ") || "WEBSITE"}</p></div>
                             </div>
+                            {selectedApt.patient?.id && selectedApt.status !== "CANCELLED" && (
+                                <div className="flex justify-end gap-2 pt-1">
+                                    <Button
+                                        type="button"
+                                        variant="outline"
+                                        onClick={() => {
+                                            const apt = selectedApt;
+                                            setDetailId(null);
+                                            setInvoiceApt(apt);
+                                        }}
+                                        className="border-teal-300 bg-teal-50/70 hover:bg-teal-100 text-teal-900 font-bold text-xs h-9 cursor-pointer"
+                                    >
+                                        Create Multi-Item Invoice
+                                    </Button>
+                                </div>
+                            )}
                         </div>
                     )}
                 </DialogContent>
@@ -1460,6 +1482,7 @@ export default function AppointmentsTable({
                                     description: `Rs. ${amount.toLocaleString()} recorded for visit.`,
                                 });
                                 router.refresh();
+                                setAutoPrintReceipt(Boolean(options?.printReceipt));
                                 setReceiptApt(updatedApt);
                             }
                         } catch {
@@ -1471,11 +1494,62 @@ export default function AppointmentsTable({
                 }}
             />
 
+            {/* Multi-Item Create Invoice Dialog */}
+            {invoiceApt && invoiceApt.patient?.id && (
+                <CreateInvoiceModal
+                    open={!!invoiceApt}
+                    onOpenChange={(open) => {
+                        if (!open) setInvoiceApt(null);
+                    }}
+                    patient={{
+                        id: invoiceApt.patient.id,
+                        name: invoiceApt.guestName || invoiceApt.patient.name || "Patient",
+                        phone: invoiceApt.guestPhone || invoiceApt.patient.phone,
+                        patientCode: invoiceApt.patient.patientCode,
+                    }}
+                    appointmentContext={{
+                        id: invoiceApt.id,
+                        treatmentId: invoiceApt.treatment?.id,
+                        treatmentName: invoiceApt.treatment?.name,
+                        price: invoiceApt.price || invoiceApt.treatment?.price || 0,
+                        doctorId: invoiceApt.doctor?.id || null,
+                    }}
+                    isAdmin={userRole === "ADMIN"}
+                    onCreated={(inv, shouldPrint) => {
+                        setAppointments((prev) =>
+                            prev.map((a) =>
+                                a.id === invoiceApt.id
+                                    ? {
+                                          ...a,
+                                          status: "COMPLETED",
+                                          price: inv.subTotal,
+                                          discount: inv.discount,
+                                          amountPaid: inv.paidAmount,
+                                      }
+                                    : a
+                            )
+                        );
+                        setInvoiceApt(null);
+                        setReceiptApt(null);
+                        setInvoiceReceiptData(buildInvoiceReceiptData(inv));
+                        setAutoPrintReceipt(shouldPrint);
+                        router.refresh();
+                    }}
+                />
+            )}
+
             {/* Receipt Dialog */}
             <ReceiptDialog
-                open={!!receiptApt}
-                onOpenChange={(open) => { if (!open) setReceiptApt(null); }}
-                data={receiptApt ? buildAppointmentReceiptData(receiptApt) : null}
+                open={!!receiptApt || !!invoiceReceiptData}
+                onOpenChange={(open) => {
+                    if (!open) {
+                        setReceiptApt(null);
+                        setInvoiceReceiptData(null);
+                        setAutoPrintReceipt(false);
+                    }
+                }}
+                data={invoiceReceiptData || (receiptApt ? buildAppointmentReceiptData(receiptApt) : null)}
+                autoPrint={autoPrintReceipt}
             />
 
             {/* Patient History Dialog */}

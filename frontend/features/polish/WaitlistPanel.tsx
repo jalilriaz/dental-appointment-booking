@@ -91,7 +91,7 @@ export default function WaitlistPanel({
                 ]}
                 value={filter}
                 onChange={setFilter}
-                rightSlot={<SearchInput value={query} onChange={setQuery} placeholder="Search name or phone..." className="w-60" />}
+                rightSlot={<SearchInput value={query} onChange={setQuery} placeholder="Search name or phone..." className="w-full sm:w-60" />}
             />
 
             <div className="rounded-2xl border border-slate-200 bg-white shadow-xs overflow-x-auto">

@@ -3,7 +3,6 @@ import { formatPercentChange } from "@/lib/format";
 import { fetchDashboardRawData } from "@/lib/data/dashboardQueries";
 import { buildChartDatasets, computeOutstanding } from "@/lib/data/dashboardAggregates";
 import {
-    buildNeedsAttentionItems,
     mapQueueAppointments,
     mapUpcomingAppointments,
 } from "@/lib/data/dashboardMappers";
@@ -66,17 +65,10 @@ export async function getDashboardData(role: AppRole): Promise<ClinicDashboardDa
         .sort((a, b) => b.bookings - a.bookings)
         .slice(0, 5);
 
-    const { outstandingBalance, unpaidItems } =
+    const outstandingBalance =
         canViewFinance && finance
             ? computeOutstanding(finance.unpaidPlans, finance.unpaidAppts)
-            : { outstandingBalance: null, unpaidItems: [] };
-
-    const needsAttention = buildNeedsAttentionItems(
-        role,
-        unpaidItems,
-        raw.unconfirmedTomorrow,
-        raw.recentNoShows
-    );
+            : null;
 
     const revThis = finance ? finance.revenueThisMonth : null;
     const revPrev = finance ? finance.revenueLastMonth : 0;
@@ -101,6 +93,5 @@ export async function getDashboardData(role: AppRole): Promise<ClinicDashboardDa
         upcomingAppointments: mapUpcomingAppointments(raw.upcomingAppts),
         statusDistribution: statusCounts,
         popularTreatments,
-        needsAttention,
     };
 }

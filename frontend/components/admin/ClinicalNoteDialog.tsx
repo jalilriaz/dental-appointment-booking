@@ -48,6 +48,7 @@ interface ClinicalNoteDialogProps {
     onNoteSaved?: () => void;
     readOnly?: boolean;
     compact?: boolean;
+    useDoctorEndpoint?: boolean;
 }
 
 export default function ClinicalNoteDialog({
@@ -62,6 +63,7 @@ export default function ClinicalNoteDialog({
     onNoteSaved,
     readOnly = false,
     compact = false,
+    useDoctorEndpoint = false,
 }: ClinicalNoteDialogProps) {
     const [open, setOpen] = useState(false);
     const [saving, setSaving] = useState(false);
@@ -92,28 +94,36 @@ export default function ClinicalNoteDialog({
         setSuccess(false);
 
         try {
-            const res = await fetchApi(`/api/appointments/${appointmentId}/notes`, {
-                method: "POST",
-                credentials: "include",
-                headers: { "Content-Type": "application/json" },
-                body: JSON.stringify({
-                    diagnosis: diagnosis.trim() || null,
-                    treatmentDone: treatmentDone.trim(),
-                    prescription: prescription.trim() || null,
-                    remarks: remarks.trim() || null,
-                    odontogramData: Object.keys(odontogramData).length > 0 ? odontogramData : null,
-                    noteId: existingNote?.id || undefined,
-                }),
+            const payload = JSON.stringify({
+                diagnosis: diagnosis.trim() || null,
+                treatmentDone: treatmentDone.trim(),
+                prescription: prescription.trim() || null,
+                remarks: remarks.trim() || null,
+                odontogramData: Object.keys(odontogramData).length > 0 ? odontogramData : null,
+                noteId: existingNote?.id || undefined,
             });
+            const res = useDoctorEndpoint
+                ? await fetch(`/api/doctor/appointments/${appointmentId}/notes`, {
+                      method: "POST",
+                      credentials: "include",
+                      headers: { "Content-Type": "application/json" },
+                      body: payload,
+                  })
+                : await fetchApi(`/api/appointments/${appointmentId}/notes`, {
+                      method: "POST",
+                      credentials: "include",
+                      headers: { "Content-Type": "application/json" },
+                      body: payload,
+                  });
 
             const data = await res.json();
-            if (res.ok && data.success) {
+            if (res.ok && (data.success || data.note)) {
                 setSuccess(true);
                 onNoteSaved?.();
                 setTimeout(() => {
                     setOpen(false);
                     setSuccess(false);
-                }, 1000);
+                }, 800);
             } else {
                 setError(data.error || "Failed to save note");
             }

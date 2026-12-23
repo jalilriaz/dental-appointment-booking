@@ -7,6 +7,7 @@ import ErrorOutlineOutlined from "@mui/icons-material/ErrorOutlineOutlined";
 import SkipNextOutlined from "@mui/icons-material/SkipNextOutlined";
 import ReplayOutlined from "@mui/icons-material/ReplayOutlined";
 import { FilterBar, PageHeader, SearchInput, StatCard, StatusBadge } from "@/components/admin/shared";
+import { Select, SelectContent, SelectItem, SelectTrigger, SelectValue } from "@/components/ui/select";
 import { formatKarachiDate, formatKarachiTime } from "@/lib/format";
 import type { NotificationLogRow } from "./types";
 
@@ -88,12 +89,17 @@ export default function NotificationLogPanel({ initialLogs }: { initialLogs: Not
                 onChange={setStatusFilter}
                 rightSlot={
                     <div className="flex flex-wrap items-center gap-2">
-                        <select value={channelFilter} onChange={(e) => setChannelFilter(e.target.value)} aria-label="Filter by channel" className="h-9 px-2.5 rounded-xl border border-slate-200 bg-white text-xs font-medium">
-                            <option value="ALL">All channels</option>
-                            <option value="WHATSAPP">WhatsApp</option>
-                            <option value="EMAIL">Email</option>
-                        </select>
-                        <SearchInput value={query} onChange={setQuery} placeholder="Search recipient, patient, template..." className="w-60" />
+                        <Select value={channelFilter} onValueChange={setChannelFilter}>
+                            <SelectTrigger size="sm" aria-label="Filter by channel" className="w-36 h-9 bg-white text-xs">
+                                <SelectValue />
+                            </SelectTrigger>
+                            <SelectContent>
+                                <SelectItem value="ALL" className="text-xs">All channels</SelectItem>
+                                <SelectItem value="WHATSAPP" className="text-xs">WhatsApp</SelectItem>
+                                <SelectItem value="EMAIL" className="text-xs">Email</SelectItem>
+                            </SelectContent>
+                        </Select>
+                        <SearchInput value={query} onChange={setQuery} placeholder="Search recipient, patient, template..." className="w-full sm:w-60" />
                     </div>
                 }
             />

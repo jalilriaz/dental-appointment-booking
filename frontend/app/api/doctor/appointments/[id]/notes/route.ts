@@ -5,6 +5,7 @@ import { requireDoctorContext } from "@/lib/auth/doctorScope";
 import { logFrontendAudit } from "@/lib/audit";
 
 const noteSchema = z.object({
+    noteId: z.string().uuid().optional().nullable(),
     diagnosis: z.string().trim().max(2000).optional().nullable(),
     treatmentDone: z.string().trim().min(2, "Treatment done is required.").max(2000),
     prescription: z.string().trim().max(2000).optional().nullable(),
@@ -36,32 +37,56 @@ export async function POST(req: Request, { params }: { params: Promise<{ id: str
         }
         if (appt.doctorId !== ctx.doctorId) {
             return NextResponse.json(
-                { error: "Forbidden: You can only add notes to your own appointments." },
+                { error: "Forbidden: You can only add or edit notes on your own appointments." },
                 { status: 403 }
             );
         }
 
-        const note = await prisma.clinicalNote.create({
-            data: {
-                appointmentId: id,
-                diagnosis: parsed.data.diagnosis || null,
-                treatmentDone: parsed.data.treatmentDone,
-                prescription: parsed.data.prescription || null,
-                remarks: parsed.data.remarks || null,
-                odontogramData: parsed.data.odontogramData ? (parsed.data.odontogramData as object) : undefined,
-            },
-        });
+        const payloadData = {
+            diagnosis: parsed.data.diagnosis || null,
+            treatmentDone: parsed.data.treatmentDone,
+            prescription: parsed.data.prescription || null,
+            remarks: parsed.data.remarks || null,
+            ...(parsed.data.odontogramData !== undefined
+                ? { odontogramData: parsed.data.odontogramData ? (parsed.data.odontogramData as object) : undefined }
+                : {}),
+        };
+
+        let note;
+        let action: "CREATE_CLINICAL_NOTE" | "UPDATE_CLINICAL_NOTE" = "CREATE_CLINICAL_NOTE";
+
+        if (parsed.data.noteId) {
+            const existing = await prisma.clinicalNote.findFirst({
+                where: { id: parsed.data.noteId, appointmentId: id },
+                select: { id: true },
+            });
+            if (!existing) {
+                return NextResponse.json({ error: "Clinical note not found for this appointment." }, { status: 404 });
+            }
+            action = "UPDATE_CLINICAL_NOTE";
+            note = await prisma.clinicalNote.update({
+                where: { id: existing.id },
+                data: payloadData,
+            });
+        } else {
+            note = await prisma.clinicalNote.create({
+                data: {
+                    appointmentId: id,
+                    ...payloadData,
+                },
+            });
+        }
 
         await logFrontendAudit({
             userId: ctx.user.id,
             role: ctx.user.role,
-            action: "CREATE_CLINICAL_NOTE",
+            action,
             entity: "ClinicalNote",
             entityId: note.id,
             newValue: { appointmentId: id, treatmentDone: note.treatmentDone },
         });
 
-        return NextResponse.json({ note }, { status: 201 });
+        return NextResponse.json({ success: true, note }, { status: action === "CREATE_CLINICAL_NOTE" ? 201 : 200 });
     } catch {
         return NextResponse.json({ error: "Failed to save clinical note." }, { status: 500 });
     }

@@ -1,12 +1,13 @@
 "use client";
 import { fetchApi } from "@/lib/api-client";
 
-import React, { useState, useEffect } from "react";
+import React, { useState, useEffect, useRef } from "react";
 import {
   Star,
   KeyboardArrowDown,
   KeyboardArrowUp,
-  ShareOutlined,
+  ChevronLeft,
+  ChevronRight,
   RateReviewOutlined,
   FilterListOutlined,
   VerifiedOutlined,
@@ -121,12 +122,16 @@ const INITIAL_DISTRIBUTION = [
   { stars: 1, label: "1 Star", count: 1, pct: 0.1 },
 ];
 
+const REVIEWS_PER_PAGE = 6; // 2 columns x 3 rows
+
 export default function ReviewsSection() {
   const [reviews, setReviews] = useState<FeedbackItem[]>(INITIAL_REVIEWS);
   const [isModalOpen, setIsModalOpen] = useState(false);
   const [filterOpen, setFilterOpen] = useState(false);
   const [selectedRatingFilter, setSelectedRatingFilter] = useState<number | "ALL">("ALL");
   const [expandedCards, setExpandedCards] = useState<Record<string, boolean>>({});
+  const [currentPage, setCurrentPage] = useState(1);
+  const gridTopRef = useRef<HTMLDivElement>(null);
 
   useEffect(() => {
     async function fetchReviews() {
@@ -135,7 +140,17 @@ export default function ReviewsSection() {
         if (res.ok) {
           const data = await res.json();
           if (data?.reviews && Array.isArray(data.reviews) && data.reviews.length > 0) {
-            setReviews(data.reviews);
+            const dbReviews: FeedbackItem[] = data.reviews;
+            const seen = new Set(
+              dbReviews.map((r) => `${r.name.trim().toLowerCase()}::${r.comment.trim().toLowerCase()}`)
+            );
+            const merged = [
+              ...dbReviews,
+              ...INITIAL_REVIEWS.filter(
+                (r) => !seen.has(`${r.name.trim().toLowerCase()}::${r.comment.trim().toLowerCase()}`)
+              ),
+            ];
+            setReviews(merged);
           }
         }
       } catch {
@@ -157,6 +172,22 @@ export default function ReviewsSection() {
     if (selectedRatingFilter === "ALL") return true;
     return r.rating === selectedRatingFilter;
   });
+
+  const totalPages = Math.max(1, Math.ceil(filteredReviews.length / REVIEWS_PER_PAGE));
+  const safePage = Math.min(currentPage, totalPages);
+  const startIndex = (safePage - 1) * REVIEWS_PER_PAGE;
+  const paginatedReviews = filteredReviews.slice(startIndex, startIndex + REVIEWS_PER_PAGE);
+
+  const handlePageChange = (nextPage: number) => {
+    const clamped = Math.max(1, Math.min(nextPage, totalPages));
+    setCurrentPage(clamped);
+    gridTopRef.current?.scrollIntoView({ behavior: "smooth", block: "start" });
+  };
+
+  const handleRatingFilterChange = (rating: number | "ALL") => {
+    setSelectedRatingFilter(rating);
+    setCurrentPage(1);
+  };
 
   return (
     <section className="relative py-20 bg-white border-b border-slate-200 overflow-hidden font-sans">
@@ -231,7 +262,10 @@ export default function ReviewsSection() {
         </div>
 
         {/* Action & Filter Bar (View Filters on left, Leave Us Feedback on right) */}
-        <div className="flex flex-col sm:flex-row sm:items-center justify-between gap-4 pb-6 border-b border-slate-200 mb-8">
+        <div
+          ref={gridTopRef}
+          className="flex flex-col sm:flex-row sm:items-center justify-between gap-4 pb-6 border-b border-slate-200 mb-8 scroll-mt-24"
+        >
           <button
             type="button"
             onClick={() => setFilterOpen(!filterOpen)}
@@ -262,7 +296,7 @@ export default function ReviewsSection() {
             <span className="text-xs font-bold text-slate-500 mr-2">Filter by Rating:</span>
             <button
               type="button"
-              onClick={() => setSelectedRatingFilter("ALL")}
+              onClick={() => handleRatingFilterChange("ALL")}
               className={`px-3 py-1 text-xs font-bold rounded-lg transition-colors cursor-pointer ${
                 selectedRatingFilter === "ALL"
                   ? "bg-teal-600 text-white"
@@ -275,7 +309,7 @@ export default function ReviewsSection() {
               <button
                 key={star}
                 type="button"
-                onClick={() => setSelectedRatingFilter(star)}
+                onClick={() => handleRatingFilterChange(star)}
                 className={`px-3 py-1 text-xs font-bold rounded-lg transition-colors cursor-pointer flex items-center gap-1 ${
                   selectedRatingFilter === star
                     ? "bg-teal-600 text-white"
@@ -289,9 +323,9 @@ export default function ReviewsSection() {
           </div>
         )}
 
-        {/* Reviews Grid (2 Columns, matching reference design) */}
+        {/* Reviews Grid (2 Columns x 3 Rows per page) */}
         <div className="grid grid-cols-1 md:grid-cols-2 gap-6">
-          {filteredReviews.map((review) => {
+          {paginatedReviews.map((review) => {
             const isLong = review.comment.length > 130;
             const isExpanded = !!expandedCards[review.id];
 
@@ -366,20 +400,9 @@ export default function ReviewsSection() {
                   </div>
                 </div>
 
-                {/* Bottom Row: Share Icon & Clinic Response */}
-                <div className="mt-4 pt-3 border-t border-slate-100">
-                  <div className="flex justify-end mb-2">
-                    <button
-                      type="button"
-                      title="Share Review"
-                      className="text-slate-400 hover:text-teal-700 p-1 rounded-md hover:bg-slate-50 transition-colors cursor-pointer"
-                    >
-                      <ShareOutlined sx={{ fontSize: 16 }} />
-                    </button>
-                  </div>
-
-                  {/* Clinic Response Box (Matches Reference Image) */}
-                  {review.clinicResponse && (
+                {/* Clinic Response Box (only rendered when clinic replied) */}
+                {review.clinicResponse && (
+                  <div className="mt-4 pt-3 border-t border-slate-100">
                     <div className="bg-slate-50 border-l-4 border-teal-600 rounded-r-xl p-3.5 text-xs text-slate-700">
                       <p className="font-extrabold text-[#0B1528] mb-1">
                         Response: {review.clinicResponse.responder}{" "}
@@ -391,12 +414,65 @@ export default function ReviewsSection() {
                         &ldquo;{review.clinicResponse.message}&rdquo;
                       </p>
                     </div>
-                  )}
-                </div>
+                  </div>
+                )}
               </div>
             );
           })}
         </div>
+
+        {/* Pagination Bar (6 reviews per page: 2 columns x 3 rows) */}
+        {filteredReviews.length > 0 && (
+          <div className="mt-10 pt-6 border-t border-slate-200 flex flex-col sm:flex-row items-center justify-between gap-4">
+            <p className="text-xs sm:text-sm font-medium text-slate-500">
+              Showing{" "}
+              <span className="font-bold text-slate-800">
+                {startIndex + 1}–{Math.min(startIndex + REVIEWS_PER_PAGE, filteredReviews.length)}
+              </span>{" "}
+              of <span className="font-bold text-slate-800">{filteredReviews.length}</span> verified reviews
+            </p>
+
+            {totalPages > 1 && (
+              <div className="flex items-center gap-1.5">
+                <button
+                  type="button"
+                  onClick={() => handlePageChange(safePage - 1)}
+                  disabled={safePage <= 1}
+                  className="inline-flex items-center gap-1 px-3 py-2 rounded-xl border border-slate-200 bg-white text-xs font-bold text-slate-700 hover:bg-slate-50 disabled:opacity-40 disabled:cursor-not-allowed cursor-pointer transition-colors"
+                >
+                  <ChevronLeft sx={{ fontSize: 16 }} />
+                  <span>Prev</span>
+                </button>
+
+                {Array.from({ length: totalPages }, (_, idx) => idx + 1).map((pageNum) => (
+                  <button
+                    key={pageNum}
+                    type="button"
+                    onClick={() => handlePageChange(pageNum)}
+                    aria-current={pageNum === safePage ? "page" : undefined}
+                    className={`min-w-9 h-9 px-2.5 rounded-xl text-xs font-bold transition-colors cursor-pointer ${
+                      pageNum === safePage
+                        ? "bg-teal-600 text-white shadow-xs"
+                        : "bg-white text-slate-700 border border-slate-200 hover:bg-slate-50"
+                    }`}
+                  >
+                    {pageNum}
+                  </button>
+                ))}
+
+                <button
+                  type="button"
+                  onClick={() => handlePageChange(safePage + 1)}
+                  disabled={safePage >= totalPages}
+                  className="inline-flex items-center gap-1 px-3 py-2 rounded-xl border border-slate-200 bg-white text-xs font-bold text-slate-700 hover:bg-slate-50 disabled:opacity-40 disabled:cursor-not-allowed cursor-pointer transition-colors"
+                >
+                  <span>Next</span>
+                  <ChevronRight sx={{ fontSize: 16 }} />
+                </button>
+              </div>
+            )}
+          </div>
+        )}
       </div>
 
       {/* Leave Feedback Modal */}

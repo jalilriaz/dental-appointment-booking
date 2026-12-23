@@ -4,15 +4,12 @@ export const staffCreateSchema = z.object({
     name: z.string().trim().min(2, "Full name is required").max(120),
     email: z.string().trim().email("Valid email is required").max(150),
     phone: z.string().trim().max(30).optional().nullable(),
-    role: z.enum(["ADMIN", "STAFF"]).default("STAFF"),
-    password: z.string().min(8, "Password must be at least 8 characters").max(100),
 });
 
 export const staffUpdateSchema = z.object({
     name: z.string().trim().min(2).max(120).optional(),
     email: z.string().trim().email().max(150).optional(),
     phone: z.string().trim().max(30).optional().nullable(),
-    role: z.enum(["ADMIN", "STAFF"]).optional(),
     isActive: z.boolean().optional(),
 });
 

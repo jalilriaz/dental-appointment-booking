@@ -11,7 +11,7 @@ export async function GET() {
     return NextResponse.json({ staff });
 }
 
-// Required role: ADMIN
+// Required role: ADMIN (creates STAFF account only + 24h single-use invite link emailed to user)
 export async function POST(req: Request) {
     const auth = await requireActionRole(["ADMIN"]);
     if (!auth.ok) return NextResponse.json({ error: auth.error }, { status: auth.status });
@@ -25,8 +25,9 @@ export async function POST(req: Request) {
                 { status: 400 }
             );
         }
-        const staff = await createStaffAccount(parsed.data, auth.user.id);
-        return NextResponse.json({ staff }, { status: 201 });
+        const origin = req.headers.get("origin") || undefined;
+        const result = await createStaffAccount(parsed.data, auth.user.id, origin);
+        return NextResponse.json(result, { status: 201 });
     } catch (err) {
         const msg = err instanceof Error ? err.message : "Failed to create staff account";
         return NextResponse.json({ error: msg }, { status: 400 });

@@ -7,6 +7,7 @@ import { toast } from "sonner";
 import { PageHeader } from "@/components/admin/shared";
 import MedicalAlertBanner, { isDiabeticAlert } from "@/components/shared/MedicalAlertBanner";
 import SchedulePatientSessionDialog from "@/components/shared/SchedulePatientSessionDialog";
+import LiveAppointmentsSync from "@/components/shared/LiveAppointmentsSync";
 
 interface DoctorAppointmentRow {
     id: string;
@@ -86,6 +87,7 @@ export default function DoctorDashboardClient({
 
     return (
         <div className="space-y-6">
+            <LiveAppointmentsSync />
             <PageHeader
                 title={`Welcome, ${doctorName}`}
                 subtitle="Your daily clinical schedule, next patient, and quick actions."

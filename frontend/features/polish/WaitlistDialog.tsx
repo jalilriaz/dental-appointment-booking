@@ -6,6 +6,7 @@ import { Dialog, DialogContent, DialogHeader, DialogTitle, DialogFooter } from "
 import { Input } from "@/components/ui/input";
 import { Label } from "@/components/ui/label";
 import { DatePicker } from "@/components/ui/date-picker";
+import { Select, SelectContent, SelectItem, SelectTrigger, SelectValue } from "@/components/ui/select";
 import { getKarachiDateKey } from "@/lib/format";
 import type { WaitlistRow } from "./types";
 
@@ -80,12 +81,19 @@ export default function WaitlistDialog({ open, onOpenChange, treatments, onCreat
                         <div className="space-y-1"><Label>Preferred date</Label><DatePicker value={preferredDate} onChange={(v) => v && setPreferredDate(v)} compact allowClear={false} headerLabel="Preferred date" className="w-full" /></div>
                         <div><Label>Preferred window</Label><Input value={preferredTimeSlot} onChange={(e) => setPreferredTimeSlot(e.target.value)} /></div>
                     </div>
-                    <div>
+                    <div className="space-y-1">
                         <Label>Treatment (optional)</Label>
-                        <select value={treatmentId} onChange={(e) => setTreatmentId(e.target.value)} className="w-full h-9 px-2.5 rounded-md border border-slate-200 bg-white">
-                            <option value="">Any dental procedure</option>
-                            {treatments.map((t) => <option key={t.id} value={t.id}>{t.name}</option>)}
-                        </select>
+                        <Select value={treatmentId || "__any__"} onValueChange={(v) => setTreatmentId(v === "__any__" ? "" : v)}>
+                            <SelectTrigger size="sm" className="h-9 bg-white text-xs">
+                                <SelectValue placeholder="Any dental procedure" />
+                            </SelectTrigger>
+                            <SelectContent>
+                                <SelectItem value="__any__" className="text-xs">Any dental procedure</SelectItem>
+                                {treatments.map((t) => (
+                                    <SelectItem key={t.id} value={t.id} className="text-xs">{t.name}</SelectItem>
+                                ))}
+                            </SelectContent>
+                        </Select>
                     </div>
                     <div><Label>Notes</Label><Input value={notes} onChange={(e) => setNotes(e.target.value)} placeholder="Urgent / flexible timing" /></div>
                     <DialogFooter>

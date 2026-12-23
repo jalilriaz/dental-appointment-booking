@@ -5,7 +5,7 @@ import { z } from "zod";
 import prisma from "@/lib/prisma";
 import { requireActionRole } from "@/lib/auth/permissions";
 import { logFrontendAudit } from "@/lib/audit";
-import { sendEmailNotification } from "@/lib/services/notificationTransports";
+import { buildPasswordInviteEmail, sendEmailNotification } from "@/lib/services/notificationTransports";
 
 const createDoctorSchema = z.object({
     name: z.string().trim().min(2, "Doctor name must be at least 2 characters.").max(120),
@@ -185,14 +185,22 @@ export async function POST(req: Request) {
             ip: getIp(req),
         });
 
-        const appUrl = process.env.NEXT_PUBLIC_APP_URL || "http://localhost:3000";
+        const appUrl = (process.env.NEXT_PUBLIC_APP_URL || req.headers.get("origin") || "http://localhost:3000").replace(/\/+$/, "");
         const inviteLink = `${appUrl}/setup-password?token=${rawToken}`;
 
+        const mail = buildPasswordInviteEmail({
+            clinicName: "Elite Dental Centre",
+            recipientName: created.name,
+            roleLabel: "Doctor",
+            inviteLink,
+            isReset: false,
+        });
         const emailRes = await sendEmailNotification({
             clinicName: "Elite Dental Centre",
             to: normalizedEmail,
-            subject: "Set up your Elite Dental Doctor Account",
-            text: `Hello ${created.name},\n\nAn account has been created for you at Elite Dental Centre.\nPlease set your password within 24 hours using this link:\n${inviteLink}\n`,
+            subject: mail.subject,
+            text: mail.text,
+            html: mail.html,
         });
 
         return NextResponse.json(
@@ -204,6 +212,7 @@ export async function POST(req: Request) {
                 },
                 inviteLink,
                 emailSent: emailRes.status === "SENT",
+                emailError: emailRes.errorMessage || null,
             },
             { status: 201 }
         );

@@ -21,7 +21,7 @@ router.get('/', async (_req: Request, res: Response) => {
             prisma.feedback.findMany({
                 where: { status: 'APPROVED', isPublished: true },
                 orderBy: { createdAt: 'desc' },
-                take: 50,
+                take: 200,
             }),
             prisma.systemSettings.findUnique({
                 where: { id: 'settings' },

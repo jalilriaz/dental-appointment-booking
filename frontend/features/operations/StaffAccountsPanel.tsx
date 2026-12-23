@@ -10,7 +10,7 @@ import PersonOffOutlined from "@mui/icons-material/PersonOffOutlined";
 import PersonAddAlt1Outlined from "@mui/icons-material/PersonAddAlt1Outlined";
 import { ConfirmDialog, PageHeader, StatCard, StatusBadge } from "@/components/admin/shared";
 import { formatKarachiDate } from "@/lib/format";
-import StaffFormDialog from "./StaffFormDialog";
+import StaffFormDialog, { type StaffInviteResult } from "./StaffFormDialog";
 import TempPasswordDialog from "./TempPasswordDialog";
 import type { StaffAccountRow } from "./types";
 
@@ -20,11 +20,11 @@ export default function StaffAccountsPanel({ initialStaff }: { initialStaff: Sta
     const [editing, setEditing] = useState<StaffAccountRow | null>(null);
     const [toggleTarget, setToggleTarget] = useState<StaffAccountRow | null>(null);
     const [resetTarget, setResetTarget] = useState<StaffAccountRow | null>(null);
-    const [tempPassResult, setTempPassResult] = useState<{ staffName: string; tempPassword: string } | null>(null);
+    const [inviteResult, setInviteResult] = useState<StaffInviteResult | null>(null);
     const [busy, setBusy] = useState(false);
 
     const activeCount = list.filter((s) => s.isActive).length;
-    const adminCount = list.filter((s) => s.isActive && s.role === "ADMIN").length;
+    const staffCount = list.filter((s) => s.isActive && s.role === "STAFF").length;
 
     const handleToggleActive = async () => {
         if (!toggleTarget) return;
@@ -54,8 +54,15 @@ export default function StaffAccountsPanel({ initialStaff }: { initialStaff: Sta
             const res = await fetch(`/api/staff-accounts/${resetTarget.id}/reset-password`, { method: "POST" });
             const data = await res.json();
             if (!res.ok) throw new Error(data.error || "Password reset failed");
-            setList((prev) => prev.map((s) => (s.id === resetTarget.id ? { ...s, mustChangePassword: true } : s)));
-            setTempPassResult(data);
+            setInviteResult({
+                staffName: data.staffName || resetTarget.name,
+                email: data.email || resetTarget.email || "",
+                inviteLink: data.inviteLink,
+                emailSent: Boolean(data.emailSent),
+                emailError: data.emailError || null,
+                isReset: true,
+            });
+            toast.success(data.emailSent ? "Password reset link emailed" : "24-hour password reset link generated");
         } catch (err) {
             toast.error(err instanceof Error ? err.message : "Password reset failed");
         } finally {
@@ -68,9 +75,13 @@ export default function StaffAccountsPanel({ initialStaff }: { initialStaff: Sta
         <div className="space-y-6">
             <PageHeader
                 title="Staff accounts"
-                subtitle="Manage access, deactivate accounts safely with immediate session revocation, and reset passwords."
+                subtitle="Invite receptionists with 24-hour email setup links, deactivate accounts with immediate session revocation, and send password reset links."
                 actions={
-                    <button type="button" onClick={() => { setEditing(null); setFormOpen(true); }} className="inline-flex items-center gap-1.5 px-4 py-2 rounded-xl bg-teal-600 hover:bg-teal-700 text-white text-xs font-semibold cursor-pointer">
+                    <button
+                        type="button"
+                        onClick={() => { setEditing(null); setFormOpen(true); }}
+                        className="inline-flex items-center gap-1.5 px-4 py-2 rounded-xl bg-teal-600 hover:bg-teal-700 text-white text-xs font-semibold cursor-pointer"
+                    >
                         <AddOutlined sx={{ fontSize: 16 }} /> Add staff account
                     </button>
                 }
@@ -78,7 +89,7 @@ export default function StaffAccountsPanel({ initialStaff }: { initialStaff: Sta
 
             <div className="grid grid-cols-1 sm:grid-cols-3 gap-4">
                 <StatCard label="Active accounts" value={activeCount} icon={<BadgeOutlined sx={{ fontSize: 18 }} />} iconTone="teal" />
-                <StatCard label="Active administrators" value={adminCount} icon={<PersonAddAlt1Outlined sx={{ fontSize: 18 }} />} iconTone="sky" />
+                <StatCard label="Active reception staff" value={staffCount} icon={<PersonAddAlt1Outlined sx={{ fontSize: 18 }} />} iconTone="sky" />
                 <StatCard label="Deactivated accounts" value={list.length - activeCount} icon={<PersonOffOutlined sx={{ fontSize: 18 }} />} iconTone="amber" />
             </div>
 
@@ -99,21 +110,47 @@ export default function StaffAccountsPanel({ initialStaff }: { initialStaff: Sta
                                 <td className="px-4 py-3">
                                     <p className="font-semibold text-slate-900">{s.name}</p>
                                     <p className="text-[11px] text-slate-500">{s.email}{s.phone ? ` · ${s.phone}` : ""}</p>
-                                    {s.mustChangePassword && <span className="text-[10px] font-semibold text-amber-700">Temp password active — change required on login</span>}
+                                    {s.mustChangePassword && (
+                                        <span className="text-[10px] font-semibold text-amber-700">
+                                            Password change required on next login
+                                        </span>
+                                    )}
                                 </td>
-                                <td className="px-4 py-3 font-semibold">{s.role === "ADMIN" ? "Clinic Admin" : "Staff / Receptionist"}</td>
-                                <td className="px-4 py-3"><StatusBadge status={s.isActive ? "ACTIVE" : "DEACTIVATED"} /></td>
+                                <td className="px-4 py-3 font-semibold">
+                                    {s.role === "ADMIN" ? "Clinic Admin" : "Staff / Receptionist"}
+                                </td>
+                                <td className="px-4 py-3">
+                                    <StatusBadge status={s.isActive ? "ACTIVE" : "DEACTIVATED"} />
+                                </td>
                                 <td className="px-4 py-3 text-slate-500">{formatKarachiDate(s.createdAt, "short")}</td>
                                 <td className="px-4 py-3 text-right whitespace-nowrap space-x-1.5">
-                                    <button type="button" onClick={() => { setEditing(s); setFormOpen(true); }} className="inline-flex items-center gap-1 px-2.5 py-1 rounded-lg border border-slate-200 hover:bg-slate-100 font-semibold cursor-pointer">
+                                    <button
+                                        type="button"
+                                        onClick={() => { setEditing(s); setFormOpen(true); }}
+                                        className="inline-flex items-center gap-1 px-2.5 py-1 rounded-lg border border-slate-200 hover:bg-slate-100 font-semibold cursor-pointer"
+                                    >
                                         <EditOutlined sx={{ fontSize: 14 }} /> Edit
                                     </button>
-                                    <button type="button" onClick={() => setResetTarget(s)} className="inline-flex items-center gap-1 px-2.5 py-1 rounded-lg border border-slate-200 hover:bg-slate-100 font-semibold cursor-pointer">
-                                        <LockResetOutlined sx={{ fontSize: 14 }} /> Reset password
+                                    <button
+                                        type="button"
+                                        onClick={() => setResetTarget(s)}
+                                        className="inline-flex items-center gap-1 px-2.5 py-1 rounded-lg border border-slate-200 hover:bg-slate-100 font-semibold cursor-pointer"
+                                    >
+                                        <LockResetOutlined sx={{ fontSize: 14 }} /> Send reset link
                                     </button>
-                                    <button type="button" onClick={() => setToggleTarget(s)} className={`inline-flex items-center gap-1 px-2.5 py-1 rounded-lg border font-semibold cursor-pointer ${s.isActive ? "border-rose-200 text-rose-700 hover:bg-rose-50" : "border-teal-200 text-teal-700 hover:bg-teal-50"}`}>
-                                        {s.isActive ? "Deactivate" : "Reactivate"}
-                                    </button>
+                                    {s.role !== "ADMIN" && (
+                                        <button
+                                            type="button"
+                                            onClick={() => setToggleTarget(s)}
+                                            className={`inline-flex items-center gap-1 px-2.5 py-1 rounded-lg border font-semibold cursor-pointer ${
+                                                s.isActive
+                                                    ? "border-rose-200 text-rose-700 hover:bg-rose-50"
+                                                    : "border-teal-200 text-teal-700 hover:bg-teal-50"
+                                            }`}
+                                        >
+                                            {s.isActive ? "Deactivate" : "Reactivate"}
+                                        </button>
+                                    )}
                                 </td>
                             </tr>
                         ))}
@@ -121,8 +158,16 @@ export default function StaffAccountsPanel({ initialStaff }: { initialStaff: Sta
                 </table>
             </div>
 
-            <StaffFormDialog open={formOpen} editing={editing} onOpenChange={setFormOpen} onSaved={(row, created) => setList((prev) => (created ? [row, ...prev] : prev.map((x) => (x.id === row.id ? row : x))))} />
-            <TempPasswordDialog result={tempPassResult} onClose={() => setTempPassResult(null)} />
+            <StaffFormDialog
+                open={formOpen}
+                editing={editing}
+                onOpenChange={setFormOpen}
+                onSaved={(row, created, invite) => {
+                    setList((prev) => (created ? [row, ...prev] : prev.map((x) => (x.id === row.id ? row : x))));
+                    if (invite) setInviteResult(invite);
+                }}
+            />
+            <TempPasswordDialog result={inviteResult} onClose={() => setInviteResult(null)} />
 
             <ConfirmDialog
                 open={Boolean(toggleTarget)}
@@ -137,9 +182,9 @@ export default function StaffAccountsPanel({ initialStaff }: { initialStaff: Sta
             <ConfirmDialog
                 open={Boolean(resetTarget)}
                 onOpenChange={(v) => { if (!v) setResetTarget(null); }}
-                title={`Reset password for ${resetTarget?.name}?`}
-                description="Generates a one-time temporary password shown once, invalidates active sessions, and requires a password change on next login."
-                confirmLabel="Generate temporary password"
+                title={`Send password reset link to ${resetTarget?.name}?`}
+                description="Generates a 24-hour single-use password setup link, emails it to their inbox, and signs out all active sessions immediately."
+                confirmLabel="Send 24h reset link"
                 variant="primary"
                 loading={busy}
                 onConfirm={handleResetPassword}

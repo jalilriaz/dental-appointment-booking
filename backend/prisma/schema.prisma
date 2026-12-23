@@ -96,6 +96,8 @@ model User {
   approvedClosings DailyClosing[] @relation("ClosingApprovedBy")
   reopenedClosings DailyClosing[] @relation("ClosingReopenedBy")
   recordedPayments Payment[] @relation("RecordedPayments")
+  invoices Invoice[] @relation("PatientInvoices")
+  createdInvoices Invoice[] @relation("InvoiceCreator")
   labOrders LabOrder[]
   consentForms ConsentForm[] @relation("PatientConsents")
   consentsWitnessed ConsentForm[] @relation("ConsentAuthor")
@@ -157,6 +159,7 @@ model Appointment {
   plannedFee         Int?             // Expected installment for this session (NOT a billing charge)
 
   payments           Payment[]
+  invoices           Invoice[]
   labOrders          LabOrder[]
   consentForms       ConsentForm[]
   patientFiles       PatientFile[]
@@ -203,6 +206,7 @@ model Treatment {
 
   appointments Appointment[]
   patientTreatments PatientTreatment[]
+  invoiceItems InvoiceItem[]
   beforeAfterPhotos BeforeAfterPhoto[]
   waitlistEntries WaitlistEntry[]
   recallReminders RecallReminder[]
@@ -227,12 +231,14 @@ model SystemSettings {
   breakEnd                String?
   slotDurationMin         Int      @default(10)
   bufferMin               Int      @default(0)
-  advanceNoticeMin        Int      @default(60)
+  advanceNoticeMin        Int      @default(0)
   maxBookingDaysAhead     Int      @default(60)
   cancellationCutoffHours Int      @default(12)
+  staffMaxDiscountPercent Int      @default(10)
   weeklyWorkingDays       String   @default("Monday,Tuesday,Wednesday,Thursday,Friday,Saturday")
   messageTemplates        Json?
   publicContent           Json?
+  receiptTemplate         Json?
   updatedAt               DateTime @updatedAt @default(now())
 }
 
@@ -283,6 +289,7 @@ enum ClosingStatus {
 }
 
 enum LabOrderStatus {
+  REQUESTED
   SENT
   IN_PROGRESS
   RECEIVED
@@ -410,11 +417,70 @@ model Payment {
   appointmentId String?
   appointment   Appointment? @relation(fields: [appointmentId], references: [id])
 
+  invoiceId String?
+  invoice   Invoice? @relation(fields: [invoiceId], references: [id], onDelete: SetNull)
+
   @@index([date])
   @@index([type, date])
   @@index([patientTreatmentId])
   @@index([appointmentId])
+  @@index([invoiceId])
   @@index([refundedPaymentId])
+}
+
+model Invoice {
+  id            String        @id @default(uuid())
+  invoiceNumber Int           @unique @default(autoincrement())
+  patientId     String
+  patient       User          @relation("PatientInvoices", fields: [patientId], references: [id])
+  appointmentId String?
+  appointment   Appointment?  @relation(fields: [appointmentId], references: [id], onDelete: SetNull)
+  subTotal      Int
+  itemDiscount  Int           @default(0)
+  extraDiscount Int           @default(0)
+  discount      Int           @default(0)
+  grandTotal    Int
+  paidAmount    Int           @default(0)
+  dueAmount     Int           @default(0)
+  advanceAmount Int           @default(0)
+  status        String        @default("UNPAID") // UNPAID | PARTIAL | PAID
+  notes         String?
+  createdById   String?
+  createdBy     User?         @relation("InvoiceCreator", fields: [createdById], references: [id], onDelete: SetNull)
+  createdAt     DateTime      @default(now())
+  updatedAt     DateTime      @updatedAt
+
+  items         InvoiceItem[]
+  payments      Payment[]
+
+  @@index([patientId, createdAt])
+  @@index([appointmentId])
+  @@index([status])
+}
+
+model InvoiceItem {
+  id                  String     @id @default(uuid())
+  invoiceId           String
+  invoice             Invoice    @relation(fields: [invoiceId], references: [id], onDelete: Cascade)
+  treatmentId         String?
+  treatment           Treatment? @relation(fields: [treatmentId], references: [id], onDelete: SetNull)
+  description         String
+  detail              String?
+  rate                Int
+  quantity            Int        @default(1)
+  discountValue       Int        @default(0)
+  discountType        String     @default("AMOUNT") // AMOUNT | PERCENT
+  discountAmount      Int        @default(0)
+  amount              Int
+  performedByDoctorId String?
+  performedByDoctor   Doctor?    @relation(fields: [performedByDoctorId], references: [id], onDelete: SetNull)
+  doctorSharePercent  Int?
+  doctorShareAmount   Int?
+  clinicShareAmount   Int?
+  createdAt           DateTime   @default(now())
+
+  @@index([invoiceId])
+  @@index([performedByDoctorId])
 }
 
 model Expense {
@@ -480,6 +546,8 @@ model LabOrder {
   id            String         @id @default(uuid())
   patientId     String
   patient       User           @relation(fields: [patientId], references: [id])
+  doctorId      String?
+  doctor        Doctor?        @relation(fields: [doctorId], references: [id], onDelete: SetNull)
   appointmentId String?
   appointment   Appointment?   @relation(fields: [appointmentId], references: [id], onDelete: SetNull)
   labName       String
@@ -497,6 +565,7 @@ model LabOrder {
   updatedAt     DateTime       @updatedAt
 
   @@index([patientId])
+  @@index([doctorId])
   @@index([status])
   @@index([expectedDate])
 }
@@ -723,6 +792,8 @@ model Doctor {
   primaryPatients   User[]    @relation("PatientPrimaryDoctor")
   assignedServices  DoctorService[]
   leaveRequests     DoctorLeaveRequest[]
+  performedInvoiceItems InvoiceItem[]
+  labOrders         LabOrder[]
 
   createdAt         DateTime @default(now())
   updatedAt         DateTime @updatedAt

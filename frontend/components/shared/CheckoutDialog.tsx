@@ -2,6 +2,7 @@
 
 import { useState, useEffect } from "react";
 import CheckCircleOutlineOutlinedIcon from "@mui/icons-material/CheckCircleOutlineOutlined";
+import PrintOutlinedIcon from "@mui/icons-material/PrintOutlined";
 import AutoAwesomeOutlinedIcon from "@mui/icons-material/AutoAwesomeOutlined";
 import PaymentsOutlinedIcon from "@mui/icons-material/PaymentsOutlined";
 import CreditCardOutlinedIcon from "@mui/icons-material/CreditCardOutlined";
@@ -87,6 +88,7 @@ export default function CheckoutDialog({
             nextSessionTime?: string;
             nextSessionFee?: number;
             nextSessionLabel?: string;
+            printReceipt?: boolean;
         }
     ) => void;
     amountValue: string;
@@ -196,7 +198,7 @@ export default function CheckoutDialog({
         }
     };
 
-    const handleConfirm = () => {
+    const handleConfirm = (printReceipt = false) => {
         const paid = Number(amountValue !== "" ? amountValue : (isLinkedPlan ? 0 : netTotal));
 
         onConfirm(paid, billedPrice, discountAmount, {
@@ -208,6 +210,7 @@ export default function CheckoutDialog({
             nextSessionTime: scheduleNextSession && nextSessionDate ? nextSessionTime : undefined,
             nextSessionFee: scheduleNextSession && nextSessionFee ? Number(nextSessionFee) : undefined,
             nextSessionLabel: scheduleNextSession && nextSessionLabel ? nextSessionLabel : undefined,
+            printReceipt,
         });
     };
 
@@ -557,15 +560,25 @@ export default function CheckoutDialog({
                     </div>
                 </div>
 
-                <DialogFooter className="sm:justify-center gap-2 pt-3 border-t border-slate-200">
+                <DialogFooter className="sm:justify-end flex-wrap gap-2 pt-3 border-t border-slate-200">
                     <Button variant="outline" onClick={onClose} className="border-slate-300 text-slate-700 hover:bg-slate-100 text-xs h-9">
                         Cancel
                     </Button>
                     <Button
-                        onClick={handleConfirm}
-                        className="btn-brand border-0 px-6 h-9 text-xs font-semibold shadow-md shadow-teal-600/20"
+                        type="button"
+                        variant="outline"
+                        onClick={() => handleConfirm(false)}
+                        className="border-teal-300 text-teal-800 bg-teal-50/70 hover:bg-teal-100 text-xs font-bold h-9 px-4 cursor-pointer"
                     >
-                        {scheduleNextSession ? "Collect & Book Next Session" : "Confirm & Complete Visit"}
+                        {scheduleNextSession ? "Save & Book Next" : "Save Only"}
+                    </Button>
+                    <Button
+                        type="button"
+                        onClick={() => handleConfirm(true)}
+                        className="btn-brand border-0 px-5 h-9 text-xs font-semibold shadow-md shadow-teal-600/20 gap-1.5 cursor-pointer"
+                    >
+                        <PrintOutlinedIcon sx={{ fontSize: 15 }} />
+                        <span>{scheduleNextSession ? "Save, Book & Print" : "Save & Print Receipt"}</span>
                     </Button>
                 </DialogFooter>
             </DialogContent>

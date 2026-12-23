@@ -8,6 +8,9 @@ import EventAvailableOutlinedIcon from "@mui/icons-material/EventAvailableOutlin
 
 import { startOfDay, endOfDay } from "date-fns"
 import { expirePastAppointments } from "@/lib/appointment-status"
+import LiveAppointmentsSync from "@/components/shared/LiveAppointmentsSync"
+
+export const dynamic = "force-dynamic"
 
 export default async function AdminAppointmentsPage({
   searchParams,
@@ -99,6 +102,7 @@ export default async function AdminAppointmentsPage({
 
   return (
     <div className="space-y-6">
+      <LiveAppointmentsSync />
       <div className="flex flex-col sm:flex-row items-start sm:items-center justify-between gap-3 sm:gap-0">
         <div>
           <h1 className="text-2xl font-extrabold text-slate-900 tracking-tight">

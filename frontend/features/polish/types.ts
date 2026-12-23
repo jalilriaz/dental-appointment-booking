@@ -3,6 +3,8 @@ export interface LabOrderRow {
     patientId: string;
     patientName: string;
     patientPhone: string | null;
+    doctorId?: string | null;
+    doctorName?: string | null;
     labName: string;
     workType: string;
     toothNumbers: string | null;
@@ -51,4 +53,5 @@ export interface BookingRulesState {
     advanceNoticeMin: number;
     maxBookingDaysAhead: number;
     cancellationCutoffHours: number;
+    staffMaxDiscountPercent?: number;
 }

@@ -63,16 +63,20 @@ export default function PatientQueueRow({
                             )}
                             <MedicalAlertBanner variant="badge" alerts={apt.patient?.medicalAlerts} allergies={apt.patient?.allergies} medications={apt.patient?.medications} />
                         </div>
+                        <p className="2xl:hidden text-[11px] text-slate-500 mt-0.5 flex items-center gap-1 truncate">
+                            <PhoneOutlined sx={{ fontSize: 12 }} className="text-slate-400 shrink-0" />
+                            <span className="truncate">{formatPhoneDisplay(apt.patient?.phone)}</span>
+                        </p>
                     </div>
                 </div>
             </td>
-            <td className="px-3 py-3 text-slate-600 whitespace-nowrap">
+            <td className="hidden 2xl:table-cell px-3 py-3 text-slate-600 whitespace-nowrap">
                 <span className="inline-flex items-center gap-1">
                     <PhoneOutlined sx={{ fontSize: 13 }} className="text-slate-400" />
                     {formatPhoneDisplay(apt.patient?.phone)}
                 </span>
             </td>
-            <td className="px-3 py-3 font-medium text-slate-800 whitespace-nowrap">
+            <td className="px-3 py-3 font-medium text-slate-800 max-w-[150px] truncate" title={apt.treatment.name}>
                 {apt.treatment.name}
             </td>
             <td className="px-3 py-3 whitespace-nowrap">

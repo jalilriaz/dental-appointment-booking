@@ -1,6 +1,6 @@
 "use client";
 
-import { useEffect, useState } from "react";
+import { useState } from "react";
 import Link from "next/link";
 import { useRouter } from "next/navigation";
 import CalendarMonthOutlined from "@mui/icons-material/CalendarMonthOutlined";
@@ -9,6 +9,7 @@ import { ConfirmDialog, PageHeader } from "@/components/admin/shared";
 import CheckoutDialog from "@/components/shared/CheckoutDialog";
 import RescheduleDialog from "@/components/appointments/RescheduleDialog";
 import StaffBookAppointmentModal from "@/components/staff/StaffBookAppointmentModal";
+import LiveAppointmentsSync from "@/components/shared/LiveAppointmentsSync";
 import { formatKarachiDate, getKarachiGreeting } from "@/lib/format";
 import DashboardKpiStrip from "./DashboardKpiStrip";
 import DashboardTrendChart from "./DashboardTrendChart";
@@ -16,7 +17,6 @@ import CurrentPatientsCard from "./CurrentPatientsCard";
 import UpcomingScheduleCard from "./UpcomingScheduleCard";
 import StatusBreakdownCard from "./StatusBreakdownCard";
 import PopularTreatmentsCard from "./PopularTreatmentsCard";
-import NeedsAttentionCard from "./NeedsAttentionCard";
 import { useDashboardActions } from "./useDashboardActions";
 import type { ClinicDashboardData } from "./types";
 
@@ -25,11 +25,6 @@ export default function ClinicDashboard({ data }: { data: ClinicDashboardData })
     const [bookModalOpen, setBookModalOpen] = useState(false);
     const [bookMode, setBookMode] = useState<"existing" | "new">("existing");
     const actions = useDashboardActions();
-
-    useEffect(() => {
-        const timer = setInterval(() => router.refresh(), 20000);
-        return () => clearInterval(timer);
-    }, [router]);
 
     const { role, clinic } = data;
     const isAdmin = role === "ADMIN";
@@ -40,6 +35,7 @@ export default function ClinicDashboard({ data }: { data: ClinicDashboardData })
 
     return (
         <div className="space-y-6 w-full min-w-0">
+            <LiveAppointmentsSync />
             <PageHeader
                 title={greetingTitle}
                 subtitle={`${formatKarachiDate(new Date(), "long")} · ${clinic.clinicName}`}
@@ -99,14 +95,11 @@ export default function ClinicDashboard({ data }: { data: ClinicDashboardData })
                 </div>
                 <div className="lg:col-span-4 space-y-6 min-w-0">
                     <UpcomingScheduleCard appointments={data.upcomingAppointments} />
-                    <NeedsAttentionCard items={data.needsAttention} />
+                    <StatusBreakdownCard distribution={data.statusDistribution} />
                 </div>
             </div>
 
-            <div className="grid grid-cols-1 lg:grid-cols-2 gap-6">
-                <StatusBreakdownCard distribution={data.statusDistribution} />
-                <PopularTreatmentsCard items={data.popularTreatments} showRevenue={isAdmin} />
-            </div>
+            <PopularTreatmentsCard items={data.popularTreatments} showRevenue={isAdmin} />
 
             <CheckoutDialog
                 apt={actions.checkoutApt}
