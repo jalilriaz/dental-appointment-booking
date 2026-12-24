@@ -24,6 +24,7 @@ export interface CheckoutOptions {
     discount?: number;
     paymentMethod?: PaymentMethodValue;
     discountPercent?: number;
+    checkedOutByDoctorId?: string;
     packageCost?: number;
     totalSessions?: number;
     nextSessionDate?: string;
@@ -40,6 +41,7 @@ const checkoutSchema = z.object({
     billedPrice: z.number().min(0, "Billed price cannot be negative").optional(),
     discount: z.number().min(0, "Discount cannot be negative").optional(),
     discountPercent: z.number().min(0).max(100).optional(),
+    checkedOutByDoctorId: z.string().optional(),
     paymentMethod: paymentMethodEnum.optional().default("CASH"),
     packageCost: z.number().min(0).optional(),
     totalSessions: z.number().int().min(1).optional(),
@@ -76,6 +78,7 @@ export async function checkoutAppointment(
                 billedPrice: billedPriceArg,
                 discount: discountArg,
                 discountPercent: extraOptions?.discountPercent,
+                checkedOutByDoctorId: extraOptions?.checkedOutByDoctorId,
                 paymentMethod: extraOptions?.paymentMethod || "CASH",
                 packageCost: extraOptions?.packageCost,
                 totalSessions: extraOptions?.totalSessions,
@@ -107,6 +110,17 @@ export async function checkoutAppointment(
 
         if (!appointment) {
             return { success: false, error: "Appointment not found" };
+        }
+
+        let checkedOutDoctor: { id: string; name: string } | null = null;
+        if (validData.checkedOutByDoctorId) {
+            checkedOutDoctor = await prisma.doctor.findUnique({
+                where: { id: validData.checkedOutByDoctorId },
+                select: { id: true, name: true },
+            });
+            if (!checkedOutDoctor) {
+                return { success: false, error: "Selected doctor not found" };
+            }
         }
 
         // Prevent checkout of future-dated appointments
@@ -250,6 +264,7 @@ export async function checkoutAppointment(
                 status: "COMPLETED",
                 amountPaid: (appointment.amountPaid || 0) + validData.amountCollected,
                 checkoutTime: new Date(),
+                checkedOutByDoctorId: checkedOutDoctor?.id ?? null,
             },
         });
 
@@ -353,7 +368,7 @@ export async function checkoutAppointment(
                         patientName,
                         treatmentName: appointment.treatment.name,
                         precautions,
-                        doctorName: "Attending Dentist",
+                        doctorName: checkedOutDoctor?.name || "Attending Dentist",
                     });
                     await dispatchN8nPrecautionsWebhook({
                         phone: patientPhone,
@@ -380,6 +395,7 @@ export async function checkoutAppointment(
                 billedPrice: validData.billedPrice ?? appointment.price,
                 discount: validData.discount ?? appointment.discount,
                 paymentMethod: validData.paymentMethod,
+                checkedOutByDoctorId: checkedOutDoctor?.id ?? null,
                 patientTreatmentId,
             },
         });

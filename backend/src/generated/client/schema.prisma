@@ -129,8 +129,10 @@ model Appointment {
   treatmentId String
   treatment   Treatment @relation(fields: [treatmentId], references: [id])
 
-  doctorId String?
-  doctor   Doctor? @relation(fields: [doctorId], references: [id])
+  doctorId             String?
+  doctor               Doctor? @relation(fields: [doctorId], references: [id])
+  checkedOutByDoctorId String?
+  checkedOutByDoctor   Doctor? @relation("AppointmentCheckedOutByDoctor", fields: [checkedOutByDoctorId], references: [id], onDelete: SetNull)
 
   googleEventId String?       @unique
   bookedBy      BookingSource @default(WEBSITE)
@@ -169,6 +171,7 @@ model Appointment {
 
   @@index([patientTreatmentId])
   @@index([doctorId])
+  @@index([checkedOutByDoctorId])
   @@index([startTime])
   @@index([startTime, status])
 }
@@ -764,36 +767,37 @@ model Inventory {
 // ─── Clinical Staff & Doctors ────────────────────────────
 
 model Doctor {
-  id                    String               @id @default(uuid())
-  userId                String?              @unique
-  user                  User?                @relation("DoctorUser", fields: [userId], references: [id], onDelete: SetNull)
-  name                  String
-  role                  String // e.g. "Chief Dental Surgeon & Head of Implantology"
-  pmdcReg               String // e.g. "14820-D"
-  qualifications        String // e.g. "BDS, RDS, FCPS"
-  experience            String // e.g. "12+ Years"
-  specialty             String // e.g. "Implantology, Cosmetic Dentistry"
-  operatory             String // e.g. "Chair 1 · Surgical Suite A"
-  schedule              String // e.g. "Mon – Sat: 12:00 PM – 8:00 PM"
-  consultationFee       Int                  @default(2000)
-  patientsThisMonth     Int                  @default(0)
-  image                 String?              @default("/dr_sheriyaar.webp")
-  isLead                Boolean              @default(false)
-  isActive              Boolean              @default(true)
-  workingDays           String               @default("Monday,Tuesday,Wednesday,Thursday,Friday,Saturday")
-  workStart             String               @default("12:00")
-  workEnd               String               @default("20:00")
-  breakStart            String?
-  breakEnd              String?
-  unavailableFrom       DateTime?
-  unavailableTo         DateTime?
-  unavailableReason     String?
-  appointments          Appointment[]
-  primaryPatients       User[]               @relation("PatientPrimaryDoctor")
-  assignedServices      DoctorService[]
-  leaveRequests         DoctorLeaveRequest[]
-  performedInvoiceItems InvoiceItem[]
-  labOrders             LabOrder[]
+  id                     String               @id @default(uuid())
+  userId                 String?              @unique
+  user                   User?                @relation("DoctorUser", fields: [userId], references: [id], onDelete: SetNull)
+  name                   String
+  role                   String // e.g. "Chief Dental Surgeon & Head of Implantology"
+  pmdcReg                String? // Optional PMDC registration
+  qualifications         String // e.g. "BDS, RDS, FCPS"
+  experience             String // e.g. "12+ Years"
+  specialty              String // e.g. "Implantology, Cosmetic Dentistry"
+  operatory              String // e.g. "Chair 1 · Surgical Suite A"
+  schedule               String // e.g. "Mon – Sat: 12:00 PM – 8:00 PM"
+  consultationFee        Int                  @default(2000)
+  patientsThisMonth      Int                  @default(0)
+  image                  String?              @default("/dr_sheriyaar.webp")
+  isLead                 Boolean              @default(false)
+  isActive               Boolean              @default(true)
+  workingDays            String               @default("Monday,Tuesday,Wednesday,Thursday,Friday,Saturday")
+  workStart              String               @default("12:00")
+  workEnd                String               @default("20:00")
+  breakStart             String?
+  breakEnd               String?
+  unavailableFrom        DateTime?
+  unavailableTo          DateTime?
+  unavailableReason      String?
+  appointments           Appointment[]
+  checkedOutAppointments Appointment[]        @relation("AppointmentCheckedOutByDoctor")
+  primaryPatients        User[]               @relation("PatientPrimaryDoctor")
+  assignedServices       DoctorService[]
+  leaveRequests          DoctorLeaveRequest[]
+  performedInvoiceItems  InvoiceItem[]
+  labOrders              LabOrder[]
 
   createdAt DateTime @default(now())
   updatedAt DateTime @updatedAt

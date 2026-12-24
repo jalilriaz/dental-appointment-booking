@@ -9,7 +9,7 @@ const updateDoctorSchema = z.object({
     email: z.string().trim().email().max(150).optional(),
     phone: z.string().trim().max(40).optional().nullable(),
     role: z.string().trim().min(2).max(120).optional(),
-    pmdcReg: z.string().trim().min(2).max(60).optional(),
+    pmdcReg: z.string().trim().max(60).optional().nullable(),
     qualifications: z.string().trim().max(200).optional(),
     experience: z.string().trim().max(100).optional(),
     specialty: z.string().trim().max(250).optional(),
@@ -94,7 +94,7 @@ export async function PATCH(req: Request, { params }: { params: Promise<{ id: st
                 data: {
                     ...(data.name !== undefined ? { name: data.name } : {}),
                     ...(data.role !== undefined ? { role: data.role } : {}),
-                    ...(data.pmdcReg !== undefined ? { pmdcReg: data.pmdcReg } : {}),
+                    ...(data.pmdcReg !== undefined ? { pmdcReg: data.pmdcReg || null } : {}),
                     ...(data.qualifications !== undefined ? { qualifications: data.qualifications } : {}),
                     ...(data.experience !== undefined ? { experience: data.experience } : {}),
                     ...(data.specialty !== undefined ? { specialty: data.specialty } : {}),

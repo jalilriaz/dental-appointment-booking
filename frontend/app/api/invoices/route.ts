@@ -4,7 +4,7 @@ import prisma from "@/lib/prisma";
 import { requireActionRole } from "@/lib/auth/permissions";
 import { logFrontendAudit } from "@/lib/audit";
 import { assertDayNotClosed } from "@/lib/services/closingLock";
-import { calculateInvoiceTotals, checkStaffDiscountCap } from "@/lib/services/invoiceMath";
+import { calculateInvoiceTotals } from "@/lib/services/invoiceMath";
 
 const PAYMENT_METHOD_ENUM = z.enum([
     "CASH",
@@ -128,22 +128,6 @@ export async function POST(req: Request) {
             extraDiscountType: data.extraDiscountType,
             payments: data.payments,
         });
-
-        const staffMaxDiscountPercent = settings?.staffMaxDiscountPercent ?? 10;
-        const capCheck = checkStaffDiscountCap({
-            role: auth.user.role,
-            subTotal: totals.subTotal,
-            totalDiscount: totals.totalDiscount,
-            staffMaxDiscountPercent,
-        });
-        if (!capCheck.allowed) {
-            return NextResponse.json(
-                {
-                    error: `Staff discounts are capped at ${staffMaxDiscountPercent}% (max Rs. ${capCheck.maxAllowedPkr.toLocaleString("en-PK")}). Request Admin approval for a higher discount.`,
-                },
-                { status: 403 }
-            );
-        }
 
         const now = new Date();
         if (data.payments.length > 0) {

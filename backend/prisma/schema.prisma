@@ -129,8 +129,10 @@ model Appointment {
   treatmentId String
   treatment   Treatment @relation(fields: [treatmentId], references: [id])
 
-  doctorId    String?
-  doctor      Doctor?   @relation(fields: [doctorId], references: [id])
+  doctorId             String?
+  doctor               Doctor?   @relation(fields: [doctorId], references: [id])
+  checkedOutByDoctorId String?
+  checkedOutByDoctor   Doctor?   @relation("AppointmentCheckedOutByDoctor", fields: [checkedOutByDoctorId], references: [id], onDelete: SetNull)
 
   googleEventId String?       @unique
   bookedBy      BookingSource @default(WEBSITE)
@@ -169,6 +171,7 @@ model Appointment {
 
   @@index([patientTreatmentId])
   @@index([doctorId])
+  @@index([checkedOutByDoctorId])
   @@index([startTime])
   @@index([startTime, status])
 }
@@ -769,7 +772,7 @@ model Doctor {
   user              User?    @relation("DoctorUser", fields: [userId], references: [id], onDelete: SetNull)
   name              String
   role              String   // e.g. "Chief Dental Surgeon & Head of Implantology"
-  pmdcReg           String   // e.g. "14820-D"
+  pmdcReg           String?  // Optional PMDC registration
   qualifications    String   // e.g. "BDS, RDS, FCPS"
   experience        String   // e.g. "12+ Years"
   specialty         String   // e.g. "Implantology, Cosmetic Dentistry"
@@ -789,6 +792,7 @@ model Doctor {
   unavailableTo     DateTime?
   unavailableReason String?
   appointments      Appointment[]
+  checkedOutAppointments Appointment[] @relation("AppointmentCheckedOutByDoctor")
   primaryPatients   User[]    @relation("PatientPrimaryDoctor")
   assignedServices  DoctorService[]
   leaveRequests     DoctorLeaveRequest[]

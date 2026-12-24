@@ -63,7 +63,7 @@ export interface DoctorSettingsData {
     id: string;
     name: string;
     role: string;
-    pmdcReg: string;
+    pmdcReg?: string | null;
     qualifications: string;
     experience: string;
     specialty: string;
@@ -279,8 +279,8 @@ export default function SettingsForm({
     };
 
     const handleSaveDoctor = async () => {
-        if (!doctorData.name.trim() || !doctorData.pmdcReg.trim()) {
-            toast.error("Doctor name and PMDC registration are required.");
+        if (!doctorData.name.trim()) {
+            toast.error("Doctor name is required.");
             return;
         }
 
@@ -292,7 +292,6 @@ export default function SettingsForm({
                 body: JSON.stringify({
                     name: doctorData.name.trim(),
                     role: doctorData.role.trim(),
-                    pmdcReg: doctorData.pmdcReg.trim(),
                     specialty: doctorData.specialty.trim(),
                     qualifications: doctorData.qualifications.trim(),
                     experience: doctorData.experience.trim(),
@@ -369,7 +368,6 @@ export default function SettingsForm({
                     body: JSON.stringify({
                         name: doctorData.name.trim(),
                         role: doctorData.role.trim(),
-                        pmdcReg: doctorData.pmdcReg.trim(),
                         specialty: doctorData.specialty.trim(),
                         qualifications: doctorData.qualifications.trim(),
                         experience: doctorData.experience.trim(),
@@ -758,7 +756,7 @@ export default function SettingsForm({
                                         </span>
                                     </div>
                                     <p className="text-xs text-slate-500 font-medium mt-0.5">
-                                        Manage practitioner PMDC credentials, qualifications, fees, and duty status.
+                                        Manage practitioner credentials, qualifications, fees, and duty status.
                                     </p>
                                     <div className="flex items-center gap-2 mt-1.5">
                                         <button
@@ -855,23 +853,8 @@ export default function SettingsForm({
                                 </div>
                             </div>
 
-                            {/* PMDC Reg & Experience */}
-                            <div className="grid grid-cols-1 sm:grid-cols-2 gap-3">
-                                <div className="space-y-1.5">
-                                    <Label className="text-xs font-bold text-slate-700 flex items-center gap-1.5">
-                                        <BadgeOutlined sx={{ fontSize: 15, color: "#0d9488" }} />
-                                        <span>PMDC Reg Number *</span>
-                                    </Label>
-                                    <Input
-                                        name="pmdcReg"
-                                        value={doctorData.pmdcReg}
-                                        onChange={handleDoctorChange}
-                                        required
-                                        placeholder="Enter PMDC registration number"
-                                        className="rounded-xl border-slate-200 text-xs h-10 font-mono font-bold"
-                                    />
-                                </div>
-
+                            {/* Clinical Experience */}
+                            <div className="grid grid-cols-1 gap-3">
                                 <div className="space-y-1.5">
                                     <Label className="text-xs font-bold text-slate-700 flex items-center gap-1.5">
                                         <AccessTimeOutlined sx={{ fontSize: 15, color: "#0d9488" }} />

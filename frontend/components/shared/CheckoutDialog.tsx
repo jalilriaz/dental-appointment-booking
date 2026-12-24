@@ -18,14 +18,22 @@ import {
     DialogDescription,
     DialogFooter,
 } from "@/components/ui/dialog";
-import { formatPKR, isSunday } from "@/lib/utils";
+import { formatPKR } from "@/lib/utils";
+import { fetchApi } from "@/lib/api-client";
 import { DatePicker } from "@/components/ui/date-picker";
 import PaymentMethodSelector from "@/components/shared/PaymentMethodSelector";
 import type { PaymentMethodValue } from "@/lib/constants/payment-methods";
 
+export interface CheckoutDoctorOption {
+    id: string;
+    name: string;
+    role?: string;
+}
+
 export interface CheckoutAppointment {
     id?: string;
     patient: { id?: string; name: string | null; phone?: string | null } | null;
+    doctor?: { id?: string; name?: string | null; role?: string } | null;
     treatment: {
         id?: string;
         name: string;
@@ -53,6 +61,7 @@ export interface CheckoutConfirmData {
     discount: number;
     paymentMethod: PaymentMethodValue;
     discountPercent?: number;
+    checkedOutByDoctorId?: string;
     packageCost?: number;
     totalSessions?: number;
     nextSessionDate?: string;
@@ -72,6 +81,7 @@ export default function CheckoutDialog({
     setDiscountValue: controlledSetDiscount,
     discountPercent: controlledDiscountPercent,
     setDiscountPercent: controlledSetDiscountPercent,
+    doctors,
     editablePrice = true,
 }: {
     apt: CheckoutAppointment | null;
@@ -83,6 +93,7 @@ export default function CheckoutDialog({
         options?: {
             paymentMethod?: PaymentMethodValue;
             discountPercent?: number;
+            checkedOutByDoctorId?: string;
             packageCost?: number;
             totalSessions?: number;
             nextSessionDate?: string;
@@ -99,14 +110,19 @@ export default function CheckoutDialog({
     setDiscountValue?: (val: string) => void;
     discountPercent?: string;
     setDiscountPercent?: (val: string) => void;
+    doctors?: CheckoutDoctorOption[];
     editablePrice?: boolean;
 }) {
     const [internalDiscountPercent, setInternalDiscountPercent] = useState("0");
     const discountPercent = controlledDiscountPercent ?? (controlledDiscount !== undefined ? controlledDiscount : internalDiscountPercent);
     const setDiscountPercent = controlledSetDiscountPercent ?? controlledSetDiscount ?? setInternalDiscountPercent;
+    const [discountMode, setDiscountMode] = useState<"PERCENT" | "AMOUNT">("PERCENT");
+    const [flatDiscountAmount, setFlatDiscountAmount] = useState("0");
 
     const [priceValue, setPriceValue] = useState<string>("");
     const [paymentMethod, setPaymentMethod] = useState<PaymentMethodValue>("CASH");
+    const [availableDoctors, setAvailableDoctors] = useState<CheckoutDoctorOption[]>(doctors || []);
+    const [checkedOutByDoctorId, setCheckedOutByDoctorId] = useState<string>("");
 
     // Multi-session fields
     const isLinkedPlan = Boolean(apt?.patientTreatment);
@@ -130,15 +146,39 @@ export default function CheckoutDialog({
     const currentSessionNumber = apt?.sessionNumber || (isLinkedPlan ? 2 : 1);
 
     useEffect(() => {
+        if (doctors && doctors.length > 0) {
+            setAvailableDoctors(doctors);
+            return;
+        }
+        if (!apt) return;
+        let cancelled = false;
+        fetchApi("/api/doctors")
+            .then((res) => (res.ok ? res.json() : null))
+            .then((data) => {
+                if (!cancelled && data?.doctors) {
+                    setAvailableDoctors(data.doctors);
+                }
+            })
+            .catch(() => {});
+        return () => {
+            cancelled = true;
+        };
+    }, [apt, doctors]);
+
+    useEffect(() => {
         if (apt) {
             const initialPrice = (apt.price && apt.price > 0) ? apt.price : (apt.treatment?.price || 0);
             setPriceValue(String(initialPrice));
+            setCheckedOutByDoctorId(apt.doctor?.id || "");
 
             let initialPct = 0;
-            if (apt.discount && apt.discount > 0 && initialPrice > 0) {
-                initialPct = Math.min(100, Math.round((apt.discount / initialPrice) * 100));
+            const initialFlat = Math.max(0, Math.round(apt.discount || 0));
+            if (initialFlat > 0 && initialPrice > 0) {
+                initialPct = Math.min(100, Math.round((initialFlat / initialPrice) * 100));
             }
+            setDiscountMode("PERCENT");
             setDiscountPercent(String(initialPct));
+            setFlatDiscountAmount(String(initialFlat));
 
             const initialDiscountAmount = Math.round((initialPrice * initialPct) / 100);
             const initialNet = Math.max(0, initialPrice - initialDiscountAmount);
@@ -174,7 +214,12 @@ export default function CheckoutDialog({
 
     const billedPrice = editablePrice ? (Number(priceValue) || 0) : (apt?.treatment?.price || 0);
     const numDiscountPercent = Math.min(100, Math.max(0, Number(discountPercent) || 0));
-    const discountAmount = Math.round((billedPrice * numDiscountPercent) / 100);
+    const discountAmount =
+        discountMode === "AMOUNT"
+            ? Math.min(billedPrice, Math.max(0, Math.round(Number(flatDiscountAmount) || 0)))
+            : Math.round((billedPrice * numDiscountPercent) / 100);
+    const effectiveDiscountPercent =
+        billedPrice > 0 ? Math.min(100, Math.round((discountAmount / billedPrice) * 100)) : 0;
     const netTotal = Math.max(0, billedPrice - discountAmount);
 
     const enteredPaid = amountValue !== "" ? Number(amountValue) : (isLinkedPlan ? 0 : netTotal);
@@ -186,8 +231,10 @@ export default function CheckoutDialog({
         setPriceValue(newPrice);
         if (!isLinkedPlan && !isNewMultiSession) {
             const p = Number(newPrice) || 0;
-            const pct = Math.min(100, Math.max(0, Number(discountPercent) || 0));
-            const disc = Math.round((p * pct) / 100);
+            const disc =
+                discountMode === "AMOUNT"
+                    ? Math.min(p, Math.max(0, Math.round(Number(flatDiscountAmount) || 0)))
+                    : Math.round((p * Math.min(100, Math.max(0, Number(discountPercent) || 0))) / 100);
             const net = Math.max(0, p - disc);
             setAmountValue(String(net));
         }
@@ -198,6 +245,18 @@ export default function CheckoutDialog({
         if (!isLinkedPlan && !isNewMultiSession) {
             const pct = newPctStr === "" ? 0 : Math.min(100, Math.max(0, Number(newPctStr) || 0));
             const disc = Math.round((billedPrice * pct) / 100);
+            setFlatDiscountAmount(String(disc));
+            const net = Math.max(0, billedPrice - disc);
+            setAmountValue(String(net));
+        }
+    };
+
+    const handleFlatDiscountChange = (newFlatStr: string) => {
+        setFlatDiscountAmount(newFlatStr);
+        if (!isLinkedPlan && !isNewMultiSession) {
+            const disc = newFlatStr === "" ? 0 : Math.min(billedPrice, Math.max(0, Math.round(Number(newFlatStr) || 0)));
+            const pct = billedPrice > 0 ? Math.min(100, Math.round((disc / billedPrice) * 100)) : 0;
+            setDiscountPercent(String(pct));
             const net = Math.max(0, billedPrice - disc);
             setAmountValue(String(net));
         }
@@ -208,7 +267,8 @@ export default function CheckoutDialog({
 
         onConfirm(paid, billedPrice, discountAmount, {
             paymentMethod,
-            discountPercent: numDiscountPercent,
+            discountPercent: effectiveDiscountPercent,
+            checkedOutByDoctorId: checkedOutByDoctorId || undefined,
             packageCost: isNewMultiSession ? Number(packageCost || billedPrice) : undefined,
             nextSessionDate: scheduleNextSession && nextSessionDate ? nextSessionDate : undefined,
             nextSessionTime: scheduleNextSession && nextSessionDate ? nextSessionTime : undefined,
@@ -322,41 +382,76 @@ export default function CheckoutDialog({
                                 </div>
                             )}
                             <div className="space-y-1.5">
-                                <div className="flex items-center justify-between">
+                                <div className="flex items-center justify-between gap-2">
                                     <Label htmlFor="checkout-discount" className="text-slate-700 text-xs font-semibold">
-                                        Discount (%)
+                                        Discount ({discountMode === "PERCENT" ? "%" : "PKR"})
                                     </Label>
-                                    {numDiscountPercent > 0 && (
-                                        <span className="text-[11px] font-bold text-teal-700">
-                                            - {formatPKR(discountAmount)}
+                                    <div className="inline-flex rounded-md border border-slate-200 bg-slate-50 p-0.5 text-[10px] font-bold">
+                                        <button
+                                            type="button"
+                                            onClick={() => setDiscountMode("PERCENT")}
+                                            className={`px-1.5 py-0.5 rounded cursor-pointer ${discountMode === "PERCENT" ? "bg-teal-600 text-white" : "text-slate-600"}`}
+                                        >
+                                            %
+                                        </button>
+                                        <button
+                                            type="button"
+                                            onClick={() => setDiscountMode("AMOUNT")}
+                                            className={`px-1.5 py-0.5 rounded cursor-pointer ${discountMode === "AMOUNT" ? "bg-teal-600 text-white" : "text-slate-600"}`}
+                                        >
+                                            Rs.
+                                        </button>
+                                    </div>
+                                </div>
+                                {discountMode === "PERCENT" ? (
+                                    <div className="relative">
+                                        <Input
+                                            id="checkout-discount"
+                                            type="number"
+                                            value={discountPercent}
+                                            onChange={(e) => handleDiscountPercentChange(e.target.value)}
+                                            className="bg-white border-slate-300 pr-8 h-9 text-sm text-slate-900 font-semibold focus:border-teal-600"
+                                            min={0}
+                                            max={100}
+                                            step="any"
+                                            placeholder="0"
+                                        />
+                                        <span className="absolute right-3 top-1/2 -translate-y-1/2 text-teal-700 font-bold text-xs select-none pointer-events-none">
+                                            %
                                         </span>
-                                    )}
-                                </div>
-                                <div className="relative">
-                                    <Input
-                                        id="checkout-discount"
-                                        type="number"
-                                        value={discountPercent}
-                                        onChange={(e) => handleDiscountPercentChange(e.target.value)}
-                                        className="bg-white border-slate-300 pr-8 h-9 text-sm text-slate-900 font-semibold focus:border-teal-600"
-                                        min={0}
-                                        max={100}
-                                        step="any"
-                                        placeholder="0"
-                                    />
-                                    <span className="absolute right-3 top-1/2 -translate-y-1/2 text-teal-700 font-bold text-xs select-none pointer-events-none">
-                                        %
-                                    </span>
-                                </div>
+                                    </div>
+                                ) : (
+                                    <div className="relative">
+                                        <span className="absolute left-2.5 top-1/2 -translate-y-1/2 text-slate-400 text-xs">Rs.</span>
+                                        <Input
+                                            id="checkout-discount"
+                                            type="number"
+                                            value={flatDiscountAmount}
+                                            onChange={(e) => handleFlatDiscountChange(e.target.value)}
+                                            className="bg-white border-slate-300 pl-8 h-9 text-sm text-slate-900 font-semibold focus:border-teal-600"
+                                            min={0}
+                                            max={billedPrice}
+                                            placeholder="0"
+                                        />
+                                    </div>
+                                )}
+                                {discountAmount > 0 && (
+                                    <p className="text-[11px] font-bold text-teal-700">
+                                        Discount: - {formatPKR(discountAmount)} ({effectiveDiscountPercent}%)
+                                    </p>
+                                )}
                                 {/* Preset percentage buttons */}
                                 <div className="flex items-center gap-1 pt-0.5 flex-wrap">
                                     {[0, 5, 10, 15, 20, 25].map((pct) => (
                                         <button
                                             key={pct}
                                             type="button"
-                                            onClick={() => handleDiscountPercentChange(String(pct))}
+                                            onClick={() => {
+                                                setDiscountMode("PERCENT");
+                                                handleDiscountPercentChange(String(pct));
+                                            }}
                                             className={`text-[10px] font-bold px-2 py-0.5 rounded transition-all cursor-pointer ${
-                                                Number(discountPercent) === pct
+                                                discountMode === "PERCENT" && Number(discountPercent) === pct
                                                     ? "bg-teal-600 text-white shadow-2xs"
                                                     : "bg-slate-100 text-slate-600 hover:bg-slate-200"
                                             }`}
@@ -435,6 +530,26 @@ export default function CheckoutDialog({
                     <div className="space-y-1.5">
                         <Label className="text-slate-700 text-xs font-semibold">Payment Method</Label>
                         <PaymentMethodSelector value={paymentMethod} onChange={setPaymentMethod} />
+                    </div>
+
+                    {/* Checked Out By (Doctor) Selector */}
+                    <div className="space-y-1.5">
+                        <Label htmlFor="checkout-doctor" className="text-slate-700 text-xs font-semibold">
+                            Checked Out By (Doctor)
+                        </Label>
+                        <select
+                            id="checkout-doctor"
+                            value={checkedOutByDoctorId}
+                            onChange={(e) => setCheckedOutByDoctorId(e.target.value)}
+                            className="w-full h-9 rounded-md border border-slate-300 bg-white px-3 text-xs font-medium text-slate-900 focus:border-teal-600 focus:outline-none"
+                        >
+                            <option value="">Select attending doctor (optional)</option>
+                            {availableDoctors.map((doc) => (
+                                <option key={doc.id} value={doc.id}>
+                                    {doc.name}{doc.role ? ` — ${doc.role}` : ""}
+                                </option>
+                            ))}
+                        </select>
                     </div>
 
                     {/* Case Continuation Status + Next Visit Scheduling Section (1A) */}

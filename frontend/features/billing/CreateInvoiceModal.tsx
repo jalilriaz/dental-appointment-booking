@@ -7,7 +7,6 @@ import DeleteOutlineOutlinedIcon from "@mui/icons-material/DeleteOutlineOutlined
 import PrintOutlinedIcon from "@mui/icons-material/PrintOutlined";
 import ReceiptLongOutlinedIcon from "@mui/icons-material/ReceiptLongOutlined";
 import PaymentsOutlinedIcon from "@mui/icons-material/PaymentsOutlined";
-import WarningAmberOutlinedIcon from "@mui/icons-material/WarningAmberOutlined";
 import {
     Dialog,
     DialogContent,
@@ -23,7 +22,6 @@ import { formatPKR } from "@/lib/utils";
 import { ALL_PAYMENT_METHODS, type PaymentMethodValue } from "@/lib/constants/payment-methods";
 import {
     calculateInvoiceTotals,
-    checkStaffDiscountCap,
     type DiscountType,
 } from "@/lib/services/invoiceMath";
 import type { InvoiceRecord } from "./types";
@@ -218,17 +216,6 @@ export default function CreateInvoiceModal({
         };
     }, [lineTotals, payments]);
 
-    const capCheck = useMemo(
-        () =>
-            checkStaffDiscountCap({
-                role: isAdmin ? "ADMIN" : "STAFF",
-                subTotal: totals.subTotal,
-                totalDiscount: totals.totalDiscount,
-                staffMaxDiscountPercent,
-            }),
-        [isAdmin, totals.subTotal, totals.totalDiscount, staffMaxDiscountPercent]
-    );
-
     const updateItem = (key: string, patch: Partial<DraftLineItem>) => {
         setItems((prev) => prev.map((it) => (it.key === key ? { ...it, ...patch } : it)));
     };
@@ -309,12 +296,6 @@ export default function CreateInvoiceModal({
         const validItems = items.filter((i) => i.description.trim().length > 0);
         if (validItems.length === 0) {
             toast.error("Please select or enter at least one procedure/item.");
-            return;
-        }
-        if (!capCheck.allowed) {
-            toast.error(
-                `Staff discounts are capped at ${staffMaxDiscountPercent}% (max ${formatPKR(capCheck.maxAllowedPkr)}).`
-            );
             return;
         }
 
@@ -725,22 +706,7 @@ export default function CreateInvoiceModal({
                                         </SelectContent>
                                     </Select>
                                 </div>
-                                {!isAdmin && (
-                                    <p className="text-[10.5px] text-slate-500">
-                                        Staff discount cap: <strong>{staffMaxDiscountPercent}%</strong> (max{" "}
-                                        {formatPKR(capCheck.maxAllowedPkr)})
-                                    </p>
-                                )}
                             </div>
-
-                            {!capCheck.allowed && (
-                                <div className="flex items-start gap-2 p-2.5 rounded-xl bg-rose-50 border border-rose-200 text-rose-800 text-[11px] font-semibold">
-                                    <WarningAmberOutlinedIcon sx={{ fontSize: 16 }} className="shrink-0 mt-0.5 text-rose-600" />
-                                    <span>
-                                        Discount ({capCheck.effectivePercent}%) exceeds the {staffMaxDiscountPercent}% Staff limit. Reduce discount or ask Admin to approve.
-                                    </span>
-                                </div>
-                            )}
 
                             <div className="space-y-1.5 text-xs">
                                 <div className="flex justify-between text-slate-600">
@@ -809,7 +775,7 @@ export default function CreateInvoiceModal({
                         <Button
                             type="button"
                             variant="outline"
-                            disabled={submitting || !capCheck.allowed}
+                            disabled={submitting}
                             onClick={() => handleSubmit(false)}
                             className="border-teal-300 text-teal-800 bg-teal-50/70 hover:bg-teal-100 text-xs font-bold h-9 px-4 cursor-pointer"
                         >
@@ -817,7 +783,7 @@ export default function CreateInvoiceModal({
                         </Button>
                         <Button
                             type="button"
-                            disabled={submitting || !capCheck.allowed}
+                            disabled={submitting}
                             onClick={() => handleSubmit(true)}
                             className="bg-teal-600 hover:bg-teal-700 text-white text-xs font-extrabold h-9 px-5 gap-1.5 cursor-pointer"
                         >

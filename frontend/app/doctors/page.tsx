@@ -93,7 +93,7 @@ export default async function DoctorsPage() {
       ? dbDoctors.map((doc) => ({
           name: doc.name,
           role: doc.role,
-          credentials: `${doc.qualifications} (PMDC Reg: ${doc.pmdcReg})`,
+          credentials: doc.qualifications,
           experience: doc.experience,
           image: doc.image || "/dr_sheriyaar.webp",
           isLead: doc.isLead,

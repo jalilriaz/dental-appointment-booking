@@ -9,7 +9,7 @@ interface DoctorRow {
     id: string;
     name: string;
     role: string;
-    pmdcReg: string;
+    pmdcReg?: string | null;
     qualifications: string;
     experience: string;
     specialty: string;
@@ -54,7 +54,6 @@ const EMPTY_FORM = {
     setupMode: "invite" as "invite" | "password",
     password: "",
     role: "Consultant Dental Surgeon",
-    pmdcReg: "",
     qualifications: "BDS",
     experience: "5+ Years",
     specialty: "General Dentistry",
@@ -112,7 +111,6 @@ export default function DoctorsAdminPanel({
             setupMode: "invite",
             password: "",
             role: doc.role,
-            pmdcReg: doc.pmdcReg,
             qualifications: doc.qualifications,
             experience: doc.experience,
             specialty: doc.specialty,
@@ -281,7 +279,7 @@ export default function DoctorsAdminPanel({
                                             {doc.isActive ? "Active" : "Deactivated"}
                                         </span>
                                     </div>
-                                    <p className="text-xs text-slate-500">{doc.role} · PMDC {doc.pmdcReg}</p>
+                                    <p className="text-xs text-slate-500">{doc.role}</p>
                                     <p className="text-[11px] text-slate-500">{doc.user?.email || "No linked login"}</p>
                                 </div>
                             </div>
@@ -435,10 +433,6 @@ export default function DoctorsAdminPanel({
                                     <div>
                                         <label className="font-bold text-slate-700 block mb-1">Phone</label>
                                         <input value={form.phone} onChange={(e) => setForm({ ...form, phone: e.target.value })} className="w-full px-3 py-2 rounded-lg border border-slate-200" />
-                                    </div>
-                                    <div>
-                                        <label className="font-bold text-slate-700 block mb-1">PMDC Registration *</label>
-                                        <input required value={form.pmdcReg} onChange={(e) => setForm({ ...form, pmdcReg: e.target.value })} className="w-full px-3 py-2 rounded-lg border border-slate-200" />
                                     </div>
                                     <div>
                                         <label className="font-bold text-slate-700 block mb-1">Specialization</label>

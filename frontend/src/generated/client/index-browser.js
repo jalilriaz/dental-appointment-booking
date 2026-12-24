@@ -159,6 +159,7 @@ exports.Prisma.AppointmentScalarFieldEnum = {
   patientId: 'patientId',
   treatmentId: 'treatmentId',
   doctorId: 'doctorId',
+  checkedOutByDoctorId: 'checkedOutByDoctorId',
   googleEventId: 'googleEventId',
   bookedBy: 'bookedBy',
   amountPaid: 'amountPaid',

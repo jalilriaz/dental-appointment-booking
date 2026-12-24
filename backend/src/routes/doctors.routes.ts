@@ -13,7 +13,7 @@ const cleanString = (fallback: string) =>
 const doctorCreateSchema = z.object({
     name: z.string().min(2, 'Doctor name is required (min 2 characters)'),
     role: z.string().min(2, 'Role / clinical designation is required'),
-    pmdcReg: z.string().min(2, 'PMDC Registration number is required'),
+    pmdcReg: z.string().trim().max(60).optional().nullable(),
     qualifications: cleanString('BDS'),
     experience: cleanString('Qualified Practitioner'),
     specialty: cleanString('General Dental Surgery & Care'),
@@ -28,7 +28,7 @@ const doctorCreateSchema = z.object({
 const doctorUpdateSchema = z.object({
     name: z.string().min(2, 'Doctor name is required').optional(),
     role: z.string().min(2, 'Role / clinical designation is required').optional(),
-    pmdcReg: z.string().min(2, 'PMDC Registration number is required').optional(),
+    pmdcReg: z.string().trim().max(60).optional().nullable(),
     qualifications: z.string().optional(),
     experience: z.string().optional(),
     specialty: z.string().optional(),

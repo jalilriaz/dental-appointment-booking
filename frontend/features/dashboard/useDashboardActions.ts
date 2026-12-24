@@ -46,6 +46,7 @@ export function useDashboardActions() {
         setCheckoutApt({
             id: apt.id,
             patient: apt.patient,
+            doctor: apt.doctor,
             treatment: apt.treatment,
             price: apt.price ?? apt.treatment.price,
             discount: apt.discount ?? 0,

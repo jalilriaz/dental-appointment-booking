@@ -59,7 +59,7 @@ export default async function AdminSettingsPage() {
         id: doctor.id,
         name: doctor.name,
         role: doctor.role,
-        pmdcReg: doctor.pmdcReg,
+        pmdcReg: doctor.pmdcReg || "",
         qualifications: doctor.qualifications,
         experience: doctor.experience,
         specialty: doctor.specialty,

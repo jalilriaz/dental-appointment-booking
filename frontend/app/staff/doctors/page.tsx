@@ -19,7 +19,7 @@ interface StaffDoctorRow {
   id: string;
   name: string;
   role: string;
-  pmdcReg: string;
+  pmdcReg?: string | null;
   qualifications: string;
   experience: string;
   specialty: string;
@@ -162,7 +162,7 @@ export default function StaffDoctorsPage() {
                     <p className="text-xs font-semibold text-slate-600 mt-0.5">{doc.role}</p>
                     <p className="text-[11px] text-slate-500 flex items-center gap-1 mt-1">
                       <BadgeOutlined sx={{ fontSize: 13 }} className="text-teal-600" />
-                      <span>{doc.qualifications} · PMDC {doc.pmdcReg}</span>
+                      <span>{doc.qualifications}</span>
                     </p>
                   </div>
                 </div>
