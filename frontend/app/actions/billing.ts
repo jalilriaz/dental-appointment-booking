@@ -30,6 +30,7 @@ export interface CheckoutOptions {
     nextSessionTime?: string;
     nextSessionLabel?: string;
     nextSessionFee?: number;
+    caseOutcome?: "ONGOING" | "COMPLETED";
 }
 
 const checkoutSchema = z.object({
@@ -46,6 +47,7 @@ const checkoutSchema = z.object({
     nextSessionTime: z.string().optional(),
     nextSessionLabel: z.string().optional(),
     nextSessionFee: z.number().min(0).optional(),
+    caseOutcome: z.enum(["ONGOING", "COMPLETED"]).optional(),
 });
 
 export async function checkoutAppointment(
@@ -81,6 +83,7 @@ export async function checkoutAppointment(
                 nextSessionTime: extraOptions?.nextSessionTime,
                 nextSessionLabel: extraOptions?.nextSessionLabel,
                 nextSessionFee: extraOptions?.nextSessionFee,
+                caseOutcome: extraOptions?.caseOutcome,
             };
         }
 
@@ -116,8 +119,9 @@ export async function checkoutAppointment(
             };
         }
 
-        // 1b. Update Appointment Price if provided
-        if (validData.billedPrice !== undefined && validData.billedPrice !== null) {
+        // 1b. Update Appointment Price if provided (keep follow-up visits on an already-linked plan at price = 0 so package cost isn't duplicated)
+        const isLinkedFollowUp = Boolean(appointment.patientTreatmentId && (appointment.sessionNumber ?? 1) > 1);
+        if (!isLinkedFollowUp && validData.billedPrice !== undefined && validData.billedPrice !== null) {
             await prisma.appointment.update({
                 where: { id: validData.appointmentId },
                 data: {
@@ -126,6 +130,12 @@ export async function checkoutAppointment(
                 }
             });
             appointment.price = validData.billedPrice;
+        } else if (isLinkedFollowUp && appointment.price > 0) {
+            await prisma.appointment.update({
+                where: { id: validData.appointmentId },
+                data: { price: 0 },
+            });
+            appointment.price = 0;
         } else if (validData.discount !== undefined) {
             await prisma.appointment.update({
                 where: { id: validData.appointmentId },
@@ -133,12 +143,20 @@ export async function checkoutAppointment(
             });
         }
 
-        // 2. Resolve or Create Multi-Session Treatment Plan (PatientTreatment)
+        // 2. Resolve or Create Open-Ended Treatment Episode (PatientTreatment)
         let patientTreatmentId = appointment.patientTreatmentId;
-        const isMultiSession = appointment.treatment.isMultiSession || (validData.totalSessions && validData.totalSessions > 1);
+        const hasNextSessionScheduled = Boolean(validData.nextSessionDate && validData.nextSessionTime);
+        const explicitlyCompleted = validData.caseOutcome === "COMPLETED" && !hasNextSessionScheduled;
+        const isOngoingEpisode =
+            !explicitlyCompleted &&
+            (validData.caseOutcome === "ONGOING" ||
+                appointment.patientTreatment?.clinicalStatus === "IN_PROGRESS" ||
+                hasNextSessionScheduled ||
+                appointment.treatment.isMultiSession ||
+                Boolean(validData.totalSessions && validData.totalSessions > 1));
 
         if (!patientTreatmentId) {
-            // Check for existing ongoing treatment plan
+            // Check for existing ongoing treatment episode
             const existingPT = await prisma.patientTreatment.findFirst({
                 where: {
                     patientId: appointment.patientId,
@@ -149,27 +167,30 @@ export async function checkoutAppointment(
 
             if (existingPT) {
                 patientTreatmentId = existingPT.id;
-                // Dynamically resolve session number: count existing appointments in this plan
                 const existingApptsCount = await prisma.appointment.count({
                     where: {
                         patientTreatmentId: existingPT.id,
-                        status: { notIn: ["CANCELLED"] }
+                        status: { notIn: ["CANCELLED", "Not_Visited"] }
                     }
                 });
-                const sessionNum = appointment.sessionNumber || Math.max(1, existingApptsCount);
+                const sessionNum = appointment.sessionNumber || existingApptsCount + 1;
                 await prisma.appointment.update({
                     where: { id: validData.appointmentId },
                     data: {
                         patientTreatmentId: existingPT.id,
                         sessionNumber: sessionNum,
-                        sessionLabel: appointment.sessionLabel || `Session #${sessionNum}`,
+                        price: sessionNum > 1 ? 0 : appointment.price,
+                        sessionLabel:
+                            !appointment.sessionLabel || appointment.sessionLabel === "Single Visit"
+                                ? `Visit #${sessionNum}`
+                                : appointment.sessionLabel,
                     },
                 });
             } else {
                 const totalCost = validData.packageCost ??
                     ((appointment.price || appointment.treatment.price) - (validData.discount || 0));
-                const totalSessions = isMultiSession
-                    ? (validData.totalSessions || appointment.treatment.defaultSessions || 10)
+                const totalSessions = isOngoingEpisode
+                    ? Math.max(1, validData.totalSessions || 1)
                     : 1;
 
                 const newPT = await prisma.patientTreatment.create({
@@ -178,10 +199,10 @@ export async function checkoutAppointment(
                         treatmentId: appointment.treatmentId,
                         totalCost,
                         totalSessions,
-                        clinicalStatus: isMultiSession ? "IN_PROGRESS" : "COMPLETED",
+                        clinicalStatus: isOngoingEpisode ? "IN_PROGRESS" : "COMPLETED",
                         financialStatus: "UNPAID",
-                        status: isMultiSession ? "ONGOING" : "COMPLETED",
-                        startDate: new Date(),
+                        status: isOngoingEpisode ? "ONGOING" : "COMPLETED",
+                        startDate: appointment.startTime,
                     },
                 });
                 patientTreatmentId = newPT.id;
@@ -191,10 +212,19 @@ export async function checkoutAppointment(
                     data: {
                         patientTreatmentId: newPT.id,
                         sessionNumber: 1,
-                        sessionLabel: isMultiSession ? "Session #1 (Initial Setup & Downpayment)" : "Single Visit",
+                        sessionLabel: isOngoingEpisode ? "Visit #1" : "Single Visit",
                     },
                 });
             }
+        } else if (isOngoingEpisode && (!appointment.sessionLabel || appointment.sessionLabel === "Single Visit")) {
+            const visitNum = appointment.sessionNumber || 1;
+            await prisma.appointment.update({
+                where: { id: validData.appointmentId },
+                data: {
+                    sessionNumber: visitNum,
+                    sessionLabel: `Visit #${visitNum}`,
+                },
+            });
         }
 
         // 3. Create Payment Record (only if collected > 0; check daily closing lock)
@@ -245,15 +275,24 @@ export async function checkoutAppointment(
 
                 const financialStatus = fin.financialStatus;
 
-                // Clinical status: For multi-session treatments (e.g. Braces, Implants, RCT), 
-                // clinical status stays IN_PROGRESS until explicitly completed by doctor/staff
-                const isSingleVisit = !appointment.treatment.isMultiSession && (!validData.totalSessions || validData.totalSessions <= 1);
-                const clinicalStatus = isSingleVisit ? "COMPLETED" : "IN_PROGRESS";
-                const legacyStatus = totalPaid >= pt.totalCost ? "FULLY_PAID" : isSingleVisit ? "COMPLETED" : "ONGOING";
+                // Keep case IN_PROGRESS whenever it was already ongoing, multi-visit, or scheduling a next session,
+                // unless explicitly closed via caseOutcome === "COMPLETED".
+                const hasMultipleActiveVisits = pt.appointments.length > 1;
+                const keepOngoing =
+                    !explicitlyCompleted &&
+                    (isOngoingEpisode || pt.clinicalStatus === "IN_PROGRESS" || hasMultipleActiveVisits);
+                const clinicalStatus = keepOngoing ? "IN_PROGRESS" : "COMPLETED";
+                const legacyStatus =
+                    totalPaid >= pt.totalCost
+                        ? "FULLY_PAID"
+                        : keepOngoing
+                          ? "ONGOING"
+                          : "COMPLETED";
 
                 await prisma.patientTreatment.update({
                     where: { id: pt.id },
                     data: {
+                        totalSessions: Math.max(pt.totalSessions, pt.appointments.length, 1),
                         financialStatus: financialStatus as any,
                         clinicalStatus: clinicalStatus as any,
                         status: legacyStatus as any,
@@ -267,7 +306,7 @@ export async function checkoutAppointment(
         let nextSessionError: string | null = null;
         if (validData.nextSessionDate && validData.nextSessionTime) {
             const nextSessionNumber = (appointment.sessionNumber ?? 1) + 1;
-            const nextSessionLabel = validData.nextSessionLabel || `Session #${nextSessionNumber} (Follow-Up / Adjustment)`;
+            const nextSessionLabel = validData.nextSessionLabel || `Visit #${nextSessionNumber}`;
 
             try {
                 const API_BASE_URL = process.env.NEXT_PUBLIC_API_URL?.replace(/\/$/, '') || 'http://localhost:4000';
@@ -347,9 +386,12 @@ export async function checkoutAppointment(
 
         // 9. Revalidate paths
         revalidatePath("/admin");
+        revalidatePath("/admin/revenue");
         revalidatePath("/staff");
         revalidatePath("/admin/appointments");
         revalidatePath("/staff/appointments");
+        revalidatePath(`/admin/patients/${appointment.patientId}`);
+        revalidatePath(`/doctor/patients/${appointment.patientId}`);
 
         // Fetch latest treatment plan with complete payments ledger
         let updatedPlan = null;

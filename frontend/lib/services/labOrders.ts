@@ -29,7 +29,13 @@ export async function listLabOrders(statusFilter?: string, doctorId?: string) {
         include: {
             patient: { select: { id: true, name: true, phone: true, patientCode: true } },
             doctor: { select: { id: true, name: true } },
-            appointment: { select: { id: true, startTime: true } },
+            appointment: {
+                select: {
+                    id: true,
+                    startTime: true,
+                    treatment: { select: { name: true } },
+                },
+            },
         },
         orderBy: [{ status: "asc" }, { expectedDate: "asc" }, { createdAt: "desc" }],
         take: 200,
@@ -70,6 +76,13 @@ export async function createLabOrder(
         include: {
             patient: { select: { id: true, name: true, phone: true, patientCode: true } },
             doctor: { select: { id: true, name: true } },
+            appointment: {
+                select: {
+                    id: true,
+                    startTime: true,
+                    treatment: { select: { name: true } },
+                },
+            },
         },
     });
 
@@ -124,6 +137,13 @@ export async function updateLabOrder(
         include: {
             patient: { select: { id: true, name: true, phone: true, patientCode: true } },
             doctor: { select: { id: true, name: true } },
+            appointment: {
+                select: {
+                    id: true,
+                    startTime: true,
+                    treatment: { select: { name: true } },
+                },
+            },
         },
     });
 

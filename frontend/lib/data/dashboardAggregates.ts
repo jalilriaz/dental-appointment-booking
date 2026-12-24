@@ -11,16 +11,20 @@ import type {
 
 export function buildChartDatasets(
     appts: Array<{ startTime: Date; status: string; amountPaid?: number | null }>,
-    payments: Array<{ date: Date; amount: number }>,
+    payments: Array<{ date: Date; amount: number; type?: string }>,
     includeRevenue: boolean
 ): ChartDatasets {
+    const signedAmount = (p: { amount: number; type?: string }) =>
+        p.type === "REFUND" ? -p.amount : p.amount;
+
     const weekly: ChartDataPoint[] = [];
     for (let i = -6; i <= 0; i++) {
         const b = getKarachiDayBounds(i);
         const dayAppts = appts.filter((a) => getKarachiDateKey(a.startTime) === b.dateKey);
         const rev = includeRevenue
-            ? dayAppts.reduce((s, a) => s + (a.status === "COMPLETED" ? a.amountPaid || 0 : 0), 0) +
-              payments.filter((p) => getKarachiDateKey(p.date) === b.dateKey).reduce((s, p) => s + p.amount, 0)
+            ? payments
+                  .filter((p) => getKarachiDateKey(p.date) === b.dateKey)
+                  .reduce((s, p) => s + signedAmount(p), 0)
             : null;
         weekly.push({ label: formatKarachiDate(b.startUtc, "short"), revenue: rev, appointments: dayAppts.length });
     }
@@ -30,8 +34,9 @@ export function buildChartDatasets(
         const mb = getKarachiMonthBounds(m);
         const mAppts = appts.filter((a) => a.startTime >= mb.startUtc && a.startTime <= mb.endUtc);
         const rev = includeRevenue
-            ? mAppts.reduce((s, a) => s + (a.status === "COMPLETED" ? a.amountPaid || 0 : 0), 0) +
-              payments.filter((p) => p.date >= mb.startUtc && p.date <= mb.endUtc).reduce((s, p) => s + p.amount, 0)
+            ? payments
+                  .filter((p) => p.date >= mb.startUtc && p.date <= mb.endUtc)
+                  .reduce((s, p) => s + signedAmount(p), 0)
             : null;
         monthly.push({ label: formatKarachiDate(mb.startUtc, "month-year"), revenue: rev, appointments: mAppts.length });
     }
@@ -40,8 +45,9 @@ export function buildChartDatasets(
     const yearly: ChartDataPoint[] = [currYear - 1, currYear].map((yr) => {
         const yAppts = appts.filter((a) => Number(getKarachiDateKey(a.startTime).slice(0, 4)) === yr);
         const rev = includeRevenue
-            ? yAppts.reduce((s, a) => s + (a.status === "COMPLETED" ? a.amountPaid || 0 : 0), 0) +
-              payments.filter((p) => Number(getKarachiDateKey(p.date).slice(0, 4)) === yr).reduce((s, p) => s + p.amount, 0)
+            ? payments
+                  .filter((p) => Number(getKarachiDateKey(p.date).slice(0, 4)) === yr)
+                  .reduce((s, p) => s + signedAmount(p), 0)
             : null;
         return { label: String(yr), revenue: rev, appointments: yAppts.length };
     });
@@ -52,7 +58,7 @@ export function buildChartDatasets(
 export function computeOutstanding(
     plans: Array<{
         totalCost: number;
-        payments: Array<{ amount: number }>;
+        payments: Array<{ amount: number; type?: string }>;
     }>,
     appts: Array<{
         price: number;
@@ -63,7 +69,10 @@ export function computeOutstanding(
     let total = 0;
 
     for (const pt of plans) {
-        const paid = pt.payments.reduce((s, p) => s + p.amount, 0);
+        const paid = Math.max(
+            0,
+            pt.payments.reduce((s, p) => s + (p.type === "REFUND" ? -p.amount : p.amount), 0)
+        );
         const due = Math.max(0, pt.totalCost - paid);
         if (due > 0) total += due;
     }

@@ -46,6 +46,13 @@ export interface PlanBookingContext {
     totalSessions?: number;
 }
 
+export interface ActiveOngoingPlanSummary {
+    id: string;
+    treatmentId: string;
+    treatmentName: string;
+    activeVisitsCount: number;
+}
+
 export interface SchedulePatientSessionDialogProps {
     open: boolean;
     onOpenChange: (open: boolean) => void;
@@ -56,6 +63,7 @@ export interface SchedulePatientSessionDialogProps {
         patientCode?: number | null;
     };
     plan?: PlanBookingContext | null;
+    activeOngoingPlans?: ActiveOngoingPlanSummary[];
     availableTreatments?: Array<{
         id: string;
         name: string;
@@ -73,6 +81,7 @@ export default function SchedulePatientSessionDialog({
     onOpenChange,
     patient,
     plan,
+    activeOngoingPlans = [],
     availableTreatments: initialTreatments,
     lockedDoctorId,
     lockedDoctorName,
@@ -88,6 +97,7 @@ export default function SchedulePatientSessionDialog({
     const [time, setTime] = useState("");
     const [durationMin, setDurationMin] = useState<number>(10);
     const [isEmergency, setIsEmergency] = useState(false);
+    const [skipActivePlan, setSkipActivePlan] = useState(false);
     const [notes, setNotes] = useState("");
     const [isSubmitting, setIsSubmitting] = useState(false);
 
@@ -95,6 +105,7 @@ export default function SchedulePatientSessionDialog({
     useEffect(() => {
         if (!open) return;
 
+        setSkipActivePlan(false);
         if (plan) {
             setSelectedTreatmentId(plan.treatmentId);
         }
@@ -117,6 +128,9 @@ export default function SchedulePatientSessionDialog({
     }, [open, plan, initialTreatments]);
 
     const activeTreatment = treatments.find((t) => t.id === selectedTreatmentId);
+    const matchingOngoingPlan = !plan
+        ? activeOngoingPlans.find((p) => p.treatmentId === selectedTreatmentId) || null
+        : null;
 
     const handleSubmit = async (e: React.FormEvent) => {
         e.preventDefault();
@@ -170,6 +184,12 @@ export default function SchedulePatientSessionDialog({
 
             if (plan?.id) {
                 payload.patientTreatmentId = plan.id;
+            } else if (matchingOngoingPlan) {
+                if (skipActivePlan) {
+                    payload.skipActivePlan = true;
+                } else {
+                    payload.patientTreatmentId = matchingOngoingPlan.id;
+                }
             }
 
             const res = await fetchApi(endpoint, {
@@ -185,8 +205,10 @@ export default function SchedulePatientSessionDialog({
             }
 
             const successMsg = plan
-                ? `Session ${plan.sessionNumber || ""} for ${plan.treatmentName} scheduled successfully!`
-                : `Appointment for ${patient.name} booked successfully!`;
+                ? `Visit #${plan.sessionNumber || "Next"} for ${plan.treatmentName} scheduled!`
+                : matchingOngoingPlan && !skipActivePlan
+                  ? `Visit #${matchingOngoingPlan.activeVisitsCount + 1} linked to ongoing ${matchingOngoingPlan.treatmentName}!`
+                  : `Appointment for ${patient.name} booked successfully!`;
 
             toast.success(successMsg);
             onOpenChange(false);
@@ -243,40 +265,69 @@ export default function SchedulePatientSessionDialog({
                                         {plan.treatmentName}
                                     </p>
                                     <p className="text-[11px] font-semibold text-teal-700 mt-0.5">
-                                        Scheduling Session {plan.sessionNumber || "Next"}{" "}
-                                        {plan.totalSessions ? `of ${plan.totalSessions}` : ""}
+                                        Scheduling Visit #{plan.sessionNumber || "Next"} · Open-ended ongoing case
                                     </p>
                                 </div>
                             </div>
                             <span className="text-[10px] font-extrabold uppercase bg-white/80 text-teal-800 border border-teal-300 px-2 py-0.5 rounded-full shrink-0">
-                                Linked Session
+                                Linked Visit
                             </span>
                         </div>
                     ) : (
-                        /* Regular Procedure Selector */
-                        <div className="space-y-1.5">
-                            <Label className="text-xs font-extrabold text-slate-700 flex items-center gap-1.5">
-                                <MedicalServicesOutlined sx={{ fontSize: 14 }} className="text-teal-600" />
-                                <span>Clinical Procedure / Treatment *</span>
-                            </Label>
-                            <Select
-                                value={selectedTreatmentId}
-                                onValueChange={(val) => {
-                                    setSelectedTreatmentId(val);
-                                    setTime("");
-                                }}
-                            >
-                                <SelectTrigger className="w-full h-11 bg-slate-50/90 border-slate-200 rounded-xl text-xs sm:text-sm font-semibold">
-                                    <SelectValue placeholder="Select dental procedure..." />
-                                </SelectTrigger>
-                                <SelectContent className="max-h-64 bg-white border-slate-200 shadow-xl rounded-xl">
-                                    {treatments.map((t) => (
-                                        <SelectItem key={t.id} value={t.id} className="text-xs sm:text-sm font-medium">
-                                            {t.name} — {formatPKR(t.price)} ({t.durationMin} min)
-                                        </SelectItem>
-                                    ))}
-                                </SelectContent>
-                            </Select>
+                        /* Regular Procedure Selector + Active Ongoing Case Auto-Link Banner (3A) */
+                        <div className="space-y-2.5">
+                            <div className="space-y-1.5">
+                                <Label className="text-xs font-extrabold text-slate-700 flex items-center gap-1.5">
+                                    <MedicalServicesOutlined sx={{ fontSize: 14 }} className="text-teal-600" />
+                                    <span>Clinical Procedure / Treatment *</span>
+                                </Label>
+                                <Select
+                                    value={selectedTreatmentId}
+                                    onValueChange={(val) => {
+                                        setSelectedTreatmentId(val);
+                                        setSkipActivePlan(false);
+                                        setTime("");
+                                    }}
+                                >
+                                    <SelectTrigger className="w-full h-11 bg-slate-50/90 border-slate-200 rounded-xl text-xs sm:text-sm font-semibold">
+                                        <SelectValue placeholder="Select dental procedure..." />
+                                    </SelectTrigger>
+                                    <SelectContent className="max-h-64 bg-white border-slate-200 shadow-xl rounded-xl">
+                                        {treatments.map((t) => (
+                                            <SelectItem key={t.id} value={t.id} className="text-xs sm:text-sm font-medium">
+                                                {t.name} — {formatPKR(t.price)} ({t.durationMin} min)
+                                            </SelectItem>
+                                        ))}
+                                    </SelectContent>
+                                </Select>
+                            </div>
+
+                            {matchingOngoingPlan && (
+                                <div className="p-3 rounded-2xl bg-teal-50/80 border border-teal-200 space-y-2">
+                                    <div className="flex items-center justify-between gap-2">
+                                        <p className="text-xs font-extrabold text-teal-950 flex items-center gap-1.5">
+                                            <AutoAwesomeOutlined sx={{ fontSize: 15 }} className="text-teal-700" />
+                                            <span>
+                                                {skipActivePlan
+                                                    ? `Starting New Separate ${matchingOngoingPlan.treatmentName} Case`
+                                                    : `Attaching as Visit #${matchingOngoingPlan.activeVisitsCount + 1} of Ongoing Case`}
+                                            </span>
+                                        </p>
+                                        <span className="text-[10px] font-bold px-2 py-0.5 rounded-full bg-white text-teal-800 border border-teal-200 shrink-0">
+                                            {skipActivePlan ? "New Fee Applies" : "Rs. 0 Extra Package Fee"}
+                                        </span>
+                                    </div>
+                                    <label className="flex items-center gap-2 text-[11px] font-semibold text-slate-700 cursor-pointer pt-1 border-t border-teal-200/60">
+                                        <input
+                                            type="checkbox"
+                                            checked={skipActivePlan}
+                                            onChange={(e) => setSkipActivePlan(e.target.checked)}
+                                            className="rounded border-slate-300 text-teal-600 focus:ring-teal-500/20 size-3.5 cursor-pointer"
+                                        />
+                                        <span>Start as a separate new treatment case (e.g. different tooth)</span>
+                                    </label>
+                                </div>
+                            )}
                         </div>
                     )}
 
@@ -355,7 +406,7 @@ export default function SchedulePatientSessionDialog({
                         <Input
                             value={notes}
                             onChange={(e) => setNotes(e.target.value)}
-                            placeholder={plan ? `e.g. Session ${plan.sessionNumber} arch check & wire adjustment` : "e.g. Patient prefers morning slot, routine follow-up"}
+                            placeholder={plan ? `e.g. Visit #${plan.sessionNumber || "Next"} healing check / crown trial` : "e.g. Patient prefers morning slot, routine follow-up"}
                             className="h-10 bg-slate-50/80 border-slate-200 text-xs sm:text-sm rounded-xl font-medium"
                         />
                     </div>

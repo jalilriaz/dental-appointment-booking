@@ -97,6 +97,7 @@ router.get('/:id/history', requireAuth, requireRole('ADMIN', 'STAFF'), async (re
                     include: {
                         treatment: true,
                         clinicalNotes: true,
+                        doctor: { select: { id: true, name: true } },
                     },
                 },
             },
@@ -104,7 +105,10 @@ router.get('/:id/history', requireAuth, requireRole('ADMIN', 'STAFF'), async (re
         });
 
         const plans = patientTreatments.map((pt) => {
-            const totalPaid = pt.payments.reduce((sum, p) => sum + p.amount, 0);
+            const totalPaid = Math.max(
+                0,
+                pt.payments.reduce((sum, p) => sum + (p.type === 'REFUND' ? -p.amount : p.amount), 0)
+            );
             const remainingBalance = Math.max(0, pt.totalCost - totalPaid);
             const completedSessions = pt.appointments.filter((a) => a.status === 'COMPLETED').length;
             const scheduledSessions = pt.appointments.filter((a) => a.status === 'SCHEDULED').length;
@@ -157,7 +161,10 @@ router.get('/:id/history', requireAuth, requireRole('ADMIN', 'STAFF'), async (re
             orderBy: { date: 'desc' },
         });
 
-        const totalRevenueCollected = allPayments.reduce((sum, p) => sum + p.amount, 0);
+        const totalRevenueCollected = Math.max(
+            0,
+            allPayments.reduce((sum, p) => sum + (p.type === 'REFUND' ? -p.amount : p.amount), 0)
+        );
 
         return res.json({
             patient,

@@ -206,5 +206,98 @@ router.post('/:id/payments', requireAuth, requireRole('ADMIN', 'STAFF'), async (
     }
 });
 
+// PATCH /api/patient-treatments/:id/clinical-status - Complete or Reopen an Ongoing Treatment Case (1A + Edge Case #1)
+router.patch('/:id/clinical-status', requireAuth, requireRole('ADMIN', 'STAFF', 'DOCTOR'), async (req: Request, res: Response) => {
+    try {
+        const { id } = req.params;
+        const { clinicalStatus } = req.body as { clinicalStatus?: string };
+
+        if (clinicalStatus !== 'IN_PROGRESS' && clinicalStatus !== 'COMPLETED') {
+            return res.status(400).json({
+                error: 'clinicalStatus must be either IN_PROGRESS or COMPLETED.',
+            });
+        }
+
+        const existing = await prisma.patientTreatment.findUnique({
+            where: { id },
+            include: {
+                patient: { select: { id: true, primaryDoctorId: true } },
+                appointments: { select: { id: true, doctorId: true } },
+            },
+        });
+
+        if (!existing) {
+            return res.status(404).json({ error: 'Treatment case not found.' });
+        }
+
+        if (req.user?.role === 'DOCTOR') {
+            const docId = req.user.doctorId;
+            if (!docId) {
+                return res.status(403).json({ error: 'Forbidden: Active doctor profile required.' });
+            }
+            const hasPatientAccess =
+                existing.patient.primaryDoctorId === docId ||
+                existing.appointments.some((a) => a.doctorId === docId) ||
+                Boolean(
+                    await prisma.appointment.findFirst({
+                        where: { patientId: existing.patientId, doctorId: docId },
+                        select: { id: true },
+                    })
+                );
+            if (!hasPatientAccess) {
+                return res.status(403).json({ error: 'Forbidden: You can only update treatment cases for your own patients.' });
+            }
+        }
+
+        const nextLegacyStatus =
+            existing.financialStatus === 'FULLY_PAID'
+                ? 'FULLY_PAID'
+                : clinicalStatus === 'IN_PROGRESS'
+                  ? 'ONGOING'
+                  : 'COMPLETED';
+
+        const updated = await prisma.patientTreatment.update({
+            where: { id },
+            data: {
+                clinicalStatus,
+                status: nextLegacyStatus,
+            },
+        });
+
+        if (existing.clinicalStatus !== clinicalStatus) {
+            await prisma.planChangeLog.create({
+                data: {
+                    patientTreatmentId: id,
+                    changedByUserId: req.user?.id || null,
+                    field: 'clinicalStatus',
+                    oldValue: existing.clinicalStatus,
+                    newValue: clinicalStatus,
+                },
+            });
+        }
+
+        if (req.user) {
+            await logAudit({
+                userId: req.user.id,
+                role: req.user.role,
+                action: clinicalStatus === 'COMPLETED' ? 'COMPLETE_TREATMENT_CASE' : 'REOPEN_TREATMENT_CASE',
+                entity: 'PatientTreatment',
+                entityId: id,
+                oldValue: { clinicalStatus: existing.clinicalStatus },
+                newValue: { clinicalStatus: updated.clinicalStatus },
+                ipAddress: (req.headers['x-forwarded-for'] as string | undefined)?.split(',')[0]?.trim() || req.ip,
+            });
+        }
+
+        return res.json({
+            success: true,
+            patientTreatment: updated,
+        });
+    } catch (error) {
+        console.error('Error updating treatment case clinical status:', error);
+        return res.status(500).json({ error: 'Failed to update treatment case status.' });
+    }
+});
+
 export default router;
 

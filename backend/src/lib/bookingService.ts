@@ -348,7 +348,7 @@ export async function createAppointment(input: CreateAppointmentInput): Promise<
                 }
             }
 
-            // E. Multi-Session Treatment Plan Linking
+            // E. Open-Ended Episode-of-Care (PatientTreatment) Auto-Linking (3A)
             let targetPtId = explicitPtId || null;
             let assignedSessionNumber: number | null = explicitSessionNumber || null;
             let assignedSessionLabel: string | null = explicitSessionLabel || null;
@@ -362,8 +362,63 @@ export async function createAppointment(input: CreateAppointmentInput): Promise<
                     },
                     orderBy: { startDate: "desc" },
                 });
+
                 if (activePlan) {
                     targetPtId = activePlan.id;
+                } else {
+                    // Check if patient already has an active unlinked first visit for this procedure
+                    const existingUnlinkedVisit = await tx.appointment.findFirst({
+                        where: {
+                            patientId: user.id,
+                            treatmentId: treatment.id,
+                            patientTreatmentId: null,
+                            status: {
+                                in: treatment.isMultiSession
+                                    ? ["SCHEDULED", "RESCHEDULED", "ARRIVED", "IN_PROGRESS", "COMPLETED"]
+                                    : ["SCHEDULED", "RESCHEDULED", "ARRIVED", "IN_PROGRESS"],
+                            },
+                        },
+                        orderBy: { startTime: "asc" },
+                        include: { payments: { select: { id: true } } },
+                    });
+
+                    if (existingUnlinkedVisit) {
+                        const baseTotalCost =
+                            existingUnlinkedVisit.price > 0 ? existingUnlinkedVisit.price : treatment.price;
+                        const paidOnFirst = existingUnlinkedVisit.amountPaid || 0;
+                        const isFirstFullyPaid = paidOnFirst >= baseTotalCost && baseTotalCost > 0;
+                        const financialStatus = isFirstFullyPaid
+                            ? "FULLY_PAID"
+                            : paidOnFirst > 0
+                              ? "PARTIALLY_PAID"
+                              : "UNPAID";
+
+                        const promotedPlan = await tx.patientTreatment.create({
+                            data: {
+                                patientId: user.id,
+                                treatmentId: treatment.id,
+                                totalCost: baseTotalCost,
+                                totalSessions: 2,
+                                clinicalStatus: "IN_PROGRESS",
+                                financialStatus,
+                                status: isFirstFullyPaid ? "FULLY_PAID" : "ONGOING",
+                                startDate: existingUnlinkedVisit.startTime,
+                            },
+                        });
+
+                        const keepPriceOnFirst = existingUnlinkedVisit.payments.length > 0 || paidOnFirst > 0;
+                        await tx.appointment.update({
+                            where: { id: existingUnlinkedVisit.id },
+                            data: {
+                                patientTreatmentId: promotedPlan.id,
+                                sessionNumber: 1,
+                                sessionLabel: "Visit #1",
+                                price: keepPriceOnFirst ? existingUnlinkedVisit.price : 0,
+                            },
+                        });
+
+                        targetPtId = promotedPlan.id;
+                    }
                 }
             }
 
@@ -374,7 +429,7 @@ export async function createAppointment(input: CreateAppointmentInput): Promise<
                     where: { id: targetPtId },
                     include: {
                         appointments: {
-                            where: { status: { notIn: ["CANCELLED"] } },
+                            where: { status: { notIn: ["CANCELLED", "Not_Visited"] } },
                         },
                     },
                 });
@@ -385,7 +440,20 @@ export async function createAppointment(input: CreateAppointmentInput): Promise<
                         assignedSessionNumber = activeSessionsCount + 1;
                     }
                     if (!assignedSessionLabel) {
-                        assignedSessionLabel = `Session ${assignedSessionNumber} of ${plan.totalSessions}`;
+                        assignedSessionLabel = `Visit #${assignedSessionNumber}`;
+                    }
+                    if (
+                        assignedSessionNumber > plan.totalSessions ||
+                        plan.clinicalStatus !== "IN_PROGRESS"
+                    ) {
+                        await tx.patientTreatment.update({
+                            where: { id: plan.id },
+                            data: {
+                                totalSessions: Math.max(plan.totalSessions, assignedSessionNumber),
+                                clinicalStatus: "IN_PROGRESS",
+                                status: plan.financialStatus === "FULLY_PAID" ? "FULLY_PAID" : "ONGOING",
+                            },
+                        });
                     }
                     appointmentPrice = 0;
                 }

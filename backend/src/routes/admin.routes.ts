@@ -52,13 +52,16 @@ router.get('/dashboard', requireAuth, requireRole('ADMIN'), async (_req: Request
             completedAppointments,
             cancelledAppointments,
             upcomingAppointments,
-            realizedRevenueAgg,
-            projectedRevenueAgg,
-            monthlyRealizedAgg,
+            allPaymentsAgg,
+            allRefundsAgg,
+            projectedPlansAgg,
+            projectedStandaloneAgg,
+            monthlyPaymentsAgg,
+            monthlyRefundsAgg,
             todayAppts,
             recentAppointments,
         ] = await Promise.all([
-            prisma.user.count({ where: { role: 'PATIENT' } }),
+            prisma.user.count({ where: { role: 'PATIENT', deletedAt: null } }),
             prisma.appointment.count(),
             prisma.appointment.count({
                 where: {
@@ -71,17 +74,28 @@ router.get('/dashboard', requireAuth, requireRole('ADMIN'), async (_req: Request
             prisma.appointment.count({
                 where: { startTime: { gte: now }, status: 'SCHEDULED' },
             }),
-            prisma.appointment.aggregate({
-                _sum: { amountPaid: true },
-                where: { status: 'COMPLETED' },
+            prisma.payment.aggregate({
+                _sum: { amount: true },
+                where: { type: 'PAYMENT' },
+            }),
+            prisma.payment.aggregate({
+                _sum: { amount: true },
+                where: { type: 'REFUND' },
+            }),
+            prisma.patientTreatment.aggregate({
+                _sum: { totalCost: true },
             }),
             prisma.appointment.aggregate({
                 _sum: { price: true },
-                where: { status: { in: ['SCHEDULED', 'COMPLETED'] } },
+                where: { patientTreatmentId: null, status: { in: ['SCHEDULED', 'COMPLETED'] } },
             }),
-            prisma.appointment.aggregate({
-                _sum: { amountPaid: true },
-                where: { status: 'COMPLETED', startTime: { gte: monthStart } },
+            prisma.payment.aggregate({
+                _sum: { amount: true },
+                where: { type: 'PAYMENT', date: { gte: monthStart } },
+            }),
+            prisma.payment.aggregate({
+                _sum: { amount: true },
+                where: { type: 'REFUND', date: { gte: monthStart } },
             }),
             prisma.appointment.findMany({
                 where: {
@@ -111,9 +125,9 @@ router.get('/dashboard', requireAuth, requireRole('ADMIN'), async (_req: Request
             completedAppointments,
             cancelledAppointments,
             upcomingAppointments,
-            realizedRevenue: realizedRevenueAgg._sum.amountPaid || 0,
-            projectedRevenue: projectedRevenueAgg._sum.price || 0,
-            monthRevenue: monthlyRealizedAgg._sum.amountPaid || 0,
+            realizedRevenue: (allPaymentsAgg._sum.amount || 0) - (allRefundsAgg._sum.amount || 0),
+            projectedRevenue: (projectedPlansAgg._sum.totalCost || 0) + (projectedStandaloneAgg._sum.price || 0),
+            monthRevenue: (monthlyPaymentsAgg._sum.amount || 0) - (monthlyRefundsAgg._sum.amount || 0),
             todayAppointments: todayAppts,
             recentAppointments,
         });

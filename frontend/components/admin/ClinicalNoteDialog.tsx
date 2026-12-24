@@ -21,6 +21,8 @@ import MedicalServicesOutlinedIcon from "@mui/icons-material/MedicalServicesOutl
 import MedicationOutlinedIcon from "@mui/icons-material/MedicationOutlined";
 import ChatBubbleOutlineOutlinedIcon from "@mui/icons-material/ChatBubbleOutlineOutlined";
 import AssignmentOutlinedIcon from "@mui/icons-material/AssignmentOutlined";
+import CalendarMonthOutlinedIcon from "@mui/icons-material/CalendarMonthOutlined";
+import CheckCircleOutlineOutlinedIcon from "@mui/icons-material/CheckCircleOutlineOutlined";
 import { Badge } from "@/components/ui/badge";
 import MedicalAlertBanner from "@/components/shared/MedicalAlertBanner";
 import OdontogramChart, { type OdontogramData } from "@/components/admin/OdontogramChart";
@@ -49,6 +51,8 @@ interface ClinicalNoteDialogProps {
     readOnly?: boolean;
     compact?: boolean;
     useDoctorEndpoint?: boolean;
+    initialCaseOutcome?: "ONGOING" | "COMPLETED";
+    onRequestNextSession?: () => void;
 }
 
 export default function ClinicalNoteDialog({
@@ -64,6 +68,8 @@ export default function ClinicalNoteDialog({
     readOnly = false,
     compact = false,
     useDoctorEndpoint = false,
+    initialCaseOutcome = "COMPLETED",
+    onRequestNextSession,
 }: ClinicalNoteDialogProps) {
     const [open, setOpen] = useState(false);
     const [saving, setSaving] = useState(false);
@@ -77,13 +83,14 @@ export default function ClinicalNoteDialog({
     const [odontogramData, setOdontogramData] = useState<OdontogramData>(
         (existingNote?.odontogramData as OdontogramData) || {}
     );
+    const [caseOutcome, setCaseOutcome] = useState<"ONGOING" | "COMPLETED">(initialCaseOutcome);
 
     const hasNote = !!existingNote;
 
     // If read-only and no note, don't show anything
     if (readOnly && !hasNote) return null;
 
-    async function handleSave() {
+    async function handleSave(bookNextAfterSave = false) {
         if (readOnly) return;
         if (!treatmentDone.trim()) {
             setError("Treatment done is required");
@@ -93,6 +100,8 @@ export default function ClinicalNoteDialog({
         setSaving(true);
         setSuccess(false);
 
+        const effectiveOutcome = bookNextAfterSave ? "ONGOING" : caseOutcome;
+
         try {
             const payload = JSON.stringify({
                 diagnosis: diagnosis.trim() || null,
@@ -101,6 +110,7 @@ export default function ClinicalNoteDialog({
                 remarks: remarks.trim() || null,
                 odontogramData: Object.keys(odontogramData).length > 0 ? odontogramData : null,
                 noteId: existingNote?.id || undefined,
+                caseOutcome: effectiveOutcome,
             });
             const res = useDoctorEndpoint
                 ? await fetch(`/api/doctor/appointments/${appointmentId}/notes`, {
@@ -120,10 +130,16 @@ export default function ClinicalNoteDialog({
             if (res.ok && (data.success || data.note)) {
                 setSuccess(true);
                 onNoteSaved?.();
-                setTimeout(() => {
+                if (bookNextAfterSave && onRequestNextSession) {
                     setOpen(false);
                     setSuccess(false);
-                }, 800);
+                    onRequestNextSession();
+                } else {
+                    setTimeout(() => {
+                        setOpen(false);
+                        setSuccess(false);
+                    }, 800);
+                }
             } else {
                 setError(data.error || "Failed to save note");
             }
@@ -276,6 +292,52 @@ export default function ClinicalNoteDialog({
                                 </div>
                             </div>
 
+                            {/* Treatment Case Outcome Selector (1A) */}
+                            {!readOnly && (
+                                <div className="space-y-2 pt-3 border-t border-slate-200">
+                                    <Label className="text-slate-800 font-bold text-xs">
+                                        Overall Treatment Status After This Visit
+                                    </Label>
+                                    <div className="grid grid-cols-1 sm:grid-cols-2 gap-2.5">
+                                        <button
+                                            type="button"
+                                            onClick={() => setCaseOutcome("ONGOING")}
+                                            className={`p-3 rounded-xl border text-left transition-all cursor-pointer ${
+                                                caseOutcome === "ONGOING"
+                                                    ? "bg-teal-50 border-teal-500 ring-1 ring-teal-500/30"
+                                                    : "bg-white border-slate-200 hover:bg-slate-50"
+                                            }`}
+                                        >
+                                            <p className="text-xs font-extrabold text-slate-900 flex items-center gap-1.5">
+                                                <CalendarMonthOutlinedIcon sx={{ fontSize: 15 }} className="text-teal-600" />
+                                                <span>Ongoing — Needs Next Session</span>
+                                            </p>
+                                            <p className="text-[11px] text-slate-500 mt-0.5">
+                                                Keeps this treatment case open so follow-up visits group together.
+                                            </p>
+                                        </button>
+
+                                        <button
+                                            type="button"
+                                            onClick={() => setCaseOutcome("COMPLETED")}
+                                            className={`p-3 rounded-xl border text-left transition-all cursor-pointer ${
+                                                caseOutcome === "COMPLETED"
+                                                    ? "bg-emerald-50 border-emerald-500 ring-1 ring-emerald-500/30"
+                                                    : "bg-white border-slate-200 hover:bg-slate-50"
+                                            }`}
+                                        >
+                                            <p className="text-xs font-extrabold text-slate-900 flex items-center gap-1.5">
+                                                <CheckCircleOutlineOutlinedIcon sx={{ fontSize: 15 }} className="text-emerald-600" />
+                                                <span>Final Visit — Case Complete</span>
+                                            </p>
+                                            <p className="text-[11px] text-slate-500 mt-0.5">
+                                                Marks the overall procedure clinically finished.
+                                            </p>
+                                        </button>
+                                    </div>
+                                </div>
+                            )}
+
                             {error && (
                                 <p className="text-sm text-red-600 bg-red-50 rounded-lg px-3 py-2 border border-red-200">{error}</p>
                             )}
@@ -285,12 +347,25 @@ export default function ClinicalNoteDialog({
 
                 {!success && !readOnly && (
                     <div className="px-6 py-4 border-t border-slate-200 shrink-0">
-                        <DialogFooter>
+                        <DialogFooter className="flex-wrap gap-2">
                             <Button variant="outline" onClick={() => setOpen(false)} className="border-slate-300 text-slate-700 hover:bg-slate-100">
                                 Cancel
                             </Button>
+                            {caseOutcome === "ONGOING" && onRequestNextSession && (
+                                <Button
+                                    type="button"
+                                    variant="outline"
+                                    onClick={() => handleSave(true)}
+                                    disabled={saving}
+                                    className="border-teal-300 bg-teal-50/80 text-teal-900 hover:bg-teal-100 font-semibold"
+                                >
+                                    <CalendarMonthOutlinedIcon sx={{ fontSize: 16 }} className="mr-1.5 text-teal-700" />
+                                    Save &amp; Book Next Session
+                                </Button>
+                            )}
                             <Button
-                                onClick={handleSave}
+                                type="button"
+                                onClick={() => handleSave(false)}
                                 disabled={saving}
                                 className="bg-teal-600 hover:bg-teal-700 text-white font-semibold"
                             >

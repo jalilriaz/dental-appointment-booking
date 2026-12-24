@@ -54,11 +54,13 @@ export function calculatePlanFinancialState(
 export function calculateCashBasisProfit(params: {
     paymentsTotal: number;
     refundsTotal: number;
+    labCostsTotal?: number;
     expensesTotal: number;
 }) {
     const netRevenue = params.paymentsTotal - params.refundsTotal;
-    const profit = netRevenue - params.expensesTotal;
-    return { netRevenue, profit };
+    const labCostsTotal = params.labCostsTotal ?? 0;
+    const profit = netRevenue - labCostsTotal - params.expensesTotal;
+    return { netRevenue, labCostsTotal, profit };
 }
 
 export function calculateExpectedCash(params: {

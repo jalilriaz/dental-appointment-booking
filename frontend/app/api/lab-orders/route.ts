@@ -15,21 +15,14 @@ export async function GET(req: Request) {
         const ctx = await requireDoctorContext();
         if (!ctx.ok) return NextResponse.json({ error: ctx.error }, { status: ctx.status });
         const orders = await listLabOrders(status, ctx.doctorId);
-        return NextResponse.json({
-            orders: orders.map((o) => ({ ...o, cost: 0 })),
-        });
+        return NextResponse.json({ orders });
     }
 
     const orders = await listLabOrders(status);
-    if (auth.user.role !== "ADMIN") {
-        return NextResponse.json({
-            orders: orders.map((o) => ({ ...o, cost: 0 })),
-        });
-    }
     return NextResponse.json({ orders });
 }
 
-// Required role: ADMIN (full), STAFF (create without cost), DOCTOR (request for own patients, status=REQUESTED, cost=0)
+// Required role: ADMIN, STAFF, or DOCTOR (optional lab cost >= 0 allowed for all three roles; DOCTOR scoped to own patients)
 export async function POST(req: Request) {
     const auth = await requireActionRole(["ADMIN", "STAFF", "DOCTOR"]);
     if (!auth.ok) return NextResponse.json({ error: auth.error }, { status: auth.status });
@@ -39,6 +32,8 @@ export async function POST(req: Request) {
         if (!parsed.success) {
             return NextResponse.json({ error: parsed.error.issues[0]?.message || "Invalid lab order." }, { status: 400 });
         }
+
+        const optionalCost = parsed.data.cost ?? 0;
 
         if (auth.user.role === "DOCTOR") {
             const ctx = await requireDoctorContext();
@@ -54,12 +49,12 @@ export async function POST(req: Request) {
                     ...parsed.data,
                     doctorId: ctx.doctorId,
                     labName: parsed.data.labName?.trim() || UNASSIGNED_LAB_LABEL,
-                    cost: 0,
+                    cost: optionalCost,
                     status: "REQUESTED",
                 },
                 auth.user.id
             );
-            return NextResponse.json({ order: { ...order, cost: 0 } }, { status: 201 });
+            return NextResponse.json({ order }, { status: 201 });
         }
 
         const labName = parsed.data.labName?.trim() || "";
@@ -67,21 +62,17 @@ export async function POST(req: Request) {
             return NextResponse.json({ error: "Dental lab name is required." }, { status: 400 });
         }
 
-        const isAdmin = auth.user.role === "ADMIN";
         const order = await createLabOrder(
             {
                 ...parsed.data,
                 labName,
-                cost: isAdmin ? parsed.data.cost : 0,
+                cost: optionalCost,
                 status: "SENT",
             },
             auth.user.id
         );
 
-        return NextResponse.json(
-            { order: isAdmin ? order : { ...order, cost: 0 } },
-            { status: 201 }
-        );
+        return NextResponse.json({ order }, { status: 201 });
     } catch (err) {
         return NextResponse.json({ error: err instanceof Error ? err.message : "Failed to create lab order" }, { status: 400 });
     }

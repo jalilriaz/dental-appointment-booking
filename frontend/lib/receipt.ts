@@ -29,7 +29,7 @@ export interface ReceiptSourceAppointment {
   patientTreatment?: {
     totalCost: number;
     totalSessions: number;
-    payments?: { date?: string; method?: string; amount: number }[];
+    payments?: { date?: string; method?: string; amount: number; type?: string }[];
   } | null;
 }
 
@@ -45,7 +45,10 @@ export function buildAppointmentReceiptData(apt: ReceiptSourceAppointment): Rece
   const planPayments = apt.patientTreatment?.payments || [];
   const totalPaidForPlan =
     planPayments.length > 0
-      ? planPayments.reduce((sum, p) => sum + p.amount, 0)
+      ? Math.max(
+          0,
+          planPayments.reduce((sum, p) => sum + (p.type === "REFUND" ? -p.amount : p.amount), 0)
+        )
       : amountPaid;
 
   const remainingBalance = apt.patientTreatment
@@ -57,7 +60,7 @@ export function buildAppointmentReceiptData(apt: ReceiptSourceAppointment): Rece
       ? planPayments.map((p) => ({
           date: p.date || apt.startTime,
           method: p.method || apt.paymentMethod || "CASH",
-          amount: p.amount,
+          amount: p.type === "REFUND" ? -p.amount : p.amount,
         }))
       : amountPaid > 0
         ? [

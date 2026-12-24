@@ -3,9 +3,11 @@ import { z } from "zod";
 import prisma from "@/lib/prisma";
 import { requireDoctorContext } from "@/lib/auth/doctorScope";
 import { logFrontendAudit } from "@/lib/audit";
+import { applyAppointmentCaseOutcome } from "@/lib/services/treatmentEpisodes";
 
 const statusSchema = z.object({
     status: z.enum(["IN_PROGRESS", "COMPLETED"]),
+    caseOutcome: z.enum(["ONGOING", "COMPLETED"]).optional(),
 });
 
 // Required role: DOCTOR (only own appointments; 403 otherwise)
@@ -25,7 +27,14 @@ export async function PATCH(req: Request, { params }: { params: Promise<{ id: st
 
         const existing = await prisma.appointment.findUnique({
             where: { id },
-            select: { id: true, doctorId: true, status: true },
+            select: {
+                id: true,
+                doctorId: true,
+                status: true,
+                patientTreatmentId: true,
+                treatment: { select: { isMultiSession: true } },
+                patientTreatment: { select: { clinicalStatus: true } },
+            },
         });
         if (!existing) {
             return NextResponse.json({ error: "Appointment not found." }, { status: 404 });
@@ -57,6 +66,20 @@ export async function PATCH(req: Request, { params }: { params: Promise<{ id: st
             select: { id: true, status: true },
         });
 
+        let episodeResult: { patientTreatmentId: string | null; clinicalStatus: "IN_PROGRESS" | "COMPLETED" } | null =
+            null;
+
+        if (parsed.data.caseOutcome) {
+            episodeResult = await applyAppointmentCaseOutcome(id, parsed.data.caseOutcome, ctx.user.id);
+        } else if (
+            parsed.data.status === "COMPLETED" &&
+            !existing.patientTreatmentId &&
+            existing.treatment.isMultiSession
+        ) {
+            // Inherently multi-session procedure completed without explicit final-close -> keep episode ONGOING
+            episodeResult = await applyAppointmentCaseOutcome(id, "ONGOING", ctx.user.id);
+        }
+
         await logFrontendAudit({
             userId: ctx.user.id,
             role: ctx.user.role,
@@ -64,10 +87,16 @@ export async function PATCH(req: Request, { params }: { params: Promise<{ id: st
             entity: "Appointment",
             entityId: id,
             oldValue: { status: existing.status },
-            newValue: { status: updated.status },
+            newValue: {
+                status: updated.status,
+                ...(episodeResult ? { caseOutcome: episodeResult.clinicalStatus, patientTreatmentId: episodeResult.patientTreatmentId } : {}),
+            },
         });
 
-        return NextResponse.json({ appointment: updated });
+        return NextResponse.json({
+            appointment: updated,
+            episode: episodeResult,
+        });
     } catch {
         return NextResponse.json({ error: "Failed to update appointment status." }, { status: 500 });
     }

@@ -59,6 +59,7 @@ export interface CheckoutConfirmData {
     nextSessionTime?: string;
     nextSessionFee?: number;
     nextSessionLabel?: string;
+    caseOutcome?: "ONGOING" | "COMPLETED";
 }
 
 export default function CheckoutDialog({
@@ -88,6 +89,7 @@ export default function CheckoutDialog({
             nextSessionTime?: string;
             nextSessionFee?: number;
             nextSessionLabel?: string;
+            caseOutcome?: "ONGOING" | "COMPLETED";
             printReceipt?: boolean;
         }
     ) => void;
@@ -112,7 +114,7 @@ export default function CheckoutDialog({
     const isMultiSession = isLinkedPlan || isNewMultiSession;
 
     const [packageCost, setPackageCost] = useState<string>("");
-    const [totalSessions, setTotalSessions] = useState<string>("4");
+    const [caseOutcome, setCaseOutcome] = useState<"ONGOING" | "COMPLETED">("COMPLETED");
 
     // Next session scheduling fields
     const [scheduleNextSession, setScheduleNextSession] = useState(false);
@@ -126,7 +128,6 @@ export default function CheckoutDialog({
     const existingPaid = (apt?.patientTreatment?.payments || []).reduce((sum, p) => sum + p.amount, 0);
     const remainingBalance = Math.max(0, existingTotalCost - existingPaid);
     const currentSessionNumber = apt?.sessionNumber || (isLinkedPlan ? 2 : 1);
-    const planTotalSessions = apt?.patientTreatment?.totalSessions ?? (Number(totalSessions) > 0 ? Number(totalSessions) : 1);
 
     useEffect(() => {
         if (apt) {
@@ -142,12 +143,16 @@ export default function CheckoutDialog({
             const initialDiscountAmount = Math.round((initialPrice * initialPct) / 100);
             const initialNet = Math.max(0, initialPrice - initialDiscountAmount);
 
+            const defaultOngoing =
+                apt.patientTreatment?.clinicalStatus === "IN_PROGRESS" ||
+                Boolean(apt.treatment?.isMultiSession);
+            setCaseOutcome(defaultOngoing ? "ONGOING" : "COMPLETED");
+
             if (isLinkedPlan) {
                 // For an ongoing plan, default "Paid Today" to 0 or remaining balance
                 setAmountValue(String(remainingBalance > 0 ? "" : "0"));
             } else if (isNewMultiSession) {
                 setPackageCost(String(initialPrice));
-                setTotalSessions(String(apt.treatment?.defaultSessions || 4));
                 setAmountValue(""); // Doctor/receptionist enters initial installment (e.g. 24,000)
             } else {
                 setAmountValue(String(initialNet));
@@ -205,11 +210,11 @@ export default function CheckoutDialog({
             paymentMethod,
             discountPercent: numDiscountPercent,
             packageCost: isNewMultiSession ? Number(packageCost || billedPrice) : undefined,
-            totalSessions: isNewMultiSession ? Number(totalSessions || 4) : undefined,
             nextSessionDate: scheduleNextSession && nextSessionDate ? nextSessionDate : undefined,
             nextSessionTime: scheduleNextSession && nextSessionDate ? nextSessionTime : undefined,
             nextSessionFee: scheduleNextSession && nextSessionFee ? Number(nextSessionFee) : undefined,
             nextSessionLabel: scheduleNextSession && nextSessionLabel ? nextSessionLabel : undefined,
+            caseOutcome: scheduleNextSession ? "ONGOING" : caseOutcome,
             printReceipt,
         });
     };
@@ -235,10 +240,10 @@ export default function CheckoutDialog({
                         <div className="p-3.5 bg-teal-50/70 rounded-xl border border-teal-200/80 space-y-2">
                             <div className="flex items-center justify-between">
                                 <span className="text-xs font-bold uppercase tracking-wider text-teal-700 flex items-center gap-1.5">
-                                    <AutoAwesomeOutlinedIcon className="size-3.5" /> Ongoing Treatment Plan
+                                    <AutoAwesomeOutlinedIcon className="size-3.5" /> Ongoing Treatment Case
                                 </span>
                                 <span className="text-xs bg-teal-100 text-teal-800 px-2.5 py-0.5 rounded-full font-bold border border-teal-200">
-                                    Session #{currentSessionNumber} (Ongoing)
+                                    Visit #{currentSessionNumber}
                                 </span>
                             </div>
                             <div className="grid grid-cols-3 gap-2 pt-1 text-center">
@@ -258,41 +263,30 @@ export default function CheckoutDialog({
                         </div>
                     )}
 
-                    {/* New Multi-Session Treatment Initial Setup */}
+                    {/* New Multi-Visit Treatment Initial Package Setup (No Fixed Session Cap) */}
                     {isNewMultiSession && (
-                        <div className="p-3.5 bg-sky-50/70 rounded-xl border border-sky-200 space-y-3">
+                        <div className="p-3.5 bg-sky-50/70 rounded-xl border border-sky-200 space-y-2.5">
                             <div className="flex items-center justify-between">
                                 <span className="text-xs font-bold uppercase tracking-wider text-sky-800 flex items-center gap-1.5">
-                                    <AutoAwesomeOutlinedIcon className="size-3.5" /> Multi-Session Plan (Session 1)
+                                    <AutoAwesomeOutlinedIcon className="size-3.5" /> Ongoing Treatment Case (Visit #1)
                                 </span>
                                 <span className="text-xs bg-sky-100 text-sky-800 px-2 py-0.5 rounded-full font-semibold border border-sky-200">
-                                    New Package
+                                    Open-Ended Visits
                                 </span>
                             </div>
-                            <div className="grid grid-cols-2 gap-3">
-                                <div className="space-y-1">
-                                    <Label className="text-[11px] font-bold text-slate-700">Agreed Package Fee (PKR) *</Label>
-                                    <Input
-                                        type="number"
-                                        value={packageCost}
-                                        onChange={(e) => setPackageCost(e.target.value)}
-                                        min={0}
-                                        placeholder="e.g. 130,000"
-                                        className="bg-white border-slate-300 h-8 text-xs text-slate-900 font-bold focus:border-teal-600"
-                                    />
-                                </div>
-                                <div className="space-y-1">
-                                    <Label className="text-[11px] font-semibold text-slate-700">Est. Visits (Optional)</Label>
-                                    <Input
-                                        type="number"
-                                        value={totalSessions}
-                                        onChange={(e) => setTotalSessions(e.target.value)}
-                                        min={1}
-                                        max={36}
-                                        placeholder="Dynamic (12-24)"
-                                        className="bg-white border-slate-300 h-8 text-xs text-slate-900 focus:border-teal-600"
-                                    />
-                                </div>
+                            <div className="space-y-1">
+                                <Label className="text-[11px] font-bold text-slate-700">Total Agreed Treatment Fee (PKR) *</Label>
+                                <Input
+                                    type="number"
+                                    value={packageCost}
+                                    onChange={(e) => setPackageCost(e.target.value)}
+                                    min={0}
+                                    placeholder="e.g. 90,000"
+                                    className="bg-white border-slate-300 h-9 text-xs text-slate-900 font-bold focus:border-teal-600"
+                                />
+                                <p className="text-[10px] text-slate-500">
+                                    Billed once for the case; follow-up visits attach automatically until marked Case Complete.
+                                </p>
                             </div>
                         </div>
                     )}
@@ -443,8 +437,37 @@ export default function CheckoutDialog({
                         <PaymentMethodSelector value={paymentMethod} onChange={setPaymentMethod} />
                     </div>
 
-                    {/* Next Session & Follow-up Scheduling Section */}
+                    {/* Case Continuation Status + Next Visit Scheduling Section (1A) */}
                     <div className="pt-3 border-t border-slate-200 space-y-3">
+                        <div className="space-y-1.5">
+                            <Label className="text-slate-700 text-xs font-semibold">Case Clinical Status</Label>
+                            <div className="grid grid-cols-2 gap-2">
+                                <button
+                                    type="button"
+                                    onClick={() => setCaseOutcome("ONGOING")}
+                                    className={`px-2.5 py-2 rounded-xl border text-[11px] font-bold transition-colors cursor-pointer ${
+                                        caseOutcome === "ONGOING" || scheduleNextSession
+                                            ? "bg-teal-50 border-teal-500 text-teal-900"
+                                            : "bg-white border-slate-200 text-slate-600 hover:bg-slate-50"
+                                    }`}
+                                >
+                                    Ongoing (More Visits)
+                                </button>
+                                <button
+                                    type="button"
+                                    disabled={scheduleNextSession}
+                                    onClick={() => setCaseOutcome("COMPLETED")}
+                                    className={`px-2.5 py-2 rounded-xl border text-[11px] font-bold transition-colors cursor-pointer disabled:opacity-40 ${
+                                        caseOutcome === "COMPLETED" && !scheduleNextSession
+                                            ? "bg-emerald-50 border-emerald-500 text-emerald-900"
+                                            : "bg-white border-slate-200 text-slate-600 hover:bg-slate-50"
+                                    }`}
+                                >
+                                    Final Visit (Complete)
+                                </button>
+                            </div>
+                        </div>
+
                         <div className="flex items-center justify-between">
                             <label className="text-xs font-bold text-slate-800 flex items-center gap-2 cursor-pointer">
                                 <input
@@ -453,21 +476,22 @@ export default function CheckoutDialog({
                                     onChange={(e) => {
                                         setScheduleNextSession(e.target.checked);
                                         if (e.target.checked) {
+                                            setCaseOutcome("ONGOING");
                                             if (!nextSessionFee) {
-                                                const defaultInstallment = remainingBalanceDue > 0 ? Math.min(5000, remainingBalanceDue) : 5000;
-                                                setNextSessionFee(String(defaultInstallment));
+                                                const defaultInstallment = remainingBalanceDue > 0 ? Math.min(5000, remainingBalanceDue) : 0;
+                                                setNextSessionFee(defaultInstallment > 0 ? String(defaultInstallment) : "");
                                             }
                                             if (!nextSessionLabel) {
-                                                setNextSessionLabel(`Session #${currentSessionNumber + 1} - Follow-Up / Adjustment`);
+                                                setNextSessionLabel(`Visit #${currentSessionNumber + 1}`);
                                             }
                                         }
                                     }}
                                     className="rounded border-slate-300 text-teal-600 focus:ring-teal-500/20 size-4 cursor-pointer"
                                 />
                                 <span>
-                                    {isMultiSession
-                                        ? `Schedule Session #${currentSessionNumber + 1} Adjustment Visit`
-                                        : "Schedule Next Session / Follow-up Visit"}
+                                    {caseOutcome === "ONGOING" || isMultiSession
+                                        ? `Schedule Visit #${currentSessionNumber + 1}`
+                                        : "Schedule Next Visit / Follow-up"}
                                 </span>
                             </label>
                             {remainingBalanceDue > 0 ? (
@@ -551,7 +575,7 @@ export default function CheckoutDialog({
                                         type="text"
                                         value={nextSessionLabel}
                                         onChange={(e) => setNextSessionLabel(e.target.value)}
-                                        placeholder={isMultiSession ? `Session ${currentSessionNumber + 1} Follow-up` : "Follow-up & Balance Clearance"}
+                                        placeholder={`Visit #${currentSessionNumber + 1} Follow-up`}
                                         className="bg-white border-slate-300 h-8 text-xs text-slate-900 focus:border-teal-600 rounded-lg"
                                     />
                                 </div>

@@ -631,9 +631,9 @@ export default function AppointmentsTable({
                     </div>
                 </div>
 
-                <div className="grid grid-cols-1 md:grid-cols-12 gap-3">
+                <div className="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-12 gap-3">
                     {/* Search */}
-                    <div className="relative md:col-span-5 min-w-0">
+                    <div className="relative sm:col-span-2 lg:col-span-6 min-w-0">
                         <SearchOutlinedIcon sx={{ fontSize: 16 }} className="absolute left-3.5 top-1/2 -translate-y-1/2 text-slate-400" />
                         <Input
                             placeholder="Search patient name, procedure, phone number..."
@@ -644,15 +644,15 @@ export default function AppointmentsTable({
                     </div>
 
                     {/* Treatment Selector */}
-                    <div className="md:col-span-4 min-w-0">
+                    <div className="lg:col-span-3 min-w-0">
                         <Select
                             value={treatmentFilter || "ALL"}
                             onValueChange={(val) => { setTreatmentFilter(val === "ALL" ? "" : val); setPage(1); }}
                         >
-                            <SelectTrigger className="w-full min-w-[200px] h-10 text-xs sm:text-sm">
-                                <SelectValue placeholder="All Procedures" />
+                            <SelectTrigger className="w-full min-w-0 h-10 text-xs sm:text-sm">
+                                <SelectValue placeholder="All Procedures" className="truncate" />
                             </SelectTrigger>
-                            <SelectContent position="popper" align="start" className="max-h-72">
+                            <SelectContent position="popper" side="bottom" align="start" className="max-h-64 min-w-[var(--radix-select-trigger-width)]">
                                 <SelectItem value="ALL">All Procedures</SelectItem>
                                 {uniqueTreatments.map((t) => (
                                     <SelectItem key={t} value={t}>{t}</SelectItem>
@@ -662,15 +662,15 @@ export default function AppointmentsTable({
                     </div>
 
                     {/* Doctor Filter */}
-                    <div className="md:col-span-3 min-w-0">
+                    <div className="lg:col-span-3 min-w-0">
                         <Select
                             value={doctorFilter || "ALL"}
                             onValueChange={(val) => { setDoctorFilter(val === "ALL" ? "" : val); setPage(1); }}
                         >
-                            <SelectTrigger className="w-full min-w-[160px] h-10 text-xs sm:text-sm">
-                                <SelectValue placeholder="All Doctors" />
+                            <SelectTrigger className="w-full min-w-0 h-10 text-xs sm:text-sm">
+                                <SelectValue placeholder="All Doctors" className="truncate" />
                             </SelectTrigger>
-                            <SelectContent position="popper" align="start" className="max-h-72">
+                            <SelectContent position="popper" side="bottom" align="end" className="max-h-64 min-w-[var(--radix-select-trigger-width)]">
                                 <SelectItem value="ALL">All Doctors</SelectItem>
                                 {uniqueDoctors.map((d) => (
                                     <SelectItem key={d} value={d}>{d}</SelectItem>

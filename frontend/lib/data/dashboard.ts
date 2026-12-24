@@ -45,12 +45,11 @@ export async function getDashboardData(role: AppRole): Promise<ClinicDashboardDa
     );
 
     const revByTreatment = new Map<string, number>();
-    if (canViewFinance) {
-        for (const a of raw.apptsSinceLastYear) {
-            if (a.status === "COMPLETED") {
-                const amt = (a as { amountPaid?: number | null }).amountPaid || 0;
-                revByTreatment.set(a.treatmentId, (revByTreatment.get(a.treatmentId) || 0) + amt);
-            }
+    if (canViewFinance && finance) {
+        for (const p of finance.yearPayments) {
+            const tId = p.appointment?.treatmentId ?? p.patientTreatment.treatmentId;
+            const signed = p.type === "REFUND" ? -p.amount : p.amount;
+            revByTreatment.set(tId, (revByTreatment.get(tId) || 0) + signed);
         }
     }
 

@@ -1,21 +1,68 @@
 "use client";
 
-import { useState, useEffect } from "react";
+import { useState, useEffect, useMemo } from "react";
 import { toast } from "sonner";
-import { Dialog, DialogContent, DialogHeader, DialogTitle, DialogFooter } from "@/components/ui/dialog";
+import SearchOutlined from "@mui/icons-material/SearchOutlined";
+import CheckCircleOutlined from "@mui/icons-material/CheckCircleOutlined";
+import BiotechOutlined from "@mui/icons-material/BiotechOutlined";
+import KeyboardArrowDownOutlined from "@mui/icons-material/KeyboardArrowDownOutlined";
+import KeyboardArrowUpOutlined from "@mui/icons-material/KeyboardArrowUpOutlined";
+import AutoAwesomeOutlined from "@mui/icons-material/AutoAwesomeOutlined";
+import { Dialog, DialogContent, DialogHeader, DialogTitle, DialogDescription, DialogFooter } from "@/components/ui/dialog";
 import { Input } from "@/components/ui/input";
 import { Label } from "@/components/ui/label";
+import { Textarea } from "@/components/ui/textarea";
 import { DatePicker } from "@/components/ui/date-picker";
 import { Select, SelectContent, SelectItem, SelectTrigger, SelectValue } from "@/components/ui/select";
-import type { LabOrderRow } from "./types";
+import type { LabOrderRow, LabPatientOption } from "./types";
+
+const WORK_TYPE_PRESETS = [
+    { label: "Zirconia Crown", match: ["rct", "root canal", "crown", "implant"] },
+    { label: "Implant Crown + Abutment", match: ["implant"] },
+    { label: "PFM Crown", match: ["rct", "root canal", "crown"] },
+    { label: "E-Max Porcelain Veneer", match: ["veneer", "lumineer"] },
+    { label: "3-Unit Zirconia Bridge", match: ["extract", "implant", "bridge"] },
+    { label: "Clear Aligner / Retainer", match: ["braces", "aligner"] },
+    { label: "Night Guard / Occlusal Splint", match: [] },
+    { label: "Acrylic / Flexible Denture", match: ["extract", "denture"] },
+];
+
+const VITA_SHADES = ["A1", "A2", "A3", "A3.5", "B1", "B2", "C1", "D2", "BL1", "BL2"];
+
+const UPPER_RIGHT = [18, 17, 16, 15, 14, 13, 12, 11];
+const UPPER_LEFT = [21, 22, 23, 24, 25, 26, 27, 28];
+const LOWER_RIGHT = [48, 47, 46, 45, 44, 43, 42, 41];
+const LOWER_LEFT = [31, 32, 33, 34, 35, 36, 37, 38];
+
+const UNASSIGNED_LAB = "To be assigned by desk";
 
 interface Props {
     open: boolean;
     onOpenChange: (open: boolean) => void;
     role: "ADMIN" | "STAFF" | "DOCTOR";
-    patients: Array<{ id: string; name: string; phone: string | null }>;
+    patients: LabPatientOption[];
     doctors?: Array<{ id: string; name: string }>;
+    lockedPatientId?: string;
+    editOrder?: LabOrderRow | null;
     onCreated: (order: LabOrderRow) => void;
+    onUpdated?: (order: LabOrderRow) => void;
+}
+
+function parseTeethSet(raw: string): Set<number> {
+    const set = new Set<number>();
+    const matches = raw.match(/\d{2}/g) || [];
+    for (const m of matches) {
+        const num = Number(m);
+        if (
+            UPPER_RIGHT.includes(num) ||
+            UPPER_LEFT.includes(num) ||
+            LOWER_RIGHT.includes(num) ||
+            LOWER_LEFT.includes(num)
+        ) {
+            set.add(num);
+        }
+    }
+    return set;
 }
 
 export default function LabOrderDialog({
@@ -24,27 +71,127 @@ export default function LabOrderDialog({
     role,
     patients,
     doctors = [],
+    lockedPatientId,
+    editOrder = null,
     onCreated,
+    onUpdated,
 }: Props) {
-    const isAdmin = role === "ADMIN";
     const isDoctor = role === "DOCTOR";
+    const isEditMode = Boolean(editOrder);
 
-    const [patientId, setPatientId] = useState(patients[0]?.id || "");
+    const [patientId, setPatientId] = useState(lockedPatientId || "");
+    const [pickerOpen, setPickerOpen] = useState(false);
+    const [patientSearch, setPatientSearch] = useState("");
+    const [patientScopeFilter, setPatientScopeFilter] = useState<"ALL" | "LAB_ONLY">("ALL");
+
     const [doctorId, setDoctorId] = useState("");
     const [labName, setLabName] = useState("");
     const [workType, setWorkType] = useState("");
     const [toothNumbers, setToothNumbers] = useState("");
-    const [shade, setShade] = useState("");
-    const [cost, setCost] = useState("0");
+    const [showToothPicker, setShowToothPicker] = useState(false);
+        const [shade, setShade] = useState("");
+    const [cost, setCost] = useState("");
     const [expectedDate, setExpectedDate] = useState("");
     const [notes, setNotes] = useState("");
     const [saving, setSaving] = useState(false);
 
     useEffect(() => {
-        if (open && !patientId && patients[0]?.id) {
-            setPatientId(patients[0].id);
+        if (!open) return;
+
+        if (editOrder) {
+            setPatientId(editOrder.patientId);
+            setDoctorId(editOrder.doctorId || "");
+            setLabName(editOrder.labName === UNASSIGNED_LAB ? "" : editOrder.labName);
+            setWorkType(editOrder.workType);
+            setToothNumbers(editOrder.toothNumbers || "");
+            setShade(editOrder.shade || "");
+            setCost(editOrder.cost > 0 ? String(editOrder.cost) : "");
+            setExpectedDate(editOrder.expectedDate ? editOrder.expectedDate.slice(0, 10) : "");
+            setNotes(editOrder.notes || "");
+            setPickerOpen(false);
+            setShowToothPicker(false);
+            return;
         }
-    }, [open, patientId, patients]);
+
+        if (lockedPatientId) {
+            setPatientId(lockedPatientId);
+            setPickerOpen(false);
+        } else {
+            const firstEligible = patients.find((p) => p.isLabEligible);
+            setPatientId(firstEligible?.id || patients[0]?.id || "");
+            setPickerOpen(false);
+        }
+
+        setPatientSearch("");
+        setPatientScopeFilter("ALL");
+        setDoctorId("");
+        setLabName("");
+        setWorkType("");
+        setToothNumbers("");
+        setShowToothPicker(false);
+        setShade("");
+        setCost("");
+        setExpectedDate("");
+        setNotes("");
+    }, [open, editOrder, lockedPatientId, patients]);
+
+    const selectedPatient = useMemo(
+        () => patients.find((p) => p.id === patientId) || null,
+        [patients, patientId]
+    );
+
+    const labEligibleCount = useMemo(
+        () => patients.filter((p) => p.isLabEligible).length,
+        [patients]
+    );
+
+    const filteredPatients = useMemo(() => {
+        const q = patientSearch.trim().toLowerCase();
+        return patients.filter((p) => {
+            if (patientScopeFilter === "LAB_ONLY" && !p.isLabEligible) return false;
+            if (!q) return true;
+            return (
+                p.name.toLowerCase().includes(q) ||
+                (p.phone || "").toLowerCase().includes(q) ||
+                (p.patientCode ? String(p.patientCode).includes(q.replace("#", "")) : false) ||
+                (p.activeTreatmentSummary || "").toLowerCase().includes(q)
+            );
+        });
+    }, [patients, patientSearch, patientScopeFilter]);
+
+    const groupedPatients = useMemo(() => {
+        const labCases = filteredPatients.filter((p) => p.isLabEligible);
+        const others = filteredPatients.filter((p) => !p.isLabEligible);
+        return { labCases, others };
+    }, [filteredPatients]);
+
+    const recommendedWorkTypes = useMemo(() => {
+        const summary = (selectedPatient?.latestTreatmentName || selectedPatient?.activeTreatmentSummary || "").toLowerCase();
+        if (!summary) return new Set<string>();
+        const rec = new Set<string>();
+        for (const preset of WORK_TYPE_PRESETS) {
+            if (preset.match.some((kw) => summary.includes(kw))) {
+                rec.add(preset.label);
+            }
+        }
+        return rec;
+    }, [selectedPatient]);
+
+    const selectedTeethSet = useMemo(() => parseTeethSet(toothNumbers), [toothNumbers]);
+
+    const toggleToothNumber = (fdi: number) => {
+        const next = new Set(selectedTeethSet);
+        if (next.has(fdi)) {
+            next.delete(fdi);
+        } else {
+            next.add(fdi);
+        }
+        const formatted = Array.from(next)
+            .sort((a, b) => a - b)
+            .map((n) => `#${n}`)
+            .join(", ");
+        setToothNumbers(formatted);
+    };
 
     const handleSubmit = async (e: React.FormEvent) => {
         e.preventDefault();
@@ -52,21 +199,70 @@ export default function LabOrderDialog({
             toast.error("Please select a patient");
             return;
         }
+        if (workType.trim().length < 2) {
+            toast.error("Please select or enter the dental lab work type");
+            return;
+        }
+
         setSaving(true);
         try {
+            const normalizedCost = cost.trim() === "" ? 0 : Math.max(0, Math.round(Number(cost) || 0));
+
+            if (isEditMode && editOrder) {
+                const canUpdateVendor =
+                    role === "ADMIN" ||
+                    editOrder.status === "REQUESTED" ||
+                    editOrder.labName === UNASSIGNED_LAB;
+                const payload: Record<string, unknown> = {
+                    workType: workType.trim(),
+                    toothNumbers: toothNumbers.trim() || null,
+                    shade: shade.trim() || null,
+                    expectedDate: expectedDate || null,
+                    notes: notes.trim() || null,
+                    cost: normalizedCost,
+                };
+                if (canUpdateVendor && labName.trim().length >= 2) {
+                    payload.labName = labName.trim();
+                }
+
+                const res = await fetch(`/api/lab-orders/${editOrder.id}`, {
+                    method: "PATCH",
+                    headers: { "Content-Type": "application/json" },
+                    body: JSON.stringify(payload),
+                });
+                const data = await res.json();
+                if (!res.ok) throw new Error(data.error || "Failed to update lab order");
+                const o = data.order;
+                const updatedRow: LabOrderRow = {
+                    ...editOrder,
+                    labName: o.labName ?? editOrder.labName,
+                    workType: o.workType ?? workType.trim(),
+                    toothNumbers: o.toothNumbers ?? (toothNumbers.trim() || null),
+                    shade: o.shade ?? (shade.trim() || null),
+                    cost: o.cost ?? normalizedCost,
+                    expectedDate: o.expectedDate ?? (expectedDate || null),
+                    notes: o.notes ?? (notes.trim() || null),
+                };
+                onUpdated?.(updatedRow);
+                onOpenChange(false);
+                toast.success("Lab order specifications updated");
+                return;
+            }
+
             const res = await fetch("/api/lab-orders", {
                 method: "POST",
                 headers: { "Content-Type": "application/json" },
                 body: JSON.stringify({
                     patientId,
                     doctorId: !isDoctor && doctorId ? doctorId : null,
+                    appointmentId: selectedPatient?.latestAppointmentId || null,
                     labName: labName.trim(),
-                    workType,
-                    toothNumbers: toothNumbers || null,
-                    shade: shade || null,
-                    cost: isAdmin ? Number(cost) || 0 : 0,
+                    workType: workType.trim(),
+                    toothNumbers: toothNumbers.trim() || null,
+                    shade: shade.trim() || null,
+                    cost: normalizedCost,
                     expectedDate: expectedDate || null,
-                    notes: notes || null,
+                    notes: notes.trim() || null,
                 }),
             });
             const data = await res.json();
@@ -75,15 +271,19 @@ export default function LabOrderDialog({
             onCreated({
                 id: o.id,
                 patientId: o.patientId,
-                patientName: o.patient?.name || "Patient",
-                patientPhone: o.patient?.phone || null,
+                patientName: o.patient?.name || selectedPatient?.name || "Patient",
+                patientPhone: o.patient?.phone || selectedPatient?.phone || null,
+                patientCode: o.patient?.patientCode ?? selectedPatient?.patientCode ?? null,
                 doctorId: o.doctorId || null,
                 doctorName: o.doctor?.name || null,
+                appointmentId: o.appointmentId || selectedPatient?.latestAppointmentId || null,
+                linkedTreatmentName:
+                    o.appointment?.treatment?.name || selectedPatient?.latestTreatmentName || null,
                 labName: o.labName,
                 workType: o.workType,
                 toothNumbers: o.toothNumbers,
                 shade: o.shade,
-                cost: isAdmin ? o.cost : 0,
+                cost: o.cost ?? normalizedCost,
                 status: o.status,
                 sentDate: o.sentDate,
                 expectedDate: o.expectedDate,
@@ -91,16 +291,8 @@ export default function LabOrderDialog({
                 deliveredDate: o.deliveredDate,
                 notes: o.notes,
             });
-            setDoctorId("");
-            setLabName("");
-            setWorkType("");
-            setToothNumbers("");
-            setShade("");
-            setCost("0");
-            setExpectedDate("");
-            setNotes("");
             onOpenChange(false);
-            toast.success(isDoctor ? "Lab request sent to reception" : "Lab order recorded");
+            toast.success(isDoctor ? "Lab request sent to reception desk" : "Lab order created");
         } catch (err) {
             toast.error(err instanceof Error ? err.message : "Failed to save lab order");
         } finally {
@@ -108,40 +300,245 @@ export default function LabOrderDialog({
         }
     };
 
+    const renderPatientRow = (p: LabPatientOption) => {
+        const isSelected = p.id === patientId;
+        return (
+            <button
+                key={p.id}
+                type="button"
+                onClick={() => {
+                    setPatientId(p.id);
+                    setPickerOpen(false);
+                }}
+                className={`w-full text-left px-3 py-2.5 rounded-xl flex items-center justify-between gap-2 transition-colors cursor-pointer ${
+                    isSelected
+                        ? "bg-teal-50 border border-teal-300 text-slate-900"
+                        : "hover:bg-slate-50 border border-transparent text-slate-800"
+                }`}
+            >
+                <div className="min-w-0">
+                    <div className="flex items-center gap-1.5 flex-wrap">
+                        <span className="font-bold text-xs text-slate-900 truncate">{p.name}</span>
+                        {p.patientCode && (
+                            <span className="text-[10px] font-mono font-bold px-1.5 py-0.5 rounded bg-slate-100 text-slate-700 border border-slate-200">
+                                #{p.patientCode}
+                            </span>
+                        )}
+                        {p.phone && (
+                            <span className="text-[11px] text-slate-500 font-medium">{p.phone}</span>
+                        )}
+                    </div>
+                    {p.activeTreatmentSummary && (
+                        <div className="mt-1 flex items-center gap-1">
+                            <span
+                                className={`inline-flex items-center gap-1 text-[10px] font-bold px-2 py-0.5 rounded-full border ${
+                                    p.isLabEligible
+                                        ? "bg-emerald-50 text-emerald-800 border-emerald-200"
+                                        : "bg-slate-100 text-slate-600 border-slate-200"
+                                }`}
+                            >
+                                {p.isLabEligible && <BiotechOutlined sx={{ fontSize: 11 }} />}
+                                <span>{p.activeTreatmentSummary}</span>
+                            </span>
+                        </div>
+                    )}
+                </div>
+                {isSelected && (
+                    <CheckCircleOutlined sx={{ fontSize: 16 }} className="text-teal-600 shrink-0" />
+                )}
+            </button>
+        );
+    };
+
     return (
         <Dialog open={open} onOpenChange={onOpenChange}>
-            <DialogContent className="sm:max-w-lg bg-white">
-                <DialogHeader>
-                    <DialogTitle>
-                        {isDoctor ? "Request dental lab work" : "New dental lab order"}
-                    </DialogTitle>
-                </DialogHeader>
-                <form onSubmit={handleSubmit} className="space-y-3 text-xs">
-                    <div className={!isDoctor && doctors.length > 0 ? "grid grid-cols-1 sm:grid-cols-2 gap-3" : ""}>
-                        <div className="space-y-1">
-                            <Label>Patient</Label>
-                            <Select value={patientId || "__empty__"} onValueChange={(v) => setPatientId(v === "__empty__" ? "" : v)}>
-                                <SelectTrigger size="sm" className="h-9 bg-white text-xs">
-                                    <SelectValue placeholder="Select patient" />
-                                </SelectTrigger>
-                                <SelectContent>
-                                    {patients.length === 0 ? (
-                                        <SelectItem value="__empty__" disabled className="text-xs">No patients available</SelectItem>
-                                    ) : (
-                                        patients.map((p) => (
-                                            <SelectItem key={p.id} value={p.id} className="text-xs">
-                                                {p.name}{p.phone ? ` (${p.phone})` : ""}
-                                            </SelectItem>
-                                        ))
+            <DialogContent className="sm:max-w-2xl bg-white p-0 max-h-[92vh] flex flex-col overflow-hidden border-slate-200">
+                <div className="px-6 pt-5 pb-3.5 border-b border-slate-200 shrink-0">
+                    <DialogHeader>
+                        <DialogTitle className="flex items-center gap-2 text-base sm:text-lg font-black text-[#0B1528]">
+                            <span className="size-8 rounded-xl bg-teal-50 border border-teal-200 text-teal-700 inline-flex items-center justify-center">
+                                <BiotechOutlined sx={{ fontSize: 18 }} />
+                            </span>
+                            <span>
+                                {isEditMode
+                                    ? "Edit dental lab specification"
+                                    : isDoctor
+                                      ? "Request dental lab work"
+                                      : "New dental lab order"}
+                            </span>
+                        </DialogTitle>
+                        <DialogDescription className="text-xs text-slate-500">
+                            {isDoctor
+                                ? "Select your patient, choose prosthetic specifications, and send directly to reception for lab dispatch."
+                                : "Record prosthetic work specifications, lab vendor, and expected delivery date."}
+                        </DialogDescription>
+                    </DialogHeader>
+                </div>
+
+                <form onSubmit={handleSubmit} className="flex-1 overflow-y-auto px-6 py-4 space-y-4 text-xs">
+                    {/* ─── 1. Smart Searchable Patient Selector ─── */}
+                    <div className={!isDoctor && doctors.length > 0 && !isEditMode ? "grid grid-cols-1 sm:grid-cols-5 gap-3" : ""}>
+                        <div className={!isDoctor && doctors.length > 0 && !isEditMode ? "sm:col-span-3 space-y-1.5" : "space-y-1.5"}>
+                            <div className="flex items-center justify-between">
+                                <Label className="text-xs font-bold text-slate-800">Patient</Label>
+                                {!lockedPatientId && !isEditMode && patients.length > 0 && (
+                                    <span className="text-[10px] font-semibold text-slate-500">
+                                        {patients.length} {patients.length === 1 ? "patient" : "patients"} ·{" "}
+                                        <span className="text-teal-700 font-bold">{labEligibleCount} lab-active</span>
+                                    </span>
+                                )}
+                            </div>
+
+                            {lockedPatientId || isEditMode ? (
+                                <div className="px-3.5 py-2.5 rounded-xl border border-teal-200 bg-teal-50/50 flex items-center justify-between gap-2">
+                                    <div>
+                                        <p className="font-bold text-xs text-slate-900">
+                                            {editOrder?.patientName || selectedPatient?.name || "Selected Patient"}
+                                            {(editOrder?.patientCode || selectedPatient?.patientCode) && (
+                                                <span className="ml-1.5 font-mono text-[10px] text-teal-800 bg-white px-1.5 py-0.5 rounded border border-teal-200">
+                                                    #{editOrder?.patientCode || selectedPatient?.patientCode}
+                                                </span>
+                                            )}
+                                        </p>
+                                        {(editOrder?.patientPhone || selectedPatient?.phone) && (
+                                            <p className="text-[11px] text-slate-500">
+                                                {editOrder?.patientPhone || selectedPatient?.phone}
+                                            </p>
+                                        )}
+                                    </div>
+                                    {selectedPatient?.activeTreatmentSummary && (
+                                        <span className="text-[10px] font-bold px-2.5 py-0.5 rounded-full bg-emerald-50 text-emerald-800 border border-emerald-200">
+                                            {selectedPatient.activeTreatmentSummary}
+                                        </span>
                                     )}
-                                </SelectContent>
-                            </Select>
+                                </div>
+                            ) : (
+                                <div className="space-y-1.5">
+                                    <button
+                                        type="button"
+                                        onClick={() => setPickerOpen((v) => !v)}
+                                        className="w-full min-h-10 px-3.5 py-2 rounded-xl border border-slate-300 hover:border-teal-500 bg-white flex items-center justify-between gap-2 text-left transition-colors cursor-pointer shadow-2xs"
+                                    >
+                                        {selectedPatient ? (
+                                            <div className="min-w-0 flex items-center gap-2 flex-wrap">
+                                                <span className="font-bold text-xs text-slate-900">
+                                                    {selectedPatient.name}
+                                                </span>
+                                                {selectedPatient.patientCode && (
+                                                    <span className="text-[10px] font-mono font-bold px-1.5 py-0.5 rounded bg-slate-100 text-slate-700 border border-slate-200">
+                                                        #{selectedPatient.patientCode}
+                                                    </span>
+                                                )}
+                                                {selectedPatient.phone && (
+                                                    <span className="text-[11px] text-slate-500">
+                                                        {selectedPatient.phone}
+                                                    </span>
+                                                )}
+                                                {selectedPatient.activeTreatmentSummary && (
+                                                    <span
+                                                        className={`text-[10px] font-bold px-2 py-0.5 rounded-full border ${
+                                                            selectedPatient.isLabEligible
+                                                                ? "bg-emerald-50 text-emerald-800 border-emerald-200"
+                                                                : "bg-slate-100 text-slate-600 border-slate-200"
+                                                        }`}
+                                                    >
+                                                        {selectedPatient.activeTreatmentSummary}
+                                                    </span>
+                                                )}
+                                            </div>
+                                        ) : (
+                                            <span className="text-slate-400 font-medium">
+                                                Search or select a patient...
+                                            </span>
+                                        )}
+                                        {pickerOpen ? (
+                                            <KeyboardArrowUpOutlined sx={{ fontSize: 18 }} className="text-slate-500 shrink-0" />
+                                        ) : (
+                                            <KeyboardArrowDownOutlined sx={{ fontSize: 18 }} className="text-slate-500 shrink-0" />
+                                        )}
+                                    </button>
+
+                                    {pickerOpen && (
+                                        <div className="rounded-2xl border border-slate-200 bg-white shadow-lg p-2.5 space-y-2">
+                                            {/* Search + Quick Scope Filter */}
+                                            <div className="flex flex-col sm:flex-row items-stretch sm:items-center gap-2">
+                                                <div className="relative flex-1">
+                                                    <SearchOutlined
+                                                        sx={{ fontSize: 15 }}
+                                                        className="absolute left-3 top-1/2 -translate-y-1/2 text-slate-400"
+                                                    />
+                                                    <Input
+                                                        value={patientSearch}
+                                                        onChange={(e) => setPatientSearch(e.target.value)}
+                                                        placeholder="Search name, #code, phone, or treatment..."
+                                                        className="pl-8 h-8 text-xs bg-slate-50/70 border-slate-200"
+                                                        autoFocus
+                                                    />
+                                                </div>
+                                                <div className="flex items-center gap-1 shrink-0">
+                                                    <button
+                                                        type="button"
+                                                        onClick={() => setPatientScopeFilter("ALL")}
+                                                        className={`px-2.5 py-1 rounded-lg text-[10px] font-bold cursor-pointer transition-colors ${
+                                                            patientScopeFilter === "ALL"
+                                                                ? "bg-teal-600 text-white"
+                                                                : "bg-slate-100 text-slate-600 hover:bg-slate-200"
+                                                        }`}
+                                                    >
+                                                        All ({patients.length})
+                                                    </button>
+                                                    <button
+                                                        type="button"
+                                                        onClick={() => setPatientScopeFilter("LAB_ONLY")}
+                                                        className={`px-2.5 py-1 rounded-lg text-[10px] font-bold cursor-pointer transition-colors ${
+                                                            patientScopeFilter === "LAB_ONLY"
+                                                                ? "bg-teal-600 text-white"
+                                                                : "bg-emerald-50 text-emerald-800 border border-emerald-200 hover:bg-emerald-100"
+                                                        }`}
+                                                    >
+                                                        Lab Cases ({labEligibleCount})
+                                                    </button>
+                                                </div>
+                                            </div>
+
+                                            {/* Scrollable Grouped Results */}
+                                            <div className="max-h-56 overflow-y-auto space-y-2 pr-0.5">
+                                                {filteredPatients.length === 0 ? (
+                                                    <p className="py-6 text-center text-xs text-slate-500">
+                                                        No matching patients found.
+                                                    </p>
+                                                ) : (
+                                                    <>
+                                                        {groupedPatients.labCases.length > 0 && (
+                                                            <div className="space-y-1">
+                                                                <p className="px-2 text-[10px] font-black uppercase tracking-wider text-teal-700">
+                                                                    Active Prosthetic / Implant / Ortho Cases ({groupedPatients.labCases.length})
+                                                                </p>
+                                                                {groupedPatients.labCases.map(renderPatientRow)}
+                                                            </div>
+                                                        )}
+                                                        {groupedPatients.others.length > 0 && (
+                                                            <div className="space-y-1 pt-1">
+                                                                <p className="px-2 text-[10px] font-black uppercase tracking-wider text-slate-400">
+                                                                    Other Patients ({groupedPatients.others.length})
+                                                                </p>
+                                                                {groupedPatients.others.map(renderPatientRow)}
+                                                            </div>
+                                                        )}
+                                                    </>
+                                                )}
+                                            </div>
+                                        </div>
+                                    )}
+                                </div>
+                            )}
                         </div>
-                        {!isDoctor && doctors.length > 0 && (
-                            <div className="space-y-1">
-                                <Label>Requesting doctor (optional)</Label>
+
+                        {!isDoctor && doctors.length > 0 && !isEditMode && (
+                            <div className="sm:col-span-2 space-y-1.5">
+                                <Label className="text-xs font-bold text-slate-800">Requesting doctor</Label>
                                 <Select value={doctorId || "__none__"} onValueChange={(v) => setDoctorId(v === "__none__" ? "" : v)}>
-                                    <SelectTrigger size="sm" className="h-9 bg-white text-xs">
+                                    <SelectTrigger size="sm" className="h-10 bg-white text-xs">
                                         <SelectValue placeholder="Unassigned / clinic desk" />
                                     </SelectTrigger>
                                     <SelectContent>
@@ -155,94 +552,259 @@ export default function LabOrderDialog({
                         )}
                     </div>
 
+                    {/* ─── 2. Work Type Presets + Custom Input ─── */}
+                    <div className="space-y-2">
+                        <div className="flex items-center justify-between">
+                            <Label className="text-xs font-bold text-slate-800">
+                                Work type <span className="text-rose-500">*</span>
+                            </Label>
+                            {recommendedWorkTypes.size > 0 && (
+                                <span className="inline-flex items-center gap-1 text-[10px] font-bold text-teal-700">
+                                    <AutoAwesomeOutlined sx={{ fontSize: 12 }} />
+                                    <span>Highlighted for {selectedPatient?.latestTreatmentName}</span>
+                                </span>
+                            )}
+                        </div>
+                        <div className="flex flex-wrap gap-1.5">
+                            {WORK_TYPE_PRESETS.map((preset) => {
+                                const isActive = workType.trim().toLowerCase() === preset.label.toLowerCase();
+                                const isRecommended = recommendedWorkTypes.has(preset.label);
+                                return (
+                                    <button
+                                        key={preset.label}
+                                        type="button"
+                                        onClick={() => setWorkType(preset.label)}
+                                        className={`px-2.5 py-1 rounded-lg text-[11px] font-bold border transition-all cursor-pointer ${
+                                            isActive
+                                                ? "bg-teal-600 text-white border-teal-600 shadow-2xs"
+                                                : isRecommended
+                                                  ? "bg-emerald-50/90 text-emerald-900 border-emerald-300 hover:bg-emerald-100"
+                                                  : "bg-slate-50 text-slate-700 border-slate-200 hover:bg-slate-100"
+                                        }`}
+                                    >
+                                        {preset.label}
+                                    </button>
+                                );
+                            })}
+                        </div>
+                        <Input
+                            required
+                            value={workType}
+                            onChange={(e) => setWorkType(e.target.value)}
+                            placeholder="Select a preset above or type custom prosthetic work..."
+                            className="h-9 text-xs bg-white border-slate-300"
+                        />
+                    </div>
+
+                    {/* ─── 3. Tooth # (with Quick FDI Selector) & VITA Shade ─── */}
                     <div className="grid grid-cols-1 sm:grid-cols-2 gap-3">
-                        <div>
-                            <Label>Work type</Label>
+                        <div className="space-y-1.5">
+                            <div className="flex items-center justify-between">
+                                <Label className="text-xs font-bold text-slate-800">Tooth # (FDI)</Label>
+                                <button
+                                    type="button"
+                                    onClick={() => setShowToothPicker((v) => !v)}
+                                    className="text-[11px] font-bold text-teal-700 hover:text-teal-800 underline cursor-pointer"
+                                >
+                                    {showToothPicker ? "Hide tooth chart" : "Pick from tooth chart"}
+                                </button>
+                            </div>
                             <Input
-                                required
-                                value={workType}
-                                onChange={(e) => setWorkType(e.target.value)}
-                                placeholder="e.g. Zirconia Crown"
-                                className="mt-1"
+                                value={toothNumbers}
+                                onChange={(e) => setToothNumbers(e.target.value)}
+                                placeholder="e.g. #16, #17 or Upper Arch"
+                                className="h-9 text-xs bg-white border-slate-300"
                             />
                         </div>
-                        <div>
-                            <Label>{isDoctor ? "Preferred lab (optional)" : "Dental lab name"}</Label>
+
+                        <div className="space-y-1.5">
+                            <Label className="text-xs font-bold text-slate-800">Shade (VITA / Bleach)</Label>
+                            <Input
+                                value={shade}
+                                onChange={(e) => setShade(e.target.value)}
+                                placeholder="e.g. A2, B1, BL2"
+                                className="h-9 text-xs bg-white border-slate-300"
+                            />
+                            <div className="flex flex-wrap gap-1 pt-0.5">
+                                {VITA_SHADES.map((s) => {
+                                    const active = shade.trim().toUpperCase() === s;
+                                    return (
+                                        <button
+                                            key={s}
+                                            type="button"
+                                            onClick={() => setShade(active ? "" : s)}
+                                            className={`px-2 py-0.5 rounded text-[10px] font-bold border cursor-pointer transition-colors ${
+                                                active
+                                                    ? "bg-teal-600 text-white border-teal-600"
+                                                    : "bg-slate-50 text-slate-600 border-slate-200 hover:bg-slate-100"
+                                            }`}
+                                        >
+                                            {s}
+                                        </button>
+                                    );
+                                })}
+                            </div>
+                        </div>
+                    </div>
+
+                    {/* Collapsible Quick FDI Tooth Chart */}
+                    {showToothPicker && (
+                        <div className="rounded-2xl border border-slate-200 bg-slate-50/80 p-3 space-y-2">
+                            <div className="flex items-center justify-between">
+                                <span className="text-[10px] font-black uppercase tracking-wider text-slate-600">
+                                    Tap teeth to toggle FDI numbers
+                                </span>
+                                {toothNumbers && (
+                                    <button
+                                        type="button"
+                                        onClick={() => setToothNumbers("")}
+                                        className="text-[10px] font-bold text-rose-600 hover:underline cursor-pointer"
+                                    >
+                                        Clear teeth
+                                    </button>
+                                )}
+                            </div>
+                            <div className="space-y-1.5 overflow-x-auto">
+                                <div className="flex items-center justify-center gap-1 min-w-[440px]">
+                                    {UPPER_RIGHT.map((n) => (
+                                        <button
+                                            key={n}
+                                            type="button"
+                                            onClick={() => toggleToothNumber(n)}
+                                            className={`size-6 rounded-md text-[10px] font-bold border cursor-pointer transition-colors ${
+                                                selectedTeethSet.has(n)
+                                                    ? "bg-teal-600 text-white border-teal-700"
+                                                    : "bg-white text-slate-700 border-slate-200 hover:border-teal-400"
+                                            }`}
+                                        >
+                                            {n}
+                                        </button>
+                                    ))}
+                                    <span className="w-2 text-center text-slate-300 font-bold">|</span>
+                                    {UPPER_LEFT.map((n) => (
+                                        <button
+                                            key={n}
+                                            type="button"
+                                            onClick={() => toggleToothNumber(n)}
+                                            className={`size-6 rounded-md text-[10px] font-bold border cursor-pointer transition-colors ${
+                                                selectedTeethSet.has(n)
+                                                    ? "bg-teal-600 text-white border-teal-700"
+                                                    : "bg-white text-slate-700 border-slate-200 hover:border-teal-400"
+                                            }`}
+                                        >
+                                            {n}
+                                        </button>
+                                    ))}
+                                </div>
+                                <div className="flex items-center justify-center gap-1 min-w-[440px]">
+                                    {LOWER_RIGHT.map((n) => (
+                                        <button
+                                            key={n}
+                                            type="button"
+                                            onClick={() => toggleToothNumber(n)}
+                                            className={`size-6 rounded-md text-[10px] font-bold border cursor-pointer transition-colors ${
+                                                selectedTeethSet.has(n)
+                                                    ? "bg-teal-600 text-white border-teal-700"
+                                                    : "bg-white text-slate-700 border-slate-200 hover:border-teal-400"
+                                            }`}
+                                        >
+                                            {n}
+                                        </button>
+                                    ))}
+                                    <span className="w-2 text-center text-slate-300 font-bold">|</span>
+                                    {LOWER_LEFT.map((n) => (
+                                        <button
+                                            key={n}
+                                            type="button"
+                                            onClick={() => toggleToothNumber(n)}
+                                            className={`size-6 rounded-md text-[10px] font-bold border cursor-pointer transition-colors ${
+                                                selectedTeethSet.has(n)
+                                                    ? "bg-teal-600 text-white border-teal-700"
+                                                    : "bg-white text-slate-700 border-slate-200 hover:border-teal-400"
+                                            }`}
+                                        >
+                                            {n}
+                                        </button>
+                                    ))}
+                                </div>
+                            </div>
+                        </div>
+                    )}
+
+                    {/* ─── 4. Lab Vendor, Expected Return Date & Optional Lab Price ─── */}
+                    <div className="grid grid-cols-1 sm:grid-cols-3 gap-3">
+                        <div className="space-y-1.5">
+                            <Label className="text-xs font-bold text-slate-800">
+                                {isDoctor ? "Preferred lab (optional)" : "Dental lab vendor"}
+                                {!isDoctor && <span className="text-rose-500"> *</span>}
+                            </Label>
                             <Input
                                 required={!isDoctor}
                                 value={labName}
                                 onChange={(e) => setLabName(e.target.value)}
                                 placeholder={isDoctor ? "Optional — reception assigns" : "e.g. Precision Ceramics Lab"}
-                                className="mt-1"
+                                className="h-9 text-xs bg-white border-slate-300"
                             />
                         </div>
-                        <div>
-                            <Label>Tooth #</Label>
-                            <Input
-                                value={toothNumbers}
-                                onChange={(e) => setToothNumbers(e.target.value)}
-                                placeholder="e.g. #16, #17"
-                                className="mt-1"
-                            />
-                        </div>
-                        <div>
-                            <Label>Shade</Label>
-                            <Input
-                                value={shade}
-                                onChange={(e) => setShade(e.target.value)}
-                                placeholder="e.g. A2"
-                                className="mt-1"
-                            />
-                        </div>
-                        {isAdmin && (
-                            <div>
-                                <Label>Lab cost (PKR)</Label>
-                                <Input
-                                    type="number"
-                                    min={0}
-                                    value={cost}
-                                    onChange={(e) => setCost(e.target.value)}
-                                    className="mt-1"
-                                />
-                            </div>
-                        )}
-                        <div className={`space-y-1 ${!isAdmin ? "sm:col-span-2" : ""}`}>
-                            <Label>Expected return date</Label>
+
+                        <div className="space-y-1.5">
+                            <Label className="text-xs font-bold text-slate-800">Expected return date</Label>
                             <DatePicker
                                 value={expectedDate}
                                 onChange={setExpectedDate}
                                 compact
-                                placeholder="Optional date"
+                                placeholder="Select target date"
                                 headerLabel="Expected return date"
                                 className="w-full"
                             />
                         </div>
+
+                        <div className="space-y-1.5">
+                            <Label className="text-xs font-bold text-slate-800">
+                                Lab price (PKR) <span className="text-slate-400 font-normal">(Optional)</span>
+                            </Label>
+                            <Input
+                                type="number"
+                                min={0}
+                                value={cost}
+                                onChange={(e) => setCost(e.target.value)}
+                                placeholder="Optional — add now or on receive"
+                                className="h-9 text-xs bg-white border-slate-300"
+                            />
+                        </div>
                     </div>
 
-                    <div>
-                        <Label>Clinical instructions / notes</Label>
-                        <Input
+                    {/* ─── 5. Clinical Instructions ─── */}
+                    <div className="space-y-1.5">
+                        <Label className="text-xs font-bold text-slate-800">Clinical instructions &amp; occlusal notes</Label>
+                        <Textarea
                             value={notes}
                             onChange={(e) => setNotes(e.target.value)}
-                            placeholder="Margin notes, bite details, trial instructions..."
-                            className="mt-1"
+                            placeholder="Margin design, occlusal clearance, pontic contour, metal/bisque trial instructions..."
+                            className="min-h-[68px] resize-none text-xs bg-white border-slate-300"
                         />
                     </div>
 
-                    <DialogFooter>
+                    <DialogFooter className="pt-2 border-t border-slate-100">
                         <button
                             type="button"
                             onClick={() => onOpenChange(false)}
-                            className="px-3 py-1.5 rounded-lg border border-slate-200 text-slate-600 font-semibold cursor-pointer"
+                            className="px-3.5 py-2 rounded-xl border border-slate-200 text-slate-600 hover:bg-slate-50 font-bold text-xs cursor-pointer"
                         >
                             Cancel
                         </button>
                         <button
                             type="submit"
-                            disabled={saving || patients.length === 0}
-                            className="px-4 py-1.5 rounded-lg bg-teal-600 hover:bg-teal-700 text-white font-semibold cursor-pointer disabled:opacity-50"
+                            disabled={saving || (!isEditMode && patients.length === 0)}
+                            className="px-4 py-2 rounded-xl bg-teal-600 hover:bg-teal-700 text-white font-bold text-xs cursor-pointer disabled:opacity-50 shadow-xs"
                         >
-                            {saving ? "Saving..." : isDoctor ? "Send request to reception" : "Create lab order"}
+                            {saving
+                                ? "Saving..."
+                                : isEditMode
+                                  ? "Save changes"
+                                  : isDoctor
+                                    ? "Send request to reception"
+                                    : "Create lab order"}
                         </button>
                     </DialogFooter>
                 </form>

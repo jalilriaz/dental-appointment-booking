@@ -74,6 +74,7 @@ async function main() {
       name: 'German Implant Kit',
       price: 80000,
       durationMin: 75,
+      isMultiSession: true,
       description: 'Precision German titanium fixture offering exceptional biocompatibility and osseointegration, crowned with custom handcrafted porcelain for long-lasting bite stability and natural aesthetics.',
       instructions: 'Avoid hard foods for 2 weeks. Follow-up in 7 days.',
     },
@@ -81,6 +82,7 @@ async function main() {
       name: 'American Implant Kit',
       price: 90000,
       durationMin: 75,
+      isMultiSession: true,
       description: 'Advanced American surgical implant engineering featuring patented micro-textured titanium surface, guaranteed lifetime structural warranty, and painless 3D computer-guided sterile placement protocol.',
       instructions: 'Avoid hard foods for 2 weeks. Follow-up in 7 days.',
     },
@@ -88,6 +90,7 @@ async function main() {
       name: 'Korean Implant Kit',
       price: 70000,
       durationMin: 75,
+      isMultiSession: true,
       description: 'Cost-effective Korean titanium dental implant delivering outstanding clinical durability, rapid bone integration, and seamless aesthetic restoration for permanent missing tooth replacement.',
       instructions: 'Avoid hard foods for 2 weeks. Follow-up in 7 days.',
     },
@@ -141,6 +144,7 @@ async function main() {
       name: 'Multi Canal RCT',
       price: 22000,
       durationMin: 75,
+      isMultiSession: true,
       description: 'Microscopic endodontic therapy for complex multi-rooted molars, meticulously cleaning curved root canals, eliminating deep infection, and preserving your natural molar tooth.',
       instructions: 'Avoid chewing on treated side for 24 hours. Take prescribed painkillers.',
     },
@@ -205,6 +209,8 @@ async function main() {
 
   const treatments = [];
   for (const t of treatmentsData) {
+    const isMulti = Boolean((t as { isMultiSession?: boolean }).isMultiSession) ||
+      ['Metal Braces', 'Ceramic Braces', 'Invisible Aligners'].includes(t.name);
     const created = await prisma.treatment.create({
       data: {
         name: t.name,
@@ -212,6 +218,8 @@ async function main() {
         durationMin: t.durationMin,
         description: t.description,
         instructions: t.instructions || null,
+        isMultiSession: isMulti,
+        defaultSessions: 1,
       },
     });
     treatments.push(created);

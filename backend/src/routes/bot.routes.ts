@@ -194,10 +194,94 @@ export async function resolveCanonicalTreatment(serviceType?: string, treatmentI
     return await prisma.treatment.findFirst({ where: publicFilter });
 }
 
+/**
+ * Resolves WhatsApp bot treatment with awareness of the patient's active ongoing (IN_PROGRESS) cases.
+ * Example: If a patient with an ongoing "American Implant Kit" requests a generic "next implant visit"
+ * or "follow-up session", this matches their active "American Implant Kit" rather than defaulting to
+ * "German Implant Kit" or "General Consultation".
+ */
+export async function resolvePatientAwareBotTreatment(
+    rawPhone?: string,
+    serviceType?: string,
+    treatmentId?: string
+) {
+    if (treatmentId) {
+        return resolveCanonicalTreatment(serviceType, treatmentId);
+    }
+
+    if (rawPhone) {
+        const canonicalPhone = normalizePhone(rawPhone);
+        const activePlans = await prisma.patientTreatment.findMany({
+            where: {
+                clinicalStatus: 'IN_PROGRESS',
+                patient: { phone: canonicalPhone, deletedAt: null },
+                treatment: { isActive: true, deletedAt: null },
+            },
+            include: { treatment: true },
+            orderBy: { updatedAt: 'desc' },
+        });
+
+        if (activePlans.length > 0) {
+            const clean = (serviceType || '').trim().toLowerCase();
+
+            // 1. Exact treatment name match against active plans
+            const exactPlan = activePlans.find(
+                (pt) => clean && pt.treatment.name.toLowerCase() === clean
+            );
+            if (exactPlan) return exactPlan.treatment;
+
+            // 2. Generic follow-up / next session phrasing -> continue most recent active ongoing case
+            const isGenericFollowUp =
+                !clean ||
+                clean.includes('follow') ||
+                clean.includes('next session') ||
+                clean.includes('next visit') ||
+                clean.includes('ongoing') ||
+                clean.includes('continue');
+            if (isGenericFollowUp) {
+                return activePlans[0].treatment;
+            }
+
+            // 3. Generic category match (e.g., patient says "implant" while having "American Implant Kit" ongoing,
+            // without explicitly naming a different origin like "german" or "korean")
+            const explicitOrigins = ['german', 'american', 'korean', 'metal', 'ceramic', 'invisible', 'composite', 'porcelain', 'lumineer'];
+            const mentionedOrigins = explicitOrigins.filter((o) => clean.includes(o));
+
+            const categoryFamilies = [
+                { keywords: ['implant'], match: 'implant' },
+                { keywords: ['rct', 'root canal'], match: 'rct' },
+                { keywords: ['brace', 'align', 'ortho'], match: 'brace' },
+                { keywords: ['align', 'invisalign'], match: 'aligner' },
+                { keywords: ['veneer', 'lumineer'], match: 'veneer' },
+                { keywords: ['scale', 'scaling', 'clean'], match: 'scaling' },
+            ];
+
+            for (const fam of categoryFamilies) {
+                if (fam.keywords.some((kw) => clean.includes(kw))) {
+                    const matchingPlan = activePlans.find((pt) => {
+                        const planName = pt.treatment.name.toLowerCase();
+                        if (!planName.includes(fam.match)) return false;
+                        // If patient specified an explicit origin/material, ensure it matches the active plan
+                        if (mentionedOrigins.length > 0) {
+                            return mentionedOrigins.every((o) => planName.includes(o));
+                        }
+                        return true;
+                    });
+                    if (matchingPlan) {
+                        return matchingPlan.treatment;
+                    }
+                }
+            }
+        }
+    }
+
+    return resolveCanonicalTreatment(serviceType, treatmentId);
+}
+
 // POST /api/bot/check-availability
 router.post('/check-availability', async (req: Request, res: Response) => {
     try {
-        const { date, time: rawTime, serviceType, treatmentId, doctorId, doctorName } = req.body;
+        const { date, time: rawTime, serviceType, treatmentId, doctorId, doctorName, phone } = req.body;
         if (!date || !rawTime) {
             return res.status(400).json({ message: 'Missing date or time' });
         }
@@ -264,7 +348,7 @@ router.post('/check-availability', async (req: Request, res: Response) => {
             });
         }
 
-        const treatment = await resolveCanonicalTreatment(serviceType, treatmentId);
+        const treatment = await resolvePatientAwareBotTreatment(phone, serviceType, treatmentId);
         const treatmentDuration = settings?.slotDurationMin || 10;
         const treatmentName = treatment?.name || 'General Consultation & Dental Checkup';
 
@@ -370,7 +454,7 @@ router.post('/book-appointment', async (req: Request, res: Response) => {
             if (doc) resolvedDoctorId = doc.id;
         }
 
-        const treatment = await resolveCanonicalTreatment(serviceType);
+        const treatment = await resolvePatientAwareBotTreatment(phone, serviceType);
         const treatmentId = treatment?.id;
 
         const cleanMedicalAlerts = typeof medicalAlerts === 'string' && medicalAlerts.trim() && !/^(none|no|nil|n\/a|-)$/i.test(medicalAlerts.trim())

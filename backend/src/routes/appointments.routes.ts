@@ -92,6 +92,8 @@ const bookingSchema = z.object({
     notes: z.string().optional(),
     medicalAlerts: z.string().max(1000).optional(),
     patientId: z.string().optional(),
+    patientTreatmentId: z.string().optional(),
+    skipActivePlan: z.boolean().optional(),
     newPatient: z.object({
         name: z.string().min(1, 'Name is required'),
         email: z.string().email().optional().or(z.literal('')),
@@ -591,6 +593,8 @@ router.post('/', optionalAuth, async (req: Request, res: Response) => {
             bookedBy,
             notes,
             isEmergency: isStaffOrAdmin ? Boolean(isEmergency ?? body.isEmergency) : false,
+            patientTreatmentId: isStaffOrAdmin ? validationResult.data.patientTreatmentId : undefined,
+            skipActivePlan: isStaffOrAdmin ? Boolean(validationResult.data.skipActivePlan) : false,
         });
 
         if (!bookingResult.success) {
@@ -637,6 +641,7 @@ const doctorBookSchema = z.object({
     durationMin: z.coerce.number().int().min(5).max(240).optional(),
     isEmergency: z.boolean().optional(),
     patientTreatmentId: z.string().optional(),
+    skipActivePlan: z.boolean().optional(),
     notes: z.string().max(1000).optional(),
 });
 
@@ -658,7 +663,7 @@ router.post('/doctor-book', requireAuth, requireRole('DOCTOR'), async (req: Requ
             return res.status(403).json({ error: 'Forbidden: Active doctor profile required.' });
         }
 
-        const { patientId, treatmentId, date, time, durationMin, isEmergency, patientTreatmentId, notes } = parsed.data;
+        const { patientId, treatmentId, date, time, durationMin, isEmergency, patientTreatmentId, skipActivePlan, notes } = parsed.data;
 
         // Enforce strict cross-doctor isolation: doctor may only schedule for their own patients
         const ownedPatient = await prisma.user.findFirst({
@@ -689,6 +694,7 @@ router.post('/doctor-book', requireAuth, requireRole('DOCTOR'), async (req: Requ
             durationMin,
             isEmergency: Boolean(isEmergency),
             patientTreatmentId,
+            skipActivePlan: Boolean(skipActivePlan),
             notes,
             bookedBy: 'WALK_IN',
         });
@@ -1154,7 +1160,7 @@ router.get('/:id/notes', requireAuth, requireRole('ADMIN', 'STAFF'), async (req:
 router.post('/:id/notes', requireAuth, requireRole('ADMIN'), async (req: Request, res: Response) => {
     try {
         const { id } = req.params;
-        const { diagnosis, treatmentDone, prescription, remarks, odontogramData } = req.body;
+        const { noteId, diagnosis, treatmentDone, prescription, remarks, odontogramData, caseOutcome } = req.body;
 
         if (!treatmentDone?.trim()) {
             return res.status(400).json({ error: 'Treatment done is required' });
@@ -1162,25 +1168,134 @@ router.post('/:id/notes', requireAuth, requireRole('ADMIN'), async (req: Request
 
         const appointment = await prisma.appointment.findUnique({
             where: { id },
-            select: { patientId: true },
+            include: {
+                treatment: { select: { price: true } },
+                payments: { select: { id: true } },
+                patientTreatment: true,
+            },
         });
 
         if (!appointment) {
             return res.status(404).json({ error: 'Appointment not found' });
         }
 
-        const note = await prisma.clinicalNote.create({
-            data: {
-                appointmentId: id,
-                diagnosis: diagnosis?.trim() || null,
-                treatmentDone: treatmentDone.trim(),
-                prescription: prescription?.trim() || null,
-                remarks: remarks?.trim() || null,
-                odontogramData: odontogramData ? odontogramData : undefined,
-            },
-        });
+        const notePayload = {
+            diagnosis: diagnosis?.trim() || null,
+            treatmentDone: treatmentDone.trim(),
+            prescription: prescription?.trim() || null,
+            remarks: remarks?.trim() || null,
+            ...(odontogramData !== undefined ? { odontogramData: odontogramData || undefined } : {}),
+        };
 
-        return res.status(201).json({ note });
+        let note;
+        if (noteId) {
+            const existingNote = await prisma.clinicalNote.findFirst({
+                where: { id: String(noteId), appointmentId: id },
+                select: { id: true },
+            });
+            if (existingNote) {
+                note = await prisma.clinicalNote.update({
+                    where: { id: existingNote.id },
+                    data: notePayload,
+                });
+            } else {
+                note = await prisma.clinicalNote.create({
+                    data: { appointmentId: id, ...notePayload },
+                });
+            }
+        } else {
+            note = await prisma.clinicalNote.create({
+                data: { appointmentId: id, ...notePayload },
+            });
+        }
+
+        if (caseOutcome === 'ONGOING' || caseOutcome === 'COMPLETED') {
+            if (caseOutcome === 'ONGOING') {
+                let plan = appointment.patientTreatment;
+                if (!plan) {
+                    plan = await prisma.patientTreatment.findFirst({
+                        where: {
+                            patientId: appointment.patientId,
+                            treatmentId: appointment.treatmentId,
+                            clinicalStatus: 'IN_PROGRESS',
+                        },
+                        orderBy: { startDate: 'desc' },
+                    });
+                }
+                if (plan) {
+                    const activeCount = await prisma.appointment.count({
+                        where: {
+                            patientTreatmentId: plan.id,
+                            status: { notIn: ['CANCELLED', 'Not_Visited'] },
+                        },
+                    });
+                    const alreadyLinked = appointment.patientTreatmentId === plan.id;
+                    const visitNum = alreadyLinked
+                        ? appointment.sessionNumber || Math.max(1, activeCount)
+                        : activeCount + 1;
+                    await prisma.patientTreatment.update({
+                        where: { id: plan.id },
+                        data: {
+                            clinicalStatus: 'IN_PROGRESS',
+                            totalSessions: Math.max(plan.totalSessions, visitNum),
+                            status: plan.financialStatus === 'FULLY_PAID' ? 'FULLY_PAID' : 'ONGOING',
+                        },
+                    });
+                    const keepPrice = appointment.payments.length > 0 || (appointment.amountPaid || 0) > 0;
+                    await prisma.appointment.update({
+                        where: { id },
+                        data: {
+                            patientTreatmentId: plan.id,
+                            sessionNumber: visitNum,
+                            sessionLabel:
+                                !appointment.sessionLabel || appointment.sessionLabel === 'Single Visit'
+                                    ? `Visit #${visitNum}`
+                                    : appointment.sessionLabel,
+                            ...(alreadyLinked ? {} : { price: keepPrice ? appointment.price : 0 }),
+                        },
+                    });
+                } else {
+                    const baseCost = appointment.price > 0 ? appointment.price : appointment.treatment.price;
+                    const paid = appointment.amountPaid || 0;
+                    const isPaid = paid >= baseCost && baseCost > 0;
+                    const createdPlan = await prisma.patientTreatment.create({
+                        data: {
+                            patientId: appointment.patientId,
+                            treatmentId: appointment.treatmentId,
+                            totalCost: baseCost,
+                            totalSessions: 1,
+                            clinicalStatus: 'IN_PROGRESS',
+                            financialStatus: isPaid ? 'FULLY_PAID' : paid > 0 ? 'PARTIALLY_PAID' : 'UNPAID',
+                            status: isPaid ? 'FULLY_PAID' : 'ONGOING',
+                            startDate: appointment.startTime,
+                        },
+                    });
+                    const keepPrice = appointment.payments.length > 0 || paid > 0;
+                    await prisma.appointment.update({
+                        where: { id },
+                        data: {
+                            patientTreatmentId: createdPlan.id,
+                            sessionNumber: 1,
+                            sessionLabel: 'Visit #1',
+                            price: keepPrice ? appointment.price : 0,
+                        },
+                    });
+                }
+            } else if (appointment.patientTreatment && appointment.patientTreatment.clinicalStatus !== 'COMPLETED') {
+                await prisma.patientTreatment.update({
+                    where: { id: appointment.patientTreatment.id },
+                    data: {
+                        clinicalStatus: 'COMPLETED',
+                        status:
+                            appointment.patientTreatment.financialStatus === 'FULLY_PAID'
+                                ? 'FULLY_PAID'
+                                : 'COMPLETED',
+                    },
+                });
+            }
+        }
+
+        return res.status(noteId ? 200 : 201).json({ success: true, note });
     } catch (error) {
         console.error('Create clinical note error:', error);
         return res.status(500).json({ error: 'Failed to create note' });

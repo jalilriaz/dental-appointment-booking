@@ -3,6 +3,7 @@ import { z } from "zod";
 import prisma from "@/lib/prisma";
 import { requireDoctorContext } from "@/lib/auth/doctorScope";
 import { logFrontendAudit } from "@/lib/audit";
+import { applyAppointmentCaseOutcome } from "@/lib/services/treatmentEpisodes";
 
 const noteSchema = z.object({
     noteId: z.string().uuid().optional().nullable(),
@@ -11,6 +12,7 @@ const noteSchema = z.object({
     prescription: z.string().trim().max(2000).optional().nullable(),
     remarks: z.string().trim().max(2000).optional().nullable(),
     odontogramData: z.unknown().optional().nullable(),
+    caseOutcome: z.enum(["ONGOING", "COMPLETED"]).optional(),
 });
 
 // Required role: DOCTOR (only own appointments; 403 otherwise)
@@ -77,16 +79,28 @@ export async function POST(req: Request, { params }: { params: Promise<{ id: str
             });
         }
 
+        let episode = null;
+        if (parsed.data.caseOutcome) {
+            episode = await applyAppointmentCaseOutcome(id, parsed.data.caseOutcome, ctx.user.id);
+        }
+
         await logFrontendAudit({
             userId: ctx.user.id,
             role: ctx.user.role,
             action,
             entity: "ClinicalNote",
             entityId: note.id,
-            newValue: { appointmentId: id, treatmentDone: note.treatmentDone },
+            newValue: {
+                appointmentId: id,
+                treatmentDone: note.treatmentDone,
+                ...(episode ? { caseOutcome: episode.clinicalStatus, patientTreatmentId: episode.patientTreatmentId } : {}),
+            },
         });
 
-        return NextResponse.json({ success: true, note }, { status: action === "CREATE_CLINICAL_NOTE" ? 201 : 200 });
+        return NextResponse.json(
+            { success: true, note, episode },
+            { status: action === "CREATE_CLINICAL_NOTE" ? 201 : 200 }
+        );
     } catch {
         return NextResponse.json({ error: "Failed to save clinical note." }, { status: 500 });
     }

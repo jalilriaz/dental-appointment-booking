@@ -33,8 +33,12 @@ import {
     GridOnOutlined,
     PlayArrowOutlined,
     CheckOutlined,
+    ReplayOutlined,
+    AccountTreeOutlined,
+    ViewStreamOutlined,
 } from "@mui/icons-material";
 import { toast } from "sonner";
+import { fetchApi } from "@/lib/api-client";
 import { formatPKR, formatDate, formatTime } from "@/lib/utils";
 import { getPaymentMethodLabel } from "@/lib/constants/payment-methods";
 import StatusBadge from "@/components/shared/StatusBadge";
@@ -85,6 +89,7 @@ export interface PatientProfileViewProps {
             amountPaid?: number | null;
             checkoutTime?: Date | string | null;
             notes?: string | null;
+            patientTreatmentId?: string | null;
             sessionNumber?: number | null;
             sessionLabel?: string | null;
             doctor?: {
@@ -96,7 +101,15 @@ export interface PatientProfileViewProps {
                 name: string;
                 price: number;
                 durationMin: number;
+                isMultiSession?: boolean;
             };
+            labOrders?: Array<{
+                id: string;
+                workType: string;
+                status: string;
+                toothNumbers?: string | null;
+                shade?: string | null;
+            }>;
             clinicalNotes: Array<{
                 id: string;
                 treatmentDone: string;
@@ -182,6 +195,8 @@ export default function PatientProfileView({
     });
     const [encounterSearch, setEncounterSearch] = useState("");
     const [encounterFilter, setEncounterFilter] = useState<string>("ALL");
+    const [encounterViewMode, setEncounterViewMode] = useState<"GROUPED" | "CHRONOLOGICAL">("GROUPED");
+    const [busyCaseId, setBusyCaseId] = useState<string | null>(null);
     const [receiptData, setReceiptData] = useState<ReceiptData | null>(null);
     const [receiptOpen, setReceiptOpen] = useState(false);
     const [receiptAutoPrint, setReceiptAutoPrint] = useState(false);
@@ -242,22 +257,60 @@ export default function PatientProfileView({
         };
     }, [patient.appointments, isDoctorView, lockedDoctorId]);
 
-    const handleDoctorVisitStatus = async (aptId: string, status: "IN_PROGRESS" | "COMPLETED") => {
+    const handleDoctorVisitStatus = async (
+        aptId: string,
+        status: "IN_PROGRESS" | "COMPLETED",
+        caseOutcome?: "ONGOING" | "COMPLETED"
+    ) => {
         setBusyStatusAptId(aptId);
         try {
             const res = await fetch(`/api/doctor/appointments/${aptId}/status`, {
                 method: "PATCH",
                 headers: { "Content-Type": "application/json" },
-                body: JSON.stringify({ status }),
+                body: JSON.stringify({ status, ...(caseOutcome ? { caseOutcome } : {}) }),
             });
             const data = await res.json();
             if (!res.ok) throw new Error(data.error || "Failed to update visit status");
-            toast.success(status === "IN_PROGRESS" ? "Visit started." : "Visit marked completed.");
+            toast.success(
+                status === "IN_PROGRESS"
+                    ? "Visit started."
+                    : caseOutcome === "ONGOING"
+                      ? "Visit completed — treatment case kept ongoing."
+                      : caseOutcome === "COMPLETED"
+                        ? "Visit & overall treatment case marked completed."
+                        : "Visit marked completed."
+            );
             router.refresh();
         } catch (err) {
             toast.error(err instanceof Error ? err.message : "Could not update status");
         } finally {
             setBusyStatusAptId(null);
+        }
+    };
+
+    const handleCaseClinicalStatus = async (
+        planId: string,
+        clinicalStatus: "IN_PROGRESS" | "COMPLETED"
+    ) => {
+        setBusyCaseId(planId);
+        try {
+            const res = await fetchApi(`/api/patient-treatments/${planId}/clinical-status`, {
+                method: "PATCH",
+                headers: { "Content-Type": "application/json" },
+                body: JSON.stringify({ clinicalStatus }),
+            });
+            const data = await res.json();
+            if (!res.ok) throw new Error(data.error || "Failed to update treatment case status");
+            toast.success(
+                clinicalStatus === "COMPLETED"
+                    ? "Treatment case marked completed."
+                    : "Treatment case reopened for follow-up sessions."
+            );
+            router.refresh();
+        } catch (err) {
+            toast.error(err instanceof Error ? err.message : "Could not update case status");
+        } finally {
+            setBusyCaseId(null);
         }
     };
     const sumNet = (items: Array<{ amount: number; type?: string }>) =>
@@ -286,8 +339,13 @@ export default function PatientProfileView({
         // Add standalone appointments (not linked to treatment plans)
         patient.appointments.forEach((apt) => {
             const hasPlanPayment = apt.payments && apt.payments.length > 0;
-            if (!hasPlanPayment) {
-                const netPrice = Math.max(0, apt.price);
+            if (
+                !apt.patientTreatmentId &&
+                !hasPlanPayment &&
+                apt.status !== "CANCELLED" &&
+                apt.status !== "Not_Visited"
+            ) {
+                const netPrice = Math.max(0, apt.price - (apt.discount || 0));
                 totalBilled += netPrice;
                 if (apt.amountPaid) {
                     totalPaid += apt.amountPaid;
@@ -313,11 +371,32 @@ export default function PatientProfileView({
         )}`
         : null;
 
+    const activeOngoingPlans = useMemo(
+        () =>
+            patient.patientTreatments
+                .filter((pt) => pt.clinicalStatus === "IN_PROGRESS" && pt.treatment.id)
+                .map((pt) => {
+                    const activeVisitsCount = patient.appointments.filter(
+                        (a) =>
+                            a.patientTreatmentId === pt.id &&
+                            a.status !== "CANCELLED" &&
+                            a.status !== "Not_Visited"
+                    ).length;
+                    return {
+                        id: pt.id,
+                        treatmentId: pt.treatment.id!,
+                        treatmentName: pt.treatment.name,
+                        activeVisitsCount: Math.max(1, activeVisitsCount),
+                    };
+                }),
+        [patient.patientTreatments, patient.appointments]
+    );
+
     // ─── Filtered Encounters ───
     const filteredAppointments = useMemo(() => {
         return patient.appointments.filter((apt) => {
             if (encounterFilter === "COMPLETED" && apt.status !== "COMPLETED") return false;
-            if (encounterFilter === "SCHEDULED" && apt.status !== "SCHEDULED" && apt.status !== "CONFIRMED") return false;
+            if (encounterFilter === "SCHEDULED" && apt.status !== "SCHEDULED" && apt.status !== "CONFIRMED" && apt.status !== "RESCHEDULED") return false;
             if (encounterFilter === "CANCELLED" && apt.status !== "CANCELLED" && apt.status !== "Not_Visited") return false;
 
             if (encounterSearch.trim()) {
@@ -334,6 +413,105 @@ export default function PatientProfileView({
             return true;
         });
     }, [patient.appointments, encounterFilter, encounterSearch]);
+
+    // ─── Unified Treatment Episode Grouping (2A) ───
+    type PatientApptItem = PatientProfileViewProps["patient"]["appointments"][number];
+    type PatientPlanItem = PatientProfileViewProps["patient"]["patientTreatments"][number];
+    type EncounterGroupEntry =
+        | {
+              kind: "CASE";
+              plan: PatientPlanItem;
+              visits: PatientApptItem[];
+              allCaseVisitsCount: number;
+              activeCaseVisitsCount: number;
+              completedCaseVisitsCount: number;
+              scheduledCaseVisitsCount: number;
+              latestTimestamp: number;
+          }
+        | {
+              kind: "SINGLE";
+              visit: PatientApptItem;
+              linkedPlan: PatientPlanItem | null;
+              latestTimestamp: number;
+          };
+
+    const groupedEncounterEntries = useMemo<EncounterGroupEntry[]>(() => {
+        const planById = new Map<string, PatientPlanItem>();
+        for (const pt of patient.patientTreatments) {
+            planById.set(pt.id, pt);
+        }
+
+        // Count total appointments per plan across unfiltered patient appointments
+        const allApptsByPlan = new Map<string, PatientApptItem[]>();
+        for (const apt of patient.appointments) {
+            if (apt.patientTreatmentId && planById.has(apt.patientTreatmentId)) {
+                const arr = allApptsByPlan.get(apt.patientTreatmentId) || [];
+                arr.push(apt);
+                allApptsByPlan.set(apt.patientTreatmentId, arr);
+            }
+        }
+
+        const filteredByPlan = new Map<string, PatientApptItem[]>();
+        const standaloneEntries: EncounterGroupEntry[] = [];
+
+        for (const apt of filteredAppointments) {
+            const pt = apt.patientTreatmentId ? planById.get(apt.patientTreatmentId) || null : null;
+            const totalForPlan = pt ? (allApptsByPlan.get(pt.id)?.length || 0) : 0;
+            const shouldGroupAsCase =
+                Boolean(pt) && (pt!.clinicalStatus === "IN_PROGRESS" || totalForPlan >= 2);
+
+            if (pt && shouldGroupAsCase) {
+                const arr = filteredByPlan.get(pt.id) || [];
+                arr.push(apt);
+                filteredByPlan.set(pt.id, arr);
+            } else {
+                standaloneEntries.push({
+                    kind: "SINGLE",
+                    visit: apt,
+                    linkedPlan: pt,
+                    latestTimestamp: new Date(apt.startTime).getTime(),
+                });
+            }
+        }
+
+        const caseEntries: EncounterGroupEntry[] = [];
+        for (const [planId, visitsDesc] of filteredByPlan.entries()) {
+            const plan = planById.get(planId)!;
+            const allPlanVisits = allApptsByPlan.get(planId) || visitsDesc;
+            const visitsChronological = [...visitsDesc].sort(
+                (a, b) => new Date(a.startTime).getTime() - new Date(b.startTime).getTime()
+            );
+            const activeVisits = allPlanVisits.filter(
+                (v) => v.status !== "CANCELLED" && v.status !== "Not_Visited"
+            );
+            const completedCount = activeVisits.filter((v) => v.status === "COMPLETED").length;
+            const scheduledCount = activeVisits.filter((v) =>
+                ["SCHEDULED", "RESCHEDULED", "ARRIVED", "IN_PROGRESS"].includes(v.status)
+            ).length;
+            const latestTs = Math.max(
+                ...visitsDesc.map((v) => new Date(v.startTime).getTime())
+            );
+
+            caseEntries.push({
+                kind: "CASE",
+                plan,
+                visits: visitsChronological,
+                allCaseVisitsCount: allPlanVisits.length,
+                activeCaseVisitsCount: activeVisits.length,
+                completedCaseVisitsCount: completedCount,
+                scheduledCaseVisitsCount: scheduledCount,
+                latestTimestamp: latestTs,
+            });
+        }
+
+        return [...caseEntries, ...standaloneEntries].sort((a, b) => {
+            // Prioritize ongoing IN_PROGRESS cases at the very top, then sort by most recent/upcoming visit
+            const aOngoing = a.kind === "CASE" && a.plan.clinicalStatus === "IN_PROGRESS" ? 1 : 0;
+            const bOngoing = b.kind === "CASE" && b.plan.clinicalStatus === "IN_PROGRESS" ? 1 : 0;
+            if (aOngoing !== bOngoing) return bOngoing - aOngoing;
+            return b.latestTimestamp - a.latestTimestamp;
+        });
+    }, [patient.patientTreatments, patient.appointments, filteredAppointments]);
 
     // ─── All Flattened Payments for Ledger Tab ───
     const allLedgerPayments = useMemo(() => {
@@ -1091,7 +1269,10 @@ export default function PatientProfileView({
                                                     <p className="text-xs font-medium text-slate-500 mt-1 flex items-center gap-2">
                                                         <span>Started {formatDate(pt.startDate)}</span>
                                                         <span className="text-slate-300">·</span>
-                                                        <span>{Math.max(1, pt.totalSessions ?? 1)} Planned Session{pt.totalSessions > 1 ? "s" : ""}</span>
+                                                        <span>
+                                                            {pt.appointments?.filter((a) => a.status !== "CANCELLED" && a.status !== "Not_Visited").length || 1}{" "}
+                                                            Active Visit{(pt.appointments?.filter((a) => a.status !== "CANCELLED" && a.status !== "Not_Visited").length || 1) !== 1 ? "s" : ""}
+                                                        </span>
                                                     </p>
                                                 </div>
                                             </div>
@@ -1131,26 +1312,50 @@ export default function PatientProfileView({
                                                 </div>
 
                                                 {/* Action Buttons */}
-                                                <div className="flex items-center gap-2">
-                                                    {pt.clinicalStatus === "IN_PROGRESS" && (
-                                                        <Button
+                                                <div className="flex items-center gap-2 flex-wrap">
+                                                    {pt.clinicalStatus === "IN_PROGRESS" ? (
+                                                        <>
+                                                            <Button
+                                                                type="button"
+                                                                size="sm"
+                                                                onClick={() => {
+                                                                    const activeCount =
+                                                                        pt.appointments?.filter(
+                                                                            (a) => a.status !== "CANCELLED" && a.status !== "Not_Visited"
+                                                                        ).length || 0;
+                                                                    setSelectedPlanForBooking({
+                                                                        id: pt.id,
+                                                                        treatmentId: pt.treatment.id || "",
+                                                                        treatmentName: pt.treatment.name,
+                                                                        sessionNumber: activeCount + 1,
+                                                                    });
+                                                                    setScheduleOpen(true);
+                                                                }}
+                                                                className="bg-teal-600 hover:bg-teal-700 text-white font-bold text-xs h-9 px-3 rounded-xl shadow-2xs transition-all active:scale-[0.98] flex items-center gap-1 cursor-pointer"
+                                                            >
+                                                                <CalendarMonthOutlined sx={{ fontSize: 14 }} />
+                                                                <span>+ Book Next Session</span>
+                                                            </Button>
+                                                            <button
+                                                                type="button"
+                                                                disabled={busyCaseId === pt.id}
+                                                                onClick={() => handleCaseClinicalStatus(pt.id, "COMPLETED")}
+                                                                className="inline-flex items-center gap-1 h-9 px-3 rounded-xl border border-emerald-300 bg-emerald-50 hover:bg-emerald-100 text-emerald-800 font-bold text-xs transition-colors cursor-pointer disabled:opacity-50"
+                                                            >
+                                                                <CheckCircleOutlineOutlined sx={{ fontSize: 15 }} />
+                                                                <span>Mark Case Complete</span>
+                                                            </button>
+                                                        </>
+                                                    ) : (
+                                                        <button
                                                             type="button"
-                                                            size="sm"
-                                                            onClick={() => {
-                                                                setSelectedPlanForBooking({
-                                                                    id: pt.id,
-                                                                    treatmentId: pt.treatment.id || "",
-                                                                    treatmentName: pt.treatment.name,
-                                                                    sessionNumber: (pt.appointments?.length || 0) + 1,
-                                                                    totalSessions: pt.totalSessions,
-                                                                });
-                                                                setScheduleOpen(true);
-                                                            }}
-                                                            className="bg-teal-600 hover:bg-teal-700 text-white font-bold text-xs h-9 px-3 rounded-xl shadow-2xs transition-all active:scale-[0.98] flex items-center gap-1 cursor-pointer"
+                                                            disabled={busyCaseId === pt.id}
+                                                            onClick={() => handleCaseClinicalStatus(pt.id, "IN_PROGRESS")}
+                                                            className="inline-flex items-center gap-1 h-9 px-3 rounded-xl border border-slate-300 bg-white hover:bg-slate-50 text-slate-700 font-bold text-xs transition-colors cursor-pointer disabled:opacity-50"
                                                         >
-                                                            <CalendarMonthOutlined sx={{ fontSize: 14 }} />
-                                                            <span>+ Schedule Next Session</span>
-                                                        </Button>
+                                                            <ReplayOutlined sx={{ fontSize: 14 }} />
+                                                            <span>Reopen Case</span>
+                                                        </button>
                                                     )}
                                                     {remaining > 0 && (
                                                         <RecordPayment
@@ -1341,12 +1546,12 @@ export default function PatientProfileView({
             )}
 
             {/* ═══════════════════════════════════════════════════════════════
-                TAB 2: VISITS & DOCTOR'S CLINICAL CHARTING
+                TAB 2: VISITS & DOCTOR'S CLINICAL CHARTING (GROUPED EPISODES 2A)
             ═══════════════════════════════════════════════════════════════ */}
             {activeTab === "ENCOUNTERS" && (
                 <div className="space-y-4">
-                    {/* Filter & Search Bar */}
-                    <div className="bg-white rounded-3xl border border-slate-200/90 p-4 shadow-2xs flex flex-col sm:flex-row items-stretch sm:items-center justify-between gap-3">
+                    {/* Filter, View Mode Toggle & Search Bar */}
+                    <div className="bg-white rounded-3xl border border-slate-200/90 p-4 shadow-2xs flex flex-col lg:flex-row items-stretch lg:items-center justify-between gap-3">
                         <div className="relative flex-1">
                             <SearchOutlined
                                 sx={{ fontSize: 16 }}
@@ -1360,7 +1565,37 @@ export default function PatientProfileView({
                             />
                         </div>
 
-                        <div className="flex items-center gap-1.5 shrink-0 overflow-x-auto">
+                        <div className="flex items-center gap-1.5 flex-wrap shrink-0">
+                            {/* Grouped vs Chronological View Toggle */}
+                            <div className="inline-flex items-center rounded-xl bg-slate-100 p-0.5 border border-slate-200/80 mr-1">
+                                <button
+                                    type="button"
+                                    onClick={() => setEncounterViewMode("GROUPED")}
+                                    className={`inline-flex items-center gap-1 px-2.5 py-1 rounded-lg text-[11px] font-bold transition-all cursor-pointer ${
+                                        encounterViewMode === "GROUPED"
+                                            ? "bg-white text-[#0B1528] shadow-2xs"
+                                            : "text-slate-600 hover:text-slate-900"
+                                    }`}
+                                    title="Group multi-visit ongoing treatments under one treatment card"
+                                >
+                                    <AccountTreeOutlined sx={{ fontSize: 13 }} className="text-teal-600" />
+                                    <span>By Treatment</span>
+                                </button>
+                                <button
+                                    type="button"
+                                    onClick={() => setEncounterViewMode("CHRONOLOGICAL")}
+                                    className={`inline-flex items-center gap-1 px-2.5 py-1 rounded-lg text-[11px] font-bold transition-all cursor-pointer ${
+                                        encounterViewMode === "CHRONOLOGICAL"
+                                            ? "bg-white text-[#0B1528] shadow-2xs"
+                                            : "text-slate-600 hover:text-slate-900"
+                                    }`}
+                                    title="View raw date-sorted visit list"
+                                >
+                                    <ViewStreamOutlined sx={{ fontSize: 13 }} />
+                                    <span>By Date</span>
+                                </button>
+                            </div>
+
                             {(["ALL", "COMPLETED", "SCHEDULED", "CANCELLED"] as const).map((mode) => (
                                 <button
                                     key={mode}
@@ -1396,14 +1631,705 @@ export default function PatientProfileView({
                             <p className="text-sm font-bold text-slate-800">No visits match criteria.</p>
                             <p className="text-xs text-slate-500 mt-0.5">Try resetting search or filter mode.</p>
                         </div>
+                    ) : encounterViewMode === "GROUPED" ? (
+                        <div className="space-y-4">
+                            {groupedEncounterEntries.map((entry) => {
+                                if (entry.kind === "CASE") {
+                                    const {
+                                        plan,
+                                        visits,
+                                        activeCaseVisitsCount,
+                                        completedCaseVisitsCount,
+                                        scheduledCaseVisitsCount,
+                                    } = entry;
+                                    const isOngoing = plan.clinicalStatus === "IN_PROGRESS";
+                                    const nextVisitNumber = activeCaseVisitsCount + 1;
+
+                                    const doctorNames = Array.from(
+                                        new Set(
+                                            visits
+                                                .map((v) => v.doctor?.name)
+                                                .filter((n): n is string => Boolean(n))
+                                        )
+                                    );
+                                    const linkedLabOrders = visits.flatMap((v) => v.labOrders || []);
+
+                                    const openNextSessionForCase = () => {
+                                        setSelectedPlanForBooking({
+                                            id: plan.id,
+                                            treatmentId: plan.treatment.id || visits[0]?.treatment.id || "",
+                                            treatmentName: plan.treatment.name,
+                                            sessionNumber: nextVisitNumber,
+                                        });
+                                        setScheduleOpen(true);
+                                    };
+
+                                    return (
+                                        <div
+                                            key={`case-${plan.id}`}
+                                            className={`bg-white rounded-3xl border shadow-2xs overflow-hidden transition-all ${
+                                                isOngoing
+                                                    ? "border-teal-300/90 ring-1 ring-teal-500/10"
+                                                    : "border-slate-200/90"
+                                            }`}
+                                        >
+                                            {/* ─── Unified Treatment Case Header ─── */}
+                                            <div
+                                                className={`p-5 sm:p-6 border-b flex flex-col lg:flex-row lg:items-center justify-between gap-4 ${
+                                                    isOngoing
+                                                        ? "bg-teal-50/40 border-teal-100"
+                                                        : "bg-slate-50/60 border-slate-100"
+                                                }`}
+                                            >
+                                                <div className="flex items-start gap-3.5">
+                                                    <div
+                                                        className={`size-11 rounded-2xl border flex items-center justify-center shrink-0 ${
+                                                            isOngoing
+                                                                ? "bg-teal-600 text-white border-teal-700 shadow-xs"
+                                                                : "bg-emerald-50 text-emerald-700 border-emerald-200"
+                                                        }`}
+                                                    >
+                                                        <AutoAwesomeOutlined sx={{ fontSize: 20 }} />
+                                                    </div>
+                                                    <div className="space-y-1">
+                                                        <div className="flex items-center gap-2 flex-wrap">
+                                                            <h3 className="text-base sm:text-lg font-black text-[#0B1528] tracking-tight">
+                                                                {plan.treatment.name}
+                                                            </h3>
+                                                            {isOngoing ? (
+                                                                <span className="inline-flex items-center gap-1.5 text-[10px] font-extrabold uppercase px-2.5 py-0.5 rounded-full bg-teal-100 text-teal-900 border border-teal-300">
+                                                                    <span className="size-1.5 rounded-full bg-teal-600 animate-pulse" />
+                                                                    <span>Ongoing Treatment</span>
+                                                                </span>
+                                                            ) : (
+                                                                <span className="inline-flex items-center gap-1 text-[10px] font-extrabold uppercase px-2.5 py-0.5 rounded-full bg-emerald-50 text-emerald-800 border border-emerald-200">
+                                                                    <CheckCircle sx={{ fontSize: 11 }} />
+                                                                    <span>Case Completed</span>
+                                                                </span>
+                                                            )}
+                                                            <span className="text-[11px] font-bold px-2.5 py-0.5 rounded-full bg-white text-slate-700 border border-slate-200">
+                                                                {activeCaseVisitsCount} Visit{activeCaseVisitsCount !== 1 ? "s" : ""}
+                                                                {completedCaseVisitsCount > 0 ? ` · ${completedCaseVisitsCount} Done` : ""}
+                                                                {scheduledCaseVisitsCount > 0 ? ` · ${scheduledCaseVisitsCount} Upcoming` : ""}
+                                                            </span>
+                                                        </div>
+
+                                                        <div className="flex items-center gap-2 flex-wrap text-xs text-slate-500 font-medium">
+                                                            <span>Started {formatDate(plan.startDate)}</span>
+                                                            {doctorNames.length > 0 && (
+                                                                <>
+                                                                    <span className="text-slate-300">·</span>
+                                                                    <span className="text-slate-700 font-semibold">
+                                                                        {doctorNames.join(", ")}
+                                                                    </span>
+                                                                </>
+                                                            )}
+                                                            {linkedLabOrders.map((lo) => (
+                                                                <span
+                                                                    key={lo.id}
+                                                                    className="inline-flex items-center gap-1 text-[10px] font-bold px-2 py-0.5 rounded-full bg-sky-50 text-sky-800 border border-sky-200"
+                                                                >
+                                                                    <BiotechOutlined sx={{ fontSize: 11 }} />
+                                                                    <span>
+                                                                        Lab: {lo.workType} ({lo.status.replace("_", " ")})
+                                                                    </span>
+                                                                </span>
+                                                            ))}
+                                                        </div>
+                                                    </div>
+                                                </div>
+
+                                                {/* Case-Level Actions: + Book Next Session & Mark Complete / Reopen */}
+                                                <div className="flex items-center gap-2 flex-wrap shrink-0">
+                                                    {isOngoing ? (
+                                                        <>
+                                                            <Button
+                                                                type="button"
+                                                                size="sm"
+                                                                onClick={openNextSessionForCase}
+                                                                className="bg-teal-600 hover:bg-teal-700 text-white font-bold text-xs h-9 px-3.5 rounded-xl shadow-xs transition-all active:scale-[0.98] inline-flex items-center gap-1.5 cursor-pointer"
+                                                            >
+                                                                <CalendarMonthOutlined sx={{ fontSize: 15 }} />
+                                                                <span>+ Book Visit #{nextVisitNumber}</span>
+                                                            </Button>
+                                                            {canEditClinical && (
+                                                                <button
+                                                                    type="button"
+                                                                    disabled={busyCaseId === plan.id}
+                                                                    onClick={() => handleCaseClinicalStatus(plan.id, "COMPLETED")}
+                                                                    className="inline-flex items-center gap-1 h-9 px-3 rounded-xl border border-emerald-300 bg-white hover:bg-emerald-50 text-emerald-800 font-bold text-xs transition-colors cursor-pointer disabled:opacity-50"
+                                                                >
+                                                                    <CheckCircleOutlineOutlined sx={{ fontSize: 15 }} />
+                                                                    <span>Mark Case Complete</span>
+                                                                </button>
+                                                            )}
+                                                        </>
+                                                    ) : (
+                                                        canEditClinical && (
+                                                            <button
+                                                                type="button"
+                                                                disabled={busyCaseId === plan.id}
+                                                                onClick={() => handleCaseClinicalStatus(plan.id, "IN_PROGRESS")}
+                                                                className="inline-flex items-center gap-1 h-8 px-3 rounded-xl border border-slate-300 bg-white hover:bg-slate-50 text-slate-700 font-bold text-xs transition-colors cursor-pointer disabled:opacity-50"
+                                                                title="Reopen case so follow-up adjustment visits attach without extra package charges"
+                                                            >
+                                                                <ReplayOutlined sx={{ fontSize: 14 }} />
+                                                                <span>Reopen Case (+ Follow-Up)</span>
+                                                            </button>
+                                                        )
+                                                    )}
+                                                </div>
+                                            </div>
+
+                                            {/* ─── Nested Chronological Visit Timeline (Visit #1 → Visit #2 → Visit #3) ─── */}
+                                            <div className="p-5 sm:p-6">
+                                                <div className="relative border-l-2 border-teal-200/90 ml-2.5 pl-5 space-y-4">
+                                                    {visits.map((apt, idx) => {
+                                                        const isInactive =
+                                                            apt.status === "CANCELLED" || apt.status === "Not_Visited";
+                                                        const visitDisplayLabel =
+                                                            apt.sessionLabel && apt.sessionLabel !== "Single Visit"
+                                                                ? apt.sessionLabel
+                                                                : isInactive
+                                                                  ? apt.status === "Not_Visited"
+                                                                      ? "Missed Visit"
+                                                                      : "Cancelled Visit"
+                                                                  : `Visit #${apt.sessionNumber || idx + 1}`;
+
+                                                        const isOwnDoctorVisit =
+                                                            isDoctorView &&
+                                                            (!lockedDoctorId || apt.doctor?.id === lockedDoctorId);
+                                                        const canChartThisVisit = isStrictAdmin || isOwnDoctorVisit;
+                                                        const latestNote = apt.clinicalNotes?.[0];
+                                                        const canStart =
+                                                            isOwnDoctorVisit &&
+                                                            ["SCHEDULED", "RESCHEDULED", "ARRIVED"].includes(apt.status);
+                                                        const canComplete =
+                                                            isOwnDoctorVisit &&
+                                                            ["SCHEDULED", "RESCHEDULED", "ARRIVED", "IN_PROGRESS"].includes(
+                                                                apt.status
+                                                            );
+
+                                                        return (
+                                                            <div
+                                                                key={apt.id}
+                                                                className={`relative rounded-2xl border p-4 space-y-3 transition-colors ${
+                                                                    isInactive
+                                                                        ? "bg-slate-50/70 border-slate-200/70 opacity-80"
+                                                                        : apt.status === "COMPLETED"
+                                                                          ? "bg-white border-slate-200/90"
+                                                                          : "bg-teal-50/20 border-teal-200/80"
+                                                                }`}
+                                                            >
+                                                                {/* Timeline Dot */}
+                                                                <span
+                                                                    className={`absolute -left-[27px] top-5 size-3 rounded-full ring-4 ring-white ${
+                                                                        apt.status === "COMPLETED"
+                                                                            ? "bg-emerald-500"
+                                                                            : isInactive
+                                                                              ? "bg-slate-300"
+                                                                              : "bg-teal-600"
+                                                                    }`}
+                                                                />
+
+                                                                <div className="flex flex-col sm:flex-row sm:items-center justify-between gap-3">
+                                                                    <div>
+                                                                        <div className="flex items-center gap-2 flex-wrap">
+                                                                            <span
+                                                                                className={`text-xs font-black px-2.5 py-0.5 rounded-lg border ${
+                                                                                    isInactive
+                                                                                        ? "bg-slate-100 text-slate-600 border-slate-200"
+                                                                                        : "bg-[#0B1528] text-white border-[#0B1528]"
+                                                                                }`}
+                                                                            >
+                                                                                {visitDisplayLabel}
+                                                                            </span>
+                                                                            <StatusBadge status={apt.status} />
+                                                                            {apt.doctor?.name && (
+                                                                                <span className="text-[10px] font-bold px-2 py-0.5 rounded-full bg-slate-100 text-slate-700 border border-slate-200">
+                                                                                    {apt.doctor.name}
+                                                                                </span>
+                                                                            )}
+                                                                        </div>
+                                                                        <p className="text-xs font-semibold text-slate-500 mt-1">
+                                                                            {formatDate(apt.startTime)} · {formatTime(apt.startTime)}
+                                                                            {apt.checkoutTime && (
+                                                                                <span className="text-teal-700 font-bold ml-2">
+                                                                                    (Checked out {formatTime(apt.checkoutTime)})
+                                                                                </span>
+                                                                            )}
+                                                                        </p>
+                                                                    </div>
+
+                                                                    <div className="flex items-center gap-1.5 flex-wrap shrink-0">
+                                                                        {canStart && (
+                                                                            <button
+                                                                                type="button"
+                                                                                disabled={busyStatusAptId === apt.id}
+                                                                                onClick={() =>
+                                                                                    handleDoctorVisitStatus(apt.id, "IN_PROGRESS")
+                                                                                }
+                                                                                className="inline-flex items-center gap-1 text-xs font-bold text-cyan-800 bg-cyan-50 hover:bg-cyan-100 px-2.5 py-1.5 rounded-xl border border-cyan-200 transition-colors cursor-pointer disabled:opacity-50"
+                                                                            >
+                                                                                <PlayArrowOutlined sx={{ fontSize: 15 }} />
+                                                                                <span>Start</span>
+                                                                            </button>
+                                                                        )}
+                                                                        {canComplete && (
+                                                                            <>
+                                                                                <button
+                                                                                    type="button"
+                                                                                    disabled={busyStatusAptId === apt.id}
+                                                                                    onClick={() =>
+                                                                                        handleDoctorVisitStatus(
+                                                                                            apt.id,
+                                                                                            "COMPLETED",
+                                                                                            "ONGOING"
+                                                                                        )
+                                                                                    }
+                                                                                    className="inline-flex items-center gap-1 text-xs font-bold text-white bg-teal-600 hover:bg-teal-700 px-2.5 py-1.5 rounded-xl transition-colors cursor-pointer disabled:opacity-50"
+                                                                                    title="Mark this visit done while keeping the overall treatment ongoing"
+                                                                                >
+                                                                                    <CheckOutlined sx={{ fontSize: 15 }} />
+                                                                                    <span>Complete Visit</span>
+                                                                                </button>
+                                                                                <button
+                                                                                    type="button"
+                                                                                    disabled={busyStatusAptId === apt.id}
+                                                                                    onClick={() =>
+                                                                                        handleDoctorVisitStatus(
+                                                                                            apt.id,
+                                                                                            "COMPLETED",
+                                                                                            "COMPLETED"
+                                                                                        )
+                                                                                    }
+                                                                                    className="inline-flex items-center gap-1 text-xs font-bold text-emerald-800 bg-emerald-50 hover:bg-emerald-100 border border-emerald-300 px-2.5 py-1.5 rounded-xl transition-colors cursor-pointer disabled:opacity-50"
+                                                                                    title="Mark this visit done and finish the overall treatment case"
+                                                                                >
+                                                                                    <CheckCircleOutlineOutlined sx={{ fontSize: 15 }} />
+                                                                                    <span>Finish Case</span>
+                                                                                </button>
+                                                                            </>
+                                                                        )}
+                                                                        {canChartThisVisit && (
+                                                                            <ClinicalNoteDialog
+                                                                                appointmentId={apt.id}
+                                                                                patientName={patient.name || "Patient"}
+                                                                                treatmentName={`${apt.treatment.name} (${visitDisplayLabel})`}
+                                                                                appointmentDate={formatDate(apt.startTime)}
+                                                                                medicalAlerts={patient.medicalAlerts}
+                                                                                allergies={patient.allergies}
+                                                                                medications={patient.medications}
+                                                                                useDoctorEndpoint={isDoctorView}
+                                                                                initialCaseOutcome={
+                                                                                    isOngoing ? "ONGOING" : "COMPLETED"
+                                                                                }
+                                                                                onRequestNextSession={openNextSessionForCase}
+                                                                                existingNote={
+                                                                                    latestNote
+                                                                                        ? {
+                                                                                              id: latestNote.id,
+                                                                                              diagnosis:
+                                                                                                  latestNote.diagnosis ?? null,
+                                                                                              treatmentDone:
+                                                                                                  latestNote.treatmentDone,
+                                                                                              prescription:
+                                                                                                  latestNote.prescription ?? null,
+                                                                                              remarks: latestNote.remarks ?? null,
+                                                                                              odontogramData:
+                                                                                                  (latestNote.odontogramData as OdontogramData | null) ??
+                                                                                                  null,
+                                                                                              createdAt: String(
+                                                                                                  latestNote.createdAt
+                                                                                              ),
+                                                                                              updatedAt: String(
+                                                                                                  latestNote.updatedAt ||
+                                                                                                      latestNote.createdAt
+                                                                                              ),
+                                                                                          }
+                                                                                        : null
+                                                                                }
+                                                                                onNoteSaved={() => router.refresh()}
+                                                                            />
+                                                                        )}
+                                                                        {!isDoctorView && (
+                                                                            <>
+                                                                                <SendPrecautionsButton
+                                                                                    appointmentId={apt.id}
+                                                                                    patientPhone={patient.phone}
+                                                                                    patientName={patient.name || "Patient"}
+                                                                                    treatmentName={apt.treatment.name}
+                                                                                />
+                                                                                <button
+                                                                                    type="button"
+                                                                                    onClick={() =>
+                                                                                        handleOpenReceiptForAppointment(apt)
+                                                                                    }
+                                                                                    className="inline-flex items-center gap-1 text-xs font-bold text-slate-700 hover:text-slate-900 bg-slate-100 hover:bg-slate-200 px-3 py-1.5 rounded-xl border border-slate-200 transition-colors cursor-pointer"
+                                                                                >
+                                                                                    <PrintOutlined sx={{ fontSize: 15 }} />
+                                                                                    <span>Invoice</span>
+                                                                                </button>
+                                                                            </>
+                                                                        )}
+                                                                    </div>
+                                                                </div>
+
+                                                                {/* Inline Clinical Notes for This Visit */}
+                                                                {apt.clinicalNotes && apt.clinicalNotes.length > 0 ? (
+                                                                    <div className="space-y-2">
+                                                                        {apt.clinicalNotes.map((note) => (
+                                                                            <div
+                                                                                key={note.id}
+                                                                                className="rounded-xl bg-slate-50/90 border border-slate-200/80 p-3 space-y-1 text-xs"
+                                                                            >
+                                                                                <div className="flex flex-wrap items-center gap-x-4 gap-y-1">
+                                                                                    {note.diagnosis && (
+                                                                                        <p className="text-slate-700">
+                                                                                            <span className="font-bold text-slate-500 uppercase text-[10px] mr-1.5">
+                                                                                                Diagnosis:
+                                                                                            </span>
+                                                                                            <span className="font-semibold text-[#0B1528]">
+                                                                                                {note.diagnosis}
+                                                                                            </span>
+                                                                                        </p>
+                                                                                    )}
+                                                                                    {note.treatmentDone && (
+                                                                                        <p className="text-slate-700">
+                                                                                            <span className="font-bold text-slate-500 uppercase text-[10px] mr-1.5">
+                                                                                                Procedure:
+                                                                                            </span>
+                                                                                            <span className="font-semibold text-[#0B1528]">
+                                                                                                {note.treatmentDone}
+                                                                                            </span>
+                                                                                        </p>
+                                                                                    )}
+                                                                                </div>
+                                                                                {note.prescription && (
+                                                                                    <p className="text-slate-700">
+                                                                                        <span className="font-bold text-teal-700 uppercase text-[10px] mr-1.5">
+                                                                                            Rx:
+                                                                                        </span>
+                                                                                        <span>{note.prescription}</span>
+                                                                                    </p>
+                                                                                )}
+                                                                                {note.remarks && (
+                                                                                    <p className="text-slate-500">
+                                                                                        <span className="font-bold uppercase text-[10px] mr-1.5">
+                                                                                            Remarks:
+                                                                                        </span>
+                                                                                        <span>{note.remarks}</span>
+                                                                                    </p>
+                                                                                )}
+                                                                            </div>
+                                                                        ))}
+                                                                    </div>
+                                                                ) : isDoctorView && !isInactive ? (
+                                                                    <p className="text-xs text-slate-400 italic">
+                                                                        No clinical note recorded for this visit yet.
+                                                                    </p>
+                                                                ) : null}
+                                                            </div>
+                                                        );
+                                                    })}
+                                                </div>
+                                            </div>
+                                        </div>
+                                    );
+                                }
+
+                                // ─── Compact Single-Visit Card (Standalone 1-Visit Encounters) ───
+                                const apt = entry.visit;
+                                const isOwnDoctorVisit =
+                                    isDoctorView && (!lockedDoctorId || apt.doctor?.id === lockedDoctorId);
+                                const canChartThisVisit = isStrictAdmin || isOwnDoctorVisit;
+                                const latestNote = apt.clinicalNotes?.[0];
+                                const canStart =
+                                    isOwnDoctorVisit &&
+                                    ["SCHEDULED", "RESCHEDULED", "ARRIVED"].includes(apt.status);
+                                const canComplete =
+                                    isOwnDoctorVisit &&
+                                    ["SCHEDULED", "RESCHEDULED", "ARRIVED", "IN_PROGRESS"].includes(apt.status);
+                                const canPromoteToOngoing =
+                                    isOwnDoctorVisit && apt.status === "COMPLETED" && !entry.linkedPlan;
+
+                                return (
+                                    <div
+                                        key={apt.id}
+                                        className="bg-white rounded-3xl border border-slate-200/90 shadow-2xs p-5 sm:p-6 space-y-4"
+                                    >
+                                        <div className="flex flex-col sm:flex-row sm:items-center justify-between gap-3 pb-3 border-b border-slate-100">
+                                            <div className="flex items-start gap-3">
+                                                <div className="size-10 rounded-2xl bg-teal-50 text-teal-700 border border-teal-200 flex items-center justify-center shrink-0">
+                                                    <LocalHospitalOutlined sx={{ fontSize: 18 }} />
+                                                </div>
+                                                <div>
+                                                    <div className="flex items-center gap-2 flex-wrap">
+                                                        <h3 className="text-base font-black text-[#0B1528]">
+                                                            {apt.treatment.name}
+                                                        </h3>
+                                                        {apt.sessionLabel && apt.sessionLabel !== "Single Visit" && (
+                                                            <span className="text-[10px] font-bold px-2 py-0.5 rounded-full bg-teal-50 text-teal-800 border border-teal-200">
+                                                                {apt.sessionLabel}
+                                                            </span>
+                                                        )}
+                                                        <StatusBadge status={apt.status} />
+                                                        {apt.doctor?.name && (
+                                                            <span className="text-[10px] font-bold px-2 py-0.5 rounded-full bg-slate-100 text-slate-700 border border-slate-200">
+                                                                {apt.doctor.name}
+                                                            </span>
+                                                        )}
+                                                    </div>
+                                                    <p className="text-xs font-semibold text-slate-500 mt-0.5">
+                                                        {formatDate(apt.startTime)} · {formatTime(apt.startTime)}
+                                                        {apt.checkoutTime && (
+                                                            <span className="text-teal-700 font-bold ml-2">
+                                                                (Checked out {formatTime(apt.checkoutTime)})
+                                                            </span>
+                                                        )}
+                                                    </p>
+                                                </div>
+                                            </div>
+
+                                            <div className="flex items-center gap-2 flex-wrap shrink-0">
+                                                {canStart && (
+                                                    <button
+                                                        type="button"
+                                                        disabled={busyStatusAptId === apt.id}
+                                                        onClick={() => handleDoctorVisitStatus(apt.id, "IN_PROGRESS")}
+                                                        className="inline-flex items-center gap-1 text-xs font-bold text-cyan-800 bg-cyan-50 hover:bg-cyan-100 px-2.5 py-1.5 rounded-xl border border-cyan-200 transition-colors cursor-pointer disabled:opacity-50"
+                                                    >
+                                                        <PlayArrowOutlined sx={{ fontSize: 15 }} />
+                                                        <span>Start</span>
+                                                    </button>
+                                                )}
+                                                {canComplete && (
+                                                    <>
+                                                        <button
+                                                            type="button"
+                                                            disabled={busyStatusAptId === apt.id}
+                                                            onClick={() =>
+                                                                handleDoctorVisitStatus(
+                                                                    apt.id,
+                                                                    "COMPLETED",
+                                                                    apt.treatment.isMultiSession ? "ONGOING" : "COMPLETED"
+                                                                )
+                                                            }
+                                                            className="inline-flex items-center gap-1 text-xs font-bold text-white bg-teal-600 hover:bg-teal-700 px-2.5 py-1.5 rounded-xl transition-colors cursor-pointer disabled:opacity-50"
+                                                        >
+                                                            <CheckOutlined sx={{ fontSize: 15 }} />
+                                                            <span>Complete</span>
+                                                        </button>
+                                                        {!apt.treatment.isMultiSession && (
+                                                            <button
+                                                                type="button"
+                                                                disabled={busyStatusAptId === apt.id}
+                                                                onClick={() =>
+                                                                    handleDoctorVisitStatus(apt.id, "COMPLETED", "ONGOING")
+                                                                }
+                                                                className="inline-flex items-center gap-1 text-xs font-bold text-teal-800 bg-teal-50 hover:bg-teal-100 border border-teal-200 px-2.5 py-1.5 rounded-xl transition-colors cursor-pointer disabled:opacity-50"
+                                                                title="Keep this treatment open as an ongoing multi-visit case"
+                                                            >
+                                                                <CalendarMonthOutlined sx={{ fontSize: 14 }} />
+                                                                <span>Needs Next Visit</span>
+                                                            </button>
+                                                        )}
+                                                    </>
+                                                )}
+                                                {canPromoteToOngoing && (
+                                                    <button
+                                                        type="button"
+                                                        disabled={busyStatusAptId === apt.id}
+                                                        onClick={() =>
+                                                            handleDoctorVisitStatus(apt.id, "COMPLETED", "ONGOING")
+                                                        }
+                                                        className="inline-flex items-center gap-1 text-xs font-bold text-teal-800 bg-teal-50 hover:bg-teal-100 border border-teal-200 px-2.5 py-1.5 rounded-xl transition-colors cursor-pointer disabled:opacity-50"
+                                                        title="Convert into an ongoing treatment case and enable next-session booking"
+                                                    >
+                                                        <CalendarMonthOutlined sx={{ fontSize: 14 }} />
+                                                        <span>+ Continue Treatment</span>
+                                                    </button>
+                                                )}
+                                                {entry.linkedPlan && entry.linkedPlan.clinicalStatus === "COMPLETED" && canEditClinical && (
+                                                    <button
+                                                        type="button"
+                                                        disabled={busyCaseId === entry.linkedPlan.id}
+                                                        onClick={() =>
+                                                            handleCaseClinicalStatus(entry.linkedPlan!.id, "IN_PROGRESS")
+                                                        }
+                                                        className="inline-flex items-center gap-1 text-xs font-bold text-slate-700 bg-white hover:bg-slate-50 border border-slate-300 px-2.5 py-1.5 rounded-xl transition-colors cursor-pointer disabled:opacity-50"
+                                                    >
+                                                        <ReplayOutlined sx={{ fontSize: 14 }} />
+                                                        <span>Reopen Case</span>
+                                                    </button>
+                                                )}
+                                                {canChartThisVisit && (
+                                                    <ClinicalNoteDialog
+                                                        appointmentId={apt.id}
+                                                        patientName={patient.name || "Patient"}
+                                                        treatmentName={apt.treatment.name}
+                                                        appointmentDate={formatDate(apt.startTime)}
+                                                        medicalAlerts={patient.medicalAlerts}
+                                                        allergies={patient.allergies}
+                                                        medications={patient.medications}
+                                                        useDoctorEndpoint={isDoctorView}
+                                                        initialCaseOutcome={
+                                                            apt.treatment.isMultiSession ? "ONGOING" : "COMPLETED"
+                                                        }
+                                                        onRequestNextSession={() => {
+                                                            setSelectedPlanForBooking(
+                                                                entry.linkedPlan
+                                                                    ? {
+                                                                          id: entry.linkedPlan.id,
+                                                                          treatmentId:
+                                                                              entry.linkedPlan.treatment.id ||
+                                                                              apt.treatment.id ||
+                                                                              "",
+                                                                          treatmentName: apt.treatment.name,
+                                                                          sessionNumber: 2,
+                                                                      }
+                                                                    : null
+                                                            );
+                                                            setScheduleOpen(true);
+                                                        }}
+                                                        existingNote={
+                                                            latestNote
+                                                                ? {
+                                                                      id: latestNote.id,
+                                                                      diagnosis: latestNote.diagnosis ?? null,
+                                                                      treatmentDone: latestNote.treatmentDone,
+                                                                      prescription: latestNote.prescription ?? null,
+                                                                      remarks: latestNote.remarks ?? null,
+                                                                      odontogramData:
+                                                                          (latestNote.odontogramData as OdontogramData | null) ??
+                                                                          null,
+                                                                      createdAt: String(latestNote.createdAt),
+                                                                      updatedAt: String(
+                                                                          latestNote.updatedAt || latestNote.createdAt
+                                                                      ),
+                                                                  }
+                                                                : null
+                                                        }
+                                                        onNoteSaved={() => router.refresh()}
+                                                    />
+                                                )}
+                                                {!isDoctorView && (
+                                                    <>
+                                                        <SendPrecautionsButton
+                                                            appointmentId={apt.id}
+                                                            patientPhone={patient.phone}
+                                                            patientName={patient.name || "Patient"}
+                                                            treatmentName={apt.treatment.name}
+                                                        />
+                                                        <button
+                                                            type="button"
+                                                            onClick={() => handleOpenReceiptForAppointment(apt)}
+                                                            className="inline-flex items-center gap-1 text-xs font-bold text-slate-700 hover:text-slate-900 bg-slate-100 hover:bg-slate-200 px-3 py-1.5 rounded-xl border border-slate-200 transition-colors cursor-pointer"
+                                                        >
+                                                            <PrintOutlined sx={{ fontSize: 15 }} />
+                                                            <span>Invoice</span>
+                                                        </button>
+                                                    </>
+                                                )}
+                                            </div>
+                                        </div>
+
+                                        {apt.clinicalNotes && apt.clinicalNotes.length > 0 ? (
+                                            <div className="space-y-2">
+                                                {apt.clinicalNotes.map((note) => (
+                                                    <div
+                                                        key={note.id}
+                                                        className="rounded-2xl bg-slate-50/90 border border-slate-200/80 p-3.5 space-y-1.5 text-xs"
+                                                    >
+                                                        <div className="flex flex-wrap items-center gap-x-4 gap-y-1">
+                                                            {note.diagnosis && (
+                                                                <p className="text-slate-700">
+                                                                    <span className="font-bold text-slate-500 uppercase text-[10px] mr-1.5">
+                                                                        Diagnosis:
+                                                                    </span>
+                                                                    <span className="font-semibold text-[#0B1528]">
+                                                                        {note.diagnosis}
+                                                                    </span>
+                                                                </p>
+                                                            )}
+                                                            {note.treatmentDone && (
+                                                                <p className="text-slate-700">
+                                                                    <span className="font-bold text-slate-500 uppercase text-[10px] mr-1.5">
+                                                                        Procedure:
+                                                                    </span>
+                                                                    <span className="font-semibold text-[#0B1528]">
+                                                                        {note.treatmentDone}
+                                                                    </span>
+                                                                </p>
+                                                            )}
+                                                        </div>
+                                                        {note.prescription && (
+                                                            <p className="text-slate-700">
+                                                                <span className="font-bold text-teal-700 uppercase text-[10px] mr-1.5">
+                                                                    Rx:
+                                                                </span>
+                                                                <span>{note.prescription}</span>
+                                                            </p>
+                                                        )}
+                                                        {note.remarks && (
+                                                            <p className="text-slate-500">
+                                                                <span className="font-bold uppercase text-[10px] mr-1.5">
+                                                                    Remarks:
+                                                                </span>
+                                                                <span>{note.remarks}</span>
+                                                            </p>
+                                                        )}
+                                                    </div>
+                                                ))}
+                                            </div>
+                                        ) : isDoctorView ? (
+                                            <p className="text-xs text-slate-400 italic">
+                                                No clinical note recorded for this visit yet.
+                                            </p>
+                                        ) : null}
+
+                                        {!isDoctorView && (
+                                            <div className="flex items-center gap-4 text-xs">
+                                                <div>
+                                                    <span className="text-slate-400 font-bold uppercase text-[10px] block">
+                                                        Procedure Fee
+                                                    </span>
+                                                    <span className="font-bold text-[#0B1528]">
+                                                        {formatPKR(apt.price + (apt.discount || 0))}
+                                                    </span>
+                                                </div>
+                                                {apt.discount > 0 && (
+                                                    <div>
+                                                        <span className="text-rose-500 font-bold uppercase text-[10px] block">
+                                                            Discount
+                                                        </span>
+                                                        <span className="font-bold text-rose-600">
+                                                            -{formatPKR(apt.discount)}
+                                                        </span>
+                                                    </div>
+                                                )}
+                                                <div>
+                                                    <span className="text-slate-400 font-bold uppercase text-[10px] block">
+                                                        Amount Settled
+                                                    </span>
+                                                    <span className="font-bold text-emerald-700">
+                                                        {formatPKR(apt.amountPaid || 0)}
+                                                    </span>
+                                                </div>
+                                            </div>
+                                        )}
+                                    </div>
+                                );
+                            })}
+                        </div>
                     ) : (
+                        /* Chronological Flat Date View (when toggled to "By Date") */
                         <div className="space-y-3.5">
                             {filteredAppointments.map((apt) => (
                                 <div
                                     key={apt.id}
                                     className="bg-white rounded-3xl border border-slate-200/90 shadow-2xs p-5 sm:p-6 space-y-4"
                                 >
-                                    {/* Encounter Header */}
                                     <div className="flex flex-col sm:flex-row sm:items-center justify-between gap-3 pb-3 border-b border-slate-100">
                                         <div className="flex items-start gap-3">
                                             <div className="size-10 rounded-2xl bg-teal-50 text-teal-700 border border-teal-200 flex items-center justify-center shrink-0">
@@ -1414,7 +2340,7 @@ export default function PatientProfileView({
                                                     <h3 className="text-base font-black text-[#0B1528]">
                                                         {apt.treatment.name}
                                                     </h3>
-                                                    {apt.sessionLabel && (
+                                                    {apt.sessionLabel && apt.sessionLabel !== "Single Visit" && (
                                                         <span className="text-[10px] font-bold px-2 py-0.5 rounded-full bg-teal-50 text-teal-800 border border-teal-200">
                                                             {apt.sessionLabel}
                                                         </span>
@@ -1437,7 +2363,6 @@ export default function PatientProfileView({
                                             </div>
                                         </div>
 
-                                        {/* Action buttons: Clinical Charting + Status (Doctor/Admin) & Precautions/Receipt (Admin/Staff) */}
                                         <div className="flex items-center gap-2 flex-wrap shrink-0">
                                             {(() => {
                                                 const isOwnDoctorVisit =
@@ -1528,7 +2453,6 @@ export default function PatientProfileView({
                                         </div>
                                     </div>
 
-                                    {/* Clinical Notes Summary */}
                                     {apt.clinicalNotes && apt.clinicalNotes.length > 0 ? (
                                         <div className="space-y-2">
                                             {apt.clinicalNotes.map((note) => (
@@ -1571,7 +2495,6 @@ export default function PatientProfileView({
                                         </p>
                                     ) : null}
 
-                                    {/* Fee Breakdown (Admin / Staff only) */}
                                     {!isDoctorView && (
                                         <div className="flex items-center gap-4 text-xs">
                                             <div>
@@ -1817,6 +2740,7 @@ export default function PatientProfileView({
                     patientCode: patient.patientCode,
                 }}
                 plan={selectedPlanForBooking}
+                activeOngoingPlans={activeOngoingPlans}
                 availableTreatments={availableTreatments}
                 lockedDoctorId={isDoctorView ? lockedDoctorId : undefined}
                 lockedDoctorName={isDoctorView ? lockedDoctorName : undefined}
@@ -1830,11 +2754,25 @@ export default function PatientProfileView({
                     open={labDialogOpen}
                     onOpenChange={setLabDialogOpen}
                     role="DOCTOR"
+                    lockedPatientId={patient.id}
                     patients={[
                         {
                             id: patient.id,
                             name: patient.name || "Patient",
                             phone: patient.phone || null,
+                            patientCode: patient.patientCode ?? null,
+                            isLabEligible: true,
+                            activeTreatmentSummary:
+                                patient.patientTreatments.find((pt) => pt.clinicalStatus === "IN_PROGRESS")?.treatment
+                                    .name
+                                    ? `${patient.patientTreatments.find((pt) => pt.clinicalStatus === "IN_PROGRESS")!.treatment.name} · Ongoing`
+                                    : patient.appointments[0]?.treatment.name || null,
+                            latestTreatmentName:
+                                patient.patientTreatments.find((pt) => pt.clinicalStatus === "IN_PROGRESS")?.treatment
+                                    .name ||
+                                patient.appointments[0]?.treatment.name ||
+                                null,
+                            latestAppointmentId: patient.appointments[0]?.id || null,
                         },
                     ]}
                     onCreated={() => {

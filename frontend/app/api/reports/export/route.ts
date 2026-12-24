@@ -36,11 +36,64 @@ export async function GET(req: Request) {
             ["Patient", "Phone", "Last Visit", "Last Treatment", "Days Since Visit"],
             ret.overdueRecall.map((r) => [r.patientName, r.phone || "", r.lastVisitDate.slice(0, 10), r.lastTreatment, r.daysSinceVisit])
         );
-    } else {
+    } else if (type === "lab-orders") {
         const profit = await getProfitReport(start, end);
         csv = buildCsvDocument(
-            ["Date", "Type", "Method", "Patient", "Doctor", "Treatment", "Amount PKR", "Notes"],
-            profit.recentPayments.map((p) => [p.date.slice(0, 10), p.type, p.method, p.patientName, p.doctorName || "Unassigned", p.treatmentName, p.amount, p.notes || ""])
+            ["Effective Date", "Basis", "Patient", "Patient Code", "Doctor", "Work Type", "Tooth #", "Shade", "Lab Vendor", "Status", "Lab Cost PKR", "Notes"],
+            profit.labOrders.map((o) => [
+                o.effectiveDate.slice(0, 10),
+                o.dateBasis,
+                o.patientName,
+                o.patientCode ? `#${o.patientCode}` : "",
+                o.doctorName || "Unassigned",
+                o.workType,
+                o.toothNumbers || "",
+                o.shade || "",
+                o.labName,
+                o.status,
+                o.cost,
+                o.notes || "",
+            ])
+        );
+    } else {
+        const profit = await getProfitReport(start, end);
+        const rows: Array<Array<string | number>> = [
+            ...profit.recentPayments.map((p) => [
+                p.date.slice(0, 10),
+                p.type,
+                p.method,
+                p.patientName,
+                p.doctorName || "Unassigned",
+                p.treatmentName,
+                p.type === "REFUND" ? -p.amount : p.amount,
+                p.notes || "",
+            ]),
+            ...profit.labOrders.map((o) => [
+                o.effectiveDate.slice(0, 10),
+                "LAB_ORDER_DEDUCTION",
+                o.labName,
+                o.patientCode ? `${o.patientName} (#${o.patientCode})` : o.patientName,
+                o.doctorName || "Unassigned",
+                [o.workType, o.toothNumbers ? `Tooth ${o.toothNumbers}` : "", o.shade ? `Shade ${o.shade}` : ""]
+                    .filter(Boolean)
+                    .join(" · "),
+                -o.cost,
+                o.notes || `Status: ${o.status}`,
+            ]),
+            ...profit.recentExpenses.map((e) => [
+                e.date.slice(0, 10),
+                "OPERATING_EXPENSE",
+                e.vendor ? `${e.method} (${e.vendor})` : e.method,
+                "",
+                "",
+                `${e.category}: ${e.title}`,
+                -e.amount,
+                e.notes || "",
+            ]),
+        ];
+        csv = buildCsvDocument(
+            ["Date", "Type", "Method / Lab Vendor", "Patient", "Doctor", "Treatment / Work Details", "Signed Amount PKR", "Notes"],
+            rows
         );
     }
 

@@ -27,16 +27,26 @@ export async function loadPatientProfileBundle(patientId: string, role: AppRole)
             include: {
                 appointments: {
                     include: {
-                        treatment: { select: { id: true, name: true, price: true, durationMin: true } },
+                        treatment: { select: { id: true, name: true, price: true, durationMin: true, isMultiSession: true } },
                         doctor: { select: { id: true, name: true } },
                         clinicalNotes: { orderBy: { createdAt: "desc" } },
                         payments: { orderBy: { date: "desc" } },
+                        labOrders: {
+                            select: {
+                                id: true,
+                                workType: true,
+                                status: true,
+                                toothNumbers: true,
+                                shade: true,
+                            },
+                            orderBy: { createdAt: "desc" },
+                        },
                     },
                     orderBy: { startTime: "desc" },
                 },
                 patientTreatments: {
                     include: {
-                        treatment: { select: { id: true, name: true, description: true, price: true, durationMin: true } },
+                        treatment: { select: { id: true, name: true, description: true, price: true, durationMin: true, isMultiSession: true } },
                         payments: { orderBy: { date: "desc" } },
                         appointments: { include: { treatment: { select: { name: true } } }, orderBy: { startTime: "asc" } },
                     },

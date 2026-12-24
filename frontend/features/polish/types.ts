@@ -1,10 +1,24 @@
+export interface LabPatientOption {
+    id: string;
+    name: string;
+    phone: string | null;
+    patientCode?: number | null;
+    isLabEligible?: boolean;
+    activeTreatmentSummary?: string | null;
+    latestTreatmentName?: string | null;
+    latestAppointmentId?: string | null;
+}
+
 export interface LabOrderRow {
     id: string;
     patientId: string;
     patientName: string;
     patientPhone: string | null;
+    patientCode?: number | null;
     doctorId?: string | null;
     doctorName?: string | null;
+    appointmentId?: string | null;
+    linkedTreatmentName?: string | null;
     labName: string;
     workType: string;
     toothNumbers: string | null;

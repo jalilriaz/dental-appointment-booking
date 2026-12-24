@@ -9,7 +9,7 @@ export async function getProfitReport(startDateKey: string, endDateKey: string) 
     const startUtc = getKarachiBoundsForDateKey(startDateKey).startUtc;
     const endUtc = getKarachiBoundsForDateKey(endDateKey).endUtc;
 
-    const [payments, expenses, activeDoctors, completedByDoctor] = await Promise.all([
+    const [payments, expenses, labOrdersRaw, activeDoctors, completedByDoctor] = await Promise.all([
         prisma.payment.findMany({
             where: { date: { gte: startUtc, lte: endUtc } },
             include: {
@@ -38,8 +38,35 @@ export async function getProfitReport(startDateKey: string, endDateKey: string) 
         }),
         prisma.expense.findMany({
             where: { deletedAt: null, expenseDate: { gte: startUtc, lte: endUtc } },
-            select: { id: true, title: true, category: true, amount: true, method: true, expenseDate: true },
+            select: { id: true, title: true, category: true, amount: true, method: true, vendor: true, notes: true, expenseDate: true },
             orderBy: { expenseDate: "desc" },
+        }),
+        prisma.labOrder.findMany({
+            where: {
+                status: { in: ["SENT", "IN_PROGRESS", "RECEIVED", "DELIVERED"] },
+                cost: { gt: 0 },
+                OR: [
+                    { receivedDate: { gte: startUtc, lte: endUtc } },
+                    { receivedDate: null, sentDate: { gte: startUtc, lte: endUtc } },
+                ],
+            },
+            include: {
+                patient: {
+                    select: {
+                        id: true,
+                        name: true,
+                        patientCode: true,
+                        primaryDoctor: { select: { id: true, name: true, specialty: true } },
+                    },
+                },
+                doctor: { select: { id: true, name: true, specialty: true } },
+                appointment: {
+                    select: {
+                        doctor: { select: { id: true, name: true, specialty: true } },
+                        treatment: { select: { name: true } },
+                    },
+                },
+            },
         }),
         prisma.doctor.findMany({
             where: { isActive: true },
@@ -53,6 +80,12 @@ export async function getProfitReport(startDateKey: string, endDateKey: string) 
         }),
     ]);
 
+    const labOrdersSorted = [...labOrdersRaw].sort((a, b) => {
+        const aTime = (a.receivedDate ?? a.sentDate).getTime();
+        const bTime = (b.receivedDate ?? b.sentDate).getTime();
+        return bTime - aTime;
+    });
+
     let paymentsTotal = 0;
     let refundsTotal = 0;
     const byMethod = new Map<string, { payments: number; refunds: number }>();
@@ -60,7 +93,15 @@ export async function getProfitReport(startDateKey: string, endDateKey: string) 
 
     const byDoctor = new Map<
         string,
-        { doctorId: string | null; doctorName: string; specialty: string; completedVisits: number; payments: number; refunds: number }
+        {
+            doctorId: string | null;
+            doctorName: string;
+            specialty: string;
+            completedVisits: number;
+            payments: number;
+            refunds: number;
+            labCosts: number;
+        }
     >();
     for (const doc of activeDoctors) {
         byDoctor.set(doc.id, {
@@ -70,6 +111,7 @@ export async function getProfitReport(startDateKey: string, endDateKey: string) 
             completedVisits: 0,
             payments: 0,
             refunds: 0,
+            labCosts: 0,
         });
     }
     for (const row of completedByDoctor) {
@@ -81,6 +123,7 @@ export async function getProfitReport(startDateKey: string, endDateKey: string) 
             completedVisits: 0,
             payments: 0,
             refunds: 0,
+            labCosts: 0,
         };
         existing.completedVisits += row._count._all;
         byDoctor.set(key, existing);
@@ -97,6 +140,7 @@ export async function getProfitReport(startDateKey: string, endDateKey: string) 
             completedVisits: 0,
             payments: 0,
             refunds: 0,
+            labCosts: 0,
         };
 
         if (p.type === "REFUND") {
@@ -112,6 +156,35 @@ export async function getProfitReport(startDateKey: string, endDateKey: string) 
         byDoctor.set(docKey, docRow);
     }
 
+    let labCostsTotal = 0;
+    const byLabVendor = new Map<string, { labName: string; ordersCount: number; totalCost: number }>();
+    for (const o of labOrdersSorted) {
+        labCostsTotal += o.cost;
+        const vendorKey = o.labName.trim().toLowerCase();
+        const vendorCur = byLabVendor.get(vendorKey) ?? {
+            labName: o.labName.trim(),
+            ordersCount: 0,
+            totalCost: 0,
+        };
+        vendorCur.ordersCount += 1;
+        vendorCur.totalCost += o.cost;
+        byLabVendor.set(vendorKey, vendorCur);
+
+        const doc = o.doctor ?? o.appointment?.doctor ?? o.patient?.primaryDoctor ?? null;
+        const docKey = doc?.id ?? "__unassigned__";
+        const docRow = byDoctor.get(docKey) ?? {
+            doctorId: doc?.id ?? null,
+            doctorName: doc?.name ?? "Unassigned",
+            specialty: doc?.specialty ?? "No doctor linked",
+            completedVisits: 0,
+            payments: 0,
+            refunds: 0,
+            labCosts: 0,
+        };
+        docRow.labCosts += o.cost;
+        byDoctor.set(docKey, docRow);
+    }
+
     let expensesTotal = 0;
     const byExpenseCategory = new Map<string, number>();
     for (const e of expenses) {
@@ -119,12 +192,31 @@ export async function getProfitReport(startDateKey: string, endDateKey: string) 
         byExpenseCategory.set(e.category, (byExpenseCategory.get(e.category) || 0) + e.amount);
     }
 
-    const { netRevenue, profit } = calculateCashBasisProfit({ paymentsTotal, refundsTotal, expensesTotal });
+    const { netRevenue, profit } = calculateCashBasisProfit({
+        paymentsTotal,
+        refundsTotal,
+        labCostsTotal,
+        expensesTotal,
+    });
 
     const doctorBreakdown = Array.from(byDoctor.entries())
-        .filter(([key, d]) => key !== "__unassigned__" || d.payments > 0 || d.refunds > 0 || d.completedVisits > 0)
-        .map(([, d]) => ({ ...d, net: d.payments - d.refunds }))
+        .filter(
+            ([key, d]) =>
+                key !== "__unassigned__" ||
+                d.payments > 0 ||
+                d.refunds > 0 ||
+                d.labCosts > 0 ||
+                d.completedVisits > 0
+        )
+        .map(([, d]) => {
+            const net = d.payments - d.refunds;
+            return { ...d, net, netAfterLab: net - d.labCosts };
+        })
         .sort((a, b) => b.net - a.net || b.completedVisits - a.completedVisits || a.doctorName.localeCompare(b.doctorName));
+
+    const labVendorBreakdown = Array.from(byLabVendor.values()).sort(
+        (a, b) => b.totalCost - a.totalCost || a.labName.localeCompare(b.labName)
+    );
 
     return {
         startDateKey,
@@ -132,9 +224,36 @@ export async function getProfitReport(startDateKey: string, endDateKey: string) 
         paymentsTotal,
         refundsTotal,
         netRevenue,
+        labCostsTotal,
+        labOrdersCount: labOrdersSorted.length,
         expensesTotal,
         profit,
         doctorBreakdown,
+        labVendorBreakdown,
+        labOrders: labOrdersSorted.map((o) => {
+            const effectiveDate = o.receivedDate ?? o.sentDate;
+            const doc = o.doctor ?? o.appointment?.doctor ?? o.patient?.primaryDoctor ?? null;
+            return {
+                id: o.id,
+                effectiveDate: effectiveDate.toISOString(),
+                dateBasis: o.receivedDate ? ("RECEIVED" as const) : ("SENT" as const),
+                sentDate: o.sentDate.toISOString(),
+                receivedDate: o.receivedDate ? o.receivedDate.toISOString() : null,
+                deliveredDate: o.deliveredDate ? o.deliveredDate.toISOString() : null,
+                status: o.status,
+                labName: o.labName,
+                workType: o.workType,
+                toothNumbers: o.toothNumbers,
+                shade: o.shade,
+                notes: o.notes,
+                cost: o.cost,
+                patientId: o.patient?.id ?? o.patientId,
+                patientName: o.patient?.name ?? "Patient",
+                patientCode: o.patient?.patientCode ?? null,
+                doctorName: doc?.name ?? null,
+                treatmentName: o.appointment?.treatment?.name ?? null,
+            };
+        }),
         methodBreakdown: ALL_PAYMENT_METHODS.map((m) => {
             const vals = byMethod.get(m.value) || { payments: 0, refunds: 0 };
             return { method: m.value, label: m.label, ...vals, net: vals.payments - vals.refunds };
@@ -142,6 +261,16 @@ export async function getProfitReport(startDateKey: string, endDateKey: string) 
         expenseBreakdown: Array.from(byExpenseCategory.entries())
             .map(([category, amount]) => ({ category, amount }))
             .sort((a, b) => b.amount - a.amount),
+        recentExpenses: expenses.map((e) => ({
+            id: e.id,
+            date: e.expenseDate.toISOString(),
+            title: e.title,
+            category: e.category,
+            method: e.method,
+            vendor: e.vendor ?? null,
+            notes: e.notes ?? null,
+            amount: e.amount,
+        })),
         recentPayments: payments.slice(0, 50).map((p) => {
             const doc = p.appointment?.doctor ?? p.patientTreatment.patient.primaryDoctor ?? null;
             return {

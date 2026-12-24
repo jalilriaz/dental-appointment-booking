@@ -73,6 +73,7 @@ interface PatientHistory {
             status: string;
             sessionNumber?: number | null;
             sessionLabel?: string | null;
+            doctor?: { id: string; name: string } | null;
             treatment: { name: string };
         }[];
     }[];
@@ -80,8 +81,10 @@ interface PatientHistory {
         id: string;
         startTime: string;
         status: string;
+        patientTreatmentId?: string | null;
         sessionNumber?: number | null;
         sessionLabel?: string | null;
+        doctor?: { id: string; name: string } | null;
         treatment: {
             name: string;
             price: number;
@@ -311,7 +314,9 @@ export default function PatientHistoryDialog({
                                         </div>
                                     ) : (
                                         history.plans.map((plan) => {
-                                            const progressPct = Math.min(100, Math.round((plan.completedSessions / Math.max(1, plan.totalSessions)) * 100));
+                                            const activeVisits = (plan.appointments || []).filter(
+                                                (a) => a.status !== "CANCELLED" && a.status !== "Not_Visited"
+                                            );
                                             const isPaid = plan.financialStatus === "FULLY_PAID" || plan.remainingBalance === 0;
 
                                             return (
@@ -323,9 +328,9 @@ export default function PatientHistoryDialog({
                                                                 <h4 className="text-base font-bold text-slate-900">{plan.treatment.name}</h4>
                                                                 <Badge variant="outline" className={`text-[10px] uppercase font-bold px-2 py-0.5 rounded-full ${plan.clinicalStatus === "COMPLETED"
                                                                     ? "bg-emerald-50 text-emerald-700 border-emerald-200"
-                                                                    : "bg-blue-50 text-blue-700 border-blue-200"
+                                                                    : "bg-teal-50 text-teal-800 border-teal-200"
                                                                     }`}>
-                                                                    {plan.clinicalStatus.replace("_", " ")}
+                                                                    {plan.clinicalStatus === "IN_PROGRESS" ? "Ongoing" : "Completed"}
                                                                 </Badge>
                                                                 <Badge variant="outline" className={`text-[10px] uppercase font-bold px-2 py-0.5 rounded-full ${isPaid
                                                                     ? "bg-emerald-50 text-emerald-700 border-emerald-200"
@@ -339,12 +344,12 @@ export default function PatientHistoryDialog({
                                                             </p>
                                                         </div>
 
-                                                        {/* Session Counter & Schedule Next Action */}
+                                                        {/* Open-Ended Visit Counter & Schedule Next Action */}
                                                         <div className="flex items-center gap-2 flex-wrap sm:flex-nowrap justify-end">
                                                             <span className="text-xs font-semibold text-teal-800 bg-teal-50 border border-teal-200 px-2.5 py-1 rounded-lg">
-                                                                Session {plan.completedSessions} of {plan.totalSessions} Completed
+                                                                {activeVisits.length} Visit{activeVisits.length !== 1 ? "s" : ""} · {plan.completedSessions} Done
                                                             </span>
-                                                            {plan.clinicalStatus === "IN_PROGRESS" && plan.completedSessions < plan.totalSessions && (
+                                                            {plan.clinicalStatus === "IN_PROGRESS" && (
                                                                 <Button
                                                                     type="button"
                                                                     size="sm"
@@ -353,31 +358,16 @@ export default function PatientHistoryDialog({
                                                                             id: plan.id,
                                                                             treatmentId: plan.treatment.id,
                                                                             treatmentName: plan.treatment.name,
-                                                                            sessionNumber: (plan.appointments?.length || plan.completedSessions) + 1,
-                                                                            totalSessions: plan.totalSessions,
+                                                                            sessionNumber: activeVisits.length + 1,
                                                                         });
                                                                         setScheduleOpen(true);
                                                                     }}
                                                                     className="bg-teal-600 hover:bg-teal-700 text-white font-bold text-xs h-8 px-3 rounded-lg shadow-2xs transition-all active:scale-[0.98] flex items-center gap-1 cursor-pointer"
                                                                 >
                                                                     <CalendarMonthOutlinedIcon sx={{ fontSize: 13 }} />
-                                                                    <span>+ Schedule Next Session</span>
+                                                                    <span>+ Book Visit #{activeVisits.length + 1}</span>
                                                                 </Button>
                                                             )}
-                                                        </div>
-                                                    </div>
-
-                                                    {/* Progress Bar */}
-                                                    <div className="space-y-1">
-                                                        <div className="w-full bg-slate-100 h-2 rounded-full overflow-hidden">
-                                                            <div
-                                                                className="bg-gradient-to-r from-teal-600 to-emerald-500 h-full rounded-full transition-all duration-500"
-                                                                style={{ width: `${progressPct}%` }}
-                                                            />
-                                                        </div>
-                                                        <div className="flex justify-between text-[11px] text-slate-500 font-medium">
-                                                            <span>{progressPct}% Completed</span>
-                                                            <span>{plan.totalSessions - plan.completedSessions} session{plan.totalSessions - plan.completedSessions !== 1 ? "s" : ""} remaining</span>
                                                         </div>
                                                     </div>
 
@@ -405,7 +395,10 @@ export default function PatientHistoryDialog({
                                                                 {plan.appointments.map((apt) => (
                                                                     <div key={apt.id} className="flex items-center justify-between text-xs py-1.5 px-3 bg-slate-50 rounded-lg border border-slate-200">
                                                                         <span className="font-semibold text-slate-800">
-                                                                            {apt.sessionLabel || `Session ${apt.sessionNumber || "-"}`}
+                                                                            {apt.sessionLabel && apt.sessionLabel !== "Single Visit"
+                                                                                ? apt.sessionLabel
+                                                                                : `Visit #${apt.sessionNumber || "-"}`}
+                                                                            {apt.doctor?.name ? ` · ${apt.doctor.name}` : ""}
                                                                         </span>
                                                                         <div className="flex items-center gap-2">
                                                                             <span className="text-slate-500">
@@ -544,6 +537,14 @@ export default function PatientHistoryDialog({
                         onOpenChange={setScheduleOpen}
                         patient={history.patient}
                         plan={selectedPlanForBooking}
+                        activeOngoingPlans={activePlans.map((p) => ({
+                            id: p.id,
+                            treatmentId: p.treatment.id,
+                            treatmentName: p.treatment.name,
+                            activeVisitsCount: (p.appointments || []).filter(
+                                (a) => a.status !== "CANCELLED" && a.status !== "Not_Visited"
+                            ).length,
+                        }))}
                         availableTreatments={availableTreatments}
                         onSuccess={fetchHistory}
                     />

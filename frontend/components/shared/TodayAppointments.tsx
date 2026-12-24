@@ -136,6 +136,7 @@ export default function TodayAppointments({
           nextSessionDate: options?.nextSessionDate,
           nextSessionTime: options?.nextSessionTime,
           nextSessionLabel: options?.nextSessionLabel,
+          caseOutcome: options?.caseOutcome,
         });
 
         if (!result.success) {

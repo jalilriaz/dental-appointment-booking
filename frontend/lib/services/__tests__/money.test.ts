@@ -64,14 +64,25 @@ test("plan balance and financialStatus update cleanly after refund", () => {
     assert.equal(fullRefund.financialStatus, "UNPAID");
 });
 
-test("cash-basis profit equals payments minus refunds minus expenses", () => {
+test("cash-basis profit equals payments minus refunds minus dental lab costs minus expenses", () => {
     const result = calculateCashBasisProfit({
         paymentsTotal: 150000,
         refundsTotal: 12000,
         expensesTotal: 38000,
     });
     assert.equal(result.netRevenue, 138000);
+    assert.equal(result.labCostsTotal, 0);
     assert.equal(result.profit, 100000);
+
+    const withLabCosts = calculateCashBasisProfit({
+        paymentsTotal: 120500,
+        refundsTotal: 0,
+        labCostsTotal: 25700,
+        expensesTotal: 500,
+    });
+    assert.equal(withLabCosts.netRevenue, 120500);
+    assert.equal(withLabCosts.labCostsTotal, 25700);
+    assert.equal(withLabCosts.profit, 94300);
 });
 
 test("expected cash includes only CASH methods and ignores JazzCash/Card/Bank", () => {

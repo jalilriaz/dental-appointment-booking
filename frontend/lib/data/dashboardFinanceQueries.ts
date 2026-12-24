@@ -6,55 +6,58 @@ export async function fetchAdminFinanceData(
     yearStart: Date
 ) {
     const [
-        currCompletedRev,
-        currInstallments,
-        prevCompletedRev,
-        prevInstallments,
+        currPaymentsAgg,
+        currRefundsAgg,
+        prevPaymentsAgg,
+        prevRefundsAgg,
         yearPayments,
         unpaidPlans,
         unpaidAppts,
     ] = await Promise.all([
-        prisma.appointment.aggregate({
-            where: {
-                status: "COMPLETED",
-                startTime: { gte: currMonth.startUtc, lte: currMonth.endUtc },
-            },
-            _sum: { amountPaid: true },
-        }),
         prisma.payment.aggregate({
             where: {
                 type: "PAYMENT",
-                appointmentId: null,
                 date: { gte: currMonth.startUtc, lte: currMonth.endUtc },
             },
             _sum: { amount: true },
         }),
-        prisma.appointment.aggregate({
+        prisma.payment.aggregate({
             where: {
-                status: "COMPLETED",
-                startTime: { gte: prevMonth.startUtc, lte: prevMonth.endUtc },
+                type: "REFUND",
+                date: { gte: currMonth.startUtc, lte: currMonth.endUtc },
             },
-            _sum: { amountPaid: true },
+            _sum: { amount: true },
         }),
         prisma.payment.aggregate({
             where: {
                 type: "PAYMENT",
-                appointmentId: null,
+                date: { gte: prevMonth.startUtc, lte: prevMonth.endUtc },
+            },
+            _sum: { amount: true },
+        }),
+        prisma.payment.aggregate({
+            where: {
+                type: "REFUND",
                 date: { gte: prevMonth.startUtc, lte: prevMonth.endUtc },
             },
             _sum: { amount: true },
         }),
         prisma.payment.findMany({
-            where: { type: "PAYMENT", appointmentId: null, date: { gte: yearStart } },
-            select: { date: true, amount: true },
+            where: { date: { gte: yearStart } },
+            select: {
+                date: true,
+                amount: true,
+                type: true,
+                appointment: { select: { treatmentId: true } },
+                patientTreatment: { select: { treatmentId: true } },
+            },
         }),
         prisma.patientTreatment.findMany({
             where: { financialStatus: { in: ["UNPAID", "PARTIALLY_PAID"] } },
             select: {
                 totalCost: true,
-                payments: { where: { type: "PAYMENT" }, select: { amount: true } },
+                payments: { select: { amount: true, type: true } },
             },
-            take: 25,
         }),
         prisma.appointment.findMany({
             where: { status: "COMPLETED", patientTreatmentId: null },
@@ -64,13 +67,12 @@ export async function fetchAdminFinanceData(
                 amountPaid: true,
             },
             orderBy: { startTime: "desc" },
-            take: 25,
         }),
     ]);
 
     return {
-        revenueThisMonth: (currCompletedRev._sum.amountPaid || 0) + (currInstallments._sum.amount || 0),
-        revenueLastMonth: (prevCompletedRev._sum.amountPaid || 0) + (prevInstallments._sum.amount || 0),
+        revenueThisMonth: (currPaymentsAgg._sum.amount || 0) - (currRefundsAgg._sum.amount || 0),
+        revenueLastMonth: (prevPaymentsAgg._sum.amount || 0) - (prevRefundsAgg._sum.amount || 0),
         yearPayments,
         unpaidPlans,
         unpaidAppts,

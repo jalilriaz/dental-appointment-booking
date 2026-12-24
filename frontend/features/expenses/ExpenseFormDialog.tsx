@@ -104,6 +104,13 @@ export default function ExpenseFormDialog({ open, editing, onOpenChange, onSaved
                             <Input value={vendor} onChange={(e) => setVendor(e.target.value)} placeholder="Supplier or payee" />
                         </div>
                     </div>
+                    {category === "LAB_FEES" && (
+                        <div className="p-2.5 rounded-xl bg-amber-50 border border-amber-200 text-amber-900 text-[11px] leading-relaxed">
+                            <strong>Duplicate-entry reminder:</strong> Individual patient lab orders priced in{" "}
+                            <span className="font-semibold">Lab Orders</span> are already automatically deducted under{" "}
+                            <span className="font-semibold">Dental lab costs</span> in Revenue &amp; Profit. Only record general bulk lab retainers or non-order adjustments here.
+                        </div>
+                    )}
                     <div>
                         <Label className="mb-1.5 block">Payment method</Label>
                         <PaymentMethodSelector value={method} onChange={setMethod} />
