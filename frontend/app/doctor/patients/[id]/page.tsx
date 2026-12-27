@@ -20,7 +20,7 @@ export default async function DoctorPatientProfilePage({
     if (!allowed) return notFound();
 
     const [bundle, doctor] = await Promise.all([
-        loadPatientProfileBundle(id, "ADMIN"),
+        loadPatientProfileBundle(id, "DOCTOR"),
         prisma.doctor.findUnique({ where: { id: user.doctorId }, select: { name: true } }),
     ]);
     if (!bundle) return notFound();

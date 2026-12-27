@@ -20,17 +20,26 @@ export interface PatientClinicalBundle {
 }
 
 export async function loadPatientProfileBundle(patientId: string, role: AppRole) {
-    const isAdmin = role === "ADMIN";
+    const isDoctor = role === "DOCTOR";
+    const canViewMedia = role === "ADMIN" || isDoctor;
     const [patient, treatments, clinic, filesRaw, consentsRaw, photosRaw, rxRaw] = await Promise.all([
         prisma.user.findUnique({
             where: { id: patientId },
             include: {
                 appointments: {
                     include: {
-                        treatment: { select: { id: true, name: true, price: true, durationMin: true, isMultiSession: true } },
+                        treatment: {
+                            select: {
+                                id: true,
+                                name: true,
+                                durationMin: true,
+                                isMultiSession: true,
+                                ...(!isDoctor ? { price: true } : {}),
+                            },
+                        },
                         doctor: { select: { id: true, name: true } },
                         clinicalNotes: { orderBy: { createdAt: "desc" } },
-                        payments: { orderBy: { date: "desc" } },
+                        ...(!isDoctor ? { payments: { orderBy: { date: "desc" as const } } } : {}),
                         labOrders: {
                             select: {
                                 id: true,
@@ -46,8 +55,17 @@ export async function loadPatientProfileBundle(patientId: string, role: AppRole)
                 },
                 patientTreatments: {
                     include: {
-                        treatment: { select: { id: true, name: true, description: true, price: true, durationMin: true, isMultiSession: true } },
-                        payments: { orderBy: { date: "desc" } },
+                        treatment: {
+                            select: {
+                                id: true,
+                                name: true,
+                                description: true,
+                                durationMin: true,
+                                isMultiSession: true,
+                                ...(!isDoctor ? { price: true } : {}),
+                            },
+                        },
+                        ...(!isDoctor ? { payments: { orderBy: { date: "desc" as const } } } : {}),
                         appointments: { include: { treatment: { select: { name: true } } }, orderBy: { startTime: "asc" } },
                     },
                     orderBy: { startDate: "desc" },
@@ -56,11 +74,11 @@ export async function loadPatientProfileBundle(patientId: string, role: AppRole)
         }),
         prisma.treatment.findMany({
             where: { isActive: true, deletedAt: null },
-            select: { id: true, name: true, price: true, durationMin: true },
+            select: { id: true, name: true, durationMin: true, ...(!isDoctor ? { price: true } : {}) },
             orderBy: { name: "asc" },
         }),
         getClinicProfile(),
-        isAdmin
+        canViewMedia
             ? prisma.patientFile.findMany({
                   where: { patientId, deletedAt: null },
                   include: { uploadedBy: { select: { name: true } } },
@@ -68,13 +86,15 @@ export async function loadPatientProfileBundle(patientId: string, role: AppRole)
                   take: 100,
               })
             : Promise.resolve([]),
-        prisma.consentForm.findMany({
-            where: { patientId },
-            include: { createdBy: { select: { name: true } } },
-            orderBy: { signedAt: "desc" },
-            take: 100,
-        }),
-        isAdmin
+        !isDoctor
+            ? prisma.consentForm.findMany({
+                  where: { patientId },
+                  include: { createdBy: { select: { name: true } } },
+                  orderBy: { signedAt: "desc" },
+                  take: 100,
+              })
+            : Promise.resolve([]),
+        canViewMedia
             ? prisma.beforeAfterPhoto.findMany({
                   where: { patientId },
                   include: { treatment: { select: { name: true } } },
@@ -143,13 +163,23 @@ export async function loadPatientProfileBundle(patientId: string, role: AppRole)
         },
     };
 
+    const fullPatient = {
+        ...patient,
+        allergies: normalizeStringList(patient.allergies),
+        medications: normalizeStringList(patient.medications),
+    };
+
+    const sanitizedPatient = isDoctor
+        ? ({
+              ...fullPatient,
+              appointments: fullPatient.appointments.map(({ price: _p, discount: _d, amountPaid: _a, plannedFee: _pf, ...apt }) => apt),
+              patientTreatments: fullPatient.patientTreatments.map(({ totalCost: _tc, financialStatus: _fs, ...pt }) => pt),
+          } as unknown as typeof fullPatient)
+        : fullPatient;
+
     return {
-        patient: {
-            ...patient,
-            allergies: normalizeStringList(patient.allergies),
-            medications: normalizeStringList(patient.medications),
-        },
-        treatments,
+        patient: sanitizedPatient,
+        treatments: treatments as Array<{ id: string; name: string; durationMin: number; price: number }>,
         clinicalBundle,
     };
 }

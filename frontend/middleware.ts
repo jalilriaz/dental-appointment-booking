@@ -238,10 +238,15 @@ export default async function middleware(request: NextRequest) {
             return applySecurityHeaders(NextResponse.redirect(new URL("/login", request.url)));
         }
 
-        // Doctor panel (Doctor or Admin)
+        // Doctor panel (Doctor only; redirect ADMIN to /admin)
         const isDoctorPanel = pathname === "/doctor" || pathname.startsWith("/doctor/");
-        if (isDoctorPanel && role !== "DOCTOR" && role !== "ADMIN") {
-            return applySecurityHeaders(NextResponse.redirect(new URL("/login", request.url)));
+        if (isDoctorPanel) {
+            if (role === "ADMIN") {
+                return applySecurityHeaders(NextResponse.redirect(new URL("/admin", request.url)));
+            }
+            if (role !== "DOCTOR") {
+                return applySecurityHeaders(NextResponse.redirect(new URL("/login", request.url)));
+            }
         }
 
         const response = NextResponse.next();

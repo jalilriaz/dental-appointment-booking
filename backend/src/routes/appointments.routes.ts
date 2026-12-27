@@ -4,6 +4,7 @@ import { z } from 'zod';
 import { logger } from '../lib/logger';
 import { logAudit } from '../lib/audit';
 import { requireAuth, requireRole, optionalAuth } from '../middleware/auth.middleware';
+import { doctorCanAccessAppointment, doctorCanAccessPatient } from '../lib/doctorScope';
 import { createCalendarEvent, updateCalendarEvent, deleteCalendarEvent } from '../lib/googleCalendar';
 import { sendAppointmentConfirmationEmail, sendAppointmentRescheduleEmail } from '../lib/email';
 import { normalizePhone } from '../lib/phone';
@@ -666,19 +667,17 @@ router.post('/doctor-book', requireAuth, requireRole('DOCTOR'), async (req: Requ
         const { patientId, treatmentId, date, time, durationMin, isEmergency, patientTreatmentId, skipActivePlan, notes } = parsed.data;
 
         // Enforce strict cross-doctor isolation: doctor may only schedule for their own patients
-        const ownedPatient = await prisma.user.findFirst({
-            where: {
-                id: patientId,
-                role: 'PATIENT',
-                deletedAt: null,
-                OR: [
-                    { primaryDoctorId: doctor.id },
-                    { appointments: { some: { doctorId: doctor.id } } },
-                ],
-            },
-            select: { id: true },
-        });
-        if (!ownedPatient) {
+        const canAccess = await doctorCanAccessPatient(doctor.id, patientId);
+        if (!canAccess) {
+            await logAudit({
+                userId: req.user!.id,
+                role: 'DOCTOR',
+                action: 'DOCTOR_BOOK_DENIED',
+                entity: 'Appointment',
+                entityId: patientId,
+                details: { doctorId: doctor.id, patientId, reason: 'NOT_OWN_PATIENT' },
+                ipAddress: (req.headers['x-forwarded-for'] as string | undefined)?.split(',')[0]?.trim() || req.ip,
+            });
             return res.status(403).json({
                 error: 'Forbidden: You can only schedule appointments for your own patients.',
             });
@@ -745,6 +744,8 @@ router.get('/:id', requireAuth, async (req: Request, res: Response) => {
     try {
         const userRole = req.user?.role;
         const isClinicStaff = userRole === 'ADMIN' || userRole === 'STAFF';
+        const isDoctor = userRole === 'DOCTOR';
+        const canViewClinical = isClinicStaff || isDoctor;
 
         const appointment = await prisma.appointment.findUnique({
             where: { id: req.params.id },
@@ -759,17 +760,21 @@ router.get('/:id', requireAuth, async (req: Request, res: Response) => {
                         patientCode: true,
                         gender: true,
                         dateOfBirth: true,
-                        ...(isClinicStaff ? { medicalAlerts: true } : {}),
+                        ...(canViewClinical ? { medicalAlerts: true } : {}),
                     },
                 },
-                ...(isClinicStaff ? { clinicalNotes: { orderBy: { createdAt: 'desc' } } } : {}),
+                ...(canViewClinical ? { clinicalNotes: { orderBy: { createdAt: 'desc' } } } : {}),
             },
         });
         if (!appointment) {
             return res.status(404).json({ error: 'Appointment not found' });
         }
 
-        if (!isClinicStaff && appointment.patientId !== req.user?.id) {
+        if (isDoctor) {
+            if (!req.user?.doctorId || !(await doctorCanAccessAppointment(req.user.doctorId, appointment.id))) {
+                return res.status(403).json({ error: 'Forbidden: You may only view your own appointments' });
+            }
+        } else if (!isClinicStaff && appointment.patientId !== req.user?.id) {
             return res.status(403).json({ error: 'Forbidden: You may only view your own appointments' });
         }
 
@@ -1408,13 +1413,6 @@ router.post('/:id/send-precautions', requireAuth, requireRole('ADMIN', 'STAFF'),
         console.error('Failed to send precautions:', error);
         return res.status(500).json({ error: 'Failed to dispatch precautions' });
     }
-});
-
-// PATCH /api/appointments/:id/payment (Deprecated stub)
-router.patch('/:id/payment', (_req: Request, res: Response) => {
-    return res.status(410).json({
-        error: 'Payment status tracking has been removed from this version.',
-    });
 });
 
 export default router;

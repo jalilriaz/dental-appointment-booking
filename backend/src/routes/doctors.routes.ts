@@ -160,19 +160,30 @@ router.delete('/:id', requireAuth, requireRole('ADMIN'), async (req: Request, re
             });
         }
 
-        await prisma.doctor.delete({ where: { id } });
-        logger.info(`Doctor deleted: ${doctor.name} (${doctor.id})`);
+        await prisma.$transaction(async (tx) => {
+            await tx.doctor.update({
+                where: { id },
+                data: { isActive: false },
+            });
+            if (doctor.userId) {
+                await tx.user.update({
+                    where: { id: doctor.userId },
+                    data: { isActive: false, deletedAt: new Date(), tokenVersion: { increment: 1 } },
+                });
+            }
+        });
+        logger.info(`Doctor deactivated: ${doctor.name} (${doctor.id})`);
         if (req.user) {
             await logAudit({
                 userId: req.user.id,
-                action: 'DELETE_DOCTOR',
+                action: 'DEACTIVATE_DOCTOR',
                 entity: 'Doctor',
                 entityId: id,
                 details: { name: doctor.name },
                 ipAddress: (req.headers['x-forwarded-for'] as string | undefined)?.split(',')[0]?.trim() || req.ip,
             });
         }
-        return res.json({ success: true, message: `Doctor ${doctor.name} successfully deleted.` });
+        return res.json({ success: true, message: `Doctor ${doctor.name} deactivated.` });
     } catch (error) {
         logger.error({ err: error }, 'Failed to delete doctor');
         return res.status(500).json({ error: 'Failed to delete doctor profile' });

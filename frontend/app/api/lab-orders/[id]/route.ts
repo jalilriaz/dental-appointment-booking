@@ -96,8 +96,10 @@ export async function PATCH(req: Request, { params }: { params: Promise<{ id: st
                 }
             }
 
-            const order = await updateLabOrder(id, parsed.data, auth.user.id);
-            return NextResponse.json({ order });
+            const { cost: _ignoredCost, ...doctorPayload } = parsed.data;
+            const order = await updateLabOrder(id, doctorPayload, auth.user.id);
+            const { cost: _cost, ...doctorOrder } = order;
+            return NextResponse.json({ order: doctorOrder });
         }
 
         if (auth.user.role !== "ADMIN") {

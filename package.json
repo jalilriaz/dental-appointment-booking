@@ -13,6 +13,7 @@
     "db:clean": "pnpm --filter backend run db:clean",
     "db:seed": "pnpm --filter backend run prisma:seed",
     "db:feed": "pnpm --filter backend run db:feed",
+    "test:routes": "node scripts/test-routes.mjs",
     "lint": "turbo run lint"
   },
   "devDependencies": {

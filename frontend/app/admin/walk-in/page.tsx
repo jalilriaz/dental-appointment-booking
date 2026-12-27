@@ -3,7 +3,7 @@ import { requireRole } from "@/lib/auth/permissions";
 import WalkInRegistration from "@/components/admin/WalkInRegistration";
 
 export default async function WalkInPage() {
-    await requireRole(["ADMIN", "STAFF"], { callbackUrl: "/admin/walk-in" });
+    await requireRole(["ADMIN"], { callbackUrl: "/admin/walk-in" });
 
     // Fetch active non-archived treatments from DB for internal triage desk
     const treatments = await prisma.treatment.findMany({

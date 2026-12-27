@@ -84,8 +84,8 @@ export interface PatientProfileViewProps {
             startTime: Date | string;
             endTime: Date | string;
             status: string;
-            price: number;
-            discount: number;
+            price?: number;
+            discount?: number;
             amountPaid?: number | null;
             checkoutTime?: Date | string | null;
             notes?: string | null;
@@ -99,7 +99,7 @@ export interface PatientProfileViewProps {
             treatment: {
                 id?: string;
                 name: string;
-                price: number;
+                price?: number;
                 durationMin: number;
                 isMultiSession?: boolean;
             };
@@ -131,10 +131,10 @@ export interface PatientProfileViewProps {
         }>;
         patientTreatments: Array<{
             id: string;
-            totalCost: number;
+            totalCost?: number;
             totalSessions: number;
             clinicalStatus: string;
-            financialStatus: string;
+            financialStatus?: string;
             status?: string;
             startDate: Date | string;
             treatment: {
@@ -144,7 +144,7 @@ export interface PatientProfileViewProps {
                 price?: number;
                 durationMin?: number;
             };
-            payments: Array<{
+            payments?: Array<{
                 id: string;
                 amount: number;
                 type?: string;
@@ -165,7 +165,7 @@ export interface PatientProfileViewProps {
     availableTreatments: Array<{
         id: string;
         name: string;
-        price: number;
+        price?: number;
         durationMin: number;
     }>;
     clinicalBundle?: PatientClinicalBundle;
@@ -332,8 +332,8 @@ export default function PatientProfileView({
 
         // Sum from multi-session treatment plans
         patient.patientTreatments.forEach((pt) => {
-            totalBilled += pt.totalCost;
-            totalPaid += sumNet(pt.payments);
+            totalBilled += pt.totalCost ?? 0;
+            totalPaid += sumNet(pt.payments ?? []);
         });
 
         // Add standalone appointments (not linked to treatment plans)
@@ -345,7 +345,7 @@ export default function PatientProfileView({
                 apt.status !== "CANCELLED" &&
                 apt.status !== "Not_Visited"
             ) {
-                const netPrice = Math.max(0, apt.price - (apt.discount || 0));
+                const netPrice = Math.max(0, (apt.price ?? 0) - (apt.discount || 0));
                 totalBilled += netPrice;
                 if (apt.amountPaid) {
                     totalPaid += apt.amountPaid;
@@ -529,7 +529,7 @@ export default function PatientProfileView({
         }> = [];
 
         patient.patientTreatments.forEach((pt) => {
-            pt.payments.forEach((p) => {
+            (pt.payments ?? []).forEach((p) => {
                 list.push({
                     id: p.id,
                     date: p.date,
@@ -579,12 +579,14 @@ export default function PatientProfileView({
     const handleOpenReceiptForPayment = (payment: (typeof allLedgerPayments)[0]) => {
         const plan = payment.sourceType === "PLAN" && payment.patientTreatmentId
             ? patient.patientTreatments.find((pt) => pt.id === payment.patientTreatmentId)
-            : patient.patientTreatments.find((pt) => pt.payments.some((p) => p.id === payment.id));
+            : patient.patientTreatments.find((pt) => (pt.payments ?? []).some((p) => p.id === payment.id));
 
         if (plan) {
-            const totalPlanPaid = sumNet(plan.payments);
-            const remainingDue = Math.max(0, plan.totalCost - totalPlanPaid);
-            const planPayments = plan.payments.map((p) => ({
+            const planPaymentsList = plan.payments ?? [];
+            const planTotalCost = plan.totalCost ?? 0;
+            const totalPlanPaid = sumNet(planPaymentsList);
+            const remainingDue = Math.max(0, planTotalCost - totalPlanPaid);
+            const planPayments = planPaymentsList.map((p) => ({
                 id: p.id,
                 date: String(p.date),
                 method: p.method,
@@ -603,7 +605,7 @@ export default function PatientProfileView({
                 treatmentName: plan.treatment.name,
                 appointmentDate: formatDate(payment.date),
                 appointmentTime: formatTime(payment.date),
-                treatmentPrice: plan.totalCost,
+                treatmentPrice: planTotalCost,
                 discount: 0,
                 amountPaid: payment.amount,
                 remainingBalance: remainingDue,
@@ -648,14 +650,17 @@ export default function PatientProfileView({
             pt.appointments?.some((a) => a.id === apt.id)
         );
 
-        const net = Math.max(0, apt.price);
+        const aptPrice = apt.price ?? 0;
+        const net = Math.max(0, aptPrice);
         const paid = apt.amountPaid || 0;
         const due = Math.max(0, net - paid);
 
         if (linkedPlan) {
-            const totalPlanPaid = sumNet(linkedPlan.payments);
-            const remainingDue = Math.max(0, linkedPlan.totalCost - totalPlanPaid);
-            const planPayments = linkedPlan.payments.map((p) => ({
+            const linkedPaymentsList = linkedPlan.payments ?? [];
+            const linkedTotalCost = linkedPlan.totalCost ?? 0;
+            const totalPlanPaid = sumNet(linkedPaymentsList);
+            const remainingDue = Math.max(0, linkedTotalCost - totalPlanPaid);
+            const planPayments = linkedPaymentsList.map((p) => ({
                 id: p.id,
                 date: String(p.date),
                 method: p.method,
@@ -675,9 +680,9 @@ export default function PatientProfileView({
                 treatmentName: linkedPlan.treatment.name,
                 appointmentDate: formatDate(apt.startTime),
                 appointmentTime: formatTime(apt.startTime),
-                treatmentPrice: linkedPlan.totalCost,
+                treatmentPrice: linkedTotalCost,
                 discount: apt.discount || 0,
-                discountPercent: (apt.discount && linkedPlan.totalCost) ? Math.round((apt.discount / linkedPlan.totalCost) * 100) : undefined,
+                discountPercent: (apt.discount && linkedTotalCost) ? Math.round((apt.discount / linkedTotalCost) * 100) : undefined,
                 amountPaid: paid,
                 remainingBalance: remainingDue,
                 sessionNumber: apt.sessionNumber,
@@ -714,9 +719,9 @@ export default function PatientProfileView({
                 treatmentName: apt.treatment.name,
                 appointmentDate: formatDate(apt.startTime),
                 appointmentTime: formatTime(apt.startTime),
-                treatmentPrice: apt.price + (apt.discount || 0),
+                treatmentPrice: aptPrice + (apt.discount || 0),
                 discount: apt.discount || 0,
-                discountPercent: (apt.discount && (apt.price + (apt.discount || 0))) ? Math.round((apt.discount / (apt.price + (apt.discount || 0))) * 100) : undefined,
+                discountPercent: (apt.discount && (aptPrice + (apt.discount || 0))) ? Math.round((apt.discount / (aptPrice + (apt.discount || 0))) * 100) : undefined,
                 amountPaid: paid,
                 remainingBalance: due,
                 sessionNumber: apt.sessionNumber,
@@ -822,7 +827,7 @@ export default function PatientProfileView({
                     {!isDoctorView && (
                         <CreateTreatmentPlan
                             patientId={patient.id}
-                            availableTreatments={availableTreatments}
+                            availableTreatments={availableTreatments.map((t) => ({ ...t, price: t.price ?? 0 }))}
                         />
                     )}
                 </div>
@@ -1223,14 +1228,16 @@ export default function PatientProfileView({
                             </p>
                             <CreateTreatmentPlan
                                 patientId={patient.id}
-                                availableTreatments={availableTreatments}
+                                availableTreatments={availableTreatments.map((t) => ({ ...t, price: t.price ?? 0 }))}
                             />
                         </div>
                     ) : (
                         patient.patientTreatments.map((pt) => {
-                            const totalPaid = sumNet(pt.payments);
-                            const remaining = Math.max(0, pt.totalCost - totalPaid);
-                            const percentPaid = pt.totalCost > 0 ? Math.min(100, Math.round((totalPaid / pt.totalCost) * 100)) : 100;
+                            const ptPayments = pt.payments ?? [];
+                            const ptTotalCost = pt.totalCost ?? 0;
+                            const totalPaid = sumNet(ptPayments);
+                            const remaining = Math.max(0, ptTotalCost - totalPaid);
+                            const percentPaid = ptTotalCost > 0 ? Math.min(100, Math.round((totalPaid / ptTotalCost) * 100)) : 100;
                             const isFullyPaid = remaining <= 0;
                             const isExpanded = Boolean(expandedPlanIds[pt.id]);
 
@@ -1285,7 +1292,7 @@ export default function PatientProfileView({
                                                             Package Total
                                                         </span>
                                                         <span className="text-sm font-black text-[#0B1528]">
-                                                            {formatPKR(pt.totalCost)}
+                                                            {formatPKR(pt.totalCost ?? 0)}
                                                         </span>
                                                     </div>
                                                     <div className="w-px h-7 bg-slate-200" />
@@ -1443,10 +1450,10 @@ export default function PatientProfileView({
                                             <div className="space-y-2.5">
                                                 <h4 className="text-xs font-black uppercase tracking-wider text-slate-700 flex items-center gap-1.5">
                                                     <ReceiptLongOutlined sx={{ fontSize: 14 }} className="text-teal-600" />
-                                                    <span>Payment Installments Logged ({pt.payments.length})</span>
+                                                    <span>Payment Installments Logged ({(pt.payments ?? []).length})</span>
                                                 </h4>
 
-                                                {pt.payments.length === 0 ? (
+                                                {(pt.payments ?? []).length === 0 ? (
                                                     <div className="p-4 rounded-2xl bg-white border border-slate-200/80 text-center">
                                                         <p className="text-xs text-slate-500 font-medium">
                                                             No installment payments recorded for this package yet.
@@ -1474,7 +1481,7 @@ export default function PatientProfileView({
                                                                 </tr>
                                                             </thead>
                                                             <tbody className="divide-y divide-slate-100 font-medium">
-                                                                {pt.payments.map((p) => {
+                                                                {(pt.payments ?? []).map((p) => {
                                                                     const isRefund = p.type === "REFUND";
                                                                     return (
                                                                         <tr key={p.id} className="hover:bg-slate-50/70 transition-colors">
@@ -2295,16 +2302,16 @@ export default function PatientProfileView({
                                                         Procedure Fee
                                                     </span>
                                                     <span className="font-bold text-[#0B1528]">
-                                                        {formatPKR(apt.price + (apt.discount || 0))}
+                                                        {formatPKR((apt.price ?? 0) + (apt.discount || 0))}
                                                     </span>
                                                 </div>
-                                                {apt.discount > 0 && (
+                                                {(apt.discount ?? 0) > 0 && (
                                                     <div>
                                                         <span className="text-rose-500 font-bold uppercase text-[10px] block">
                                                             Discount
                                                         </span>
                                                         <span className="font-bold text-rose-600">
-                                                            -{formatPKR(apt.discount)}
+                                                            -{formatPKR(apt.discount ?? 0)}
                                                         </span>
                                                     </div>
                                                 )}
@@ -2502,16 +2509,16 @@ export default function PatientProfileView({
                                                     Procedure Fee
                                                 </span>
                                                 <span className="font-bold text-[#0B1528]">
-                                                    {formatPKR(apt.price + (apt.discount || 0))}
+                                                    {formatPKR((apt.price ?? 0) + (apt.discount || 0))}
                                                 </span>
                                             </div>
-                                            {apt.discount > 0 && (
+                                            {(apt.discount ?? 0) > 0 && (
                                                 <div>
                                                     <span className="text-rose-500 font-bold uppercase text-[10px] block">
                                                         Discount
                                                     </span>
                                                     <span className="font-bold text-rose-600">
-                                                        -{formatPKR(apt.discount)}
+                                                        -{formatPKR(apt.discount ?? 0)}
                                                     </span>
                                                 </div>
                                             )}
@@ -2691,7 +2698,7 @@ export default function PatientProfileView({
                         phone: patient.phone,
                         patientCode: patient.patientCode,
                     }}
-                    availableTreatments={availableTreatments}
+                    availableTreatments={availableTreatments.map((t) => ({ ...t, price: t.price ?? 0 }))}
                     isAdmin={baseRoute === "/admin"}
                     onCreated={(inv, shouldPrint) => {
                         setInvoicesRefreshKey((k) => k + 1);
@@ -2741,7 +2748,7 @@ export default function PatientProfileView({
                 }}
                 plan={selectedPlanForBooking}
                 activeOngoingPlans={activeOngoingPlans}
-                availableTreatments={availableTreatments}
+                availableTreatments={availableTreatments.map((t) => ({ ...t, price: t.price ?? 0 }))}
                 lockedDoctorId={isDoctorView ? lockedDoctorId : undefined}
                 lockedDoctorName={isDoctorView ? lockedDoctorName : undefined}
                 onSuccess={() => {

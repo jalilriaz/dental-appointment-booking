@@ -15,7 +15,9 @@ export async function GET(req: Request) {
         const ctx = await requireDoctorContext();
         if (!ctx.ok) return NextResponse.json({ error: ctx.error }, { status: ctx.status });
         const orders = await listLabOrders(status, ctx.doctorId);
-        return NextResponse.json({ orders });
+        return NextResponse.json({
+            orders: orders.map(({ cost: _cost, ...rest }) => rest),
+        });
     }
 
     const orders = await listLabOrders(status);
@@ -49,12 +51,13 @@ export async function POST(req: Request) {
                     ...parsed.data,
                     doctorId: ctx.doctorId,
                     labName: parsed.data.labName?.trim() || UNASSIGNED_LAB_LABEL,
-                    cost: optionalCost,
+                    cost: 0,
                     status: "REQUESTED",
                 },
                 auth.user.id
             );
-            return NextResponse.json({ order }, { status: 201 });
+            const { cost: _cost, ...doctorOrder } = order;
+            return NextResponse.json({ order: doctorOrder }, { status: 201 });
         }
 
         const labName = parsed.data.labName?.trim() || "";
