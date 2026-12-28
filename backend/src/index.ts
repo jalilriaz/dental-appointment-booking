@@ -7,6 +7,8 @@ import cookieParser from 'cookie-parser';
 import morgan from 'morgan';
 import { logger } from './lib/logger';
 import { errorHandler } from './middleware/error.middleware';
+import { expirePastAppointments } from './lib/appointment-status';
+import { getKarachiDayBoundaries, getKarachiTodayStr } from './lib/timezone';
 
 import authRoutes from './routes/auth.routes';
 import treatmentsRoutes from './routes/treatments.routes';
@@ -95,9 +97,32 @@ app.use('/api/contact', contactRoutes);
 // Centralized error handler
 app.use(errorHandler);
 
+function scheduleMidnightMissedJob() {
+    const scheduleNext = () => {
+        const todayStr = getKarachiTodayStr();
+        const { endOfDay } = getKarachiDayBoundaries(todayStr);
+        // Fire 5 seconds after 12:00 AM Asia/Karachi midnight
+        const delayMs = Math.max(5000, endOfDay.getTime() - Date.now() + 5000);
+        setTimeout(async () => {
+            try {
+                const res = await expirePastAppointments();
+                logger.info(
+                    `🕛 Midnight Missed-Appointment Cron: marked ${res.updatedCount} past appointment(s) as Not_Visited.`
+                );
+            } catch (err) {
+                logger.error({ err }, 'Midnight Missed-Appointment Cron failed');
+            } finally {
+                scheduleNext();
+            }
+        }, delayMs);
+    };
+    scheduleNext();
+}
+
 if (process.env.NODE_ENV !== 'test') {
     app.listen(port, () => {
         logger.info(`🚀 Dental Clinic Express API server listening on http://localhost:${port}`);
+        scheduleMidnightMissedJob();
     });
 }
 

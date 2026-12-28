@@ -1,11 +1,11 @@
 import prisma from "./prisma";
 import { deleteCalendarEvent } from "./googleCalendar";
+import { getKarachiDayBoundaries, getKarachiTodayStr } from "./timezone";
 const revalidatePath = (..._args: any[]) => { };
 
 /**
- * Automatically marks passed appointments that were not attended as Not_Visited (Missed).
- * - Appointments from previous days (before today 00:00) that are still SCHEDULED or RESCHEDULED are marked as Not_Visited.
- * - Appointments from today are marked as Not_Visited once the clinic day has concluded (after 21:00 / 9:00 PM or at midnight).
+ * Automatically marks passed appointments from previous days (before 12:00 AM Asia/Karachi today) as Not_Visited (Missed).
+ * Same-day appointments are NEVER marked Missed during the day; they are only expired at 12:00 AM midnight.
  * - Increments patient's noShowCount.
  * - Cleans up Google Calendar events in the background.
  */
@@ -14,13 +14,8 @@ export async function expirePastAppointments(): Promise<{
     updatedIds: string[];
 }> {
     try {
-        const now = new Date();
-        const startOfToday = new Date(now);
-        startOfToday.setHours(0, 0, 0, 0);
-
-        // After 21:00 (9:00 PM clinic closing) or at midnight, today's passed slots can also be expired.
-        // Before 21:00, only appointments strictly from previous days are expired to give same-day patients time.
-        const cutoffTime = now.getHours() >= 21 ? now : startOfToday;
+        const todayStr = getKarachiTodayStr();
+        const { startOfDay: cutoffTime } = getKarachiDayBoundaries(todayStr);
 
         // Find candidate appointments
         const overdueAppointments = await prisma.appointment.findMany({

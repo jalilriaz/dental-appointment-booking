@@ -56,7 +56,6 @@ import SendPrecautionsModal from "@/components/shared/SendPrecautionsModal";
 import { buildAppointmentReceiptData } from "@/lib/receipt";
 import StatusBadge from "@/components/shared/StatusBadge";
 import MedicalAlertBanner, { isDiabeticAlert } from "@/components/shared/MedicalAlertBanner";
-import AppointmentsCalendar from "@/components/admin/AppointmentsCalendar";
 import {
     Dialog,
     DialogContent,
@@ -146,7 +145,6 @@ export default function AppointmentsTable({
     const [historyPatientId, setHistoryPatientId] = useState<string | null>(null);
     const [precautionsApt, setPrecautionsApt] = useState<Appointment | null>(null);
     const [adminConfirmPastApt, setAdminConfirmPastApt] = useState<Appointment | null>(null);
-    const [viewMode, setViewMode] = useState<"list" | "calendar">("list");
 
     // Helper to determine the bucket of an appointment based on today's local date
     const getAptBucket = useCallback((startTimeStr: string) => {
@@ -212,10 +210,7 @@ export default function AppointmentsTable({
             if (bucket === "today") {
                 today++;
                 if (a.status !== "CANCELLED") active++;
-            } else if (bucket === "tomorrow") {
-                tomorrow++;
-                if (a.status !== "CANCELLED") active++;
-            } else if (bucket === "upcoming") {
+            } else if (bucket === "tomorrow" || bucket === "upcoming") {
                 upcoming++;
                 if (a.status !== "CANCELLED") active++;
             } else {
@@ -262,9 +257,9 @@ export default function AppointmentsTable({
             let matchTimeline = true;
             if (timelineFilter === "today") matchTimeline = bucket === "today";
             else if (timelineFilter === "tomorrow") matchTimeline = bucket === "tomorrow";
-            else if (timelineFilter === "upcoming") matchTimeline = bucket === "upcoming";
+            else if (timelineFilter === "upcoming") matchTimeline = bucket === "tomorrow" || bucket === "upcoming";
             else if (timelineFilter === "past") matchTimeline = bucket === "past";
-            else if (timelineFilter === "all_active") matchTimeline = bucket !== "past" || a.status === "SCHEDULED" || a.status === "RESCHEDULED";
+            else if (timelineFilter === "all_active") matchTimeline = bucket !== "past" || a.status === "SCHEDULED" || a.status === "CONFIRMED" || a.status === "RESCHEDULED";
 
             return matchSearch && matchStatus && matchDateFrom && matchDateTo && matchTreatment && matchDoctor && matchTimeline;
         });
@@ -503,116 +498,80 @@ export default function AppointmentsTable({
                 </div>
             </div>
 
-            {/* Quick Timeline Selector & View Toggle */}
-            <div className="flex flex-col sm:flex-row items-stretch sm:items-center justify-between gap-3">
-                {/* Timeline Segmented Tabs - Horizontally scrollable on mobile */}
-                <div className="flex items-center gap-1 p-1 bg-slate-100/90 border border-slate-200/80 rounded-xl shadow-xs overflow-x-auto max-w-full scrollbar-none">
-                    <button
-                        onClick={() => { setTimelineFilter("all_active"); setPage(1); }}
-                        className={`px-3 py-1.5 text-xs rounded-lg transition-all flex items-center gap-2 cursor-pointer shrink-0 whitespace-nowrap ${timelineFilter === "all_active"
-                            ? "bg-white text-teal-900 font-bold shadow-xs border border-slate-200/90"
-                            : "text-slate-600 hover:text-slate-900 hover:bg-white/50 font-medium"
-                            }`}
-                    >
-                        <AutoAwesomeOutlinedIcon sx={{ fontSize: 14 }} className="text-teal-600" />
-                        <span>Active Schedule</span>
-                        <span className={`px-1.5 py-0.5 rounded-full text-[10px] font-bold ${timelineFilter === "all_active" ? "bg-teal-50 text-teal-800 border border-teal-200" : "bg-slate-200/70 text-slate-600"
-                            }`}>
-                            {timelineCounts.active}
-                        </span>
-                    </button>
+            {/* Quick Timeline Selector */}
+            <div className="flex flex-wrap items-center gap-1.5 p-1.5 bg-slate-100/90 border border-slate-200/80 rounded-2xl shadow-xs w-full sm:w-fit">
+                <button
+                    onClick={() => { setTimelineFilter("all_active"); setPage(1); }}
+                    className={`px-3 py-1.5 text-xs rounded-xl transition-all flex items-center gap-2 cursor-pointer whitespace-nowrap ${timelineFilter === "all_active"
+                        ? "bg-white text-teal-900 font-bold shadow-xs border border-slate-200/90"
+                        : "text-slate-600 hover:text-slate-900 hover:bg-white/50 font-medium"
+                        }`}
+                >
+                    <AutoAwesomeOutlinedIcon sx={{ fontSize: 14 }} className="text-teal-600" />
+                    <span>Active Schedule</span>
+                    <span className={`px-1.5 py-0.5 rounded-full text-[10px] font-bold ${timelineFilter === "all_active" ? "bg-teal-50 text-teal-800 border border-teal-200" : "bg-slate-200/70 text-slate-600"
+                        }`}>
+                        {timelineCounts.active}
+                    </span>
+                </button>
 
-                    <button
-                        onClick={() => { setTimelineFilter("today"); setPage(1); }}
-                        className={`px-3 py-1.5 text-xs rounded-lg transition-all flex items-center gap-2 cursor-pointer shrink-0 whitespace-nowrap ${timelineFilter === "today"
-                            ? "bg-white text-teal-900 font-bold shadow-xs border border-slate-200/90"
-                            : "text-slate-600 hover:text-slate-900 hover:bg-white/50 font-medium"
-                            }`}
-                    >
-                        <span className="relative flex h-2 w-2">
-                            <span className="animate-ping absolute inline-flex h-full w-full rounded-full bg-emerald-400 opacity-75"></span>
-                            <span className="relative inline-flex rounded-full h-2 w-2 bg-emerald-500"></span>
-                        </span>
-                        <span>Today</span>
-                        <span className={`px-1.5 py-0.5 rounded-full text-[10px] font-bold ${timelineFilter === "today" ? "bg-emerald-50 text-emerald-800 border border-emerald-200" : "bg-slate-200/70 text-slate-600"
-                            }`}>
-                            {timelineCounts.today}
-                        </span>
-                    </button>
+                <button
+                    onClick={() => { setTimelineFilter("today"); setPage(1); }}
+                    className={`px-3 py-1.5 text-xs rounded-xl transition-all flex items-center gap-2 cursor-pointer whitespace-nowrap ${timelineFilter === "today"
+                        ? "bg-white text-teal-900 font-bold shadow-xs border border-slate-200/90"
+                        : "text-slate-600 hover:text-slate-900 hover:bg-white/50 font-medium"
+                        }`}
+                >
+                    <span className="relative flex h-2 w-2">
+                        <span className="animate-ping absolute inline-flex h-full w-full rounded-full bg-emerald-400 opacity-75"></span>
+                        <span className="relative inline-flex rounded-full h-2 w-2 bg-emerald-500"></span>
+                    </span>
+                    <span>Today</span>
+                    <span className={`px-1.5 py-0.5 rounded-full text-[10px] font-bold ${timelineFilter === "today" ? "bg-emerald-50 text-emerald-800 border border-emerald-200" : "bg-slate-200/70 text-slate-600"
+                        }`}>
+                        {timelineCounts.today}
+                    </span>
+                </button>
 
-                    <button
-                        onClick={() => { setTimelineFilter("tomorrow"); setPage(1); }}
-                        className={`px-3 py-1.5 text-xs rounded-lg transition-all flex items-center gap-2 cursor-pointer shrink-0 whitespace-nowrap ${timelineFilter === "tomorrow"
-                            ? "bg-white text-teal-900 font-bold shadow-xs border border-slate-200/90"
-                            : "text-slate-600 hover:text-slate-900 hover:bg-white/50 font-medium"
-                            }`}
-                    >
-                        <CalendarMonthOutlinedIcon sx={{ fontSize: 14 }} className="text-slate-500" />
-                        <span>Tomorrow</span>
-                        <span className={`px-1.5 py-0.5 rounded-full text-[10px] font-bold ${timelineFilter === "tomorrow" ? "bg-teal-50 text-teal-800 border border-teal-200" : "bg-slate-200/70 text-slate-600"
-                            }`}>
-                            {timelineCounts.tomorrow}
-                        </span>
-                    </button>
+                <button
+                    onClick={() => { setTimelineFilter("upcoming"); setPage(1); }}
+                    className={`px-3 py-1.5 text-xs rounded-xl transition-all flex items-center gap-2 cursor-pointer whitespace-nowrap ${timelineFilter === "upcoming"
+                        ? "bg-white text-teal-900 font-bold shadow-xs border border-slate-200/90"
+                        : "text-slate-600 hover:text-slate-900 hover:bg-white/50 font-medium"
+                        }`}
+                >
+                    <AccessTimeOutlinedIcon sx={{ fontSize: 14 }} className="text-slate-500" />
+                    <span>Upcoming</span>
+                    <span className={`px-1.5 py-0.5 rounded-full text-[10px] font-bold ${timelineFilter === "upcoming" ? "bg-teal-50 text-teal-800 border border-teal-200" : "bg-slate-200/70 text-slate-600"
+                        }`}>
+                        {timelineCounts.upcoming}
+                    </span>
+                </button>
 
-                    <button
-                        onClick={() => { setTimelineFilter("upcoming"); setPage(1); }}
-                        className={`px-3 py-1.5 text-xs rounded-lg transition-all flex items-center gap-2 cursor-pointer shrink-0 whitespace-nowrap ${timelineFilter === "upcoming"
-                            ? "bg-white text-teal-900 font-bold shadow-xs border border-slate-200/90"
-                            : "text-slate-600 hover:text-slate-900 hover:bg-white/50 font-medium"
-                            }`}
-                    >
-                        <AccessTimeOutlinedIcon sx={{ fontSize: 14 }} className="text-slate-500" />
-                        <span>Upcoming</span>
-                        <span className={`px-1.5 py-0.5 rounded-full text-[10px] font-bold ${timelineFilter === "upcoming" ? "bg-teal-50 text-teal-800 border border-teal-200" : "bg-slate-200/70 text-slate-600"
-                            }`}>
-                            {timelineCounts.upcoming}
-                        </span>
-                    </button>
+                <button
+                    onClick={() => { setTimelineFilter("past"); setPage(1); }}
+                    className={`px-3 py-1.5 text-xs rounded-xl transition-all flex items-center gap-2 cursor-pointer whitespace-nowrap ${timelineFilter === "past"
+                        ? "bg-white text-slate-900 font-bold shadow-xs border border-slate-200/90"
+                        : "text-slate-600 hover:text-slate-900 hover:bg-white/50 font-medium"
+                        }`}
+                >
+                    <HistoryOutlinedIcon sx={{ fontSize: 14 }} className="text-slate-500" />
+                    <span>Past &amp; History</span>
+                    <span className={`px-1.5 py-0.5 rounded-full text-[10px] font-bold ${timelineFilter === "past" ? "bg-slate-100 text-slate-800 border border-slate-300" : "bg-slate-200/70 text-slate-600"
+                        }`}>
+                        {timelineCounts.past}
+                    </span>
+                </button>
 
-                    <button
-                        onClick={() => { setTimelineFilter("past"); setPage(1); }}
-                        className={`px-3 py-1.5 text-xs rounded-lg transition-all flex items-center gap-2 cursor-pointer shrink-0 whitespace-nowrap ${timelineFilter === "past"
-                            ? "bg-white text-slate-900 font-bold shadow-xs border border-slate-200/90"
-                            : "text-slate-600 hover:text-slate-900 hover:bg-white/50 font-medium"
-                            }`}
-                    >
-                        <HistoryOutlinedIcon sx={{ fontSize: 14 }} className="text-slate-500" />
-                        <span>Past & History</span>
-                        <span className={`px-1.5 py-0.5 rounded-full text-[10px] font-bold ${timelineFilter === "past" ? "bg-slate-100 text-slate-800 border border-slate-300" : "bg-slate-200/70 text-slate-600"
-                            }`}>
-                            {timelineCounts.past}
-                        </span>
-                    </button>
-
-                    <button
-                        onClick={() => { setTimelineFilter("all"); setPage(1); }}
-                        className={`px-3 py-1.5 text-xs rounded-lg transition-all cursor-pointer shrink-0 whitespace-nowrap ${timelineFilter === "all"
-                            ? "bg-white text-slate-900 font-bold shadow-xs border border-slate-200/90"
-                            : "text-slate-600 hover:text-slate-900 hover:bg-white/50 font-medium"
-                            }`}
-                    >
-                        All ({timelineCounts.total})
-                    </button>
-                </div>
-
-                {/* List / Calendar Toggle */}
-                <div className="inline-flex items-center gap-1 p-1 bg-slate-100/90 border border-slate-200/80 rounded-xl shadow-xs self-start sm:self-auto shrink-0">
-                    <button
-                        onClick={() => setViewMode("list")}
-                        className={`px-3 py-1.5 text-xs rounded-lg transition-all flex items-center gap-1.5 cursor-pointer ${viewMode === "list" ? "bg-white text-teal-900 font-bold shadow-xs border border-slate-200/90" : "text-slate-600 hover:text-slate-900 font-medium"}`}
-                    >
-                        <svg xmlns="http://www.w3.org/2000/svg" className="size-3.5" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2" strokeLinecap="round" strokeLinejoin="round"><line x1="8" y1="6" x2="21" y2="6"></line><line x1="8" y1="12" x2="21" y2="12"></line><line x1="8" y1="18" x2="21" y2="18"></line><line x1="3" y1="6" x2="3.01" y2="6"></line><line x1="3" y1="12" x2="3.01" y2="12"></line><line x1="3" y1="18" x2="3.01" y2="18"></line></svg>
-                        List
-                    </button>
-                    <button
-                        onClick={() => setViewMode("calendar")}
-                        className={`px-3 py-1.5 text-xs rounded-lg transition-all flex items-center gap-1.5 cursor-pointer ${viewMode === "calendar" ? "bg-white text-teal-900 font-bold shadow-xs border border-slate-200/90" : "text-slate-600 hover:text-slate-900 font-medium"}`}
-                    >
-                        <CalendarTodayOutlinedIcon sx={{ fontSize: 14 }} />
-                        Calendar
-                    </button>
-                </div>
+                <button
+                    onClick={() => { setTimelineFilter("all"); setPage(1); }}
+                    className={`px-3 py-1.5 text-xs rounded-xl transition-all cursor-pointer whitespace-nowrap ${timelineFilter === "all"
+                        ? "bg-white text-slate-900 font-bold shadow-xs border border-slate-200/90"
+                        : "text-slate-600 hover:text-slate-900 hover:bg-white/50 font-medium"
+                        }`}
+                >
+                    All ({timelineCounts.total})
+                </button>
             </div>
 
             {/* Screen 1: Filter Command Center */}
@@ -743,10 +702,7 @@ export default function AppointmentsTable({
                 </div>
             </div>
 
-            {viewMode === "calendar" ? (
-                <AppointmentsCalendar appointments={filtered} onEventClick={setDetailId} />
-            ) : (
-                <div className="bg-white border border-slate-200/90 rounded-3xl overflow-hidden shadow-xs">
+            <div className="bg-white border border-slate-200/90 rounded-3xl overflow-hidden shadow-xs">
                     {/* 1. Mobile Cards View (Visible on mobile screens < md) */}
                     <div className="block md:hidden divide-y divide-slate-100">
                         {paged.length === 0 ? (
@@ -1272,7 +1228,6 @@ export default function AppointmentsTable({
                         )}
                     </div>
                 </div>
-            )}
 
             {/* Screen 2: Encounter Dossier Dialog */}
             <Dialog open={!!detailId} onOpenChange={() => setDetailId(null)}>
