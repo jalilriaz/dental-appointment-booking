@@ -631,52 +631,54 @@ export default function AppointmentsTable({
                     </div>
                 </div>
 
-                <div className="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-12 gap-3">
+                <div className="flex flex-col lg:flex-row lg:items-center gap-3">
                     {/* Search */}
-                    <div className="relative sm:col-span-2 lg:col-span-6 min-w-0">
+                    <div className="relative w-full lg:flex-1 min-w-0">
                         <SearchOutlinedIcon sx={{ fontSize: 16 }} className="absolute left-3.5 top-1/2 -translate-y-1/2 text-slate-400" />
                         <Input
                             placeholder="Search patient name, procedure, phone number..."
                             value={search}
                             onChange={(e) => { setSearch(e.target.value); setPage(1); }}
-                            className="pl-10 h-10 bg-slate-50/80 border-slate-200 text-slate-900 placeholder:text-slate-400 focus:bg-white focus:border-teal-600 focus:ring-teal-500/20 rounded-xl text-xs sm:text-sm font-medium"
+                            className="pl-10 h-10 w-full bg-slate-50/80 border-slate-200 text-slate-900 placeholder:text-slate-400 focus:bg-white focus:border-teal-600 focus:ring-teal-500/20 rounded-xl text-xs sm:text-sm font-medium"
                         />
                     </div>
 
-                    {/* Treatment Selector */}
-                    <div className="lg:col-span-3 min-w-0">
-                        <Select
-                            value={treatmentFilter || "ALL"}
-                            onValueChange={(val) => { setTreatmentFilter(val === "ALL" ? "" : val); setPage(1); }}
-                        >
-                            <SelectTrigger className="w-full min-w-0 h-10 text-xs sm:text-sm">
-                                <SelectValue placeholder="All Procedures" className="truncate" />
-                            </SelectTrigger>
-                            <SelectContent position="popper" side="bottom" align="start" className="max-h-64 min-w-[var(--radix-select-trigger-width)]">
-                                <SelectItem value="ALL">All Procedures</SelectItem>
-                                {uniqueTreatments.map((t) => (
-                                    <SelectItem key={t} value={t}>{t}</SelectItem>
-                                ))}
-                            </SelectContent>
-                        </Select>
-                    </div>
+                    <div className="grid grid-cols-1 sm:grid-cols-2 lg:flex lg:items-center gap-3 lg:shrink-0">
+                        {/* Treatment Selector */}
+                        <div className="w-full lg:w-56">
+                            <Select
+                                value={treatmentFilter || "ALL"}
+                                onValueChange={(val) => { setTreatmentFilter(val === "ALL" ? "" : val); setPage(1); }}
+                            >
+                                <SelectTrigger className="w-full h-10 px-3.5 text-xs sm:text-sm whitespace-nowrap">
+                                    <SelectValue placeholder="All Procedures" />
+                                </SelectTrigger>
+                                <SelectContent position="popper" side="bottom" align="start" className="max-h-64 min-w-[var(--radix-select-trigger-width)]">
+                                    <SelectItem value="ALL">All Procedures</SelectItem>
+                                    {uniqueTreatments.map((t) => (
+                                        <SelectItem key={t} value={t}>{t}</SelectItem>
+                                    ))}
+                                </SelectContent>
+                            </Select>
+                        </div>
 
-                    {/* Doctor Filter */}
-                    <div className="lg:col-span-3 min-w-0">
-                        <Select
-                            value={doctorFilter || "ALL"}
-                            onValueChange={(val) => { setDoctorFilter(val === "ALL" ? "" : val); setPage(1); }}
-                        >
-                            <SelectTrigger className="w-full min-w-0 h-10 text-xs sm:text-sm">
-                                <SelectValue placeholder="All Doctors" className="truncate" />
-                            </SelectTrigger>
-                            <SelectContent position="popper" side="bottom" align="end" className="max-h-64 min-w-[var(--radix-select-trigger-width)]">
-                                <SelectItem value="ALL">All Doctors</SelectItem>
-                                {uniqueDoctors.map((d) => (
-                                    <SelectItem key={d} value={d}>{d}</SelectItem>
-                                ))}
-                            </SelectContent>
-                        </Select>
+                        {/* Doctor Filter */}
+                        <div className="w-full lg:w-52">
+                            <Select
+                                value={doctorFilter || "ALL"}
+                                onValueChange={(val) => { setDoctorFilter(val === "ALL" ? "" : val); setPage(1); }}
+                            >
+                                <SelectTrigger className="w-full h-10 px-3.5 text-xs sm:text-sm whitespace-nowrap">
+                                    <SelectValue placeholder="All Doctors" />
+                                </SelectTrigger>
+                                <SelectContent position="popper" side="bottom" align="end" className="max-h-64 min-w-[var(--radix-select-trigger-width)]">
+                                    <SelectItem value="ALL">All Doctors</SelectItem>
+                                    {uniqueDoctors.map((d) => (
+                                        <SelectItem key={d} value={d}>{d}</SelectItem>
+                                    ))}
+                                </SelectContent>
+                            </Select>
+                        </div>
                     </div>
                 </div>
 
@@ -686,10 +688,11 @@ export default function AppointmentsTable({
                         <span className="text-[11px] text-slate-500 uppercase tracking-wider font-extrabold flex items-center gap-1">
                             <FilterListOutlinedIcon sx={{ fontSize: 13 }} className="text-teal-600" /> Status:
                         </span>
-                        {["SCHEDULED", "RESCHEDULED", "COMPLETED", "CANCELLED", "Not_Visited"].map((s) => {
+                        {["SCHEDULED", "CONFIRMED", "RESCHEDULED", "COMPLETED", "CANCELLED", "Not_Visited"].map((s) => {
                             const isSelected = statusFilter.includes(s);
                             let activeBadge = "bg-teal-50 text-teal-800 border-teal-300 font-bold";
                             if (s === "SCHEDULED") activeBadge = "bg-sky-50 text-sky-800 border-sky-300 font-bold";
+                            if (s === "CONFIRMED") activeBadge = "bg-teal-50 text-teal-800 border-teal-300 font-bold";
                             if (s === "RESCHEDULED") activeBadge = "bg-teal-50 text-teal-800 border-teal-300 font-bold";
                             if (s === "COMPLETED") activeBadge = "bg-emerald-50 text-emerald-800 border-emerald-300 font-bold";
                             if (s === "CANCELLED") activeBadge = "bg-rose-50 text-rose-800 border-rose-300 font-bold";
@@ -1194,7 +1197,7 @@ export default function AppointmentsTable({
                                                             </>
                                                         )}
 
-                                                        {(apt.status === "SCHEDULED" || apt.status === "RESCHEDULED") && (
+                                                        {(apt.status === "SCHEDULED" || apt.status === "CONFIRMED" || apt.status === "RESCHEDULED") && (
                                                             <>
                                                                 <button
                                                                     onClick={() => setRescheduleApt(apt)}

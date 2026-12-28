@@ -87,6 +87,7 @@ export function formatDateTime(date: string | Date): string {
 
 export const statusColors: Record<string, string> = {
   SCHEDULED: "bg-sky-50 text-sky-700 border border-sky-200",
+  CONFIRMED: "bg-teal-50 text-teal-800 border border-teal-300",
   RESCHEDULED: "bg-teal-50 text-teal-700 border border-teal-200",
   COMPLETED: "bg-emerald-50 text-emerald-700 border border-emerald-200",
   CANCELLED: "bg-rose-50 text-rose-700 border border-rose-200",
@@ -96,6 +97,7 @@ export const statusColors: Record<string, string> = {
 /** Rich status config with label, text color, and badge background. */
 export const statusConfig: Record<string, StatusConfig> = {
   SCHEDULED: { label: "Scheduled", color: "text-blue-700", bg: "badge-scheduled" },
+  CONFIRMED: { label: "Confirmed", color: "text-teal-800", bg: "badge-confirmed" },
   COMPLETED: { label: "Checked Out", color: "text-emerald-700", bg: "badge-completed" },
   CANCELLED: { label: "Cancelled", color: "text-red-700", bg: "badge-cancelled" },
   Not_Visited: { label: "Missed", color: "text-amber-800", bg: "badge-Not Visited" },

@@ -105,6 +105,97 @@ router.get('/doctors', async (_req: Request, res: Response) => {
     }
 });
 
+function formatHHMMTo12Hour(hhmm?: string | null): string | null {
+    if (!hhmm || !/^\d{1,2}:\d{2}$/.test(hhmm.trim())) return hhmm ?? null;
+    const [hStr, mStr] = hhmm.trim().split(':');
+    const h = Number(hStr);
+    const m = Number(mStr);
+    const suffix = h >= 12 ? 'PM' : 'AM';
+    const hour12 = h % 12 === 0 ? 12 : h % 12;
+    return `${hour12}:${String(m).padStart(2, '0')} ${suffix}`;
+}
+
+// GET /api/bot/clinic-info - Live clinic hours (including Ramadan/breaks), upcoming holidays, and treatment prices
+router.get('/clinic-info', async (_req: Request, res: Response) => {
+    try {
+        const todayStr = getKarachiTodayStr();
+        const { startOfDay } = getKarachiDayBoundaries(todayStr);
+
+        const [settings, upcomingHolidays, treatments] = await Promise.all([
+            prisma.systemSettings.findUnique({ where: { id: 'settings' } }),
+            prisma.clinicHoliday.findMany({
+                where: { isActive: true, endDate: { gte: startOfDay } },
+                orderBy: { startDate: 'asc' },
+                take: 15,
+                select: { id: true, title: true, startDate: true, endDate: true, reason: true },
+            }),
+            prisma.treatment.findMany({
+                where: { isActive: true, showOnWeb: true, deletedAt: null },
+                orderBy: [{ category: 'asc' }, { name: 'asc' }],
+                select: {
+                    name: true,
+                    category: true,
+                    price: true,
+                    isMultiSession: true,
+                    description: true,
+                },
+            }),
+        ]);
+
+        const workingDays = (settings?.weeklyWorkingDays || 'Monday,Tuesday,Wednesday,Thursday,Friday,Saturday')
+            .split(',')
+            .map((d) => d.trim())
+            .filter(Boolean);
+        const allDays = ['Monday', 'Tuesday', 'Wednesday', 'Thursday', 'Friday', 'Saturday', 'Sunday'];
+        const closedDays = allDays.filter((d) => !workingDays.some((w) => w.toLowerCase() === d.toLowerCase()));
+
+        const workStart = settings?.workDayStart || '12:00';
+        const workEnd = settings?.workDayEnd || '20:00';
+
+        const servicesByCategory: Record<string, Array<{ name: string; pricePkr: number; isMultiSession: boolean; description: string | null }>> = {};
+        for (const t of treatments) {
+            if (!servicesByCategory[t.category]) servicesByCategory[t.category] = [];
+            servicesByCategory[t.category].push({
+                name: t.name,
+                pricePkr: t.price,
+                isMultiSession: t.isMultiSession,
+                description: t.description ?? null,
+            });
+        }
+
+        return res.json({
+            clinic: {
+                name: settings?.clinicName || 'Elite Dental & Aesthetic Centre',
+                address: settings?.clinicAddress || 'Office# 6, 1st Floor, Doctors Plaza, G-8 Markaz (next to IDC), Islamabad',
+                whatsappNumber: settings?.whatsappNumber || '+92 314 5475528',
+                mobilePhone: settings?.mobilePhone || '0303-5080011',
+                landlinePhone: settings?.landlinePhone || '051-2340093',
+            },
+            workingHours: {
+                workStart24: workStart,
+                workEnd24: workEnd,
+                workStart12: formatHHMMTo12Hour(workStart),
+                workEnd12: formatHHMMTo12Hour(workEnd),
+                breakStart12: formatHHMMTo12Hour(settings?.breakStart),
+                breakEnd12: formatHHMMTo12Hour(settings?.breakEnd),
+                workingDays,
+                closedDays,
+                slotDurationMin: settings?.slotDurationMin ?? 10,
+            },
+            upcomingHolidays: upcomingHolidays.map((h) => ({
+                title: h.title,
+                startDate: h.startDate.toISOString().slice(0, 10),
+                endDate: h.endDate.toISOString().slice(0, 10),
+                reason: h.reason || null,
+            })),
+            servicesByCategory,
+        });
+    } catch (error) {
+        console.error('Bot clinic-info error:', error);
+        return res.status(500).json({ message: 'Failed to load clinic information.' });
+    }
+});
+
 /**
  * Resolves patient-supplied service string or treatmentId to canonical Treatment record.
  */
@@ -492,10 +583,94 @@ router.post('/book-appointment', async (req: Request, res: Response) => {
     }
 });
 
+// POST /api/bot/confirm - Confirm today's or upcoming appointment from WhatsApp reminder button
+router.post('/confirm', async (req: Request, res: Response) => {
+    try {
+        const { phone, currentDate, appointmentId } = req.body || {};
+        if (!phone) {
+            return res.status(400).json({ message: 'Missing required field: phone' });
+        }
+
+        const canonicalPhone = normalizePhone(phone);
+        const patient = await prisma.user.findFirst({
+            where: { phone: canonicalPhone },
+        });
+
+        if (!patient) {
+            return res.status(404).json({ message: 'Patient not found with this phone number.' });
+        }
+
+        let targetAppointment = null;
+
+        if (appointmentId) {
+            targetAppointment = await prisma.appointment.findFirst({
+                where: {
+                    id: appointmentId,
+                    patientId: patient.id,
+                    status: { in: ['SCHEDULED', 'RESCHEDULED', 'CONFIRMED'] },
+                },
+                include: { treatment: true, doctor: { select: { name: true } } },
+            });
+        } else {
+            const targetDateKey = currentDate || getKarachiTodayStr();
+            const { startOfDay, endOfDay } = getKarachiDayBoundaries(targetDateKey);
+
+            // Prefer today's appointment first, then nearest upcoming appointment
+            targetAppointment =
+                (await prisma.appointment.findFirst({
+                    where: {
+                        patientId: patient.id,
+                        status: { in: ['SCHEDULED', 'RESCHEDULED', 'CONFIRMED'] },
+                        startTime: { gte: startOfDay, lte: endOfDay },
+                    },
+                    orderBy: { startTime: 'asc' },
+                    include: { treatment: true, doctor: { select: { name: true } } },
+                })) ||
+                (await prisma.appointment.findFirst({
+                    where: {
+                        patientId: patient.id,
+                        status: { in: ['SCHEDULED', 'RESCHEDULED', 'CONFIRMED'] },
+                        startTime: { gt: new Date() },
+                    },
+                    orderBy: { startTime: 'asc' },
+                    include: { treatment: true, doctor: { select: { name: true } } },
+                }));
+        }
+
+        if (!targetAppointment) {
+            return res.status(404).json({ message: 'No active upcoming appointment found to confirm.' });
+        }
+
+        const updatedAppointment =
+            targetAppointment.status === 'CONFIRMED'
+                ? targetAppointment
+                : await prisma.appointment.update({
+                    where: { id: targetAppointment.id },
+                    data: { status: 'CONFIRMED' },
+                    include: { treatment: true, doctor: { select: { name: true } } },
+                });
+
+        return res.json({
+            message: 'Appointment confirmed!',
+            appointment: {
+                id: updatedAppointment.id,
+                status: updatedAppointment.status,
+                treatmentName: updatedAppointment.treatment?.name || 'Dental Visit',
+                doctorName: updatedAppointment.doctor?.name || 'Attending Dentist',
+                date: formatDate(updatedAppointment.startTime, 'medium'),
+                time: formatTime(updatedAppointment.startTime),
+            },
+        });
+    } catch (error) {
+        console.error('Bot confirm error:', error);
+        return res.status(500).json({ message: 'Internal server error while confirming appointment.' });
+    }
+});
+
 // PATCH /api/bot/cancel
 router.patch('/cancel', async (req: Request, res: Response) => {
     try {
-        const { phone, currentDate, appointmentId } = req.body;
+        const { phone, currentDate, appointmentId, fromReminder } = req.body;
         if (!phone) {
             return res.status(400).json({ message: 'Missing required fields: please provide phone' });
         }
@@ -511,7 +686,7 @@ router.patch('/cancel', async (req: Request, res: Response) => {
 
         let appointmentQuery: any = {
             patientId: patient.id,
-            status: { in: ['SCHEDULED', 'RESCHEDULED'] },
+            status: { in: ['SCHEDULED', 'RESCHEDULED', 'CONFIRMED'] },
             startTime: { gt: new Date() },
         };
 
@@ -555,7 +730,7 @@ router.patch('/cancel', async (req: Request, res: Response) => {
 
         const settings = await prisma.systemSettings.findUnique({ where: { id: 'settings' } });
         const cutoffHours = settings?.cancellationCutoffHours ?? 12;
-        if (violatesCancellationCutoff(targetAppointment.startTime, new Date(), cutoffHours)) {
+        if (!fromReminder && violatesCancellationCutoff(targetAppointment.startTime, new Date(), cutoffHours)) {
             return res.status(400).json({
                 message: `Cancellations inside ${cutoffHours} hours of the visit must be handled by calling the clinic desk.`,
             });
@@ -609,7 +784,7 @@ router.patch('/reschedule', async (req: Request, res: Response) => {
 
         let appointmentQuery: any = {
             patientId: patient.id,
-            status: { in: ['SCHEDULED', 'RESCHEDULED'] },
+            status: { in: ['SCHEDULED', 'RESCHEDULED', 'CONFIRMED'] },
             startTime: { gt: new Date() },
         };
 

@@ -26,7 +26,7 @@ export async function expirePastAppointments(): Promise<{
         const overdueAppointments = await prisma.appointment.findMany({
             where: {
                 status: {
-                    in: ["SCHEDULED", "RESCHEDULED"],
+                    in: ["SCHEDULED", "CONFIRMED", "RESCHEDULED"],
                 },
                 startTime: {
                     lt: cutoffTime,

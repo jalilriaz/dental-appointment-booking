@@ -62,7 +62,7 @@ export async function fetchDashboardRawData(role: AppRole) {
         prisma.appointment.findMany({
             where: {
                 startTime: { gte: today.startUtc, lte: futureLimit.endUtc },
-                status: { in: ["SCHEDULED", "RESCHEDULED", "ARRIVED", "IN_PROGRESS"] },
+                status: { in: ["SCHEDULED", "CONFIRMED", "RESCHEDULED", "ARRIVED", "IN_PROGRESS"] },
             },
             include: {
                 patient: { select: { id: true, name: true, phone: true, _count: { select: { appointments: true } } } },

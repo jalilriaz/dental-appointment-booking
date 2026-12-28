@@ -18,6 +18,14 @@ export const APPT_STATUS_META: Record<string, AppointmentStatusMeta> = {
         legacyBg: "badge-scheduled",
         textColor: "text-sky-700",
     },
+    CONFIRMED: {
+        value: "CONFIRMED",
+        label: "Confirmed",
+        badgeClass: "bg-teal-50 text-teal-800 border border-teal-300",
+        dotColor: "bg-teal-600",
+        legacyBg: "badge-confirmed",
+        textColor: "text-teal-800",
+    },
     RESCHEDULED: {
         value: "RESCHEDULED",
         label: "Rescheduled",
@@ -71,8 +79,9 @@ export const APPT_STATUS_META: Record<string, AppointmentStatusMeta> = {
 export const APPOINTMENT_STATUS_LIST = Object.values(APPT_STATUS_META);
 
 export const ALLOWED_STATUS_TRANSITIONS: Record<ApptStatus, ApptStatus[]> = {
-    SCHEDULED: ["ARRIVED", "IN_PROGRESS", "COMPLETED", "CANCELLED", "Not_Visited", "RESCHEDULED"],
-    RESCHEDULED: ["ARRIVED", "IN_PROGRESS", "COMPLETED", "CANCELLED", "Not_Visited", "RESCHEDULED"],
+    SCHEDULED: ["CONFIRMED", "ARRIVED", "IN_PROGRESS", "COMPLETED", "CANCELLED", "Not_Visited", "RESCHEDULED"],
+    CONFIRMED: ["ARRIVED", "IN_PROGRESS", "COMPLETED", "CANCELLED", "Not_Visited", "RESCHEDULED"],
+    RESCHEDULED: ["CONFIRMED", "ARRIVED", "IN_PROGRESS", "COMPLETED", "CANCELLED", "Not_Visited", "RESCHEDULED"],
     ARRIVED: ["IN_PROGRESS", "COMPLETED", "CANCELLED", "Not_Visited"],
     IN_PROGRESS: ["COMPLETED", "CANCELLED", "Not_Visited"],
     COMPLETED: [],

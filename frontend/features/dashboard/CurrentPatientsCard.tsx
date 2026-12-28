@@ -3,7 +3,8 @@
 import { useState, useMemo } from "react";
 import Link from "next/link";
 import PersonAddAlt1Outlined from "@mui/icons-material/PersonAddAlt1Outlined";
-import { FilterBar, Pagination, SearchInput } from "@/components/admin/shared";
+import { Pagination, SearchInput } from "@/components/admin/shared";
+import { Select, SelectContent, SelectItem, SelectTrigger, SelectValue } from "@/components/ui/select";
 import { APPOINTMENT_STATUS_LIST } from "@/lib/constants/status";
 import { getKarachiDateKey } from "@/lib/format";
 import PatientQueueTable from "./PatientQueueTable";
@@ -97,21 +98,32 @@ export default function CurrentPatientsCard({
                     </div>
                 </div>
 
-                <FilterBar
-                    value={statusFilter}
-                    onChange={(v) => { setStatusFilter(v); setPage(1); }}
-                    options={[
-                        { value: "ALL", label: "All statuses" },
-                        ...APPOINTMENT_STATUS_LIST.map((s) => ({ value: s.value, label: s.label })),
-                    ]}
-                    rightSlot={
-                        <QueueDateFilter
-                            dateFilter={dateFilter}
-                            todayKey={todayKey}
-                            onChange={(v) => { setDateFilter(v); setPage(1); }}
-                        />
-                    }
-                />
+                <div className="flex flex-wrap items-center justify-between gap-2.5">
+                    <div className="w-full sm:w-52">
+                        <Select
+                            value={statusFilter}
+                            onValueChange={(v) => { setStatusFilter(v); setPage(1); }}
+                        >
+                            <SelectTrigger size="sm" className="w-full h-9 bg-slate-50/80 border-slate-200 text-xs font-semibold">
+                                <SelectValue placeholder="All statuses" />
+                            </SelectTrigger>
+                            <SelectContent position="popper" side="bottom" align="start" className="max-h-72 min-w-[var(--radix-select-trigger-width)]">
+                                <SelectItem value="ALL" className="text-xs">All statuses</SelectItem>
+                                {APPOINTMENT_STATUS_LIST.map((s) => (
+                                    <SelectItem key={s.value} value={s.value} className="text-xs">
+                                        {s.label}
+                                    </SelectItem>
+                                ))}
+                            </SelectContent>
+                        </Select>
+                    </div>
+
+                    <QueueDateFilter
+                        dateFilter={dateFilter}
+                        todayKey={todayKey}
+                        onChange={(v) => { setDateFilter(v); setPage(1); }}
+                    />
+                </div>
             </div>
 
             <PatientQueueTable

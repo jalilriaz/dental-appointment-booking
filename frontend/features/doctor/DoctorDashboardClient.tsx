@@ -39,7 +39,7 @@ export default function DoctorDashboardClient({
     const [remarks, setRemarks] = useState("");
     const [savingNote, setSavingNote] = useState(false);
 
-    const nextPatient = todayAppointments.find((a) => ["SCHEDULED", "RESCHEDULED", "ARRIVED", "IN_PROGRESS"].includes(a.status));
+    const nextPatient = todayAppointments.find((a) => ["SCHEDULED", "CONFIRMED", "RESCHEDULED", "ARRIVED", "IN_PROGRESS"].includes(a.status));
 
     async function updateStatus(id: string, status: "IN_PROGRESS" | "COMPLETED") {
         setBusyId(id);

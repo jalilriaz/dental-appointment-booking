@@ -170,6 +170,7 @@ export type Role = (typeof Role)[keyof typeof Role]
 
 export const ApptStatus: {
   SCHEDULED: 'SCHEDULED',
+  CONFIRMED: 'CONFIRMED',
   RESCHEDULED: 'RESCHEDULED',
   ARRIVED: 'ARRIVED',
   IN_PROGRESS: 'IN_PROGRESS',

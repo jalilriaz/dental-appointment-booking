@@ -313,7 +313,7 @@ export async function createAppointment(input: CreateAppointmentInput): Promise<
                     throw new Error("PATIENT_ARCHIVED");
                 }
 
-                const nameToUse = rawName || "Valued Patient";
+                const nameToUse = rawName?.trim() || "Valued Patient";
                 const emailToUse = email || guestEmail || undefined;
                 const dobToUse = guestDob || dateOfBirth ? new Date((guestDob || dateOfBirth)!) : undefined;
 
@@ -333,13 +333,55 @@ export async function createAppointment(input: CreateAppointmentInput): Promise<
                             ...(hasMedicalInput && cleanMedicalAlerts ? { medicalAlerts: cleanMedicalAlerts } : {}),
                         },
                     });
+                } else if (
+                    nameToUse !== "Valued Patient" &&
+                    nameToUse.toLowerCase() !== user.name.trim().toLowerCase()
+                ) {
+                    // Same WhatsApp/contact phone booking for a different patient (e.g., family member)
+                    const existingFamilyMember = await tx.user.findFirst({
+                        where: {
+                            deletedAt: null,
+                            role: "PATIENT",
+                            name: { equals: nameToUse, mode: "insensitive" },
+                            OR: [
+                                { phone: canonicalPhone },
+                                { appointments: { some: { guestPhone: canonicalPhone } } },
+                            ],
+                        },
+                    });
+
+                    if (existingFamilyMember) {
+                        patientCode = existingFamilyMember.patientCode || (await generatePatientCode());
+                        user = await tx.user.update({
+                            where: { id: existingFamilyMember.id },
+                            data: {
+                                ...(!existingFamilyMember.primaryDoctorId && targetDoctorId ? { primaryDoctorId: targetDoctorId } : {}),
+                                ...(hasMedicalInput ? { medicalAlerts: mergeMedicalAlerts(existingFamilyMember.medicalAlerts, cleanMedicalAlerts) } : {}),
+                                patientCode,
+                            },
+                        });
+                    } else {
+                        patientCode = await generatePatientCode();
+                        const initialPasswordHash = await generateRandomPatientPasswordHash();
+                        user = await tx.user.create({
+                            data: {
+                                name: nameToUse,
+                                phone: null,
+                                email: emailToUse,
+                                role: "PATIENT",
+                                password: initialPasswordHash,
+                                patientCode,
+                                dateOfBirth: dobToUse,
+                                primaryDoctorId: targetDoctorId,
+                                ...(hasMedicalInput && cleanMedicalAlerts ? { medicalAlerts: cleanMedicalAlerts } : {}),
+                            },
+                        });
+                    }
                 } else {
-                    const shouldUpdateName = Boolean(nameToUse && nameToUse !== "Valued Patient" && nameToUse !== user.name);
                     patientCode = user.patientCode || (await generatePatientCode());
                     user = await tx.user.update({
                         where: { id: user.id },
                         data: {
-                            ...(shouldUpdateName ? { name: nameToUse } : {}),
                             ...(!user.primaryDoctorId && targetDoctorId ? { primaryDoctorId: targetDoctorId } : {}),
                             ...(hasMedicalInput ? { medicalAlerts: mergeMedicalAlerts(user.medicalAlerts, cleanMedicalAlerts) } : {}),
                             patientCode,
@@ -374,8 +416,8 @@ export async function createAppointment(input: CreateAppointmentInput): Promise<
                             patientTreatmentId: null,
                             status: {
                                 in: treatment.isMultiSession
-                                    ? ["SCHEDULED", "RESCHEDULED", "ARRIVED", "IN_PROGRESS", "COMPLETED"]
-                                    : ["SCHEDULED", "RESCHEDULED", "ARRIVED", "IN_PROGRESS"],
+                                    ? ["SCHEDULED", "CONFIRMED", "RESCHEDULED", "ARRIVED", "IN_PROGRESS", "COMPLETED"]
+                                    : ["SCHEDULED", "CONFIRMED", "RESCHEDULED", "ARRIVED", "IN_PROGRESS"],
                             },
                         },
                         orderBy: { startTime: "asc" },

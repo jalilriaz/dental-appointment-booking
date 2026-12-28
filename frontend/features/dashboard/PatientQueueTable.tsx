@@ -43,7 +43,7 @@ export default function PatientQueueTable({
                     appointments.map((apt) => {
                         const pName = apt.patient?.name || "Patient";
                         const isBusy = busyId === apt.id;
-                        const isActionable = ["SCHEDULED", "RESCHEDULED", "ARRIVED", "IN_PROGRESS"].includes(apt.status);
+                        const isActionable = ["SCHEDULED", "CONFIRMED", "RESCHEDULED", "ARRIVED", "IN_PROGRESS"].includes(apt.status);
 
                         return (
                             <div key={apt.id} className="p-4 space-y-2.5 text-xs">
@@ -89,7 +89,7 @@ export default function PatientQueueTable({
 
                                 {isActionable && (
                                     <div className="flex items-center justify-end gap-1.5 pt-0.5">
-                                        {(apt.status === "SCHEDULED" || apt.status === "RESCHEDULED") && (
+                                        {(apt.status === "SCHEDULED" || apt.status === "CONFIRMED" || apt.status === "RESCHEDULED") && (
                                             <button
                                                 type="button"
                                                 disabled={isBusy}

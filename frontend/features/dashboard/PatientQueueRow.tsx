@@ -32,7 +32,7 @@ export default function PatientQueueRow({
     const initial = pName.charAt(0).toUpperCase();
     const isBusy = busyId === apt.id;
     const baseHref = role === "ADMIN" ? "/admin" : "/staff";
-    const isActionable = ["SCHEDULED", "RESCHEDULED", "ARRIVED", "IN_PROGRESS"].includes(apt.status);
+    const isActionable = ["SCHEDULED", "CONFIRMED", "RESCHEDULED", "ARRIVED", "IN_PROGRESS"].includes(apt.status);
 
     return (
         <tr className="hover:bg-slate-50/70 transition-colors">
@@ -88,7 +88,7 @@ export default function PatientQueueRow({
             </td>
             <td className="px-3 py-3 text-right whitespace-nowrap">
                 <div className="inline-flex items-center gap-1.5">
-                    {(apt.status === "SCHEDULED" || apt.status === "RESCHEDULED") && (
+                    {(apt.status === "SCHEDULED" || apt.status === "CONFIRMED" || apt.status === "RESCHEDULED") && (
                         <button
                             type="button"
                             disabled={isBusy}
