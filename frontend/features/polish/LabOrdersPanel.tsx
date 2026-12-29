@@ -280,7 +280,7 @@ export default function LabOrdersPanel({
     const received = orders.filter((o) => o.status === "RECEIVED").length;
     const delivered = orders.filter((o) => o.status === "DELIVERED").length;
 
-    const colSpan = 6;
+    const colSpan = isDoctor ? 5 : 6;
 
     const getPatientProfileHref = (patientId: string): string | null => {
         if (isDoctor) return `/doctor/patients/${patientId}`;
@@ -351,7 +351,7 @@ export default function LabOrdersPanel({
                             <th className="px-4 py-3">Patient &amp; Case</th>
                             <th className="px-4 py-3">Prosthetic Work &amp; Lab</th>
                             <th className="px-4 py-3">Timeline &amp; Due</th>
-                            <th className="px-4 py-3 text-right">Lab price</th>
+                            {!isDoctor && <th className="px-4 py-3 text-right">Lab price</th>}
                             <th className="px-4 py-3">Stage</th>
                             <th className="px-4 py-3 text-right">Actions</th>
                         </tr>
@@ -467,25 +467,27 @@ export default function LabOrdersPanel({
                                         </td>
 
                                         {/* 4. Optional Lab Price */}
-                                        <td className="px-4 py-3.5 align-top text-right font-semibold whitespace-nowrap">
-                                            {o.status === "CANCELLED" ? (
-                                                <span className="text-slate-400">—</span>
-                                            ) : (
-                                                <button
-                                                    type="button"
-                                                    onClick={() => handleOpenCostEdit(o)}
-                                                    className={`inline-flex items-center gap-1 cursor-pointer ${
-                                                        o.cost > 0
-                                                            ? "text-slate-900 hover:text-teal-700"
-                                                            : "text-teal-700 hover:text-teal-800 text-[11px]"
-                                                    }`}
-                                                    title="Add or update optional lab price"
-                                                >
-                                                    <span>{o.cost > 0 ? formatPKR(o.cost) : "+ Add price"}</span>
-                                                    <EditOutlined sx={{ fontSize: 13 }} className="text-slate-400" />
-                                                </button>
-                                            )}
-                                        </td>
+                                        {!isDoctor && (
+                                            <td className="px-4 py-3.5 align-top text-right font-semibold whitespace-nowrap">
+                                                {o.status === "CANCELLED" ? (
+                                                    <span className="text-slate-400">—</span>
+                                                ) : (
+                                                    <button
+                                                        type="button"
+                                                        onClick={() => handleOpenCostEdit(o)}
+                                                        className={`inline-flex items-center gap-1 cursor-pointer ${
+                                                            o.cost > 0
+                                                                ? "text-slate-900 hover:text-teal-700"
+                                                                : "text-teal-700 hover:text-teal-800 text-[11px]"
+                                                        }`}
+                                                        title="Add or update optional lab price"
+                                                    >
+                                                        <span>{o.cost > 0 ? formatPKR(o.cost) : "+ Add price"}</span>
+                                                        <EditOutlined sx={{ fontSize: 13 }} className="text-slate-400" />
+                                                    </button>
+                                                )}
+                                            </td>
+                                        )}
 
                                         {/* 5. Status & 4-Step Visual Progress */}
                                         <td className="px-4 py-3.5 align-top">

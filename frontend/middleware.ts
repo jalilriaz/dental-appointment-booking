@@ -193,7 +193,9 @@ export default async function middleware(request: NextRequest) {
 
         // Admin functionality
         const isClosingAdminRoute =
-            pathname.startsWith("/api/closing") && !pathname.startsWith("/api/closing/submit");
+            pathname.startsWith("/api/closing") &&
+            !pathname.startsWith("/api/closing/submit") &&
+            !pathname.startsWith("/api/closing/petty-cash");
         const isPrescriptionAdminRoute =
             pathname.startsWith("/api/prescriptions") && request.method === "POST";
         const isBeforeAfterAdminRoute =
@@ -229,7 +231,7 @@ export default async function middleware(request: NextRequest) {
 
         // Staff functionality (Staff or Admin)
         const isAppointmentsStaffRoute = pathname.startsWith("/api/appointments") && request.method !== "POST";
-        const isStaffRoute = pathname.startsWith("/staff") || pathname.startsWith("/reception") || pathname.startsWith("/api/staff") || pathname.startsWith("/api/patients") || isAppointmentsStaffRoute || pathname.startsWith("/api/medical-records") || pathname.startsWith("/api/admin/walk-in") || pathname.startsWith("/api/upload") || pathname.startsWith("/api/closing/submit") || pathname.startsWith("/api/consents") || pathname.startsWith("/api/prescriptions") || pathname.startsWith("/api/patient-records");
+        const isStaffRoute = pathname.startsWith("/staff") || pathname.startsWith("/reception") || pathname.startsWith("/api/staff") || pathname.startsWith("/api/patients") || isAppointmentsStaffRoute || pathname.startsWith("/api/medical-records") || pathname.startsWith("/api/admin/walk-in") || pathname.startsWith("/api/upload") || pathname.startsWith("/api/closing/submit") || pathname.startsWith("/api/closing/petty-cash") || pathname.startsWith("/api/consents") || pathname.startsWith("/api/prescriptions") || pathname.startsWith("/api/patient-records");
 
         if (isStaffRoute && role !== "STAFF" && role !== "ADMIN") {
             if (isApiRoute) return applySecurityHeaders(NextResponse.json({ error: "Forbidden" }, { status: 403 }));

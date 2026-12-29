@@ -13,7 +13,7 @@ import {
   CheckCircleOutlineOutlined,
   EventBusyOutlined,
 } from "@mui/icons-material";
-import StaffBookAppointmentModal from "@/components/staff/StaffBookAppointmentModal";
+import UnifiedBookingModal from "@/components/staff/UnifiedBookingModal";
 
 interface StaffDoctorRow {
   id: string;
@@ -40,10 +40,16 @@ interface StaffDoctorRow {
   _count?: { appointments: number };
 }
 
-export default function StaffDoctorsClient() {
-  const [doctors, setDoctors] = useState<StaffDoctorRow[]>([]);
-  const [todayCounts, setTodayCounts] = useState<Record<string, number>>({});
-  const [loading, setLoading] = useState(true);
+export default function StaffDoctorsClient({
+  initialDoctors = [],
+  initialTodayCounts = {},
+}: {
+  initialDoctors?: StaffDoctorRow[];
+  initialTodayCounts?: Record<string, number>;
+} = {}) {
+  const [doctors, setDoctors] = useState<StaffDoctorRow[]>(initialDoctors);
+  const [todayCounts, setTodayCounts] = useState<Record<string, number>>(initialTodayCounts);
+  const [loading, setLoading] = useState(initialDoctors.length === 0);
   const [bookingDoctorId, setBookingDoctorId] = useState<string | undefined>(undefined);
   const [bookModalOpen, setBookModalOpen] = useState(false);
 
@@ -75,8 +81,10 @@ export default function StaffDoctorsClient() {
   }, []);
 
   useEffect(() => {
-    loadDoctors();
-  }, [loadDoctors]);
+    if (initialDoctors.length === 0) {
+      loadDoctors();
+    }
+  }, [initialDoctors.length, loadDoctors]);
 
   const now = new Date();
   const isOnLeaveToday = (doc: StaffDoctorRow) => {
@@ -218,11 +226,12 @@ export default function StaffDoctorsClient() {
         </div>
       )}
 
-      <StaffBookAppointmentModal
+      <UnifiedBookingModal
         open={bookModalOpen}
-        onOpenChange={setBookModalOpen}
-        initialDoctorId={bookingDoctorId}
-        onSuccess={loadDoctors}
+        onOpenChange={(next) => {
+          setBookModalOpen(next);
+          if (!next) loadDoctors();
+        }}
       />
     </div>
   );

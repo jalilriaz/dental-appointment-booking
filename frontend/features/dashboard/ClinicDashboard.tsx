@@ -8,7 +8,7 @@ import PersonAddAlt1Outlined from "@mui/icons-material/PersonAddAlt1Outlined";
 import { ConfirmDialog, PageHeader } from "@/components/admin/shared";
 import CheckoutDialog from "@/components/shared/CheckoutDialog";
 import RescheduleDialog from "@/components/appointments/RescheduleDialog";
-import StaffBookAppointmentModal from "@/components/staff/StaffBookAppointmentModal";
+import UnifiedBookingModal from "@/components/staff/UnifiedBookingModal";
 import LiveAppointmentsSync from "@/components/shared/LiveAppointmentsSync";
 import { formatKarachiDate, getKarachiGreeting } from "@/lib/format";
 import DashboardKpiStrip from "./DashboardKpiStrip";
@@ -127,11 +127,12 @@ export default function ClinicDashboard({ data }: { data: ClinicDashboardData })
                     actions.cancelTarget && actions.handleStatusChange(actions.cancelTarget.id, "CANCELLED")
                 }
             />
-            <StaffBookAppointmentModal
+            <UnifiedBookingModal
                 open={bookModalOpen}
-                onOpenChange={setBookModalOpen}
-                defaultMode={bookMode}
-                onSuccess={() => router.refresh()}
+                onOpenChange={(next) => {
+                    setBookModalOpen(next);
+                    if (!next) router.refresh();
+                }}
             />
         </div>
     );

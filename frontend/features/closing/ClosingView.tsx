@@ -1,9 +1,12 @@
 "use client";
 
 import { useState } from "react";
+import { toast } from "sonner";
+import AddOutlined from "@mui/icons-material/AddOutlined";
 import { PageHeader } from "@/components/admin/shared";
 import { DatePicker } from "@/components/ui/date-picker";
-import { formatKarachiTime, formatPKR } from "@/lib/format";
+import { Dialog, DialogContent, DialogFooter, DialogHeader, DialogTitle } from "@/components/ui/dialog";
+import { formatKarachiTime, formatPKR, getKarachiDateKey } from "@/lib/format";
 import DailyClosingForm from "./DailyClosingForm";
 import ClosingHistoryPanel from "./ClosingHistoryPanel";
 import type { ClosingAggregateRow, ClosingDailyRow, ClosingPreviewData, DaysNotClosedItem } from "./types";
@@ -31,6 +34,18 @@ export default function ClosingView({
     const [aggregated, setAggregated] = useState<ClosingAggregateRow[]>(initialAggregated);
     const [daysNotClosed, setDaysNotClosed] = useState<DaysNotClosedItem[]>(initialDaysNotClosed);
 
+    // Front-desk petty cash modal state
+    const [pettyOpen, setPettyOpen] = useState(false);
+    const [pettyTitle, setPettyTitle] = useState("");
+    const [pettyCategory, setPettyCategory] = useState<"SUPPLIES" | "MAINTENANCE" | "UTILITIES" | "OTHER">("SUPPLIES");
+    const [pettyAmount, setPettyAmount] = useState("");
+    const [pettyVendor, setPettyVendor] = useState("");
+    const [pettyNotes, setPettyNotes] = useState("");
+    const [pettySaving, setPettySaving] = useState(false);
+
+    const todayKey = getKarachiDateKey(new Date());
+    const canLogPettyCash = dateKey === todayKey && preview.closing?.status !== "APPROVED";
+
     const loadDatePreview = async (targetDate: string) => {
         setDateKey(targetDate);
         const res = await fetch(`/api/closing/submit?date=${encodeURIComponent(targetDate)}`);
@@ -54,6 +69,42 @@ export default function ClosingView({
         if (isAdmin) await loadHistory(view);
     };
 
+    const handlePettySubmit = async (e: React.FormEvent) => {
+        e.preventDefault();
+        const amount = Math.round(Number(pettyAmount) || 0);
+        if (!pettyTitle.trim() || amount <= 0) {
+            toast.error("Enter a description and valid cash amount.");
+            return;
+        }
+        setPettySaving(true);
+        try {
+            const res = await fetch("/api/closing/petty-cash", {
+                method: "POST",
+                headers: { "Content-Type": "application/json" },
+                body: JSON.stringify({
+                    title: pettyTitle.trim(),
+                    category: pettyCategory,
+                    amount,
+                    vendor: pettyVendor.trim() || null,
+                    notes: pettyNotes.trim() || null,
+                }),
+            });
+            const data = await res.json();
+            if (!res.ok) throw new Error(data.error || "Failed to record petty cash outlay");
+            toast.success("Petty cash outlay recorded & deducted from expected cash");
+            setPettyOpen(false);
+            setPettyTitle("");
+            setPettyAmount("");
+            setPettyVendor("");
+            setPettyNotes("");
+            await refreshAll();
+        } catch (err) {
+            toast.error(err instanceof Error ? err.message : "Failed to record petty cash");
+        } finally {
+            setPettySaving(false);
+        }
+    };
+
     return (
         <div className="space-y-6">
             <PageHeader
@@ -75,7 +126,7 @@ export default function ClosingView({
             <DailyClosingForm role={role} preview={preview} onUpdated={refreshAll} />
 
             <div className="bg-white rounded-2xl border border-slate-200/80 overflow-hidden">
-                <div className="px-5 py-3.5 border-b border-slate-100 flex items-center justify-between">
+                <div className="px-5 py-3.5 border-b border-slate-100 flex flex-wrap items-center justify-between gap-3">
                     <div>
                         <h3 className="text-sm font-bold text-slate-900">
                             Cash drawer transactions ({preview.cashTransactions.length})
@@ -84,6 +135,16 @@ export default function ClosingView({
                             Itemized CASH payments, refunds, and expenses included in {preview.dateKey} expected cash
                         </p>
                     </div>
+                    {canLogPettyCash && (
+                        <button
+                            type="button"
+                            onClick={() => setPettyOpen(true)}
+                            className="inline-flex items-center gap-1 px-3 py-1.5 rounded-xl bg-teal-50 hover:bg-teal-100 text-teal-800 border border-teal-200 text-xs font-semibold cursor-pointer"
+                        >
+                            <AddOutlined sx={{ fontSize: 15 }} />
+                            <span>Record Petty Cash Outlay</span>
+                        </button>
+                    )}
                 </div>
                 {preview.cashTransactions.length === 0 ? (
                     <p className="py-8 text-center text-xs text-slate-500">
@@ -151,6 +212,90 @@ export default function ClosingView({
                     onSelectDate={loadDatePreview}
                 />
             )}
+
+            <Dialog open={pettyOpen} onOpenChange={setPettyOpen}>
+                <DialogContent className="sm:max-w-md bg-white">
+                    <DialogHeader>
+                        <DialogTitle className="text-base font-bold text-slate-900">
+                            Record Front-Desk Petty Cash Outlay
+                        </DialogTitle>
+                    </DialogHeader>
+                    <form onSubmit={handlePettySubmit} className="space-y-3 text-xs">
+                        <div>
+                            <label className="font-bold text-slate-700 block mb-1">Description *</label>
+                            <input
+                                required
+                                value={pettyTitle}
+                                onChange={(e) => setPettyTitle(e.target.value)}
+                                placeholder="e.g. Lab courier rider / Clinic water bottles"
+                                className="w-full px-3 py-2 rounded-xl border border-slate-200"
+                            />
+                        </div>
+                        <div className="grid grid-cols-2 gap-3">
+                            <div>
+                                <label className="font-bold text-slate-700 block mb-1">Category</label>
+                                <select
+                                    value={pettyCategory}
+                                    onChange={(e) => setPettyCategory(e.target.value as typeof pettyCategory)}
+                                    className="w-full px-3 py-2 rounded-xl border border-slate-200 bg-white"
+                                >
+                                    <option value="SUPPLIES">Supplies</option>
+                                    <option value="MAINTENANCE">Maintenance</option>
+                                    <option value="UTILITIES">Utilities</option>
+                                    <option value="OTHER">Other</option>
+                                </select>
+                            </div>
+                            <div>
+                                <label className="font-bold text-slate-700 block mb-1">Cash Amount (PKR) *</label>
+                                <input
+                                    required
+                                    type="number"
+                                    min={1}
+                                    max={100000}
+                                    value={pettyAmount}
+                                    onChange={(e) => setPettyAmount(e.target.value)}
+                                    placeholder="e.g. 500"
+                                    className="w-full px-3 py-2 rounded-xl border border-slate-200"
+                                />
+                            </div>
+                        </div>
+                        <div>
+                            <label className="font-bold text-slate-700 block mb-1">Vendor / Payee (optional)</label>
+                            <input
+                                value={pettyVendor}
+                                onChange={(e) => setPettyVendor(e.target.value)}
+                                placeholder="Supplier or rider name"
+                                className="w-full px-3 py-2 rounded-xl border border-slate-200"
+                            />
+                        </div>
+                        <div>
+                            <label className="font-bold text-slate-700 block mb-1">Note (optional)</label>
+                            <textarea
+                                rows={2}
+                                value={pettyNotes}
+                                onChange={(e) => setPettyNotes(e.target.value)}
+                                className="w-full p-2.5 rounded-xl border border-slate-200"
+                            />
+                        </div>
+                        <DialogFooter>
+                            <button
+                                type="button"
+                                onClick={() => setPettyOpen(false)}
+                                className="px-3 py-1.5 rounded-lg border border-slate-200 text-slate-600 font-semibold cursor-pointer"
+                            >
+                                Cancel
+                            </button>
+                            <button
+                                type="submit"
+                                disabled={pettySaving}
+                                className="px-4 py-1.5 rounded-lg bg-teal-600 hover:bg-teal-700 text-white font-semibold cursor-pointer disabled:opacity-50"
+                            >
+                                {pettySaving ? "Saving..." : "Record Cash Outlay"}
+                            </button>
+                        </DialogFooter>
+                    </form>
+                </DialogContent>
+            </Dialog>
         </div>
     );
 }

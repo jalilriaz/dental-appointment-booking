@@ -126,7 +126,7 @@ export default function OdontogramChart({ value, onChange, readOnly = false }: O
     return (
         <div className="space-y-3">
             <div className="flex items-center justify-between">
-                <p className="text-xs text-slate-400 font-medium uppercase tracking-wider">Upper Jaw (Maxilla)</p>
+                <p className="text-xs text-slate-300 font-semibold uppercase tracking-wider">Upper Jaw (Maxilla)</p>
                 {issuesCount > 0 && (
                     <span className="text-[10px] px-2 py-0.5 rounded-full bg-amber-500/15 text-amber-400 font-medium">
                         {issuesCount} issue{issuesCount !== 1 ? "s" : ""} marked
@@ -137,15 +137,15 @@ export default function OdontogramChart({ value, onChange, readOnly = false }: O
 
             <div className="border-t border-dashed border-white/[0.08] my-2" />
 
-            <p className="text-xs text-slate-400 font-medium uppercase tracking-wider">Lower Jaw (Mandible)</p>
+            <p className="text-xs text-slate-300 font-semibold uppercase tracking-wider">Lower Jaw (Mandible)</p>
             {renderRow(lowerTeeth)}
 
             {/* Legend */}
-            <div className="flex flex-wrap gap-2 pt-2 border-t border-white/[0.06]">
+            <div className="flex flex-wrap gap-3 pt-2.5 border-t border-white/10">
                 {issueOptions.filter(o => o.value !== "Healthy").map(opt => (
-                    <div key={opt.value} className="flex items-center gap-1">
-                        <div className={`w-2.5 h-2.5 rounded-sm ${opt.color}`} />
-                        <span className="text-[9px] text-slate-500">{opt.value}</span>
+                    <div key={opt.value} className="flex items-center gap-1.5">
+                        <div className={`w-3 h-3 rounded-sm ${opt.color}`} />
+                        <span className="text-[11px] font-medium text-slate-200">{opt.value}</span>
                     </div>
                 ))}
             </div>

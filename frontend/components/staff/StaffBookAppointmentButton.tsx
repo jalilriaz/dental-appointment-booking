@@ -2,7 +2,7 @@
 
 import React, { useState } from "react";
 import CalendarTodayOutlinedIcon from "@mui/icons-material/CalendarTodayOutlined";
-import StaffBookAppointmentModal from "./StaffBookAppointmentModal";
+import UnifiedBookingModal from "./UnifiedBookingModal";
 
 interface StaffBookAppointmentButtonProps {
   label?: string;
@@ -26,7 +26,7 @@ export default function StaffBookAppointmentButton({
         <span>{label}</span>
       </button>
 
-      <StaffBookAppointmentModal
+      <UnifiedBookingModal
         open={open}
         onOpenChange={setOpen}
       />

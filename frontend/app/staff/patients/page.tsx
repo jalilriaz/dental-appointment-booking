@@ -25,6 +25,7 @@ export default async function StaffPatientsPage() {
             _count: { select: { appointments: true } },
         },
         orderBy: { createdAt: "desc" },
+        take: 500,
     });
 
     // Serialize data for client component

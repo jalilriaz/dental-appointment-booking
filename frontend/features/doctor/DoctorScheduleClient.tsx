@@ -3,6 +3,8 @@
 import { useState } from "react";
 import { toast } from "sonner";
 import { PageHeader } from "@/components/admin/shared";
+import { DatePicker } from "@/components/ui/date-picker";
+import { formatKarachiDate } from "@/lib/format";
 
 interface LeaveRow {
     id: string;
@@ -36,8 +38,17 @@ export default function DoctorScheduleClient({
     const [reason, setReason] = useState("");
     const [submitting, setSubmitting] = useState(false);
 
+    const workingDaysList = doctor.workingDays
+        .split(",")
+        .map((d) => d.trim())
+        .filter(Boolean);
+
     async function handleSubmit(e: React.FormEvent) {
         e.preventDefault();
+        if (!startDate || !endDate) {
+            toast.error("Please select both start and end dates.");
+            return;
+        }
         setSubmitting(true);
         try {
             const res = await fetch("/api/doctor/schedule", {
@@ -74,18 +85,33 @@ export default function DoctorScheduleClient({
                 subtitle="View your assigned working hours and submit leave requests for admin approval."
             />
 
-            <div className="bg-white rounded-2xl border border-slate-200 p-5 grid grid-cols-1 sm:grid-cols-3 gap-4 text-xs">
-                <div>
-                    <span className="text-[10px] uppercase font-bold text-slate-400 block">Working Days</span>
-                    <span className="font-bold text-slate-900 mt-1 block">{doctor.workingDays}</span>
+            <div className="bg-white rounded-2xl border border-slate-200 p-5 grid grid-cols-1 md:grid-cols-3 gap-5 text-xs">
+                <div className="min-w-0">
+                    <span className="text-[10px] uppercase font-bold text-slate-400 block mb-1.5">Working Days</span>
+                    <div className="flex flex-wrap gap-1.5">
+                        {workingDaysList.length === 0 ? (
+                            <span className="font-bold text-slate-900">Not configured</span>
+                        ) : (
+                            workingDaysList.map((day) => (
+                                <span
+                                    key={day}
+                                    className="px-2 py-0.5 rounded-md bg-teal-50 text-teal-800 border border-teal-200/80 font-semibold text-[11px]"
+                                >
+                                    {day.slice(0, 3)}
+                                </span>
+                            ))
+                        )}
+                    </div>
                 </div>
-                <div>
-                    <span className="text-[10px] uppercase font-bold text-slate-400 block">Shift Hours</span>
-                    <span className="font-bold text-slate-900 mt-1 block">{doctor.workStart} – {doctor.workEnd}</span>
+                <div className="min-w-0">
+                    <span className="text-[10px] uppercase font-bold text-slate-400 block mb-1.5">Shift Hours</span>
+                    <span className="font-bold text-slate-900 text-sm block">
+                        {doctor.workStart} – {doctor.workEnd}
+                    </span>
                 </div>
-                <div>
-                    <span className="text-[10px] uppercase font-bold text-slate-400 block">Break Window</span>
-                    <span className="font-bold text-slate-900 mt-1 block">
+                <div className="min-w-0">
+                    <span className="text-[10px] uppercase font-bold text-slate-400 block mb-1.5">Break Window</span>
+                    <span className="font-bold text-slate-900 text-sm block">
                         {doctor.breakStart && doctor.breakEnd ? `${doctor.breakStart} – ${doctor.breakEnd}` : "None configured"}
                     </span>
                 </div>
@@ -96,18 +122,44 @@ export default function DoctorScheduleClient({
                 <div className="grid grid-cols-1 sm:grid-cols-2 gap-3">
                     <div>
                         <label className="font-bold text-slate-700 block mb-1">Start Date *</label>
-                        <input type="date" required value={startDate} onChange={(e) => setStartDate(e.target.value)} className="w-full px-3 py-2 rounded-lg border border-slate-200" />
+                        <DatePicker
+                            value={startDate}
+                            onChange={(v) => setStartDate(v || "")}
+                            compact
+                            placeholder="Select start date"
+                            headerLabel="Leave start date"
+                            className="w-full"
+                        />
                     </div>
                     <div>
                         <label className="font-bold text-slate-700 block mb-1">End Date *</label>
-                        <input type="date" required value={endDate} onChange={(e) => setEndDate(e.target.value)} className="w-full px-3 py-2 rounded-lg border border-slate-200" />
+                        <DatePicker
+                            value={endDate}
+                            onChange={(v) => setEndDate(v || "")}
+                            compact
+                            placeholder="Select end date"
+                            headerLabel="Leave end date"
+                            className="w-full"
+                        />
                     </div>
                 </div>
                 <div>
                     <label className="font-bold text-slate-700 block mb-1">Reason *</label>
-                    <textarea required minLength={3} rows={2} value={reason} onChange={(e) => setReason(e.target.value)} className="w-full p-2.5 rounded-lg border border-slate-200" />
+                    <textarea
+                        required
+                        minLength={3}
+                        rows={2}
+                        value={reason}
+                        onChange={(e) => setReason(e.target.value)}
+                        placeholder="Reason for leave..."
+                        className="w-full p-2.5 rounded-lg border border-slate-200"
+                    />
                 </div>
-                <button type="submit" disabled={submitting} className="px-4 py-2 rounded-xl bg-teal-600 hover:bg-teal-700 text-white font-bold cursor-pointer disabled:opacity-50">
+                <button
+                    type="submit"
+                    disabled={submitting}
+                    className="px-4 py-2 rounded-xl bg-teal-600 hover:bg-teal-700 text-white font-bold cursor-pointer disabled:opacity-50"
+                >
                     {submitting ? "Submitting..." : "Submit Leave Request"}
                 </button>
             </form>
@@ -124,7 +176,7 @@ export default function DoctorScheduleClient({
                             <div key={l.id} className="p-4 flex items-center justify-between text-xs">
                                 <div>
                                     <div className="font-bold text-slate-900">
-                                        {new Date(l.startDate).toLocaleDateString()} – {new Date(l.endDate).toLocaleDateString()}
+                                        {formatKarachiDate(l.startDate, "medium")} – {formatKarachiDate(l.endDate, "medium")}
                                     </div>
                                     <div className="text-slate-500">{l.reason}</div>
                                 </div>

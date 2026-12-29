@@ -8,6 +8,7 @@ import ArrowBackOutlinedIcon from "@mui/icons-material/ArrowBackOutlined";
 import StaffBookAppointmentButton from "@/components/staff/StaffBookAppointmentButton";
 
 import { startOfDay, endOfDay } from "date-fns";
+import { expirePastAppointments } from "@/lib/appointment-status";
 import LiveAppointmentsSync from "@/components/shared/LiveAppointmentsSync";
 
 export const dynamic = "force-dynamic";
@@ -18,6 +19,9 @@ export default async function StaffAppointmentsPage({
     searchParams: Promise<{ status?: string; filter?: string }>;
 }) {
     const session = await requireRole(["ADMIN", "STAFF"], { callbackUrl: "/staff/appointments" });
+
+    // Auto catch-up: expire any past unattended appointments before rendering table
+    await expirePastAppointments();
 
     const { status, filter } = await searchParams;
     const where: any = {};
@@ -68,7 +72,8 @@ export default async function StaffAppointmentsPage({
             },
             clinicalNotes: { orderBy: { createdAt: "desc" } },
         },
-        orderBy: { startTime: "asc" },
+        orderBy: { startTime: "desc" },
+        take: 500,
     });
 
     // Serialize dates for client component

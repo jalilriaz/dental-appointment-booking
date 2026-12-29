@@ -163,7 +163,7 @@ export async function loadLabOrdersBundle(
         workType: o.workType,
         toothNumbers: o.toothNumbers,
         shade: o.shade,
-        cost: o.cost,
+        cost: isDoctor ? 0 : o.cost,
         status: o.status,
         sentDate: o.sentDate.toISOString(),
         expectedDate: o.expectedDate ? o.expectedDate.toISOString() : null,

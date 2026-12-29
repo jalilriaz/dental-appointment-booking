@@ -35,6 +35,7 @@ export default async function DoctorPatientsPage() {
                 },
             },
             orderBy: { createdAt: "desc" },
+            take: 500,
         }),
     ]);
 

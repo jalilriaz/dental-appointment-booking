@@ -255,8 +255,8 @@ export default function Header({
     };
   }, [searchQuery]);
 
-  const appointmentsBasePath = isStaffMode ? "/staff/appointments" : "/admin/appointments";
-  const patientsBasePath = isStaffMode ? "/staff/patients" : "/admin/patients";
+  const appointmentsBasePath = isDoctorMode ? "/doctor/calendar" : isStaffMode ? "/staff/appointments" : "/admin/appointments";
+  const patientsBasePath = isDoctorMode ? "/doctor/patients" : isStaffMode ? "/staff/patients" : "/admin/patients";
 
   const handleSearchSubmit = (e: React.FormEvent) => {
     e.preventDefault();

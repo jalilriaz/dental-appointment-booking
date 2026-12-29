@@ -2,6 +2,7 @@ import { redirect } from "next/navigation";
 import prisma from "@/lib/prisma";
 import { requireRole } from "@/lib/auth/permissions";
 import { getKarachiDayBoundaries, getKarachiTodayStr } from "@/lib/timezone";
+import { expirePastAppointments } from "@/lib/appointment-status";
 import DoctorDashboardClient from "@/features/doctor/DoctorDashboardClient";
 
 export const dynamic = "force-dynamic";
@@ -9,6 +10,8 @@ export const dynamic = "force-dynamic";
 export default async function DoctorDashboardPage() {
     const user = await requireRole(["DOCTOR"], { callbackUrl: "/doctor" });
     if (!user.doctorId) redirect("/login");
+
+    await expirePastAppointments();
 
     const todayStr = getKarachiTodayStr();
     const { startOfDay, endOfDay } = getKarachiDayBoundaries(todayStr);
