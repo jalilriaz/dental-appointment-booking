@@ -14,6 +14,7 @@ import { Label } from "@/components/ui/label";
 import { Textarea } from "@/components/ui/textarea";
 import { DatePicker } from "@/components/ui/date-picker";
 import { Select, SelectContent, SelectItem, SelectTrigger, SelectValue } from "@/components/ui/select";
+import { getKarachiDateKey } from "@/lib/format";
 import type { LabOrderRow, LabPatientOption } from "./types";
 
 const WORK_TYPE_PRESETS = [
@@ -87,10 +88,12 @@ export default function LabOrderDialog({
     const [doctorId, setDoctorId] = useState("");
     const [labName, setLabName] = useState("");
     const [workType, setWorkType] = useState("");
+    const [useCustomWorkType, setUseCustomWorkType] = useState(false);
     const [toothNumbers, setToothNumbers] = useState("");
     const [showToothPicker, setShowToothPicker] = useState(false);
-        const [shade, setShade] = useState("");
+    const [shade, setShade] = useState("");
     const [cost, setCost] = useState("");
+    const [sentDate, setSentDate] = useState("");
     const [expectedDate, setExpectedDate] = useState("");
     const [notes, setNotes] = useState("");
     const [saving, setSaving] = useState(false);
@@ -103,9 +106,14 @@ export default function LabOrderDialog({
             setDoctorId(editOrder.doctorId || "");
             setLabName(editOrder.labName === UNASSIGNED_LAB ? "" : editOrder.labName);
             setWorkType(editOrder.workType);
+            const matchesPreset = WORK_TYPE_PRESETS.some(
+                (p) => p.label.toLowerCase() === editOrder.workType.trim().toLowerCase()
+            );
+            setUseCustomWorkType(!matchesPreset && editOrder.workType.trim().length > 0);
             setToothNumbers(editOrder.toothNumbers || "");
             setShade(editOrder.shade || "");
             setCost(editOrder.cost > 0 ? String(editOrder.cost) : "");
+            setSentDate(editOrder.sentDate ? editOrder.sentDate.slice(0, 10) : getKarachiDateKey(new Date()));
             setExpectedDate(editOrder.expectedDate ? editOrder.expectedDate.slice(0, 10) : "");
             setNotes(editOrder.notes || "");
             setPickerOpen(false);
@@ -127,10 +135,12 @@ export default function LabOrderDialog({
         setDoctorId("");
         setLabName("");
         setWorkType("");
+        setUseCustomWorkType(false);
         setToothNumbers("");
         setShowToothPicker(false);
         setShade("");
         setCost("");
+        setSentDate(getKarachiDateKey(new Date()));
         setExpectedDate("");
         setNotes("");
     }, [open, editOrder, lockedPatientId, patients]);
@@ -217,9 +227,10 @@ export default function LabOrderDialog({
                     workType: workType.trim(),
                     toothNumbers: toothNumbers.trim() || null,
                     shade: shade.trim() || null,
+                    sentDate: !isDoctor && sentDate ? sentDate : undefined,
                     expectedDate: expectedDate || null,
                     notes: notes.trim() || null,
-                    cost: normalizedCost,
+                    ...(!isDoctor ? { cost: normalizedCost } : {}),
                 };
                 if (canUpdateVendor && labName.trim().length >= 2) {
                     payload.labName = labName.trim();
@@ -240,6 +251,7 @@ export default function LabOrderDialog({
                     toothNumbers: o.toothNumbers ?? (toothNumbers.trim() || null),
                     shade: o.shade ?? (shade.trim() || null),
                     cost: o.cost ?? normalizedCost,
+                    sentDate: o.sentDate ?? editOrder.sentDate,
                     expectedDate: o.expectedDate ?? (expectedDate || null),
                     notes: o.notes ?? (notes.trim() || null),
                 };
@@ -260,7 +272,8 @@ export default function LabOrderDialog({
                     workType: workType.trim(),
                     toothNumbers: toothNumbers.trim() || null,
                     shade: shade.trim() || null,
-                    cost: normalizedCost,
+                    cost: isDoctor ? 0 : normalizedCost,
+                    sentDate: !isDoctor && sentDate ? sentDate : null,
                     expectedDate: expectedDate || null,
                     notes: notes.trim() || null,
                 }),
@@ -552,7 +565,7 @@ export default function LabOrderDialog({
                         )}
                     </div>
 
-                    {/* ─── 2. Work Type Presets + Custom Input ─── */}
+                    {/* ─── 2. Work Type Dropdown + Optional Custom Input ─── */}
                     <div className="space-y-2">
                         <div className="flex items-center justify-between">
                             <Label className="text-xs font-bold text-slate-800">
@@ -561,39 +574,56 @@ export default function LabOrderDialog({
                             {recommendedWorkTypes.size > 0 && (
                                 <span className="inline-flex items-center gap-1 text-[10px] font-bold text-teal-700">
                                     <AutoAwesomeOutlined sx={{ fontSize: 12 }} />
-                                    <span>Highlighted for {selectedPatient?.latestTreatmentName}</span>
+                                    <span>Recommended for {selectedPatient?.latestTreatmentName}</span>
                                 </span>
                             )}
                         </div>
-                        <div className="flex flex-wrap gap-1.5">
-                            {WORK_TYPE_PRESETS.map((preset) => {
-                                const isActive = workType.trim().toLowerCase() === preset.label.toLowerCase();
-                                const isRecommended = recommendedWorkTypes.has(preset.label);
-                                return (
-                                    <button
-                                        key={preset.label}
-                                        type="button"
-                                        onClick={() => setWorkType(preset.label)}
-                                        className={`px-2.5 py-1 rounded-lg text-[11px] font-bold border transition-all cursor-pointer ${
-                                            isActive
-                                                ? "bg-teal-600 text-white border-teal-600 shadow-2xs"
-                                                : isRecommended
-                                                  ? "bg-emerald-50/90 text-emerald-900 border-emerald-300 hover:bg-emerald-100"
-                                                  : "bg-slate-50 text-slate-700 border-slate-200 hover:bg-slate-100"
-                                        }`}
-                                    >
-                                        {preset.label}
-                                    </button>
-                                );
-                            })}
-                        </div>
-                        <Input
-                            required
-                            value={workType}
-                            onChange={(e) => setWorkType(e.target.value)}
-                            placeholder="Select a preset above or type custom prosthetic work..."
-                            className="h-9 text-xs bg-white border-slate-300"
-                        />
+                        <Select
+                            value={
+                                useCustomWorkType
+                                    ? "__custom__"
+                                    : WORK_TYPE_PRESETS.find((p) => p.label.toLowerCase() === workType.trim().toLowerCase())
+                                          ?.label || ""
+                            }
+                            onValueChange={(val) => {
+                                if (val === "__custom__") {
+                                    setUseCustomWorkType(true);
+                                    if (WORK_TYPE_PRESETS.some((p) => p.label.toLowerCase() === workType.trim().toLowerCase())) {
+                                        setWorkType("");
+                                    }
+                                } else {
+                                    setUseCustomWorkType(false);
+                                    setWorkType(val);
+                                }
+                            }}
+                        >
+                            <SelectTrigger size="sm" className="h-9 bg-white text-xs border-slate-300">
+                                <SelectValue placeholder="Select prosthetic work type..." />
+                            </SelectTrigger>
+                            <SelectContent>
+                                {WORK_TYPE_PRESETS.map((preset) => {
+                                    const isRecommended = recommendedWorkTypes.has(preset.label);
+                                    return (
+                                        <SelectItem key={preset.label} value={preset.label} className="text-xs">
+                                            {preset.label}
+                                            {isRecommended ? " ★ Recommended" : ""}
+                                        </SelectItem>
+                                    );
+                                })}
+                                <SelectItem value="__custom__" className="text-xs font-semibold text-teal-700">
+                                    Other / Custom work type...
+                                </SelectItem>
+                            </SelectContent>
+                        </Select>
+                        {useCustomWorkType && (
+                            <Input
+                                required
+                                value={workType}
+                                onChange={(e) => setWorkType(e.target.value)}
+                                placeholder="Enter custom prosthetic work type..."
+                                className="h-9 text-xs bg-white border-slate-300"
+                            />
+                        )}
                     </div>
 
                     {/* ─── 3. Tooth # (with Quick FDI Selector) & VITA Shade ─── */}
@@ -731,8 +761,8 @@ export default function LabOrderDialog({
                         </div>
                     )}
 
-                    {/* ─── 4. Lab Vendor, Expected Return Date & Optional Lab Price ─── */}
-                    <div className="grid grid-cols-1 sm:grid-cols-3 gap-3">
+                    {/* ─── 4. Lab Vendor, Order Date, Expected Return Date & Optional Lab Price ─── */}
+                    <div className={`grid grid-cols-1 gap-3 ${isDoctor ? "sm:grid-cols-2" : "sm:grid-cols-2 lg:grid-cols-4"}`}>
                         <div className="space-y-1.5">
                             <Label className="text-xs font-bold text-slate-800">
                                 {isDoctor ? "Preferred lab (optional)" : "Dental lab vendor"}
@@ -747,6 +777,21 @@ export default function LabOrderDialog({
                             />
                         </div>
 
+                        {!isDoctor && (
+                            <div className="space-y-1.5">
+                                <Label className="text-xs font-bold text-slate-800">Order / sent date</Label>
+                                <DatePicker
+                                    value={sentDate}
+                                    onChange={(v) => v && setSentDate(v)}
+                                    compact
+                                    allowClear={false}
+                                    placeholder="Order date"
+                                    headerLabel="Order / sent date"
+                                    className="w-full"
+                                />
+                            </div>
+                        )}
+
                         <div className="space-y-1.5">
                             <Label className="text-xs font-bold text-slate-800">Expected return date</Label>
                             <DatePicker
@@ -759,19 +804,21 @@ export default function LabOrderDialog({
                             />
                         </div>
 
-                        <div className="space-y-1.5">
-                            <Label className="text-xs font-bold text-slate-800">
-                                Lab price (PKR) <span className="text-slate-400 font-normal">(Optional)</span>
-                            </Label>
-                            <Input
-                                type="number"
-                                min={0}
-                                value={cost}
-                                onChange={(e) => setCost(e.target.value)}
-                                placeholder="Optional — add now or on receive"
-                                className="h-9 text-xs bg-white border-slate-300"
-                            />
-                        </div>
+                        {!isDoctor && (
+                            <div className="space-y-1.5">
+                                <Label className="text-xs font-bold text-slate-800">
+                                    Lab price (PKR) <span className="text-slate-400 font-normal">(Opt.)</span>
+                                </Label>
+                                <Input
+                                    type="number"
+                                    min={0}
+                                    value={cost}
+                                    onChange={(e) => setCost(e.target.value)}
+                                    placeholder="Add now or on receive"
+                                    className="h-9 text-xs bg-white border-slate-300"
+                                />
+                            </div>
+                        )}
                     </div>
 
                     {/* ─── 5. Clinical Instructions ─── */}

@@ -12,6 +12,7 @@ export const labOrderCreateSchema = z.object({
     toothNumbers: z.string().trim().max(80).optional().nullable(),
     shade: z.string().trim().max(40).optional().nullable(),
     cost: z.coerce.number().int().min(0).max(5000000).default(0),
+    sentDate: z.string().optional().nullable(),
     expectedDate: z.string().optional().nullable(),
     notes: z.string().trim().max(500).optional().nullable(),
 });
@@ -23,6 +24,7 @@ export const labOrderUpdateSchema = z.object({
     toothNumbers: z.string().trim().max(80).optional().nullable(),
     shade: z.string().trim().max(40).optional().nullable(),
     cost: z.coerce.number().int().min(0).max(5000000).optional(),
+    sentDate: z.string().optional().nullable(),
     expectedDate: z.string().optional().nullable(),
     notes: z.string().trim().max(500).optional().nullable(),
 });

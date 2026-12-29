@@ -1,50 +1,37 @@
 import prisma from "@/lib/prisma";
 import { requireRole } from "@/lib/auth/permissions";
-import DeskBookingClient from "@/components/shared/DeskBookingClient";
+import WalkInRegistration from "@/components/admin/WalkInRegistration";
 
 export default async function AdminBookPage() {
     await requireRole(["ADMIN"], { callbackUrl: "/admin/book" });
 
-    // Fetch all patients
-    const patients = await prisma.user.findMany({
-        where: { role: "PATIENT" },
-        select: {
-            id: true,
-            name: true,
-            email: true,
-            phone: true,
-        },
-        orderBy: { name: "asc" },
-    });
-
-    // Fetch treatments
     const treatments = await prisma.treatment.findMany({
         where: { isActive: true, deletedAt: null },
         orderBy: { name: "asc" },
+        select: {
+            id: true,
+            name: true,
+            price: true,
+            durationMin: true,
+        },
     });
 
-    const formattedTreatments = treatments.map((t) => ({
-        id: t.id,
-        name: t.name,
-        price: t.price,
-        durationMin: t.durationMin,
-        description: t.description || "",
-    }));
-
     return (
-        <div className="max-w-3xl mx-auto py-8 px-4">
-            <div className="mb-8">
-                <h1 className="text-3xl font-bold text-white">Book Appointment</h1>
-                <p className="text-slate-400 mt-2">
-                    Schedule an appointment for a patient.
+        <div className="max-w-5xl mx-auto space-y-8">
+            <div>
+                <div className="inline-flex items-center gap-1.5 px-3 py-1 rounded-full bg-teal-50 border border-teal-200/80 text-teal-800 text-xs font-bold mb-2">
+                    <span className="size-2 rounded-full bg-teal-600" />
+                    <span>Clinical Scheduling Desk</span>
+                </div>
+                <h1 className="text-2xl sm:text-3xl font-black text-slate-900 tracking-tight">
+                    Book Appointment
+                </h1>
+                <p className="text-xs sm:text-sm text-slate-500 font-medium mt-1">
+                    Search registered patients or register a new walk-in patient and assign an operatory slot.
                 </p>
             </div>
 
-            <DeskBookingClient
-                patients={patients}
-                treatments={formattedTreatments}
-                backUrl="/admin"
-            />
+            <WalkInRegistration treatments={treatments} />
         </div>
     );
 }

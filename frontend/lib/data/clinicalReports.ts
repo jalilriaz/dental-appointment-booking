@@ -1,17 +1,25 @@
 import prisma from "@/lib/prisma";
 import { diffDaysInKarachi, getKarachiBoundsForDateKey, shiftDateKey } from "@/lib/karachi-date";
+import { buildPaginatedResult, normalizePageParams, paginateArray } from "@/lib/data/pagination";
 
-export async function getAppointmentReport(startDateKey: string, endDateKey: string) {
+export async function getAppointmentReport(startDateKey: string, endDateKey: string, doctorId?: string) {
     const startUtc = getKarachiBoundsForDateKey(startDateKey).startUtc;
     const endUtc = getKarachiBoundsForDateKey(endDateKey).endUtc;
+    const cleanDoctorId = doctorId && doctorId !== "all" ? doctorId : undefined;
 
     const appts = await prisma.appointment.findMany({
-        where: { startTime: { gte: startUtc, lte: endUtc } },
+        where: {
+            startTime: { gte: startUtc, lte: endUtc },
+            ...(cleanDoctorId ? { doctorId: cleanDoctorId } : {}),
+        },
         select: {
             id: true,
             startTime: true,
             status: true,
             bookedBy: true,
+            doctorId: true,
+            patientId: true,
+            doctor: { select: { name: true } },
             treatment: { select: { name: true } },
             patient: { select: { id: true, name: true, phone: true } },
         },
@@ -21,12 +29,32 @@ export async function getAppointmentReport(startDateKey: string, endDateKey: str
     const statusCounts: Record<string, number> = {};
     const sourceCounts: Record<string, number> = {};
     const treatmentCounts: Record<string, number> = {};
+    const docMap = new Map<string, { doctorName: string; total: number; completed: number; missedOrCancelled: number; patients: Set<string> }>();
 
     for (const a of appts) {
         statusCounts[a.status] = (statusCounts[a.status] || 0) + 1;
         sourceCounts[a.bookedBy] = (sourceCounts[a.bookedBy] || 0) + 1;
         treatmentCounts[a.treatment.name] = (treatmentCounts[a.treatment.name] || 0) + 1;
+
+        const docName = a.doctor?.name ?? "Unassigned";
+        const docRow = docMap.get(docName) ?? { doctorName: docName, total: 0, completed: 0, missedOrCancelled: 0, patients: new Set() };
+        docRow.total += 1;
+        if (a.status === "COMPLETED") docRow.completed += 1;
+        if (a.status === "CANCELLED" || a.status === "Not_Visited") docRow.missedOrCancelled += 1;
+        docRow.patients.add(a.patientId);
+        docMap.set(docName, docRow);
     }
+
+    const appointments = appts.map((a) => ({
+        id: a.id,
+        startTime: a.startTime.toISOString(),
+        status: a.status,
+        bookedBy: a.bookedBy,
+        doctorName: a.doctor?.name ?? "Unassigned",
+        treatmentName: a.treatment.name,
+        patientName: a.patient.name,
+        patientPhone: a.patient.phone,
+    }));
 
     return {
         startDateKey,
@@ -38,16 +66,82 @@ export async function getAppointmentReport(startDateKey: string, endDateKey: str
             .map(([name, count]) => ({ name, count }))
             .sort((a, b) => b.count - a.count)
             .slice(0, 10),
-        appointments: appts.slice(0, 100).map((a) => ({
-            id: a.id,
-            startTime: a.startTime.toISOString(),
-            status: a.status,
-            bookedBy: a.bookedBy,
-            treatmentName: a.treatment.name,
-            patientName: a.patient.name,
-            patientPhone: a.patient.phone,
-        })),
+        doctorLoad: Array.from(docMap.values())
+            .map((d) => ({
+                doctorName: d.doctorName,
+                total: d.total,
+                completed: d.completed,
+                missedOrCancelled: d.missedOrCancelled,
+                uniquePatients: d.patients.size,
+            }))
+            .sort((a, b) => b.total - a.total),
+        appointments,
+        appointmentsPage: paginateArray(appointments, 1, 15),
     };
+}
+
+export async function getPaginatedAppointments(params: {
+    startDateKey: string;
+    endDateKey: string;
+    doctorId?: string;
+    status?: string;
+    search?: string;
+    page?: number;
+    pageSize?: number;
+}) {
+    const startUtc = getKarachiBoundsForDateKey(params.startDateKey).startUtc;
+    const endUtc = getKarachiBoundsForDateKey(params.endDateKey).endUtc;
+    const cleanDoctorId = params.doctorId && params.doctorId !== "all" ? params.doctorId : undefined;
+    const cleanStatus = params.status && params.status !== "all" ? params.status : undefined;
+    const search = params.search?.trim();
+    const { page, pageSize } = normalizePageParams(params.page, params.pageSize);
+
+    const where: Record<string, unknown> = {
+        startTime: { gte: startUtc, lte: endUtc },
+        ...(cleanDoctorId ? { doctorId: cleanDoctorId } : {}),
+        ...(cleanStatus ? { status: cleanStatus } : {}),
+        ...(search
+            ? {
+                  OR: [
+                      { patient: { name: { contains: search, mode: "insensitive" } } },
+                      { treatment: { name: { contains: search, mode: "insensitive" } } },
+                      { doctor: { name: { contains: search, mode: "insensitive" } } },
+                  ],
+              }
+            : {}),
+    };
+
+    const [total, rows] = await Promise.all([
+        prisma.appointment.count({ where }),
+        prisma.appointment.findMany({
+            where,
+            select: {
+                id: true,
+                startTime: true,
+                status: true,
+                bookedBy: true,
+                doctor: { select: { name: true } },
+                treatment: { select: { name: true } },
+                patient: { select: { name: true, phone: true } },
+            },
+            orderBy: { startTime: "desc" },
+            skip: (page - 1) * pageSize,
+            take: pageSize,
+        }),
+    ]);
+
+    const items = rows.map((a) => ({
+        id: a.id,
+        startTime: a.startTime.toISOString(),
+        status: a.status,
+        bookedBy: a.bookedBy,
+        doctorName: a.doctor?.name ?? "Unassigned",
+        treatmentName: a.treatment.name,
+        patientName: a.patient.name,
+        patientPhone: a.patient.phone,
+    }));
+
+    return buildPaginatedResult(items, total, page, pageSize);
 }
 
 export async function getRetentionReport(startDateKey: string, endDateKey: string) {
@@ -122,5 +216,6 @@ export async function getRetentionReport(startDateKey: string, endDateKey: strin
         currentUniqueCount: curSet.size,
         retentionRate,
         overdueRecall,
+        overduePage: paginateArray(overdueRecall, 1, 15),
     };
 }

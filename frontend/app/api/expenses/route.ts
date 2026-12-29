@@ -1,7 +1,7 @@
 import { NextResponse } from "next/server";
 import { requireActionRole } from "@/lib/auth/permissions";
 import { expenseSchema } from "@/lib/validations/billing";
-import { createExpense, listExpenses } from "@/lib/services/expenses";
+import { createExpense, listExpenses, listPaginatedExpenses } from "@/lib/services/expenses";
 
 // Required role: ADMIN
 export async function GET(req: Request) {
@@ -9,10 +9,29 @@ export async function GET(req: Request) {
     if (!auth.ok) return NextResponse.json({ error: auth.error }, { status: auth.status });
 
     const url = new URL(req.url);
+    const startDateKey = url.searchParams.get("start") || undefined;
+    const endDateKey = url.searchParams.get("end") || undefined;
+    const category = url.searchParams.get("category") || undefined;
+    const search = url.searchParams.get("search") || undefined;
+    const page = url.searchParams.get("page");
+    const pageSize = url.searchParams.get("pageSize");
+
+    if (page !== null || pageSize !== null || search !== undefined) {
+        const result = await listPaginatedExpenses({
+            startDateKey,
+            endDateKey,
+            category,
+            search,
+            page,
+            pageSize,
+        });
+        return NextResponse.json(result);
+    }
+
     const expenses = await listExpenses({
-        startDateKey: url.searchParams.get("start") || undefined,
-        endDateKey: url.searchParams.get("end") || undefined,
-        category: url.searchParams.get("category") || undefined,
+        startDateKey,
+        endDateKey,
+        category,
     });
     return NextResponse.json({ expenses });
 }

@@ -1,3 +1,12 @@
+export interface CashDrawerTransaction {
+    id: string;
+    date: string;
+    kind: "PAYMENT" | "REFUND" | "EXPENSE";
+    label: string;
+    sublabel: string | null;
+    amount: number;
+}
+
 export interface ClosingPreviewData {
     dateKey: string;
     defaultOpeningCash: number;
@@ -15,6 +24,7 @@ export interface ClosingPreviewData {
         expensesTotal: number;
         cashExpensesTotal: number;
     };
+    cashTransactions: CashDrawerTransaction[];
     closing: {
         id: string;
         closingDate: string;

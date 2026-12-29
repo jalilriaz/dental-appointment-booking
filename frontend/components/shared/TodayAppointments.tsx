@@ -94,6 +94,7 @@ export default function TodayAppointments({
   const queryClient = useQueryClient();
   const [loadingId, setLoadingId] = useState<string | null>(null);
   const [checkoutApt, setCheckoutApt] = useState<TodayAppointment | null>(null);
+  const [checkoutError, setCheckoutError] = useState<string | null>(null);
   const [amountValue, setAmountValue] = useState("");
   const [confirmAction, setConfirmAction] = useState<{ id: string; status: string; label: string } | null>(null);
   const [historyPatientId, setHistoryPatientId] = useState<string | null>(null);
@@ -140,9 +141,13 @@ export default function TodayAppointments({
         });
 
         if (!result.success) {
-          toast.error("Checkout Failed", { description: result.error });
-          return;
+          const msg = result.error || "Failed to process checkout";
+          setCheckoutError(msg);
+          toast.error("Checkout Failed", { description: msg });
+          return false;
         }
+        setCheckoutApt(null);
+        setCheckoutError(null);
 
         toast.success(result.message || "Checked Out", {
           description: `Payment of Rs. ${(amountPaid ?? 0).toLocaleString()} recorded.`,
@@ -467,12 +472,17 @@ export default function TodayAppointments({
         amountValue={amountValue}
         setAmountValue={setAmountValue}
         editablePrice={true}
-        onClose={() => setCheckoutApt(null)}
-        onConfirm={(amount, price, discount, options) => {
+        submitting={Boolean(loadingId)}
+        error={checkoutError}
+        onClose={() => {
+          setCheckoutApt(null);
+          setCheckoutError(null);
+        }}
+        onConfirm={async (amount, price, discount, options) => {
           if (checkoutApt) {
             const targetApt = checkoutApt;
-            setCheckoutApt(null);
-            updateStatus(targetApt.id, "COMPLETED", amount, price, discount, {
+            setCheckoutError(null);
+            await updateStatus(targetApt.id, "COMPLETED", amount, price, discount, {
               ...options,
               sourceApt: targetApt,
             });

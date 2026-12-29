@@ -391,7 +391,7 @@ export default function RegisteredPatientWorkspace({
                 </div>
             )}
 
-            {booking && <PremiumLoader text="Securing operatory appointment slot..." variant="inline" />}
+            {booking && <PremiumLoader text="Securing operatory appointment slot..." variant="full" />}
         </div>
     );
 }

@@ -4,6 +4,8 @@ import { useState } from "react";
 import { toast } from "sonner";
 import { fetchApi } from "@/lib/api-client";
 import { PageHeader } from "@/components/admin/shared";
+import { ALL_PAYMENT_METHODS } from "@/lib/constants/payment-methods";
+import { Dialog, DialogContent, DialogFooter, DialogHeader, DialogTitle } from "@/components/ui/dialog";
 
 interface InventoryRow {
     id: string;
@@ -18,11 +20,29 @@ export default function InventoryAdminPanel({ initialItems }: { initialItems: In
     const [itemName, setItemName] = useState("");
     const [quantity, setQuantity] = useState("10");
     const [minThreshold, setMinThreshold] = useState("5");
+    const [recordExpenseOnAdd, setRecordExpenseOnAdd] = useState(false);
+    const [addCost, setAddCost] = useState("");
+    const [addMethod, setAddMethod] = useState("CASH");
+    const [addVendor, setAddVendor] = useState("");
     const [saving, setSaving] = useState(false);
+
+    // Restock modal state
+    const [restockTarget, setRestockTarget] = useState<InventoryRow | null>(null);
+    const [restockQty, setRestockQty] = useState("10");
+    const [restockRecordExpense, setRestockRecordExpense] = useState(true);
+    const [restockCost, setRestockCost] = useState("");
+    const [restockMethod, setRestockMethod] = useState("CASH");
+    const [restockVendor, setRestockVendor] = useState("");
+    const [restockSaving, setRestockSaving] = useState(false);
 
     async function handleAdd(e: React.FormEvent) {
         e.preventDefault();
         if (!itemName.trim()) return;
+        const parsedCost = recordExpenseOnAdd ? Math.max(0, Number(addCost) || 0) : 0;
+        if (recordExpenseOnAdd && parsedCost <= 0) {
+            toast.error("Enter a valid purchase cost (PKR) or uncheck Record as Expense.");
+            return;
+        }
         setSaving(true);
         try {
             const res = await fetchApi("/api/inventory", {
@@ -31,6 +51,9 @@ export default function InventoryAdminPanel({ initialItems }: { initialItems: In
                     itemName: itemName.trim(),
                     quantity: Math.max(0, parseInt(quantity, 10) || 0),
                     minThreshold: Math.max(0, parseInt(minThreshold, 10) || 5),
+                    ...(parsedCost > 0
+                        ? { purchaseCost: parsedCost, paymentMethod: addMethod, vendor: addVendor.trim() || undefined }
+                        : {}),
                 }),
             });
             const data = await res.json();
@@ -39,7 +62,14 @@ export default function InventoryAdminPanel({ initialItems }: { initialItems: In
             setItemName("");
             setQuantity("10");
             setMinThreshold("5");
-            toast.success("Inventory item added.");
+            setRecordExpenseOnAdd(false);
+            setAddCost("");
+            setAddVendor("");
+            toast.success(
+                data.expenseRecorded
+                    ? "Inventory item added & Supplies expense recorded."
+                    : "Inventory item added."
+            );
         } catch (err) {
             toast.error(err instanceof Error ? err.message : "Failed to add item");
         } finally {
@@ -62,6 +92,44 @@ export default function InventoryAdminPanel({ initialItems }: { initialItems: In
         }
     }
 
+    async function handleRestockSubmit(e: React.FormEvent) {
+        e.preventDefault();
+        if (!restockTarget) return;
+        const qtyToAdd = Math.max(1, parseInt(restockQty, 10) || 0);
+        const parsedCost = restockRecordExpense ? Math.max(0, Number(restockCost) || 0) : 0;
+        if (restockRecordExpense && parsedCost <= 0) {
+            toast.error("Enter the purchase cost (PKR) or uncheck Record as Expense.");
+            return;
+        }
+        setRestockSaving(true);
+        try {
+            const res = await fetchApi(`/api/inventory/${restockTarget.id}`, {
+                method: "PATCH",
+                body: JSON.stringify({
+                    restockQty: qtyToAdd,
+                    ...(parsedCost > 0
+                        ? { purchaseCost: parsedCost, paymentMethod: restockMethod, vendor: restockVendor.trim() || undefined }
+                        : {}),
+                }),
+            });
+            const data = await res.json();
+            if (!res.ok) throw new Error(data.error || "Restock failed");
+            setItems((prev) =>
+                prev.map((row) => (row.id === restockTarget.id ? { ...row, quantity: data.item.quantity } : row))
+            );
+            toast.success(
+                data.expenseRecorded
+                    ? `Restocked +${qtyToAdd} & recorded Supplies expense.`
+                    : `Restocked +${qtyToAdd} units.`
+            );
+            setRestockTarget(null);
+        } catch (err) {
+            toast.error(err instanceof Error ? err.message : "Restock failed");
+        } finally {
+            setRestockSaving(false);
+        }
+    }
+
     async function handleDelete(item: InventoryRow) {
         try {
             const res = await fetchApi(`/api/inventory/${item.id}`, { method: "DELETE" });
@@ -79,7 +147,7 @@ export default function InventoryAdminPanel({ initialItems }: { initialItems: In
         <div className="space-y-6">
             <PageHeader
                 title="Clinic Inventory"
-                subtitle="Track clinical supplies, stock quantities, and low-stock reorder alerts."
+                subtitle="Track clinical supplies, stock quantities, low-stock alerts, and optionally sync purchases to Clinic Expenses."
                 badge={
                     lowStockCount > 0 ? (
                         <span className="px-2.5 py-0.5 rounded-full text-xs font-bold bg-amber-50 text-amber-800 border border-amber-200">
@@ -91,45 +159,99 @@ export default function InventoryAdminPanel({ initialItems }: { initialItems: In
 
             <form
                 onSubmit={handleAdd}
-                className="bg-white rounded-2xl border border-slate-200 p-4 grid grid-cols-1 sm:grid-cols-5 gap-3 items-end text-xs"
+                className="bg-white rounded-2xl border border-slate-200 p-4 space-y-3 text-xs"
             >
-                <div className="sm:col-span-2">
-                    <label className="font-bold text-slate-700 block mb-1">Supply / Item Name *</label>
-                    <input
-                        required
-                        value={itemName}
-                        onChange={(e) => setItemName(e.target.value)}
-                        placeholder="e.g. Nitrile Gloves (Box)"
-                        className="w-full px-3 py-2 rounded-xl border border-slate-200"
-                    />
+                <div className="grid grid-cols-1 sm:grid-cols-5 gap-3 items-end">
+                    <div className="sm:col-span-2">
+                        <label className="font-bold text-slate-700 block mb-1">Supply / Item Name *</label>
+                        <input
+                            required
+                            value={itemName}
+                            onChange={(e) => setItemName(e.target.value)}
+                            placeholder="e.g. Nitrile Gloves (Box)"
+                            className="w-full px-3 py-2 rounded-xl border border-slate-200"
+                        />
+                    </div>
+                    <div>
+                        <label className="font-bold text-slate-700 block mb-1">Quantity</label>
+                        <input
+                            type="number"
+                            min={0}
+                            value={quantity}
+                            onChange={(e) => setQuantity(e.target.value)}
+                            className="w-full px-3 py-2 rounded-xl border border-slate-200"
+                        />
+                    </div>
+                    <div>
+                        <label className="font-bold text-slate-700 block mb-1">Min Threshold</label>
+                        <input
+                            type="number"
+                            min={0}
+                            value={minThreshold}
+                            onChange={(e) => setMinThreshold(e.target.value)}
+                            className="w-full px-3 py-2 rounded-xl border border-slate-200"
+                        />
+                    </div>
+                    <button
+                        type="submit"
+                        disabled={saving}
+                        className="px-4 py-2 rounded-xl bg-teal-600 hover:bg-teal-700 text-white font-bold cursor-pointer disabled:opacity-50"
+                    >
+                        {saving ? "Adding..." : "+ Add Item"}
+                    </button>
                 </div>
-                <div>
-                    <label className="font-bold text-slate-700 block mb-1">Quantity</label>
-                    <input
-                        type="number"
-                        min={0}
-                        value={quantity}
-                        onChange={(e) => setQuantity(e.target.value)}
-                        className="w-full px-3 py-2 rounded-xl border border-slate-200"
-                    />
+
+                <div className="pt-2 border-t border-slate-100 space-y-2">
+                    <label className="inline-flex items-center gap-2 font-semibold text-slate-700 cursor-pointer">
+                        <input
+                            type="checkbox"
+                            checked={recordExpenseOnAdd}
+                            onChange={(e) => setRecordExpenseOnAdd(e.target.checked)}
+                            className="rounded border-slate-300 text-teal-600 focus:ring-teal-500"
+                        />
+                        <span>Record initial purchase as Clinic Expense (Supplies) — deducts from Net Profit</span>
+                    </label>
+
+                    {recordExpenseOnAdd && (
+                        <div className="grid grid-cols-1 sm:grid-cols-3 gap-3 pt-1">
+                            <div>
+                                <label className="font-bold text-slate-700 block mb-1">Purchase Cost (PKR) *</label>
+                                <input
+                                    type="number"
+                                    min={1}
+                                    required
+                                    value={addCost}
+                                    onChange={(e) => setAddCost(e.target.value)}
+                                    placeholder="e.g. 2500"
+                                    className="w-full px-3 py-2 rounded-xl border border-slate-200"
+                                />
+                            </div>
+                            <div>
+                                <label className="font-bold text-slate-700 block mb-1">Payment Method</label>
+                                <select
+                                    value={addMethod}
+                                    onChange={(e) => setAddMethod(e.target.value)}
+                                    className="w-full px-3 py-2 rounded-xl border border-slate-200 bg-white"
+                                >
+                                    {ALL_PAYMENT_METHODS.map((m) => (
+                                        <option key={m.value} value={m.value}>
+                                            {m.label}
+                                        </option>
+                                    ))}
+                                </select>
+                            </div>
+                            <div>
+                                <label className="font-bold text-slate-700 block mb-1">Vendor (optional)</label>
+                                <input
+                                    value={addVendor}
+                                    onChange={(e) => setAddVendor(e.target.value)}
+                                    placeholder="e.g. MedSupply G-8"
+                                    className="w-full px-3 py-2 rounded-xl border border-slate-200"
+                                />
+                            </div>
+                        </div>
+                    )}
                 </div>
-                <div>
-                    <label className="font-bold text-slate-700 block mb-1">Min Threshold</label>
-                    <input
-                        type="number"
-                        min={0}
-                        value={minThreshold}
-                        onChange={(e) => setMinThreshold(e.target.value)}
-                        className="w-full px-3 py-2 rounded-xl border border-slate-200"
-                    />
-                </div>
-                <button
-                    type="submit"
-                    disabled={saving}
-                    className="px-4 py-2 rounded-xl bg-teal-600 hover:bg-teal-700 text-white font-bold cursor-pointer disabled:opacity-50"
-                >
-                    {saving ? "Adding..." : "+ Add Item"}
-                </button>
             </form>
 
             <div className="bg-white rounded-2xl border border-slate-200 overflow-x-auto">
@@ -169,7 +291,7 @@ export default function InventoryAdminPanel({ initialItems }: { initialItems: In
                                                 {isLow ? "Low Stock" : "In Stock"}
                                             </span>
                                         </td>
-                                        <td className="px-4 py-3 text-right space-x-1.5">
+                                        <td className="px-4 py-3 text-right space-x-1.5 whitespace-nowrap">
                                             <button
                                                 type="button"
                                                 onClick={() => adjustQty(item, -1)}
@@ -186,6 +308,20 @@ export default function InventoryAdminPanel({ initialItems }: { initialItems: In
                                             </button>
                                             <button
                                                 type="button"
+                                                onClick={() => {
+                                                    setRestockTarget(item);
+                                                    setRestockQty("10");
+                                                    setRestockRecordExpense(true);
+                                                    setRestockCost("");
+                                                    setRestockMethod("CASH");
+                                                    setRestockVendor("");
+                                                }}
+                                                className="px-2.5 py-1 rounded-lg bg-teal-50 text-teal-800 border border-teal-200 font-semibold hover:bg-teal-100 cursor-pointer"
+                                            >
+                                                Restock
+                                            </button>
+                                            <button
+                                                type="button"
                                                 onClick={() => handleDelete(item)}
                                                 className="px-2.5 py-1 rounded-lg bg-rose-50 text-rose-700 border border-rose-200 font-semibold hover:bg-rose-100 cursor-pointer"
                                             >
@@ -199,6 +335,98 @@ export default function InventoryAdminPanel({ initialItems }: { initialItems: In
                     </tbody>
                 </table>
             </div>
+
+            <Dialog open={Boolean(restockTarget)} onOpenChange={(open) => !open && setRestockTarget(null)}>
+                <DialogContent className="sm:max-w-md bg-white">
+                    <DialogHeader>
+                        <DialogTitle className="text-base font-bold text-slate-900">
+                            Restock {restockTarget?.itemName}
+                        </DialogTitle>
+                    </DialogHeader>
+                    <form onSubmit={handleRestockSubmit} className="space-y-3 text-xs">
+                        <div>
+                            <label className="font-bold text-slate-700 block mb-1">Units to add *</label>
+                            <input
+                                type="number"
+                                min={1}
+                                required
+                                value={restockQty}
+                                onChange={(e) => setRestockQty(e.target.value)}
+                                className="w-full px-3 py-2 rounded-xl border border-slate-200"
+                            />
+                        </div>
+
+                        <label className="inline-flex items-center gap-2 font-semibold text-slate-700 cursor-pointer pt-1">
+                            <input
+                                type="checkbox"
+                                checked={restockRecordExpense}
+                                onChange={(e) => setRestockRecordExpense(e.target.checked)}
+                                className="rounded border-slate-300 text-teal-600 focus:ring-teal-500"
+                            />
+                            <span>Record purchase as Clinic Expense (Supplies)</span>
+                        </label>
+
+                        {restockRecordExpense && (
+                            <div className="space-y-2.5 p-3 rounded-xl bg-slate-50 border border-slate-200">
+                                <div>
+                                    <label className="font-bold text-slate-700 block mb-1">Purchase Cost (PKR) *</label>
+                                    <input
+                                        type="number"
+                                        min={1}
+                                        required
+                                        value={restockCost}
+                                        onChange={(e) => setRestockCost(e.target.value)}
+                                        placeholder="e.g. 1500"
+                                        className="w-full px-3 py-2 rounded-xl border border-slate-200 bg-white"
+                                    />
+                                </div>
+                                <div className="grid grid-cols-2 gap-2">
+                                    <div>
+                                        <label className="font-bold text-slate-700 block mb-1">Method</label>
+                                        <select
+                                            value={restockMethod}
+                                            onChange={(e) => setRestockMethod(e.target.value)}
+                                            className="w-full px-2.5 py-2 rounded-xl border border-slate-200 bg-white"
+                                        >
+                                            {ALL_PAYMENT_METHODS.map((m) => (
+                                                <option key={m.value} value={m.value}>
+                                                    {m.label}
+                                                </option>
+                                            ))}
+                                        </select>
+                                    </div>
+                                    <div>
+                                        <label className="font-bold text-slate-700 block mb-1">Vendor (optional)</label>
+                                        <input
+                                            value={restockVendor}
+                                            onChange={(e) => setRestockVendor(e.target.value)}
+                                            placeholder="Supplier"
+                                            className="w-full px-2.5 py-2 rounded-xl border border-slate-200 bg-white"
+                                        />
+                                    </div>
+                                </div>
+                            </div>
+                        )}
+
+                        <DialogFooter>
+                            <button
+                                type="button"
+                                onClick={() => setRestockTarget(null)}
+                                className="px-3 py-1.5 rounded-lg border border-slate-200 text-slate-600 font-semibold cursor-pointer"
+                            >
+                                Cancel
+                            </button>
+                            <button
+                                type="submit"
+                                disabled={restockSaving}
+                                className="px-4 py-1.5 rounded-lg bg-teal-600 hover:bg-teal-700 text-white font-semibold cursor-pointer disabled:opacity-50"
+                            >
+                                {restockSaving ? "Saving..." : "Confirm Restock"}
+                            </button>
+                        </DialogFooter>
+                    </form>
+                </DialogContent>
+            </Dialog>
         </div>
     );
 }

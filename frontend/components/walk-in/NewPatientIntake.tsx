@@ -391,7 +391,7 @@ export default function NewPatientIntake({
                 </button>
             </form>
 
-            {loading && <PremiumLoader text="Registering patient and booking slot..." variant="inline" />}
+            {loading && <PremiumLoader text="Registering patient and booking slot..." variant="full" />}
         </div>
     );
 }

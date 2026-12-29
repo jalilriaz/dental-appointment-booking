@@ -15,6 +15,7 @@ export async function GET(req: Request) {
     const todayKey = getKarachiDateKey(new Date());
     const start = url.searchParams.get("start") || shiftDateKey(todayKey, -30);
     const end = url.searchParams.get("end") || todayKey;
+    const doctorId = url.searchParams.get("doctorId") || undefined;
     const type = url.searchParams.get("type") || "profit";
 
     let csv = "";
@@ -25,7 +26,7 @@ export async function GET(req: Request) {
             aging.rows.map((r) => [r.kind, r.patientName, r.patientPhone || "", r.treatmentName, r.referenceDate.slice(0, 10), r.ageDays, r.totalCost, r.paid, r.balance])
         );
     } else if (type === "appointments") {
-        const appts = await getAppointmentReport(start, end);
+        const appts = await getAppointmentReport(start, end, doctorId);
         csv = buildCsvDocument(
             ["DateTime", "Patient", "Phone", "Treatment", "Status", "Channel"],
             appts.appointments.map((a) => [a.startTime, a.patientName, a.patientPhone || "", a.treatmentName, a.status, a.bookedBy])
@@ -37,7 +38,7 @@ export async function GET(req: Request) {
             ret.overdueRecall.map((r) => [r.patientName, r.phone || "", r.lastVisitDate.slice(0, 10), r.lastTreatment, r.daysSinceVisit])
         );
     } else if (type === "lab-orders") {
-        const profit = await getProfitReport(start, end);
+        const profit = await getProfitReport(start, end, doctorId);
         csv = buildCsvDocument(
             ["Effective Date", "Basis", "Patient", "Patient Code", "Doctor", "Work Type", "Tooth #", "Shade", "Lab Vendor", "Status", "Lab Cost PKR", "Notes"],
             profit.labOrders.map((o) => [
@@ -56,7 +57,7 @@ export async function GET(req: Request) {
             ])
         );
     } else {
-        const profit = await getProfitReport(start, end);
+        const profit = await getProfitReport(start, end, doctorId);
         const rows: Array<Array<string | number>> = [
             ...profit.recentPayments.map((p) => [
                 p.date.slice(0, 10),

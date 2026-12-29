@@ -28,7 +28,6 @@ const protectedApiRoutes = [
     "/api/patient-records",
     "/api/staff-accounts",
     "/api/doctor-availability",
-    "/api/recalls",
     "/api/lab-orders",
     "/api/waitlist",
     "/api/feedback-admin",
@@ -216,7 +215,6 @@ export default async function middleware(request: NextRequest) {
             pathname.startsWith("/api/staff-accounts") ||
             pathname.startsWith("/api/doctor-availability") ||
             pathname.startsWith("/api/notifications/logs") ||
-            pathname.startsWith("/api/recalls") ||
             pathname.startsWith("/api/backup") ||
             isLabAdminOnly ||
             isFeedbackAdminOnly ||

@@ -8,6 +8,8 @@ import { requireActionRole } from "@/lib/auth/permissions";
 import { logFrontendAudit } from "@/lib/audit";
 import { paymentMethodEnum } from "@/lib/validations/billing";
 import { assertDayNotClosed } from "@/lib/services/closingLock";
+import { getKarachiDateKey } from "@/lib/format";
+import { getKarachiBoundsForDateKey } from "@/lib/karachi-date";
 import { calculatePlanFinancialState } from "@/lib/services/moneyMath";
 import type { PaymentMethodValue } from "@/lib/constants/payment-methods";
 import {
@@ -123,9 +125,9 @@ export async function checkoutAppointment(
             }
         }
 
-        // Prevent checkout of future-dated appointments
-        const todayEnd = new Date();
-        todayEnd.setHours(23, 59, 59, 999);
+        // Prevent checkout of future-dated appointments (Asia/Karachi timezone)
+        const todayKey = getKarachiDateKey(new Date());
+        const { endUtc: todayEnd } = getKarachiBoundsForDateKey(todayKey);
         if (appointment.startTime > todayEnd) {
             return {
                 success: false,
@@ -133,188 +135,188 @@ export async function checkoutAppointment(
             };
         }
 
-        // 1b. Update Appointment Price if provided (keep follow-up visits on an already-linked plan at price = 0 so package cost isn't duplicated)
-        const isLinkedFollowUp = Boolean(appointment.patientTreatmentId && (appointment.sessionNumber ?? 1) > 1);
-        if (!isLinkedFollowUp && validData.billedPrice !== undefined && validData.billedPrice !== null) {
-            await prisma.appointment.update({
-                where: { id: validData.appointmentId },
-                data: {
-                    price: validData.billedPrice,
-                    discount: validData.discount ?? 0,
-                }
-            });
-            appointment.price = validData.billedPrice;
-        } else if (isLinkedFollowUp && appointment.price > 0) {
-            await prisma.appointment.update({
-                where: { id: validData.appointmentId },
-                data: { price: 0 },
-            });
-            appointment.price = 0;
-        } else if (validData.discount !== undefined) {
-            await prisma.appointment.update({
-                where: { id: validData.appointmentId },
-                data: { discount: validData.discount }
-            });
+        // Check daily closing lock BEFORE any DB mutations
+        if (validData.amountCollected > 0) {
+            await assertDayNotClosed(new Date());
         }
 
-        // 2. Resolve or Create Open-Ended Treatment Episode (PatientTreatment)
-        let patientTreatmentId = appointment.patientTreatmentId;
-        const hasNextSessionScheduled = Boolean(validData.nextSessionDate && validData.nextSessionTime);
-        const explicitlyCompleted = validData.caseOutcome === "COMPLETED" && !hasNextSessionScheduled;
-        const isOngoingEpisode =
-            !explicitlyCompleted &&
-            (validData.caseOutcome === "ONGOING" ||
-                appointment.patientTreatment?.clinicalStatus === "IN_PROGRESS" ||
-                hasNextSessionScheduled ||
-                appointment.treatment.isMultiSession ||
-                Boolean(validData.totalSessions && validData.totalSessions > 1));
-
-        if (!patientTreatmentId) {
-            // Check for existing ongoing treatment episode
-            const existingPT = await prisma.patientTreatment.findFirst({
-                where: {
-                    patientId: appointment.patientId,
-                    treatmentId: appointment.treatmentId,
-                    clinicalStatus: "IN_PROGRESS",
-                },
-            });
-
-            if (existingPT) {
-                patientTreatmentId = existingPT.id;
-                const existingApptsCount = await prisma.appointment.count({
-                    where: {
-                        patientTreatmentId: existingPT.id,
-                        status: { notIn: ["CANCELLED", "Not_Visited"] }
-                    }
-                });
-                const sessionNum = appointment.sessionNumber || existingApptsCount + 1;
-                await prisma.appointment.update({
+        // Run all billing & clinical status writes atomically inside a transaction
+        const { patientTreatmentId } = await prisma.$transaction(async (tx) => {
+            // 1b. Update Appointment Price if provided (keep follow-up visits on an already-linked plan at price = 0 so package cost isn't duplicated)
+            const isLinkedFollowUp = Boolean(appointment.patientTreatmentId && (appointment.sessionNumber ?? 1) > 1);
+            if (!isLinkedFollowUp && validData.billedPrice !== undefined && validData.billedPrice !== null) {
+                await tx.appointment.update({
                     where: { id: validData.appointmentId },
                     data: {
-                        patientTreatmentId: existingPT.id,
-                        sessionNumber: sessionNum,
-                        price: sessionNum > 1 ? 0 : appointment.price,
-                        sessionLabel:
-                            !appointment.sessionLabel || appointment.sessionLabel === "Single Visit"
-                                ? `Visit #${sessionNum}`
-                                : appointment.sessionLabel,
+                        price: validData.billedPrice,
+                        discount: validData.discount ?? 0,
                     },
                 });
-            } else {
-                const totalCost = validData.packageCost ??
-                    ((appointment.price || appointment.treatment.price) - (validData.discount || 0));
-                const totalSessions = isOngoingEpisode
-                    ? Math.max(1, validData.totalSessions || 1)
-                    : 1;
+                appointment.price = validData.billedPrice;
+            } else if (isLinkedFollowUp && appointment.price > 0) {
+                await tx.appointment.update({
+                    where: { id: validData.appointmentId },
+                    data: { price: 0 },
+                });
+                appointment.price = 0;
+            } else if (validData.discount !== undefined) {
+                await tx.appointment.update({
+                    where: { id: validData.appointmentId },
+                    data: { discount: validData.discount },
+                });
+            }
 
-                const newPT = await prisma.patientTreatment.create({
-                    data: {
+            // 2. Resolve or Create Open-Ended Treatment Episode (PatientTreatment)
+            let resolvedPtId = appointment.patientTreatmentId;
+            const hasNextSessionScheduled = Boolean(validData.nextSessionDate && validData.nextSessionTime);
+            const explicitlyCompleted = validData.caseOutcome === "COMPLETED" && !hasNextSessionScheduled;
+            const isOngoingEpisode =
+                !explicitlyCompleted &&
+                (validData.caseOutcome === "ONGOING" ||
+                    appointment.patientTreatment?.clinicalStatus === "IN_PROGRESS" ||
+                    hasNextSessionScheduled ||
+                    appointment.treatment.isMultiSession ||
+                    Boolean(validData.totalSessions && validData.totalSessions > 1));
+
+            if (!resolvedPtId) {
+                const existingPT = await tx.patientTreatment.findFirst({
+                    where: {
                         patientId: appointment.patientId,
                         treatmentId: appointment.treatmentId,
-                        totalCost,
-                        totalSessions,
-                        clinicalStatus: isOngoingEpisode ? "IN_PROGRESS" : "COMPLETED",
-                        financialStatus: "UNPAID",
-                        status: isOngoingEpisode ? "ONGOING" : "COMPLETED",
-                        startDate: appointment.startTime,
+                        clinicalStatus: "IN_PROGRESS",
                     },
                 });
-                patientTreatmentId = newPT.id;
 
-                await prisma.appointment.update({
+                if (existingPT) {
+                    resolvedPtId = existingPT.id;
+                    const existingApptsCount = await tx.appointment.count({
+                        where: {
+                            patientTreatmentId: existingPT.id,
+                            status: { notIn: ["CANCELLED", "Not_Visited"] },
+                        },
+                    });
+                    const sessionNum = appointment.sessionNumber || existingApptsCount + 1;
+                    await tx.appointment.update({
+                        where: { id: validData.appointmentId },
+                        data: {
+                            patientTreatmentId: existingPT.id,
+                            sessionNumber: sessionNum,
+                            price: sessionNum > 1 ? 0 : appointment.price,
+                            sessionLabel:
+                                !appointment.sessionLabel || appointment.sessionLabel === "Single Visit"
+                                    ? `Visit #${sessionNum}`
+                                    : appointment.sessionLabel,
+                        },
+                    });
+                } else {
+                    const totalCost =
+                        validData.packageCost ??
+                        (appointment.price || appointment.treatment.price) - (validData.discount || 0);
+                    const totalSessions = isOngoingEpisode ? Math.max(1, validData.totalSessions || 1) : 1;
+
+                    const newPT = await tx.patientTreatment.create({
+                        data: {
+                            patientId: appointment.patientId,
+                            treatmentId: appointment.treatmentId,
+                            totalCost,
+                            totalSessions,
+                            clinicalStatus: isOngoingEpisode ? "IN_PROGRESS" : "COMPLETED",
+                            financialStatus: "UNPAID",
+                            status: isOngoingEpisode ? "ONGOING" : "COMPLETED",
+                            startDate: appointment.startTime,
+                        },
+                    });
+                    resolvedPtId = newPT.id;
+
+                    await tx.appointment.update({
+                        where: { id: validData.appointmentId },
+                        data: {
+                            patientTreatmentId: newPT.id,
+                            sessionNumber: 1,
+                            sessionLabel: isOngoingEpisode ? "Visit #1" : "Single Visit",
+                        },
+                    });
+                }
+            } else if (isOngoingEpisode && (!appointment.sessionLabel || appointment.sessionLabel === "Single Visit")) {
+                const visitNum = appointment.sessionNumber || 1;
+                await tx.appointment.update({
                     where: { id: validData.appointmentId },
                     data: {
-                        patientTreatmentId: newPT.id,
-                        sessionNumber: 1,
-                        sessionLabel: isOngoingEpisode ? "Visit #1" : "Single Visit",
+                        sessionNumber: visitNum,
+                        sessionLabel: `Visit #${visitNum}`,
                     },
                 });
             }
-        } else if (isOngoingEpisode && (!appointment.sessionLabel || appointment.sessionLabel === "Single Visit")) {
-            const visitNum = appointment.sessionNumber || 1;
-            await prisma.appointment.update({
+
+            // 3. Create Payment Record (only if collected > 0)
+            if (validData.amountCollected > 0 && resolvedPtId) {
+                await tx.payment.create({
+                    data: {
+                        amount: validData.amountCollected,
+                        date: new Date(),
+                        method: validData.paymentMethod,
+                        notes: validData.notes,
+                        appointmentId: validData.appointmentId,
+                        patientTreatmentId: resolvedPtId,
+                        recordedById: auth.user.id,
+                    },
+                });
+            }
+
+            // 4. Update Appointment Status to COMPLETED
+            await tx.appointment.update({
                 where: { id: validData.appointmentId },
                 data: {
-                    sessionNumber: visitNum,
-                    sessionLabel: `Visit #${visitNum}`,
-                },
-            });
-        }
-
-        // 3. Create Payment Record (only if collected > 0; check daily closing lock)
-        if (validData.amountCollected > 0 && patientTreatmentId) {
-            await assertDayNotClosed(new Date());
-            await prisma.payment.create({
-                data: {
-                    amount: validData.amountCollected,
-                    date: new Date(),
-                    method: validData.paymentMethod,
-                    notes: validData.notes,
-                    appointmentId: validData.appointmentId,
-                    patientTreatmentId: patientTreatmentId,
-                    recordedById: auth.user.id,
-                },
-            });
-        }
-
-        // 4. Update Appointment Status to COMPLETED
-        await prisma.appointment.update({
-            where: { id: validData.appointmentId },
-            data: {
-                status: "COMPLETED",
-                amountPaid: (appointment.amountPaid || 0) + validData.amountCollected,
-                checkoutTime: new Date(),
-                checkedOutByDoctorId: checkedOutDoctor?.id ?? null,
-            },
-        });
-
-        // 5. Update Treatment Plan Financial & Clinical Status
-        if (patientTreatmentId) {
-            const pt = await prisma.patientTreatment.findUnique({
-                where: { id: patientTreatmentId },
-                include: {
-                    payments: true,
-                    appointments: {
-                        where: { status: { notIn: ["CANCELLED", "Not_Visited"] } },
-                    },
+                    status: "COMPLETED",
+                    amountPaid: (appointment.amountPaid || 0) + validData.amountCollected,
+                    checkoutTime: new Date(),
+                    checkedOutByDoctorId: checkedOutDoctor?.id ?? null,
+                    doctorId: appointment.doctorId ?? checkedOutDoctor?.id ?? null,
                 },
             });
 
-            if (pt) {
-                const fin = calculatePlanFinancialState(
-                    pt.totalCost,
-                    pt.payments.map((p) => ({ amount: p.amount, type: p.type as "PAYMENT" | "REFUND" }))
-                );
-                const totalPaid = fin.netPaid;
-                const completedCount = pt.appointments.filter(a => a.status === "COMPLETED").length;
-
-                const financialStatus = fin.financialStatus;
-
-                // Keep case IN_PROGRESS whenever it was already ongoing, multi-visit, or scheduling a next session,
-                // unless explicitly closed via caseOutcome === "COMPLETED".
-                const hasMultipleActiveVisits = pt.appointments.length > 1;
-                const keepOngoing =
-                    !explicitlyCompleted &&
-                    (isOngoingEpisode || pt.clinicalStatus === "IN_PROGRESS" || hasMultipleActiveVisits);
-                const clinicalStatus = keepOngoing ? "IN_PROGRESS" : "COMPLETED";
-                const legacyStatus =
-                    totalPaid >= pt.totalCost
-                        ? "FULLY_PAID"
-                        : keepOngoing
-                          ? "ONGOING"
-                          : "COMPLETED";
-
-                await prisma.patientTreatment.update({
-                    where: { id: pt.id },
-                    data: {
-                        totalSessions: Math.max(pt.totalSessions, pt.appointments.length, 1),
-                        financialStatus: financialStatus as any,
-                        clinicalStatus: clinicalStatus as any,
-                        status: legacyStatus as any,
+            // 5. Update Treatment Plan Financial & Clinical Status
+            if (resolvedPtId) {
+                const pt = await tx.patientTreatment.findUnique({
+                    where: { id: resolvedPtId },
+                    include: {
+                        payments: true,
+                        appointments: {
+                            where: { status: { notIn: ["CANCELLED", "Not_Visited"] } },
+                        },
                     },
                 });
+
+                if (pt) {
+                    const fin = calculatePlanFinancialState(
+                        pt.totalCost,
+                        pt.payments.map((p) => ({ amount: p.amount, type: p.type as "PAYMENT" | "REFUND" }))
+                    );
+                    const totalPaid = fin.netPaid;
+                    const financialStatus = fin.financialStatus;
+
+                    const hasMultipleActiveVisits = pt.appointments.length > 1;
+                    const keepOngoing =
+                        !explicitlyCompleted &&
+                        (isOngoingEpisode || pt.clinicalStatus === "IN_PROGRESS" || hasMultipleActiveVisits);
+                    const clinicalStatus = keepOngoing ? "IN_PROGRESS" : "COMPLETED";
+                    const legacyStatus =
+                        totalPaid >= pt.totalCost ? "FULLY_PAID" : keepOngoing ? "ONGOING" : "COMPLETED";
+
+                    await tx.patientTreatment.update({
+                        where: { id: pt.id },
+                        data: {
+                            totalSessions: Math.max(pt.totalSessions, pt.appointments.length, 1),
+                            financialStatus: financialStatus as any,
+                            clinicalStatus: clinicalStatus as any,
+                            status: legacyStatus as any,
+                        },
+                    });
+                }
             }
-        }
+
+            return { patientTreatmentId: resolvedPtId };
+        });
 
         // 6. Schedule Next Session if date & time provided
         let nextAppointment = null;
@@ -443,6 +445,7 @@ export async function checkoutAppointment(
         };
     } catch (error) {
         console.error("Checkout Error:", error);
-        return { success: false, error: "Failed to process checkout" };
+        const message = error instanceof Error && error.message ? error.message : "Failed to process checkout";
+        return { success: false, error: message };
     }
 }

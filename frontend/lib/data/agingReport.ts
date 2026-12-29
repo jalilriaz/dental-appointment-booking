@@ -1,6 +1,7 @@
 import prisma from "@/lib/prisma";
 import { diffDaysInKarachi } from "@/lib/karachi-date";
 import { computeAgingBuckets } from "@/lib/services/moneyMath";
+import { paginateArray } from "@/lib/data/pagination";
 
 export interface AgingRow {
     id: string;
@@ -74,5 +75,5 @@ export async function getAgingReport() {
     }
 
     rows.sort((a, b) => b.ageDays - a.ageDays);
-    return { summary: computeAgingBuckets(rows), rows };
+    return { summary: computeAgingBuckets(rows), rows, rowsPage: paginateArray(rows, 1, 15) };
 }

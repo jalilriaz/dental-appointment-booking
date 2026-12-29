@@ -257,6 +257,21 @@ export default function PatientProfileView({
         };
     }, [patient.appointments, isDoctorView, lockedDoctorId]);
 
+    const todayActiveDoctorApt = useMemo(() => {
+        if (!isDoctorView) return null;
+        const todayStr = new Date().toDateString();
+        return (
+            patient.appointments.find((apt) => {
+                const isToday = new Date(apt.startTime).toDateString() === todayStr;
+                const isOwn = !lockedDoctorId || apt.doctor?.id === lockedDoctorId;
+                const isActive = ["SCHEDULED", "CONFIRMED", "RESCHEDULED", "ARRIVED", "IN_PROGRESS"].includes(
+                    apt.status
+                );
+                return isToday && isOwn && isActive;
+            }) || null
+        );
+    }, [patient.appointments, isDoctorView, lockedDoctorId]);
+
     const handleDoctorVisitStatus = async (
         aptId: string,
         status: "IN_PROGRESS" | "COMPLETED",
@@ -739,9 +754,9 @@ export default function PatientProfileView({
             <div className="flex flex-col sm:flex-row sm:items-center justify-between gap-4 border-b border-slate-200/80 pb-5">
                 <div className="flex items-center gap-3.5">
                     <Link
-                        href={`${baseRoute}/patients`}
+                        href={isDoctorView ? "/doctor" : `${baseRoute}/patients`}
                         className="size-10 rounded-2xl border border-slate-200/90 bg-white text-slate-700 hover:text-[#0B1528] hover:bg-slate-50 transition-all flex items-center justify-center shadow-2xs hover:shadow-xs cursor-pointer shrink-0"
-                        title="Return to Patient Directory"
+                        title={isDoctorView ? "Back to Doctor Dashboard" : "Return to Patient Directory"}
                     >
                         <ArrowBackOutlined sx={{ fontSize: 18 }} />
                     </Link>
@@ -752,9 +767,18 @@ export default function PatientProfileView({
                                 Clinical EHR Dossier
                             </span>
                             <span className="text-slate-300">·</span>
-                            <span className="text-xs font-semibold text-slate-500">
-                                Verified Health Records
-                            </span>
+                            {isDoctorView ? (
+                                <Link
+                                    href="/doctor"
+                                    className="text-xs font-semibold text-teal-700 hover:underline"
+                                >
+                                    Back to Today&apos;s Queue
+                                </Link>
+                            ) : (
+                                <span className="text-xs font-semibold text-slate-500">
+                                    Verified Health Records
+                                </span>
+                            )}
                         </div>
                         <h1 className="text-2xl sm:text-3xl font-black text-[#0B1528] tracking-tight">
                             Patient Health Record
@@ -956,6 +980,90 @@ export default function PatientProfileView({
                     <MedicalAlertEditor patientId={patient.id} initialAlerts={null} />
                 </div>
             ) : null}
+
+            {/* ─── Today's Active Visit Quick-Strip (Doctor View) ─── */}
+            {isDoctorView && todayActiveDoctorApt && (
+                <div className="rounded-2xl border border-teal-200 bg-gradient-to-r from-teal-50/90 via-cyan-50/40 to-white px-4 py-3.5 flex flex-wrap items-center justify-between gap-3 shadow-2xs">
+                    <div className="space-y-0.5">
+                        <div className="flex flex-wrap items-center gap-2">
+                            <span className="px-2 py-0.5 rounded-md bg-teal-600 text-white text-[10px] font-extrabold uppercase tracking-wider">
+                                Today&apos;s Active Visit
+                            </span>
+                            <span className="text-xs font-bold text-slate-700">
+                                {formatTime(todayActiveDoctorApt.startTime)}
+                            </span>
+                            <span className="text-[11px] font-bold px-2 py-0.5 rounded-full bg-white border border-teal-200 text-teal-800">
+                                {todayActiveDoctorApt.status.replace("_", " ")}
+                            </span>
+                        </div>
+                        <p className="text-sm font-black text-slate-900">
+                            {todayActiveDoctorApt.treatment.name}
+                        </p>
+                    </div>
+                    <div className="flex flex-wrap items-center gap-2">
+                        {todayActiveDoctorApt.status !== "IN_PROGRESS" && (
+                            <button
+                                type="button"
+                                disabled={busyStatusAptId === todayActiveDoctorApt.id}
+                                onClick={() => handleDoctorVisitStatus(todayActiveDoctorApt.id, "IN_PROGRESS")}
+                                className="inline-flex items-center gap-1 text-xs font-bold text-teal-800 bg-white hover:bg-teal-50 border border-teal-300 px-3 py-1.5 rounded-xl transition-colors cursor-pointer disabled:opacity-50"
+                            >
+                                <PlayArrowOutlined sx={{ fontSize: 15 }} />
+                                <span>Start Visit</span>
+                            </button>
+                        )}
+                        <button
+                            type="button"
+                            disabled={busyStatusAptId === todayActiveDoctorApt.id}
+                            onClick={() => handleDoctorVisitStatus(todayActiveDoctorApt.id, "COMPLETED", "ONGOING")}
+                            className="inline-flex items-center gap-1 text-xs font-bold text-white bg-teal-600 hover:bg-teal-700 px-3 py-1.5 rounded-xl transition-colors cursor-pointer disabled:opacity-50"
+                        >
+                            <CheckOutlined sx={{ fontSize: 15 }} />
+                            <span>Complete Visit</span>
+                        </button>
+                        <button
+                            type="button"
+                            disabled={busyStatusAptId === todayActiveDoctorApt.id}
+                            onClick={() => handleDoctorVisitStatus(todayActiveDoctorApt.id, "COMPLETED", "COMPLETED")}
+                            className="inline-flex items-center gap-1 text-xs font-bold text-emerald-800 bg-emerald-50 hover:bg-emerald-100 border border-emerald-300 px-3 py-1.5 rounded-xl transition-colors cursor-pointer disabled:opacity-50"
+                        >
+                            <CheckCircleOutlineOutlined sx={{ fontSize: 15 }} />
+                            <span>Finish Case</span>
+                        </button>
+                        <ClinicalNoteDialog
+                            appointmentId={todayActiveDoctorApt.id}
+                            patientName={patient.name || "Patient"}
+                            treatmentName={todayActiveDoctorApt.treatment.name}
+                            appointmentDate={formatDate(todayActiveDoctorApt.startTime)}
+                            medicalAlerts={patient.medicalAlerts}
+                            allergies={patient.allergies}
+                            medications={patient.medications}
+                            useDoctorEndpoint={true}
+                            initialCaseOutcome="COMPLETED"
+                            existingNote={
+                                todayActiveDoctorApt.clinicalNotes?.[0]
+                                    ? {
+                                          id: todayActiveDoctorApt.clinicalNotes[0].id,
+                                          diagnosis: todayActiveDoctorApt.clinicalNotes[0].diagnosis ?? null,
+                                          treatmentDone: todayActiveDoctorApt.clinicalNotes[0].treatmentDone,
+                                          prescription: todayActiveDoctorApt.clinicalNotes[0].prescription ?? null,
+                                          remarks: todayActiveDoctorApt.clinicalNotes[0].remarks ?? null,
+                                          odontogramData:
+                                              (todayActiveDoctorApt.clinicalNotes[0].odontogramData as OdontogramData | null) ??
+                                              null,
+                                          createdAt: String(todayActiveDoctorApt.clinicalNotes[0].createdAt),
+                                          updatedAt: String(
+                                              todayActiveDoctorApt.clinicalNotes[0].updatedAt ||
+                                                  todayActiveDoctorApt.clinicalNotes[0].createdAt
+                                          ),
+                                      }
+                                    : null
+                            }
+                            onNoteSaved={() => router.refresh()}
+                        />
+                    </div>
+                </div>
+            )}
 
             {/* ─── Top 4 KPI Metrics Strip ─── */}
             <div className="grid grid-cols-2 lg:grid-cols-4 gap-3 sm:gap-4">

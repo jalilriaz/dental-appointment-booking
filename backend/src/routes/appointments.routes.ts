@@ -1307,6 +1307,42 @@ router.post('/:id/notes', requireAuth, requireRole('ADMIN'), async (req: Request
     }
 });
 
+// DELETE /api/appointments/:id/notes/:noteId
+router.delete('/:id/notes/:noteId', requireAuth, requireRole('ADMIN'), async (req: Request, res: Response) => {
+    try {
+        const { id, noteId } = req.params;
+        const existing = await prisma.clinicalNote.findFirst({
+            where: { id: noteId, appointmentId: id },
+        });
+        if (!existing) {
+            return res.status(404).json({ error: 'Clinical note not found for this appointment' });
+        }
+
+        await prisma.clinicalNote.delete({ where: { id: existing.id } });
+
+        await logAudit({
+            userId: req.user!.id,
+            role: req.user!.role,
+            action: 'DELETE_CLINICAL_NOTE',
+            entity: 'ClinicalNote',
+            entityId: existing.id,
+            details: {
+                appointmentId: id,
+                diagnosis: existing.diagnosis,
+                treatmentDone: existing.treatmentDone,
+                prescription: existing.prescription,
+                remarks: existing.remarks,
+            },
+            ipAddress: (req.headers['x-forwarded-for'] as string | undefined)?.split(',')[0]?.trim() || req.ip,
+        });
+
+        return res.json({ success: true });
+    } catch (error) {
+        console.error('Delete clinical note error:', error);
+        return res.status(500).json({ error: 'Failed to delete clinical note' });
+    }
+});
+
 // GET /api/appointments/:id/send-precautions
 router.get('/:id/send-precautions', requireAuth, requireRole('ADMIN', 'STAFF'), async (req: Request, res: Response) => {
     try {

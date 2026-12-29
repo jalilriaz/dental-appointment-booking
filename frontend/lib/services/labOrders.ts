@@ -53,6 +53,7 @@ export async function createLabOrder(
         shade?: string | null;
         cost: number;
         status?: LabOrderStatus;
+        sentDate?: string | null;
         expectedDate?: string | null;
         notes?: string | null;
     },
@@ -70,6 +71,7 @@ export async function createLabOrder(
             shade: input.shade?.trim() || null,
             cost: input.cost,
             status: input.status || "SENT",
+            ...(input.sentDate ? { sentDate: new Date(`${input.sentDate}T12:00:00+05:00`) } : {}),
             expectedDate: input.expectedDate ? new Date(`${input.expectedDate}T12:00:00+05:00`) : null,
             notes: input.notes?.trim() || null,
         },
@@ -111,6 +113,7 @@ export async function updateLabOrder(
         toothNumbers?: string | null;
         shade?: string | null;
         cost?: number;
+        sentDate?: string | null;
         expectedDate?: string | null;
         notes?: string | null;
     },
@@ -121,7 +124,11 @@ export async function updateLabOrder(
         where: { id },
         data: {
             ...(input.status ? { status: input.status } : {}),
-            ...(input.status === "SENT" ? { sentDate: now } : {}),
+            ...(input.sentDate
+                ? { sentDate: new Date(`${input.sentDate}T12:00:00+05:00`) }
+                : input.status === "SENT"
+                  ? { sentDate: now }
+                  : {}),
             ...(input.status === "RECEIVED" ? { receivedDate: now } : {}),
             ...(input.status === "DELIVERED" ? { deliveredDate: now } : {}),
             ...(input.labName !== undefined ? { labName: input.labName.trim() } : {}),

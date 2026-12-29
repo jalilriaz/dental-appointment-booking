@@ -63,6 +63,7 @@ export interface SchedulePatientSessionDialogProps {
         patientCode?: number | null;
     };
     plan?: PlanBookingContext | null;
+    defaultTreatmentId?: string;
     activeOngoingPlans?: ActiveOngoingPlanSummary[];
     availableTreatments?: Array<{
         id: string;
@@ -81,6 +82,7 @@ export default function SchedulePatientSessionDialog({
     onOpenChange,
     patient,
     plan,
+    defaultTreatmentId,
     activeOngoingPlans = [],
     availableTreatments: initialTreatments,
     lockedDoctorId,
@@ -108,6 +110,8 @@ export default function SchedulePatientSessionDialog({
         setSkipActivePlan(false);
         if (plan) {
             setSelectedTreatmentId(plan.treatmentId);
+        } else if (defaultTreatmentId) {
+            setSelectedTreatmentId(defaultTreatmentId);
         }
 
         if (!initialTreatments || initialTreatments.length === 0) {
@@ -116,16 +120,16 @@ export default function SchedulePatientSessionDialog({
                 .then((data) => {
                     if (data.treatments) {
                         setTreatments(data.treatments);
-                        if (!plan && data.treatments.length > 0 && !selectedTreatmentId) {
+                        if (!plan && !defaultTreatmentId && data.treatments.length > 0 && !selectedTreatmentId) {
                             setSelectedTreatmentId(data.treatments[0].id);
                         }
                     }
                 })
                 .catch(() => {});
-        } else if (!plan && !selectedTreatmentId && initialTreatments.length > 0) {
+        } else if (!plan && !defaultTreatmentId && !selectedTreatmentId && initialTreatments.length > 0) {
             setSelectedTreatmentId(initialTreatments[0].id);
         }
-    }, [open, plan, initialTreatments]);
+    }, [open, plan, defaultTreatmentId, initialTreatments]);
 
     const activeTreatment = treatments.find((t) => t.id === selectedTreatmentId);
     const matchingOngoingPlan = !plan

@@ -111,7 +111,7 @@ export default function AppointmentsTable({
     const [treatmentFilter, setTreatmentFilter] = useState("");
     const [doctorFilter, setDoctorFilter] = useState("");
     const [page, setPage] = useState(1);
-    const [timelineFilter, setTimelineFilter] = useState<"all_active" | "today" | "tomorrow" | "upcoming" | "past" | "all">(
+    const [timelineFilter, setTimelineFilter] = useState<"all_active" | "today" | "tomorrow" | "upcoming" | "past" | "pending_payment" | "all">(
         initialSearch ? "all" : "all_active"
     );
 
@@ -136,6 +136,7 @@ export default function AppointmentsTable({
     const [checkingOutId, setCheckingOutId] = useState<string | null>(null);
     const [confirmCancelId, setConfirmCancelId] = useState<string | null>(null);
     const [checkoutApt, setCheckoutApt] = useState<Appointment | null>(null);
+    const [checkoutError, setCheckoutError] = useState<string | null>(null);
     const [amountValue, setAmountValue] = useState<string>("");
     const [discountPercent, setDiscountPercent] = useState<string>("0");
     const [receiptApt, setReceiptApt] = useState<Appointment | null>(null);
@@ -204,8 +205,12 @@ export default function AppointmentsTable({
         let upcoming = 0;
         let past = 0;
         let active = 0;
+        let pendingPayment = 0;
 
         for (const a of appointments) {
+            if (a.status === "COMPLETED" && (!a.amountPaid || a.amountPaid === 0)) {
+                pendingPayment++;
+            }
             const bucket = getAptBucket(a.startTime);
             if (bucket === "today") {
                 today++;
@@ -217,7 +222,7 @@ export default function AppointmentsTable({
                 past++;
             }
         }
-        return { today, tomorrow, upcoming, past, active, total: appointments.length };
+        return { today, tomorrow, upcoming, past, active, pendingPayment, total: appointments.length };
     }, [appointments, getAptBucket]);
 
     // Get unique treatments for the dropdown
@@ -259,6 +264,7 @@ export default function AppointmentsTable({
             else if (timelineFilter === "tomorrow") matchTimeline = bucket === "tomorrow";
             else if (timelineFilter === "upcoming") matchTimeline = bucket === "tomorrow" || bucket === "upcoming";
             else if (timelineFilter === "past") matchTimeline = bucket === "past";
+            else if (timelineFilter === "pending_payment") matchTimeline = a.status === "COMPLETED" && (!a.amountPaid || a.amountPaid === 0);
             else if (timelineFilter === "all_active") matchTimeline = bucket !== "past" || a.status === "SCHEDULED" || a.status === "CONFIRMED" || a.status === "RESCHEDULED";
 
             return matchSearch && matchStatus && matchDateFrom && matchDateTo && matchTreatment && matchDoctor && matchTimeline;
@@ -331,6 +337,13 @@ export default function AppointmentsTable({
                 method: "PATCH",
                 body: JSON.stringify({ cancel: true }),
             });
+            if (!res.ok) {
+                const errData = await res.json().catch(() => ({}));
+                toast.error("Cancellation Failed", {
+                    description: errData?.error || "Failed to cancel appointment. Please try again.",
+                });
+                return;
+            }
             setAppointments((prev) =>
                 prev.map((a) => a.id === aptId ? { ...a, status: "CANCELLED" } : a)
             );
@@ -354,7 +367,6 @@ export default function AppointmentsTable({
                 }),
             });
             if (res.ok) {
-                const data = await res.json();
                 setAppointments((prev) =>
                     prev.map((a) => a.id === aptId ? {
                         ...a,
@@ -366,7 +378,8 @@ export default function AppointmentsTable({
                     toast.success("Checked Out", { description: `Rs. ${(amountPaid || 0).toLocaleString()} recorded for visit.` });
                 }
             } else {
-                toast.error("Update Failed", { description: "Failed to update appointment status." });
+                const errData = await res.json().catch(() => ({}));
+                toast.error("Update Failed", { description: errData?.error || "Failed to update appointment status." });
             }
         } catch {
             toast.error("Update Failed", { description: "Failed to update appointment status. Please try again." });
@@ -560,6 +573,20 @@ export default function AppointmentsTable({
                     <span className={`px-1.5 py-0.5 rounded-full text-[10px] font-bold ${timelineFilter === "past" ? "bg-slate-100 text-slate-800 border border-slate-300" : "bg-slate-200/70 text-slate-600"
                         }`}>
                         {timelineCounts.past}
+                    </span>
+                </button>
+
+                <button
+                    onClick={() => { setTimelineFilter("pending_payment"); setPage(1); }}
+                    className={`px-3 py-1.5 text-xs rounded-xl transition-all flex items-center gap-2 cursor-pointer whitespace-nowrap ${timelineFilter === "pending_payment"
+                        ? "bg-white text-amber-900 font-bold shadow-xs border border-amber-300"
+                        : "text-slate-600 hover:text-slate-900 hover:bg-white/50 font-medium"
+                        }`}
+                >
+                    <span>Pending Payment</span>
+                    <span className={`px-1.5 py-0.5 rounded-full text-[10px] font-bold ${timelineFilter === "pending_payment" ? "bg-amber-50 text-amber-800 border border-amber-200" : timelineCounts.pendingPayment > 0 ? "bg-amber-100 text-amber-800" : "bg-slate-200/70 text-slate-600"
+                        }`}>
+                        {timelineCounts.pendingPayment}
                     </span>
                 </button>
 
@@ -1377,21 +1404,28 @@ export default function AppointmentsTable({
                 discountPercent={discountPercent}
                 setDiscountPercent={setDiscountPercent}
                 editablePrice={true}
-                onClose={() => setCheckoutApt(null)}
+                submitting={Boolean(checkingOutId)}
+                error={checkoutError}
+                onClose={() => {
+                    setCheckoutApt(null);
+                    setCheckoutError(null);
+                }}
                 onConfirm={async (amount, price, discount, options) => {
                     if (checkoutApt) {
                         const targetApt = checkoutApt;
                         setCheckingOutId(targetApt.id);
-                        setCheckoutApt(null);
+                        setCheckoutError(null);
                         try {
                             const result = await checkoutAppointment(targetApt.id, amount, undefined, price, discount, options);
                             if (!result.success) {
-                                toast.error("Checkout Failed", { description: result.error });
+                                const msg = result.error || "Failed to process checkout";
+                                setCheckoutError(msg);
+                                toast.error("Checkout Failed", { description: msg });
                             } else {
                                 const updatedApt: Appointment = {
                                     ...targetApt,
                                     status: "COMPLETED",
-                                    amountPaid: amount,
+                                    amountPaid: (targetApt.amountPaid || 0) + amount,
                                     price: price,
                                     discount: discount,
                                     patientTreatment: targetApt.patientTreatment
@@ -1436,6 +1470,8 @@ export default function AppointmentsTable({
                                 setAppointments((prev) =>
                                     prev.map((a) => (a.id === targetApt.id ? updatedApt : a))
                                 );
+                                setCheckoutApt(null);
+                                setCheckoutError(null);
                                 toast.success(result.message || "Checked Out", {
                                     description: `Rs. ${amount.toLocaleString()} recorded for visit.`,
                                 });
@@ -1444,7 +1480,9 @@ export default function AppointmentsTable({
                                 setReceiptApt(updatedApt);
                             }
                         } catch {
-                            toast.error("Checkout Failed", { description: "Something went wrong. Please try again." });
+                            const msg = "Something went wrong. Please try again.";
+                            setCheckoutError(msg);
+                            toast.error("Checkout Failed", { description: msg });
                         } finally {
                             setCheckingOutId(null);
                         }

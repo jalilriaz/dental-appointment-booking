@@ -286,31 +286,6 @@ export default function ForgotPasswordPage() {
                   />
                 </div>
 
-                {/* Quick-Fill Demo Selectors */}
-                <div className="pt-1">
-                  <div className="flex items-center justify-between text-[11px] text-slate-400 font-semibold mb-1.5">
-                    <span>Quick Fill Demo Account:</span>
-                  </div>
-                  <div className="grid grid-cols-2 gap-2">
-                    <button
-                      type="button"
-                      onClick={() => setEmail("admin@elitedental.com")}
-                      className="p-2 text-left rounded-xl bg-slate-50 hover:bg-teal-50 border border-slate-200 hover:border-teal-300 transition-all text-xs cursor-pointer shadow-2xs"
-                    >
-                      <div className="font-extrabold text-slate-800 text-[11px]">Admin</div>
-                      <div className="text-[10px] text-teal-700 font-mono truncate">admin@elitedental.com</div>
-                    </button>
-                    <button
-                      type="button"
-                      onClick={() => setEmail("staff1@elitedental.com")}
-                      className="p-2 text-left rounded-xl bg-slate-50 hover:bg-teal-50 border border-slate-200 hover:border-teal-300 transition-all text-xs cursor-pointer shadow-2xs"
-                    >
-                      <div className="font-extrabold text-slate-800 text-[11px]">Receptionist</div>
-                      <div className="text-[10px] text-teal-700 font-mono truncate">staff1@elitedental.com</div>
-                    </button>
-                  </div>
-                </div>
-
                 {status === "error" && (
                   <div className="p-3 text-xs text-rose-700 bg-rose-50 border border-rose-200 rounded-xl font-medium">
                     {message}

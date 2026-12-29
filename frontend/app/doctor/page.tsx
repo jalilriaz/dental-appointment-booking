@@ -22,8 +22,25 @@ export default async function DoctorDashboardPage() {
                 status: { not: "CANCELLED" },
             },
             include: {
-                patient: { select: { id: true, name: true, phone: true, patientCode: true, medicalAlerts: true } },
-                treatment: { select: { name: true, durationMin: true } },
+                patient: {
+                    select: {
+                        id: true,
+                        name: true,
+                        phone: true,
+                        patientCode: true,
+                        medicalAlerts: true,
+                        allergies: true,
+                        medications: true,
+                    },
+                },
+                treatment: { select: { id: true, name: true, durationMin: true } },
+                clinicalNotes: {
+                    orderBy: { createdAt: "desc" },
+                    take: 1,
+                },
+                patientTreatment: {
+                    select: { id: true, clinicalStatus: true },
+                },
             },
             orderBy: { startTime: "asc" },
         }),
@@ -47,8 +64,30 @@ export default async function DoctorDashboardPage() {
         endTime: a.endTime.toISOString(),
         status: a.status,
         notes: a.notes,
-        patient: a.patient,
+        guestPhone: a.guestPhone,
+        patient: {
+            id: a.patient.id,
+            name: a.patient.name,
+            phone: a.patient.phone || a.guestPhone || null,
+            patientCode: a.patient.patientCode,
+            medicalAlerts: a.patient.medicalAlerts,
+            allergies: Array.isArray(a.patient.allergies) ? (a.patient.allergies as string[]) : null,
+            medications: Array.isArray(a.patient.medications) ? (a.patient.medications as string[]) : null,
+        },
         treatment: a.treatment,
+        patientTreatment: a.patientTreatment,
+        latestNote: a.clinicalNotes[0]
+            ? {
+                  id: a.clinicalNotes[0].id,
+                  diagnosis: a.clinicalNotes[0].diagnosis,
+                  treatmentDone: a.clinicalNotes[0].treatmentDone,
+                  prescription: a.clinicalNotes[0].prescription,
+                  remarks: a.clinicalNotes[0].remarks,
+                  odontogramData: a.clinicalNotes[0].odontogramData as Record<string, unknown> | null,
+                  createdAt: a.clinicalNotes[0].createdAt.toISOString(),
+                  updatedAt: a.clinicalNotes[0].updatedAt.toISOString(),
+              }
+            : null,
     }));
 
     const completedToday = serialized.filter((a) => a.status === "COMPLETED").length;

@@ -1,59 +1,106 @@
 "use client";
 
-import { useMemo, useState } from "react";
+import { useState } from "react";
 import { toast } from "sonner";
 import AddOutlined from "@mui/icons-material/AddOutlined";
 import ReceiptLongOutlined from "@mui/icons-material/ReceiptLongOutlined";
 import PaymentsOutlined from "@mui/icons-material/PaymentsOutlined";
 import CategoryOutlined from "@mui/icons-material/CategoryOutlined";
 import { ConfirmDialog, FilterBar, PageHeader, SearchInput, StatCard } from "@/components/admin/shared";
-import { EXPENSE_CATEGORIES, isCashMethod } from "@/lib/constants/payment-methods";
-import { formatPKR } from "@/lib/format";
+import { DatePicker } from "@/components/ui/date-picker";
+import { EXPENSE_CATEGORIES } from "@/lib/constants/payment-methods";
+import { formatPKR, getKarachiDateKey } from "@/lib/format";
+import { shiftDateKey } from "@/lib/karachi-date";
+import ServerPaginationBar from "@/features/reports/ServerPaginationBar";
 import ExpenseFormDialog from "./ExpenseFormDialog";
 import ExpensesTable from "./ExpensesTable";
 import type { ExpenseRow } from "./types";
+import type { PaginatedResult } from "@/lib/data/pagination";
 
-export default function ExpensesView({ initialExpenses }: { initialExpenses: ExpenseRow[] }) {
-    const [rows, setRows] = useState<ExpenseRow[]>(initialExpenses);
+export interface PaginatedExpensesPayload extends PaginatedResult<ExpenseRow> {
+    totalAmount: number;
+    cashTotal: number;
+}
+
+type DatePreset = "all" | "today" | "7d" | "30d" | "thisMonth";
+
+function getPresetBounds(preset: DatePreset): { start: string; end: string } {
+    if (preset === "all") return { start: "", end: "" };
+    const todayKey = getKarachiDateKey(new Date());
+    if (preset === "today") return { start: todayKey, end: todayKey };
+    if (preset === "7d") return { start: shiftDateKey(todayKey, -7), end: todayKey };
+    if (preset === "30d") return { start: shiftDateKey(todayKey, -30), end: todayKey };
+    const [y, m] = todayKey.split("-").map(Number);
+    return { start: `${y}-${String(m).padStart(2, "0")}-01`, end: todayKey };
+}
+
+export default function ExpensesView({ initialData }: { initialData: PaginatedExpensesPayload }) {
+    const [data, setData] = useState<PaginatedExpensesPayload>(initialData);
     const [search, setSearch] = useState("");
     const [category, setCategory] = useState("ALL");
+    const [startDate, setStartDate] = useState("");
+    const [endDate, setEndDate] = useState("");
+    const [preset, setPreset] = useState<DatePreset | null>("all");
+    const [loading, setLoading] = useState(false);
+
     const [dialogOpen, setDialogOpen] = useState(false);
     const [editing, setEditing] = useState<ExpenseRow | null>(null);
     const [deleting, setDeleting] = useState<ExpenseRow | null>(null);
     const [busyDelete, setBusyDelete] = useState(false);
 
-    const filtered = useMemo(() => {
-        const q = search.trim().toLowerCase();
-        return rows.filter((r) => {
-            if (category !== "ALL" && r.category !== category) return false;
-            if (!q) return true;
-            return (
-                r.title.toLowerCase().includes(q) ||
-                (r.vendor || "").toLowerCase().includes(q) ||
-                (r.notes || "").toLowerCase().includes(q)
-            );
-        });
-    }, [rows, search, category]);
+    const fetchExpenses = async (opts?: {
+        page?: number;
+        pageSize?: number;
+        search?: string;
+        category?: string;
+        start?: string;
+        end?: string;
+    }) => {
+        const nextPage = opts?.page ?? 1;
+        const nextPageSize = opts?.pageSize ?? data.pageSize;
+        const nextSearch = opts?.search ?? search;
+        const nextCategory = opts?.category ?? category;
+        const nextStart = opts?.start ?? startDate;
+        const nextEnd = opts?.end ?? endDate;
 
-    const totals = useMemo(() => {
-        let total = 0;
-        let cashTotal = 0;
-        for (const r of filtered) {
-            total += r.amount;
-            if (isCashMethod(r.method)) cashTotal += r.amount;
+        setLoading(true);
+        try {
+            const params = new URLSearchParams({
+                page: String(nextPage),
+                pageSize: String(nextPageSize),
+            });
+            if (nextSearch.trim()) params.set("search", nextSearch.trim());
+            if (nextCategory !== "ALL") params.set("category", nextCategory);
+            if (nextStart) params.set("start", nextStart);
+            if (nextEnd) params.set("end", nextEnd);
+
+            const res = await fetch(`/api/expenses?${params.toString()}`);
+            if (!res.ok) throw new Error("Failed to load expenses");
+            setData(await res.json());
+        } catch (err) {
+            toast.error(err instanceof Error ? err.message : "Failed to load expenses");
+        } finally {
+            setLoading(false);
         }
-        return { total, cashTotal, count: filtered.length };
-    }, [filtered]);
+    };
+
+    const applyPreset = (nextPreset: DatePreset) => {
+        const bounds = getPresetBounds(nextPreset);
+        setPreset(nextPreset);
+        setStartDate(bounds.start);
+        setEndDate(bounds.end);
+        void fetchExpenses({ page: 1, start: bounds.start, end: bounds.end });
+    };
 
     const confirmDelete = async () => {
         if (!deleting) return;
         setBusyDelete(true);
         try {
             const res = await fetch(`/api/expenses/${deleting.id}`, { method: "DELETE" });
-            const data = await res.json();
-            if (!res.ok) throw new Error(data.error || "Delete failed");
-            setRows((prev) => prev.filter((r) => r.id !== deleting.id));
+            const resData = await res.json();
+            if (!res.ok) throw new Error(resData.error || "Delete failed");
             toast.success("Expense deleted");
+            await fetchExpenses({ page: data.page });
         } catch (err) {
             toast.error(err instanceof Error ? err.message : "Failed to delete expense");
         } finally {
@@ -70,7 +117,10 @@ export default function ExpensesView({ initialExpenses }: { initialExpenses: Exp
                 actions={
                     <button
                         type="button"
-                        onClick={() => { setEditing(null); setDialogOpen(true); }}
+                        onClick={() => {
+                            setEditing(null);
+                            setDialogOpen(true);
+                        }}
                         className="inline-flex items-center gap-1.5 px-3.5 py-2 rounded-xl bg-teal-600 hover:bg-teal-700 text-white text-xs font-semibold cursor-pointer"
                     >
                         <AddOutlined sx={{ fontSize: 16 }} />
@@ -80,33 +130,141 @@ export default function ExpensesView({ initialExpenses }: { initialExpenses: Exp
             />
 
             <div className="grid grid-cols-1 sm:grid-cols-3 gap-4">
-                <StatCard label="Filtered expenses" value={formatPKR(totals.total)} subtext="Across selected filters" icon={<ReceiptLongOutlined sx={{ fontSize: 18 }} />} />
-                <StatCard label="Cash expenses" value={formatPKR(totals.cashTotal)} subtext="Deducted from drawer cash" icon={<PaymentsOutlined sx={{ fontSize: 18 }} />} />
-                <StatCard label="Entries shown" value={totals.count} subtext="Approved closing days are locked" icon={<CategoryOutlined sx={{ fontSize: 18 }} />} />
+                <StatCard
+                    label="Filtered expenses"
+                    value={formatPKR(data.totalAmount)}
+                    subtext="Across all matching records"
+                    icon={<ReceiptLongOutlined sx={{ fontSize: 18 }} />}
+                />
+                <StatCard
+                    label="Cash expenses"
+                    value={formatPKR(data.cashTotal)}
+                    subtext="Deducted from drawer cash"
+                    icon={<PaymentsOutlined sx={{ fontSize: 18 }} />}
+                />
+                <StatCard
+                    label="Total entries"
+                    value={data.total}
+                    subtext="Approved closing days are locked"
+                    icon={<CategoryOutlined sx={{ fontSize: 18 }} />}
+                />
             </div>
 
             <div className="bg-white rounded-2xl border border-slate-200/80 p-4 space-y-3">
-                <SearchInput value={search} onChange={setSearch} placeholder="Search title, vendor, note..." className="sm:w-72" />
+                <div className="flex flex-wrap items-center justify-between gap-3">
+                    <div className="flex flex-wrap items-center gap-2">
+                        <SearchInput
+                            value={search}
+                            onChange={setSearch}
+                            placeholder="Search title, vendor, note..."
+                            className="sm:w-64"
+                        />
+                        <button
+                            type="button"
+                            disabled={loading}
+                            onClick={() => fetchExpenses({ page: 1 })}
+                            className="h-9 px-3.5 rounded-xl bg-slate-900 hover:bg-slate-800 text-white text-xs font-semibold cursor-pointer disabled:opacity-50"
+                        >
+                            {loading ? "Loading..." : "Search"}
+                        </button>
+                    </div>
+
+                    <div className="flex flex-wrap items-center gap-2 text-xs">
+                        <DatePicker
+                            value={startDate}
+                            onChange={(v) => {
+                                setStartDate(v || "");
+                                setPreset(null);
+                            }}
+                            compact
+                            placeholder="From date"
+                            headerLabel="From date"
+                        />
+                        <span className="text-slate-400">to</span>
+                        <DatePicker
+                            value={endDate}
+                            onChange={(v) => {
+                                setEndDate(v || "");
+                                setPreset(null);
+                            }}
+                            compact
+                            align="end"
+                            placeholder="To date"
+                            headerLabel="To date"
+                        />
+                        <button
+                            type="button"
+                            disabled={loading}
+                            onClick={() => fetchExpenses({ page: 1 })}
+                            className="h-9 px-3.5 rounded-xl bg-teal-600 hover:bg-teal-700 text-white font-semibold cursor-pointer disabled:opacity-50"
+                        >
+                            Apply
+                        </button>
+                    </div>
+                </div>
+
+                <div className="flex flex-wrap items-center gap-1.5 text-[11px] pt-1 border-t border-slate-100">
+                    <span className="text-slate-500 font-semibold mr-1">Range:</span>
+                    {(
+                        [
+                            { key: "all", label: "All time" },
+                            { key: "today", label: "Today" },
+                            { key: "7d", label: "Last 7 days" },
+                            { key: "30d", label: "Last 30 days" },
+                            { key: "thisMonth", label: "This month" },
+                        ] as const
+                    ).map((p) => (
+                        <button
+                            key={p.key}
+                            type="button"
+                            disabled={loading}
+                            onClick={() => applyPreset(p.key)}
+                            className={`px-2.5 py-1 rounded-lg font-semibold cursor-pointer transition-colors ${
+                                preset === p.key
+                                    ? "bg-teal-600 text-white"
+                                    : "bg-slate-100 text-slate-600 hover:bg-slate-200/70"
+                            }`}
+                        >
+                            {p.label}
+                        </button>
+                    ))}
+                </div>
+
                 <FilterBar
                     value={category}
-                    onChange={setCategory}
+                    onChange={(nextCat) => {
+                        setCategory(nextCat);
+                        void fetchExpenses({ page: 1, category: nextCat });
+                    }}
                     options={[{ value: "ALL", label: "All categories" }, ...EXPENSE_CATEGORIES]}
                 />
             </div>
 
-            <ExpensesTable
-                rows={filtered}
-                onEdit={(row) => { setEditing(row); setDialogOpen(true); }}
-                onDelete={setDeleting}
-            />
+            <div className="bg-white rounded-2xl border border-slate-200/80 overflow-hidden">
+                <ExpensesTable
+                    rows={data.items}
+                    onEdit={(row) => {
+                        setEditing(row);
+                        setDialogOpen(true);
+                    }}
+                    onDelete={setDeleting}
+                />
+                <ServerPaginationBar
+                    page={data.page}
+                    pageSize={data.pageSize}
+                    total={data.total}
+                    totalPages={data.totalPages}
+                    loading={loading}
+                    onPageChange={(p) => fetchExpenses({ page: p })}
+                    onPageSizeChange={(sz) => fetchExpenses({ page: 1, pageSize: sz })}
+                />
+            </div>
 
             <ExpenseFormDialog
                 open={dialogOpen}
                 editing={editing}
                 onOpenChange={setDialogOpen}
-                onSaved={(row, isNew) =>
-                    setRows((prev) => (isNew ? [row, ...prev] : prev.map((x) => (x.id === row.id ? row : x))))
-                }
+                onSaved={() => void fetchExpenses({ page: editing ? data.page : 1 })}
             />
 
             <ConfirmDialog

@@ -1,7 +1,7 @@
 "use client";
 import { fetchApi } from "@/lib/api-client";
 
-import { useState } from "react";
+import { useState, useEffect } from "react";
 import { Button } from "@/components/ui/button";
 import {
     Dialog,
@@ -17,6 +17,7 @@ import { Textarea } from "@/components/ui/textarea";
 import DescriptionOutlinedIcon from "@mui/icons-material/DescriptionOutlined";
 import AutorenewOutlinedIcon from "@mui/icons-material/AutorenewOutlined";
 import SaveOutlinedIcon from "@mui/icons-material/SaveOutlined";
+import DeleteOutlineOutlinedIcon from "@mui/icons-material/DeleteOutlineOutlined";
 import MedicalServicesOutlinedIcon from "@mui/icons-material/MedicalServicesOutlined";
 import MedicationOutlinedIcon from "@mui/icons-material/MedicationOutlined";
 import ChatBubbleOutlineOutlinedIcon from "@mui/icons-material/ChatBubbleOutlineOutlined";
@@ -50,6 +51,7 @@ interface ClinicalNoteDialogProps {
     onNoteSaved?: () => void;
     readOnly?: boolean;
     compact?: boolean;
+    customTrigger?: React.ReactNode;
     useDoctorEndpoint?: boolean;
     initialCaseOutcome?: "ONGOING" | "COMPLETED";
     onRequestNextSession?: () => void;
@@ -67,14 +69,18 @@ export default function ClinicalNoteDialog({
     onNoteSaved,
     readOnly = false,
     compact = false,
+    customTrigger,
     useDoctorEndpoint = false,
     initialCaseOutcome = "COMPLETED",
     onRequestNextSession,
 }: ClinicalNoteDialogProps) {
     const [open, setOpen] = useState(false);
     const [saving, setSaving] = useState(false);
+    const [deleting, setDeleting] = useState(false);
+    const [confirmDelete, setConfirmDelete] = useState(false);
     const [error, setError] = useState("");
     const [success, setSuccess] = useState(false);
+    const [deleted, setDeleted] = useState(false);
 
     const [diagnosis, setDiagnosis] = useState(existingNote?.diagnosis || "");
     const [treatmentDone, setTreatmentDone] = useState(existingNote?.treatmentDone || "");
@@ -86,6 +92,20 @@ export default function ClinicalNoteDialog({
     const [caseOutcome, setCaseOutcome] = useState<"ONGOING" | "COMPLETED">(initialCaseOutcome);
 
     const hasNote = !!existingNote;
+
+    useEffect(() => {
+        if (!open) return;
+        setDiagnosis(existingNote?.diagnosis || "");
+        setTreatmentDone(existingNote?.treatmentDone || treatmentName || "");
+        setPrescription(existingNote?.prescription || "");
+        setRemarks(existingNote?.remarks || "");
+        setOdontogramData((existingNote?.odontogramData as OdontogramData) || {});
+        setCaseOutcome(initialCaseOutcome);
+        setConfirmDelete(false);
+        setError("");
+        setSuccess(false);
+        setDeleted(false);
+    }, [open, existingNote, initialCaseOutcome, treatmentName]);
 
     // If read-only and no note, don't show anything
     if (readOnly && !hasNote) return null;
@@ -150,10 +170,46 @@ export default function ClinicalNoteDialog({
         }
     }
 
+    async function handleDelete() {
+        if (readOnly || !existingNote) return;
+        setError("");
+        setDeleting(true);
+        try {
+            const res = useDoctorEndpoint
+                ? await fetch(
+                      `/api/doctor/appointments/${appointmentId}/notes?noteId=${encodeURIComponent(existingNote.id)}`,
+                      { method: "DELETE", credentials: "include" }
+                  )
+                : await fetchApi(`/api/appointments/${appointmentId}/notes/${existingNote.id}`, {
+                      method: "DELETE",
+                      credentials: "include",
+                  });
+
+            const data = await res.json();
+            if (!res.ok) {
+                setError(data.error || "Failed to delete clinical note");
+                return;
+            }
+            setDeleted(true);
+            setConfirmDelete(false);
+            onNoteSaved?.();
+            setTimeout(() => {
+                setOpen(false);
+                setDeleted(false);
+            }, 700);
+        } catch {
+            setError("Something went wrong while deleting the note");
+        } finally {
+            setDeleting(false);
+        }
+    }
+
     return (
         <Dialog open={open} onOpenChange={setOpen}>
             <DialogTrigger asChild>
-                {compact ? (
+                {customTrigger ? (
+                    customTrigger
+                ) : compact ? (
                     <button
                         type="button"
                         className={`p-1.5 rounded-xl border transition-all cursor-pointer relative inline-flex items-center justify-center shrink-0 ${
@@ -203,12 +259,22 @@ export default function ClinicalNoteDialog({
                 <div className="flex-1 overflow-y-auto overflow-x-hidden px-6 py-4">
                     <MedicalAlertBanner alerts={medicalAlerts} allergies={allergies} medications={medications} className="mb-4" />
 
-                    {success ? (
+                    {success || deleted ? (
                         <div className="py-8 text-center">
-                            <div className="size-12 rounded-full bg-emerald-50 border border-emerald-200 flex items-center justify-center mx-auto mb-3">
-                                <SaveOutlinedIcon className="size-6 text-emerald-600" />
+                            <div className={`size-12 rounded-full border flex items-center justify-center mx-auto mb-3 ${
+                                deleted
+                                    ? "bg-red-50 border-red-200"
+                                    : "bg-emerald-50 border-emerald-200"
+                            }`}>
+                                {deleted ? (
+                                    <DeleteOutlineOutlinedIcon className="size-6 text-red-600" />
+                                ) : (
+                                    <SaveOutlinedIcon className="size-6 text-emerald-600" />
+                                )}
                             </div>
-                            <p className="font-semibold text-slate-900">Notes saved successfully!</p>
+                            <p className="font-semibold text-slate-900">
+                                {deleted ? "Clinical note deleted." : "Notes saved successfully!"}
+                            </p>
                         </div>
                     ) : (
                         <div className="space-y-4">
@@ -345,46 +411,86 @@ export default function ClinicalNoteDialog({
                     )}
                 </div>
 
-                {!success && !readOnly && (
+                {!success && !deleted && !readOnly && (
                     <div className="px-6 py-4 border-t border-slate-200 shrink-0">
-                        <DialogFooter className="flex-wrap gap-2">
-                            <Button variant="outline" onClick={() => setOpen(false)} className="border-slate-300 text-slate-700 hover:bg-slate-100">
-                                Cancel
-                            </Button>
-                            {caseOutcome === "ONGOING" && onRequestNextSession && (
+                        <DialogFooter className="flex-wrap items-center justify-between gap-2 sm:justify-between">
+                            <div className="flex items-center gap-2">
+                                {hasNote && !confirmDelete && (
+                                    <Button
+                                        type="button"
+                                        variant="outline"
+                                        onClick={() => setConfirmDelete(true)}
+                                        disabled={saving || deleting}
+                                        className="border-red-200 text-red-600 hover:bg-red-50 hover:text-red-700 cursor-pointer"
+                                    >
+                                        <DeleteOutlineOutlinedIcon className="size-4 mr-1.5" />
+                                        Delete
+                                    </Button>
+                                )}
+                                {hasNote && confirmDelete && (
+                                    <div className="flex items-center gap-1.5 bg-red-50 border border-red-200 rounded-lg px-2.5 py-1">
+                                        <span className="text-xs font-semibold text-red-700">Delete note?</span>
+                                        <Button
+                                            type="button"
+                                            size="sm"
+                                            onClick={handleDelete}
+                                            disabled={deleting}
+                                            className="h-7 px-2.5 bg-red-600 hover:bg-red-700 text-white text-xs font-bold cursor-pointer"
+                                        >
+                                            {deleting ? "Deleting..." : "Confirm"}
+                                        </Button>
+                                        <Button
+                                            type="button"
+                                            size="sm"
+                                            variant="ghost"
+                                            onClick={() => setConfirmDelete(false)}
+                                            disabled={deleting}
+                                            className="h-7 px-2 text-xs text-slate-600 hover:bg-white cursor-pointer"
+                                        >
+                                            Cancel
+                                        </Button>
+                                    </div>
+                                )}
+                            </div>
+                            <div className="flex flex-wrap items-center gap-2">
+                                <Button variant="outline" onClick={() => setOpen(false)} className="border-slate-300 text-slate-700 hover:bg-slate-100 cursor-pointer">
+                                    Cancel
+                                </Button>
+                                {caseOutcome === "ONGOING" && onRequestNextSession && (
+                                    <Button
+                                        type="button"
+                                        variant="outline"
+                                        onClick={() => handleSave(true)}
+                                        disabled={saving || deleting}
+                                        className="border-teal-300 bg-teal-50/80 text-teal-900 hover:bg-teal-100 font-semibold cursor-pointer"
+                                    >
+                                        <CalendarMonthOutlinedIcon sx={{ fontSize: 16 }} className="mr-1.5 text-teal-700" />
+                                        Save &amp; Book Next Session
+                                    </Button>
+                                )}
                                 <Button
                                     type="button"
-                                    variant="outline"
-                                    onClick={() => handleSave(true)}
-                                    disabled={saving}
-                                    className="border-teal-300 bg-teal-50/80 text-teal-900 hover:bg-teal-100 font-semibold"
+                                    onClick={() => handleSave(false)}
+                                    disabled={saving || deleting}
+                                    className="bg-teal-600 hover:bg-teal-700 text-white font-semibold cursor-pointer"
                                 >
-                                    <CalendarMonthOutlinedIcon sx={{ fontSize: 16 }} className="mr-1.5 text-teal-700" />
-                                    Save &amp; Book Next Session
+                                    {saving ? (
+                                        <>
+                                            <AutorenewOutlinedIcon className="size-4 mr-2 animate-spin" />
+                                            Saving...
+                                        </>
+                                    ) : (
+                                        <>
+                                            <SaveOutlinedIcon className="size-4 mr-2" />
+                                            {hasNote ? "Update Notes" : "Save Notes"}
+                                        </>
+                                    )}
                                 </Button>
-                            )}
-                            <Button
-                                type="button"
-                                onClick={() => handleSave(false)}
-                                disabled={saving}
-                                className="bg-teal-600 hover:bg-teal-700 text-white font-semibold"
-                            >
-                                {saving ? (
-                                    <>
-                                        <AutorenewOutlinedIcon className="size-4 mr-2 animate-spin" />
-                                        Saving...
-                                    </>
-                                ) : (
-                                    <>
-                                        <SaveOutlinedIcon className="size-4 mr-2" />
-                                        {hasNote ? "Update Notes" : "Save Notes"}
-                                    </>
-                                )}
-                            </Button>
+                            </div>
                         </DialogFooter>
                     </div>
                 )}
-                {!success && readOnly && (
+                {!success && !deleted && readOnly && (
                     <div className="px-6 py-4 border-t border-slate-200 shrink-0">
                         <DialogFooter>
                             <Button variant="outline" onClick={() => setOpen(false)} className="border-slate-300 text-slate-700 hover:bg-slate-100">

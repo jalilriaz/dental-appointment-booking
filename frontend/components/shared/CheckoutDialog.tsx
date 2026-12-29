@@ -83,6 +83,8 @@ export default function CheckoutDialog({
     setDiscountPercent: controlledSetDiscountPercent,
     doctors,
     editablePrice = true,
+    submitting = false,
+    error = null,
 }: {
     apt: CheckoutAppointment | null;
     onClose: () => void;
@@ -112,6 +114,8 @@ export default function CheckoutDialog({
     setDiscountPercent?: (val: string) => void;
     doctors?: CheckoutDoctorOption[];
     editablePrice?: boolean;
+    submitting?: boolean;
+    error?: string | null;
 }) {
     const [internalDiscountPercent, setInternalDiscountPercent] = useState("0");
     const discountPercent = controlledDiscountPercent ?? (controlledDiscount !== undefined ? controlledDiscount : internalDiscountPercent);
@@ -282,7 +286,7 @@ export default function CheckoutDialog({
     const todayStr = new Date().toISOString().split("T")[0];
 
     return (
-        <Dialog open={!!apt} onOpenChange={(open) => !open && onClose()}>
+        <Dialog open={!!apt} onOpenChange={(open) => !open && !submitting && onClose()}>
             <DialogContent className="sm:max-w-[480px] bg-white border-slate-200 text-slate-900 shadow-2xl max-h-[90vh] overflow-y-auto custom-scrollbar">
                 <DialogHeader>
                     <div className="mx-auto size-12 rounded-full bg-teal-50 border border-teal-100 flex items-center justify-center mb-2">
@@ -295,6 +299,15 @@ export default function CheckoutDialog({
                 </DialogHeader>
 
                 <div className="space-y-4 py-2">
+                    {error && (
+                        <div
+                            role="alert"
+                            className="p-3 rounded-xl bg-rose-50 border border-rose-200 text-xs text-rose-900 space-y-1"
+                        >
+                            <div className="font-bold text-rose-800">Checkout could not be completed</div>
+                            <div>{error}</div>
+                        </div>
+                    )}
                     {/* Multi-Session Linked Plan Ledger Card */}
                     {isLinkedPlan && apt?.patientTreatment && (
                         <div className="p-3.5 bg-teal-50/70 rounded-xl border border-teal-200/80 space-y-2">
@@ -700,24 +713,31 @@ export default function CheckoutDialog({
                 </div>
 
                 <DialogFooter className="sm:justify-end flex-wrap gap-2 pt-3 border-t border-slate-200">
-                    <Button variant="outline" onClick={onClose} className="border-slate-300 text-slate-700 hover:bg-slate-100 text-xs h-9">
+                    <Button
+                        variant="outline"
+                        disabled={submitting}
+                        onClick={onClose}
+                        className="border-slate-300 text-slate-700 hover:bg-slate-100 text-xs h-9"
+                    >
                         Cancel
                     </Button>
                     <Button
                         type="button"
                         variant="outline"
+                        disabled={submitting}
                         onClick={() => handleConfirm(false)}
-                        className="border-teal-300 text-teal-800 bg-teal-50/70 hover:bg-teal-100 text-xs font-bold h-9 px-4 cursor-pointer"
+                        className="border-teal-300 text-teal-800 bg-teal-50/70 hover:bg-teal-100 text-xs font-bold h-9 px-4 cursor-pointer disabled:opacity-50"
                     >
-                        {scheduleNextSession ? "Save & Book Next" : "Save Only"}
+                        {submitting ? "Processing..." : scheduleNextSession ? "Save & Book Next" : "Save Only"}
                     </Button>
                     <Button
                         type="button"
+                        disabled={submitting}
                         onClick={() => handleConfirm(true)}
-                        className="btn-brand border-0 px-5 h-9 text-xs font-semibold shadow-md shadow-teal-600/20 gap-1.5 cursor-pointer"
+                        className="btn-brand border-0 px-5 h-9 text-xs font-semibold shadow-md shadow-teal-600/20 gap-1.5 cursor-pointer disabled:opacity-50"
                     >
                         <PrintOutlinedIcon sx={{ fontSize: 15 }} />
-                        <span>{scheduleNextSession ? "Save, Book & Print" : "Save & Print Receipt"}</span>
+                        <span>{submitting ? "Processing..." : scheduleNextSession ? "Save, Book & Print" : "Save & Print Receipt"}</span>
                     </Button>
                 </DialogFooter>
             </DialogContent>

@@ -1,28 +1,18 @@
-import prisma from "@/lib/prisma";
 import { requireRole } from "@/lib/auth/permissions";
+import { getPaginatedNotificationLogs } from "@/lib/data/notificationLogs";
 import NotificationLogPanel from "@/features/operations/NotificationLogPanel";
 
 export default async function AdminNotificationsPage() {
     await requireRole(["ADMIN"], { callbackUrl: "/admin/notifications" });
 
-    const logs = await prisma.notificationLog.findMany({
-        include: { patient: { select: { name: true } } },
-        orderBy: { createdAt: "desc" },
-        take: 200,
-    });
+    const initial = await getPaginatedNotificationLogs({ page: 1, limit: 15 });
 
-    const initialLogs = logs.map((l) => ({
-        id: l.id,
-        channel: l.channel,
-        recipient: l.recipient,
-        templateKey: l.templateKey,
-        messagePreview: l.messagePreview,
-        status: l.status,
-        errorMessage: l.errorMessage,
-        sentAt: l.sentAt ? l.sentAt.toISOString() : null,
-        createdAt: l.createdAt.toISOString(),
-        patientName: l.patient?.name || null,
-    }));
-
-    return <NotificationLogPanel initialLogs={initialLogs} />;
+    return (
+        <NotificationLogPanel
+            initialLogs={initial.logs}
+            initialTotal={initial.total}
+            initialCounts={initial.counts}
+            pageSize={initial.limit}
+        />
+    );
 }

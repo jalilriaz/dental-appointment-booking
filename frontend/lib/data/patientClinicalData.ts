@@ -163,8 +163,11 @@ export async function loadPatientProfileBundle(patientId: string, role: AppRole)
         },
     };
 
+    const fallbackGuestPhone = patient.appointments.find((a) => a.guestPhone)?.guestPhone || null;
+
     const fullPatient = {
         ...patient,
+        phone: patient.phone || fallbackGuestPhone,
         allergies: normalizeStringList(patient.allergies),
         medications: normalizeStringList(patient.medications),
     };

@@ -75,10 +75,10 @@ export default function UpcomingScheduleCard({ appointments }: UpcomingScheduleC
                 </div>
             </div>
 
-            <div className="pt-3 space-y-4 max-h-[420px] overflow-y-auto pr-1">
+            <div className="pt-3 space-y-3.5 h-[320px] overflow-y-auto pr-1.5 overscroll-contain [scrollbar-width:thin]">
                 <ScheduleGroup label="Today" items={grouped.today} />
                 <ScheduleGroup label="Tomorrow" items={grouped.tomorrow} />
-                <ScheduleGroup label="Later" items={grouped.later.slice(0, 6)} />
+                <ScheduleGroup label="Later" items={grouped.later} />
                 {grouped.today.length === 0 && grouped.tomorrow.length === 0 && grouped.later.length === 0 && (
                     <p className="text-xs text-slate-500 text-center py-6">No upcoming visits found.</p>
                 )}

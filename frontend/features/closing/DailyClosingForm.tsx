@@ -5,6 +5,7 @@ import { toast } from "sonner";
 import LockOutlined from "@mui/icons-material/LockOutlined";
 import LockOpenOutlined from "@mui/icons-material/LockOpenOutlined";
 import CheckCircleOutlineOutlined from "@mui/icons-material/CheckCircleOutlineOutlined";
+import PrintOutlined from "@mui/icons-material/PrintOutlined";
 import { Input } from "@/components/ui/input";
 import { Label } from "@/components/ui/label";
 import { formatPKR } from "@/lib/format";
@@ -21,7 +22,7 @@ export default function DailyClosingForm({ role, preview, onUpdated }: DailyClos
     const isLocked = preview.closing?.status === "APPROVED";
     const [openingCash, setOpeningCash] = useState(String(preview.openingCash));
     const [openingNote, setOpeningNote] = useState(preview.closing?.openingNote || "");
-    const [actualCash, setActualCash] = useState(String(preview.closing?.actualCash ?? preview.expectedCash));
+    const [actualCash, setActualCash] = useState(preview.closing ? String(preview.closing.actualCash) : "");
     const [notes, setNotes] = useState(preview.closing?.notes || "");
     const [reopenMode, setReopenMode] = useState(false);
     const [reopenReason, setReopenReason] = useState("");
@@ -30,16 +31,19 @@ export default function DailyClosingForm({ role, preview, onUpdated }: DailyClos
     useEffect(() => {
         setOpeningCash(String(preview.openingCash));
         setOpeningNote(preview.closing?.openingNote || "");
-        setActualCash(String(preview.closing?.actualCash ?? preview.expectedCash));
+        setActualCash(preview.closing ? String(preview.closing.actualCash) : "");
         setNotes(preview.closing?.notes || "");
         setReopenMode(false);
         setReopenReason("");
     }, [preview]);
 
     const openNum = Math.max(0, Number(openingCash) || 0);
+    const openingChanged = openNum !== preview.defaultOpeningCash;
+    const missingOpeningNote = openingChanged && openingNote.trim().length === 0;
     const expectedCash = openNum + preview.totals.cashCollected - preview.totals.cashRefundsTotal - preview.totals.cashExpensesTotal;
+    const hasCountedInput = actualCash.trim() !== "";
     const countedNum = Math.max(0, Number(actualCash) || 0);
-    const diff = countedNum - expectedCash;
+    const diff = hasCountedInput ? countedNum - expectedCash : 0;
 
     const callClosingApi = async (url: string, payload: Record<string, unknown>, okMsg: string) => {
         setBusy(true);
@@ -83,16 +87,29 @@ export default function DailyClosingForm({ role, preview, onUpdated }: DailyClos
             </div>
 
             <div className="grid grid-cols-1 sm:grid-cols-3 gap-3 text-xs">
-                <div className="space-y-1.5"><Label>Opening cash (prev close: {formatPKR(preview.defaultOpeningCash)})</Label><Input type="number" min={0} disabled={isLocked} value={openingCash} onChange={(e) => setOpeningCash(e.target.value)} /></div>
-                <div className="space-y-1.5"><Label>Counted cash in drawer (PKR)</Label><Input type="number" min={0} disabled={isLocked} value={actualCash} onChange={(e) => setActualCash(e.target.value)} /></div>
-                <div className={`p-3 rounded-xl border flex flex-col justify-center ${diff === 0 ? "bg-emerald-50 border-emerald-200 text-emerald-800" : "bg-amber-50 border-amber-200 text-amber-900"}`}>
+                <div className="space-y-1.5">
+                    <Label>Opening cash (prev close: {formatPKR(preview.defaultOpeningCash)})</Label>
+                    <Input type="number" min={0} disabled={isLocked || (!isAdmin && preview.defaultOpeningCash > 0)} value={openingCash} onChange={(e) => setOpeningCash(e.target.value)} />
+                </div>
+                <div className="space-y-1.5">
+                    <Label>Counted cash in drawer (PKR) <span className="text-rose-500">*</span></Label>
+                    <Input type="number" min={0} disabled={isLocked} value={actualCash} onChange={(e) => setActualCash(e.target.value)} placeholder="Count physical drawer cash..." />
+                </div>
+                <div className={`p-3 rounded-xl border flex flex-col justify-center ${!hasCountedInput ? "bg-slate-50 border-slate-200 text-slate-600" : diff === 0 ? "bg-emerald-50 border-emerald-200 text-emerald-800" : "bg-amber-50 border-amber-200 text-amber-900"}`}>
                     <span className="text-[11px]">Difference (Counted − Expected)</span>
-                    <span className="text-sm font-bold tabular-nums">{diff > 0 ? `+${formatPKR(diff)}` : formatPKR(diff)}</span>
+                    <span className="text-sm font-bold tabular-nums">
+                        {!hasCountedInput ? "Enter counted cash" : diff > 0 ? `+${formatPKR(diff)}` : formatPKR(diff)}
+                    </span>
                 </div>
             </div>
 
             <div className="grid grid-cols-1 sm:grid-cols-2 gap-3 text-xs">
-                <div className="space-y-1.5"><Label>Opening cash adjustment note</Label><Input disabled={isLocked} value={openingNote} onChange={(e) => setOpeningNote(e.target.value)} placeholder="Optional if opening cash adjusted" /></div>
+                <div className="space-y-1.5">
+                    <Label>
+                        Opening cash adjustment note {openingChanged && <span className="text-rose-500">* (Required)</span>}
+                    </Label>
+                    <Input disabled={isLocked} value={openingNote} onChange={(e) => setOpeningNote(e.target.value)} placeholder={openingChanged ? "Explain why opening cash differs from prev close" : "Optional if opening cash adjusted"} />
+                </div>
                 <div className="space-y-1.5"><Label>Closing note</Label><Input disabled={isLocked} value={notes} onChange={(e) => setNotes(e.target.value)} placeholder="Drawer notes, discrepancies, handover..." /></div>
             </div>
 
@@ -111,14 +128,31 @@ export default function DailyClosingForm({ role, preview, onUpdated }: DailyClos
                 <p className="text-[11px] text-slate-500">
                     Non-cash: Card {formatPKR(preview.totals.cardCollected)} · Bank {formatPKR(preview.totals.bankTransferCollected)} · JazzCash {formatPKR(preview.totals.jazzcashCollected)} · EasyPaisa {formatPKR(preview.totals.easypaisaCollected)}
                 </p>
-                <div className="flex items-center gap-2">
+                <div className="flex items-center gap-2 no-print">
+                    <button
+                        type="button"
+                        onClick={() => window.print()}
+                        className="inline-flex items-center gap-1.5 px-3 py-2 rounded-xl border border-slate-200 bg-white hover:bg-slate-50 text-slate-700 text-xs font-semibold cursor-pointer"
+                    >
+                        <PrintOutlined sx={{ fontSize: 15 }} /> Print slip
+                    </button>
                     {!isLocked && (
-                        <button type="button" disabled={busy} onClick={() => callClosingApi("/api/closing/submit", payload, "Cash count submitted")} className="px-3.5 py-2 rounded-xl border border-teal-200 bg-teal-50 text-teal-800 text-xs font-semibold cursor-pointer disabled:opacity-50">
+                        <button
+                            type="button"
+                            disabled={busy || !hasCountedInput || missingOpeningNote}
+                            onClick={() => callClosingApi("/api/closing/submit", payload, "Cash count submitted")}
+                            className="px-3.5 py-2 rounded-xl border border-teal-200 bg-teal-50 text-teal-800 text-xs font-semibold cursor-pointer disabled:opacity-50"
+                        >
                             Submit count
                         </button>
                     )}
                     {isAdmin && !isLocked && (
-                        <button type="button" disabled={busy} onClick={() => callClosingApi("/api/closing", payload, "Day approved and locked")} className="inline-flex items-center gap-1.5 px-4 py-2 rounded-xl bg-teal-600 hover:bg-teal-700 text-white text-xs font-semibold cursor-pointer disabled:opacity-50">
+                        <button
+                            type="button"
+                            disabled={busy || !hasCountedInput || missingOpeningNote}
+                            onClick={() => callClosingApi("/api/closing", payload, "Day approved and locked")}
+                            className="inline-flex items-center gap-1.5 px-4 py-2 rounded-xl bg-teal-600 hover:bg-teal-700 text-white text-xs font-semibold cursor-pointer disabled:opacity-50"
+                        >
                             <CheckCircleOutlineOutlined sx={{ fontSize: 15 }} /> Approve &amp; lock day
                         </button>
                     )}

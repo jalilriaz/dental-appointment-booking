@@ -214,11 +214,33 @@
     },
     {
       "parameters": {
-        "operation": "send",
+        "operation": "sendTemplate",
         "phoneNumberId": "=1447252535130223",
         "recipientPhoneNumber": "={{ $json.body.phone ? $json.body.phone.trim() : '' }}",
-        "textBody": "={{ $json.body.message ? $json.body.message.trim() : '' }}",
-        "additionalFields": {}
+        "template": "post_visit_precautions|en",
+        "components": {
+          "component": [
+            {
+              "type": "body",
+              "bodyParameters": {
+                "parameter": [
+                  {
+                    "type": "text",
+                    "text": "={{ $json.body.patientName || 'Patient' }}"
+                  },
+                  {
+                    "type": "text",
+                    "text": "={{ $json.body.treatmentName || 'Dental Visit' }}"
+                  },
+                  {
+                    "type": "text",
+                    "text": "={{ Array.isArray($json.body.precautions) && $json.body.precautions.length ? $json.body.precautions.join(' | ') : ($json.body.message || 'Follow your dentist instructions') }}"
+                  }
+                ]
+              }
+            }
+          ]
+        }
       },
       "type": "n8n-nodes-base.whatsApp",
       "typeVersion": 1.1,
@@ -293,11 +315,37 @@
     },
     {
       "parameters": {
-        "operation": "send",
+        "operation": "sendTemplate",
         "phoneNumberId": "1447252535130223",
         "recipientPhoneNumber": "={{ $json.phone }}",
-        "textBody": "={{ $json.message }}",
-        "additionalFields": {}
+        "template": "daily_morning_appointment_reminder|en",
+        "components": {
+          "component": [
+            {
+              "type": "body",
+              "bodyParameters": {
+                "parameter": [
+                  {
+                    "type": "text",
+                    "text": "={{ $json.patientName || 'Patient' }}"
+                  },
+                  {
+                    "type": "text",
+                    "text": "={{ $json.doctorName || 'Attending Dentist' }}"
+                  },
+                  {
+                    "type": "text",
+                    "text": "={{ $json.treatmentName || 'Dental Visit' }}"
+                  },
+                  {
+                    "type": "text",
+                    "text": "={{ $json.timeString || '' }}"
+                  }
+                ]
+              }
+            }
+          ]
+        }
       },
       "type": "n8n-nodes-base.whatsApp",
       "typeVersion": 1.1,
@@ -514,11 +562,37 @@
     },
     {
       "parameters": {
-        "operation": "send",
+        "operation": "sendTemplate",
         "phoneNumberId": "=1447252535130223",
         "recipientPhoneNumber": "={{ $json.body.phone ? $json.body.phone.trim() : '' }}",
-        "textBody": "={{ $json.body.message ? $json.body.message.trim() : '' }}",
-        "additionalFields": {}
+        "template": "clinic_booking_confirmation_v2|en",
+        "components": {
+          "component": [
+            {
+              "type": "body",
+              "bodyParameters": {
+                "parameter": [
+                  {
+                    "type": "text",
+                    "text": "={{ $json.body.patientName || 'Patient' }}"
+                  },
+                  {
+                    "type": "text",
+                    "text": "={{ $json.body.doctorName || 'Attending Dentist' }}"
+                  },
+                  {
+                    "type": "text",
+                    "text": "={{ $json.body.treatmentName || 'Dental Visit' }}"
+                  },
+                  {
+                    "type": "text",
+                    "text": "={{ ($json.body.date || '') + ' at ' + ($json.body.time || '') }}"
+                  }
+                ]
+              }
+            }
+          ]
+        }
       },
       "type": "n8n-nodes-base.whatsApp",
       "typeVersion": 1.1,

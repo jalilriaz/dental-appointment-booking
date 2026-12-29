@@ -1,9 +1,11 @@
 import { requireRole } from "@/lib/auth/permissions";
-import { listExpenses } from "@/lib/services/expenses";
+import { listPaginatedExpenses } from "@/lib/services/expenses";
 import ExpensesView from "@/features/expenses/ExpensesView";
+
+export const dynamic = "force-dynamic";
 
 export default async function AdminExpensesPage() {
     await requireRole(["ADMIN"], { callbackUrl: "/admin/expenses" });
-    const expenses = await listExpenses();
-    return <ExpensesView initialExpenses={expenses} />;
+    const initialData = await listPaginatedExpenses({ page: 1, pageSize: 15 });
+    return <ExpensesView initialData={initialData} />;
 }

@@ -80,7 +80,7 @@ export default function MessageTemplatesEditor({
                         <ChatOutlined sx={{ fontSize: 20 }} />
                     </div>
                     <div>
-                        <h2 className="text-base font-bold text-slate-900">WhatsApp &amp; email templates</h2>
+                        <h2 className="text-base font-bold text-slate-900">WhatsApp &amp;templates</h2>
                         <p className="text-xs text-slate-500">Whitelisted placeholders only; unknown tokens are rejected on save.</p>
                     </div>
                 </div>
@@ -90,9 +90,8 @@ export default function MessageTemplatesEditor({
                             key={key}
                             type="button"
                             onClick={() => setSelectedKey(key)}
-                            className={`px-3 py-1.5 rounded-lg text-xs font-semibold cursor-pointer ${
-                                selectedKey === key ? "bg-teal-600 text-white" : "bg-slate-100 text-slate-600 hover:bg-slate-200"
-                            }`}
+                            className={`px-3 py-1.5 rounded-lg text-xs font-semibold cursor-pointer ${selectedKey === key ? "bg-teal-600 text-white" : "bg-slate-100 text-slate-600 hover:bg-slate-200"
+                                }`}
                         >
                             {templates[key].label}
                         </button>

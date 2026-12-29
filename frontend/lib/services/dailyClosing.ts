@@ -19,6 +19,7 @@ export async function getDailyClosingPreview(dateKey: string) {
         openingCash,
         expectedCash,
         totals: ledger.totals,
+        cashTransactions: ledger.cashTransactions,
         closing: ledger.existing
             ? {
                   ...ledger.existing,
@@ -39,6 +40,9 @@ export async function submitDailyClosingCount(params: {
     const ledger = await computeDayLedger(params.dateKey);
     if (ledger.existing?.status === "APPROVED") {
         throw new Error(`Day ${params.dateKey} is already approved and locked.`);
+    }
+    if (params.openingCash !== ledger.defaultOpeningCash && !params.openingNote?.trim()) {
+        throw new Error("Please enter an opening cash adjustment note when changing opening cash from previous close.");
     }
     const expectedCash = calculateExpectedCash({
         openingCash: params.openingCash,

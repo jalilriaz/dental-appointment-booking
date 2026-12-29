@@ -1,42 +1,84 @@
 "use client";
 
-import { useMemo, useState } from "react";
+import { useCallback, useEffect, useRef, useState } from "react";
 import { toast } from "sonner";
 import MarkEmailReadOutlined from "@mui/icons-material/MarkEmailReadOutlined";
 import ErrorOutlineOutlined from "@mui/icons-material/ErrorOutlineOutlined";
 import SkipNextOutlined from "@mui/icons-material/SkipNextOutlined";
 import ReplayOutlined from "@mui/icons-material/ReplayOutlined";
-import { FilterBar, PageHeader, SearchInput, StatCard, StatusBadge } from "@/components/admin/shared";
+import { FilterBar, PageHeader, Pagination, SearchInput, StatCard, StatusBadge } from "@/components/admin/shared";
 import { Select, SelectContent, SelectItem, SelectTrigger, SelectValue } from "@/components/ui/select";
 import { formatKarachiDate, formatKarachiTime } from "@/lib/format";
 import type { NotificationLogRow } from "./types";
 
-export default function NotificationLogPanel({ initialLogs }: { initialLogs: NotificationLogRow[] }) {
+interface NotificationCounts {
+    all: number;
+    sent: number;
+    failed: number;
+    skipped: number;
+}
+
+export default function NotificationLogPanel({
+    initialLogs,
+    initialTotal,
+    initialCounts,
+    pageSize = 15,
+}: {
+    initialLogs: NotificationLogRow[];
+    initialTotal: number;
+    initialCounts: NotificationCounts;
+    pageSize?: number;
+}) {
     const [logs, setLogs] = useState<NotificationLogRow[]>(initialLogs);
+    const [total, setTotal] = useState(initialTotal);
+    const [counts, setCounts] = useState<NotificationCounts>(initialCounts);
+    const [page, setPage] = useState(1);
     const [statusFilter, setStatusFilter] = useState("ALL");
     const [channelFilter, setChannelFilter] = useState("ALL");
     const [query, setQuery] = useState("");
+    const [loading, setLoading] = useState(false);
     const [retryingId, setRetryingId] = useState<string | null>(null);
+    const isFirstRender = useRef(true);
 
-    const filtered = useMemo(() => {
-        const q = query.trim().toLowerCase();
-        return logs.filter((l) => {
-            if (statusFilter !== "ALL" && l.status !== statusFilter) return false;
-            if (channelFilter !== "ALL" && l.channel !== channelFilter) return false;
-            if (!q) return true;
-            return (
-                l.recipient.toLowerCase().includes(q) ||
-                (l.patientName || "").toLowerCase().includes(q) ||
-                l.templateKey.toLowerCase().includes(q)
-            );
-        });
-    }, [logs, statusFilter, channelFilter, query]);
+    const totalPages = Math.max(1, Math.ceil(total / pageSize));
 
-    const counts = useMemo(() => ({
-        sent: logs.filter((l) => l.status === "SENT").length,
-        failed: logs.filter((l) => l.status === "FAILED").length,
-        skipped: logs.filter((l) => l.status === "SKIPPED").length,
-    }), [logs]);
+    const fetchPage = useCallback(
+        async (targetPage: number, status: string, channel: string, q: string) => {
+            setLoading(true);
+            try {
+                const params = new URLSearchParams({
+                    page: String(targetPage),
+                    limit: String(pageSize),
+                    status,
+                    channel,
+                    q,
+                });
+                const res = await fetch(`/api/notifications/logs?${params.toString()}`);
+                if (!res.ok) throw new Error("Failed to load notification logs");
+                const data = await res.json();
+                setLogs(data.logs || []);
+                setTotal(data.total ?? 0);
+                setPage(data.page ?? targetPage);
+                if (data.counts) setCounts(data.counts);
+            } catch (err) {
+                toast.error(err instanceof Error ? err.message : "Failed to load logs");
+            } finally {
+                setLoading(false);
+            }
+        },
+        [pageSize]
+    );
+
+    useEffect(() => {
+        if (isFirstRender.current) {
+            isFirstRender.current = false;
+            return;
+        }
+        const timer = setTimeout(() => {
+            fetchPage(1, statusFilter, channelFilter, query);
+        }, 250);
+        return () => clearTimeout(timer);
+    }, [statusFilter, channelFilter, query, fetchPage]);
 
     const handleRetry = async (logId: string) => {
         setRetryingId(logId);
@@ -44,20 +86,8 @@ export default function NotificationLogPanel({ initialLogs }: { initialLogs: Not
             const res = await fetch(`/api/notifications/logs/${logId}/retry`, { method: "POST" });
             const data = await res.json();
             if (!res.ok) throw new Error(data.error || "Retry failed");
-            const nextRow: NotificationLogRow = {
-                id: data.log.id,
-                channel: data.log.channel,
-                recipient: data.log.recipient,
-                templateKey: data.log.templateKey,
-                messagePreview: data.log.messagePreview,
-                status: data.log.status,
-                errorMessage: data.log.errorMessage,
-                sentAt: data.log.sentAt,
-                createdAt: data.log.createdAt,
-                patientName: null,
-            };
-            setLogs((prev) => [nextRow, ...prev]);
-            toast.success(`Retry recorded with status: ${nextRow.status}`);
+            toast.success(`Retry recorded with status: ${data.log.status}`);
+            await fetchPage(page, statusFilter, channelFilter, query);
         } catch (err) {
             toast.error(err instanceof Error ? err.message : "Retry failed");
         } finally {
@@ -80,7 +110,7 @@ export default function NotificationLogPanel({ initialLogs }: { initialLogs: Not
 
             <FilterBar
                 options={[
-                    { value: "ALL", label: "All statuses", count: logs.length },
+                    { value: "ALL", label: "All statuses", count: counts.all },
                     { value: "SENT", label: "Sent", count: counts.sent },
                     { value: "FAILED", label: "Failed", count: counts.failed },
                     { value: "SKIPPED", label: "Skipped", count: counts.skipped },
@@ -104,49 +134,59 @@ export default function NotificationLogPanel({ initialLogs }: { initialLogs: Not
                 }
             />
 
-            <div className="rounded-2xl border border-slate-200 bg-white shadow-xs overflow-x-auto">
-                <table className="w-full text-left border-collapse text-xs">
-                    <thead className="bg-slate-50 border-b border-slate-200 text-slate-600 font-semibold">
-                        <tr>
-                            <th className="px-4 py-3">Timestamp</th>
-                            <th className="px-4 py-3">Channel</th>
-                            <th className="px-4 py-3">Recipient</th>
-                            <th className="px-4 py-3">Template &amp; summary</th>
-                            <th className="px-4 py-3">Status</th>
-                            <th className="px-4 py-3 text-right">Action</th>
-                        </tr>
-                    </thead>
-                    <tbody className="divide-y divide-slate-100">
-                        {filtered.length === 0 ? (
-                            <tr><td colSpan={6} className="py-10 text-center text-slate-500">No notification attempts match this filter.</td></tr>
-                        ) : filtered.map((l) => (
-                            <tr key={l.id} className="hover:bg-slate-50/70">
-                                <td className="px-4 py-3 whitespace-nowrap text-slate-600">{formatKarachiDate(l.createdAt, "short")} · {formatKarachiTime(l.createdAt)}</td>
-                                <td className="px-4 py-3 font-semibold text-slate-800">{l.channel}</td>
-                                <td className="px-4 py-3">
-                                    <p className="font-semibold text-slate-900">{l.patientName || "Patient"}</p>
-                                    <p className="text-[11px] text-slate-500">{l.recipient}</p>
-                                </td>
-                                <td className="px-4 py-3 max-w-xs">
-                                    <p className="font-medium text-slate-800">{l.templateKey}</p>
-                                    {l.errorMessage ? (
-                                        <p className="text-[11px] text-rose-700 truncate" title={l.errorMessage}>{l.errorMessage}</p>
-                                    ) : l.messagePreview ? (
-                                        <p className="text-[11px] text-slate-500 truncate">{l.messagePreview}</p>
-                                    ) : null}
-                                </td>
-                                <td className="px-4 py-3"><StatusBadge status={l.status} /></td>
-                                <td className="px-4 py-3 text-right">
-                                    {(l.status === "FAILED" || l.status === "SKIPPED") && (
-                                        <button type="button" disabled={retryingId === l.id} onClick={() => handleRetry(l.id)} className="inline-flex items-center gap-1 px-2.5 py-1 rounded-lg border border-teal-200 text-teal-700 hover:bg-teal-50 font-semibold cursor-pointer disabled:opacity-50">
-                                            <ReplayOutlined sx={{ fontSize: 14 }} /> {retryingId === l.id ? "..." : "Retry"}
-                                        </button>
-                                    )}
-                                </td>
+            <div className="rounded-2xl border border-slate-200 bg-white shadow-xs overflow-hidden">
+                <div className="overflow-x-auto">
+                    <table className="w-full text-left border-collapse text-xs">
+                        <thead className="bg-slate-50 border-b border-slate-200 text-slate-600 font-semibold">
+                            <tr>
+                                <th className="px-4 py-3">Timestamp</th>
+                                <th className="px-4 py-3">Channel</th>
+                                <th className="px-4 py-3">Recipient</th>
+                                <th className="px-4 py-3">Template &amp; summary</th>
+                                <th className="px-4 py-3">Status</th>
+                                <th className="px-4 py-3 text-right">Action</th>
                             </tr>
-                        ))}
-                    </tbody>
-                </table>
+                        </thead>
+                        <tbody className={`divide-y divide-slate-100 transition-opacity ${loading ? "opacity-60" : ""}`}>
+                            {logs.length === 0 ? (
+                                <tr><td colSpan={6} className="py-10 text-center text-slate-500">No notification attempts match this filter.</td></tr>
+                            ) : logs.map((l) => (
+                                <tr key={l.id} className="hover:bg-slate-50/70">
+                                    <td className="px-4 py-3 whitespace-nowrap text-slate-600">{formatKarachiDate(l.createdAt, "short")} · {formatKarachiTime(l.createdAt)}</td>
+                                    <td className="px-4 py-3 font-semibold text-slate-800">{l.channel}</td>
+                                    <td className="px-4 py-3">
+                                        <p className="font-semibold text-slate-900">{l.patientName || "Patient"}</p>
+                                        <p className="text-[11px] text-slate-500">{l.recipient}</p>
+                                    </td>
+                                    <td className="px-4 py-3 max-w-xs">
+                                        <p className="font-medium text-slate-800">{l.templateKey}</p>
+                                        {l.errorMessage ? (
+                                            <p className="text-[11px] text-rose-700 truncate" title={l.errorMessage}>{l.errorMessage}</p>
+                                        ) : l.messagePreview ? (
+                                            <p className="text-[11px] text-slate-500 truncate">{l.messagePreview}</p>
+                                        ) : null}
+                                    </td>
+                                    <td className="px-4 py-3"><StatusBadge status={l.status} /></td>
+                                    <td className="px-4 py-3 text-right">
+                                        {(l.status === "FAILED" || l.status === "SKIPPED") && (
+                                            <button type="button" disabled={retryingId === l.id} onClick={() => handleRetry(l.id)} className="inline-flex items-center gap-1 px-2.5 py-1 rounded-lg border border-teal-200 text-teal-700 hover:bg-teal-50 font-semibold cursor-pointer disabled:opacity-50">
+                                                <ReplayOutlined sx={{ fontSize: 14 }} /> {retryingId === l.id ? "..." : "Retry"}
+                                            </button>
+                                        )}
+                                    </td>
+                                </tr>
+                            ))}
+                        </tbody>
+                    </table>
+                </div>
+
+                <Pagination
+                    page={page}
+                    totalPages={totalPages}
+                    totalItems={total}
+                    pageSize={pageSize}
+                    onPageChange={(nextPage) => fetchPage(nextPage, statusFilter, channelFilter, query)}
+                />
             </div>
         </div>
     );

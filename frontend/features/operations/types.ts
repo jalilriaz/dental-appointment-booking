@@ -39,31 +39,3 @@ export interface NotificationLogRow {
     createdAt: string;
     patientName: string | null;
 }
-
-export interface RecallDashboardPayload {
-    due: Array<{
-        patientId: string;
-        name: string;
-        phone: string | null;
-        lastVisit: string;
-        treatmentName: string;
-    }>;
-    sent: Array<{
-        patientId: string;
-        name: string;
-        phone: string | null;
-        sentAt: string;
-    }>;
-    booked: Array<{
-        patientId: string;
-        name: string;
-        phone: string | null;
-        bookedFor: string;
-    }>;
-    optedOut: Array<{
-        patientId: string;
-        name: string;
-        phone: string | null;
-    }>;
-    isNightHours: boolean;
-}

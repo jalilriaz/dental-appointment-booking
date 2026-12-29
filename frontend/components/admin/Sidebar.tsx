@@ -15,7 +15,6 @@ import {
   CloseOutlined,
   ReceiptLongOutlined,
   PointOfSaleOutlined,
-  NotificationsActiveOutlined,
   MarkEmailReadOutlined,
   BiotechOutlined,
   HourglassTopOutlined,
@@ -50,7 +49,6 @@ const navSections = [
   {
     title: "Governance",
     items: [
-      { label: "6-Month Recalls", href: "/admin/recalls", icon: NotificationsActiveOutlined },
       { label: "Notification Log", href: "/admin/notifications", icon: MarkEmailReadOutlined },
       { label: "Patient Feedback", href: "/admin/feedback", icon: StarOutlineOutlined },
       { label: "Doctors", href: "/admin/doctors", icon: LocalHospitalOutlined },

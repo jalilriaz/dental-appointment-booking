@@ -19,7 +19,7 @@ export default async function StaffBookingPage() {
     }));
 
     return (
-        <div className="w-full space-y-6 sm:space-y-8 font-sans">
+        <div className="max-w-5xl mx-auto w-full space-y-6 sm:space-y-8 font-sans">
             {/* Reception Intake Hero Banner */}
             <div className="flex flex-col lg:flex-row lg:items-center lg:justify-between gap-4 border-b border-slate-200/80 pb-6">
                 <div>
