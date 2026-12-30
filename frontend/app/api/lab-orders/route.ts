@@ -2,19 +2,55 @@ import { NextResponse } from "next/server";
 import { requireActionRole } from "@/lib/auth/permissions";
 import { doctorCanAccessPatient, requireDoctorContext } from "@/lib/auth/doctorScope";
 import { labOrderCreateSchema } from "@/lib/validations/polish";
-import { createLabOrder, listLabOrders, UNASSIGNED_LAB_LABEL } from "@/lib/services/labOrders";
+import { createLabOrder, listLabOrders, listPaginatedLabOrders, UNASSIGNED_LAB_LABEL } from "@/lib/services/labOrders";
 
 // Required role: ADMIN, STAFF (all clinic lab orders) or DOCTOR (own scoped lab orders)
 export async function GET(req: Request) {
     const auth = await requireActionRole(["ADMIN", "STAFF", "DOCTOR"]);
     if (!auth.ok) return NextResponse.json({ error: auth.error }, { status: auth.status });
 
-    const status = new URL(req.url).searchParams.get("status") || "ALL";
+    const url = new URL(req.url);
+    const status = url.searchParams.get("status") || "ALL";
+    const search = url.searchParams.get("search") || undefined;
+    const page = url.searchParams.get("page");
+    const pageSize = url.searchParams.get("pageSize");
 
+    let doctorId: string | undefined;
     if (auth.user.role === "DOCTOR") {
         const ctx = await requireDoctorContext();
         if (!ctx.ok) return NextResponse.json({ error: ctx.error }, { status: ctx.status });
-        const orders = await listLabOrders(status, ctx.doctorId);
+        doctorId = ctx.doctorId;
+    }
+
+    if (page !== null || pageSize !== null || search !== undefined) {
+        const result = await listPaginatedLabOrders({ status, search, doctorId, page, pageSize });
+        const mappedItems = result.items.map((o) => ({
+            id: o.id,
+            patientId: o.patientId,
+            patientName: o.patient?.name || "Patient",
+            patientPhone: o.patient?.phone || null,
+            patientCode: o.patient?.patientCode ?? null,
+            doctorId: o.doctorId || null,
+            doctorName: o.doctor?.name || null,
+            appointmentId: o.appointmentId || null,
+            linkedTreatmentName: o.appointment?.treatment?.name || null,
+            labName: o.labName,
+            workType: o.workType,
+            toothNumbers: o.toothNumbers,
+            shade: o.shade,
+            cost: auth.user.role === "DOCTOR" ? 0 : o.cost,
+            status: o.status,
+            sentDate: o.sentDate.toISOString(),
+            expectedDate: o.expectedDate ? o.expectedDate.toISOString() : null,
+            receivedDate: o.receivedDate ? o.receivedDate.toISOString() : null,
+            deliveredDate: o.deliveredDate ? o.deliveredDate.toISOString() : null,
+            notes: o.notes,
+        }));
+        return NextResponse.json({ ...result, items: mappedItems });
+    }
+
+    if (doctorId) {
+        const orders = await listLabOrders(status, doctorId);
         return NextResponse.json({
             orders: orders.map(({ cost: _cost, ...rest }) => rest),
         });

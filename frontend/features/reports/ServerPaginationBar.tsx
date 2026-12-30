@@ -49,7 +49,7 @@ export default function ServerPaginationBar({
                             onChange={(e) => onPageSizeChange(Number(e.target.value))}
                             className="h-7 rounded-lg border border-slate-200 bg-white px-2 text-xs font-semibold text-slate-700 cursor-pointer focus:outline-none focus:ring-2 focus:ring-teal-500/30"
                         >
-                            {[10, 15, 25, 50].map((size) => (
+                            {[5, 10, 15, 25, 50].map((size) => (
                                 <option key={size} value={size}>
                                     {size}
                                 </option>

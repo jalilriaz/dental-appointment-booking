@@ -1,11 +1,12 @@
 "use client";
 
-import { useState } from "react";
+import { useMemo, useState } from "react";
 import Link from "next/link";
 import { useRouter } from "next/navigation";
 import { PageHeader } from "@/components/admin/shared";
 import MedicalAlertBanner, { isDiabeticAlert } from "@/components/shared/MedicalAlertBanner";
 import SchedulePatientSessionDialog from "@/components/shared/SchedulePatientSessionDialog";
+import ServerPaginationBar from "@/features/reports/ServerPaginationBar";
 
 interface DoctorPatientRow {
     id: string;
@@ -28,18 +29,25 @@ export default function DoctorPatientsClient({
 }) {
     const router = useRouter();
     const [query, setQuery] = useState("");
+    const [page, setPage] = useState(1);
+    const [pageSize, setPageSize] = useState(15);
     const [schedulePatient, setSchedulePatient] = useState<DoctorPatientRow | null>(null);
 
-    const filtered = patients.filter((p) => {
+    const filtered = useMemo(() => {
         const q = query.trim().toLowerCase();
-        if (!q) return true;
-        return (
-            p.name.toLowerCase().includes(q) ||
-            (p.phone || "").toLowerCase().includes(q) ||
-            (p.medicalAlerts || "").toLowerCase().includes(q) ||
-            String(p.patientCode || "").includes(q)
+        if (!q) return patients;
+        return patients.filter(
+            (p) =>
+                p.name.toLowerCase().includes(q) ||
+                (p.phone || "").toLowerCase().includes(q) ||
+                (p.medicalAlerts || "").toLowerCase().includes(q) ||
+                String(p.patientCode || "").includes(q)
         );
-    });
+    }, [patients, query]);
+
+    const totalPages = Math.max(1, Math.ceil(filtered.length / pageSize));
+    const safePage = Math.min(page, totalPages);
+    const paged = filtered.slice((safePage - 1) * pageSize, safePage * pageSize);
 
     return (
         <div className="space-y-6">
@@ -51,13 +59,17 @@ export default function DoctorPatientsClient({
             <div className="bg-white rounded-2xl border border-slate-200 p-4">
                 <input
                     value={query}
-                    onChange={(e) => setQuery(e.target.value)}
+                    onChange={(e) => {
+                        setQuery(e.target.value);
+                        setPage(1);
+                    }}
                     placeholder="Search by patient name, phone, medical condition, or patient code..."
                     className="w-full px-3.5 py-2 rounded-xl border border-slate-200 text-xs"
                 />
             </div>
 
-            <div className="bg-white rounded-2xl border border-slate-200 overflow-x-auto">
+            <div className="bg-white rounded-2xl border border-slate-200 overflow-hidden">
+                <div className="overflow-x-auto">
                 <table className="w-full text-xs text-left">
                     <thead className="bg-slate-50 border-b border-slate-200 text-[10px] uppercase text-slate-500">
                         <tr>
@@ -70,14 +82,14 @@ export default function DoctorPatientsClient({
                         </tr>
                     </thead>
                     <tbody className="divide-y divide-slate-100">
-                        {filtered.length === 0 ? (
+                        {paged.length === 0 ? (
                             <tr>
                                 <td colSpan={6} className="px-4 py-8 text-center text-slate-400">
                                     No patients found.
                                 </td>
                             </tr>
                         ) : (
-                            filtered.map((p) => (
+                            paged.map((p) => (
                                 <tr
                                     key={p.id}
                                     className={`hover:bg-slate-50/70 ${isDiabeticAlert(p.medicalAlerts) ? "border-l-4 border-l-red-600 bg-red-50/20" : ""}`}
@@ -120,6 +132,18 @@ export default function DoctorPatientsClient({
                         )}
                     </tbody>
                 </table>
+                </div>
+                <ServerPaginationBar
+                    page={safePage}
+                    pageSize={pageSize}
+                    total={filtered.length}
+                    totalPages={totalPages}
+                    onPageChange={setPage}
+                    onPageSizeChange={(sz) => {
+                        setPageSize(sz);
+                        setPage(1);
+                    }}
+                />
             </div>
 
             {schedulePatient && (

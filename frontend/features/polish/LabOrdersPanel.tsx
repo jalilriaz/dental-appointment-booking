@@ -19,6 +19,7 @@ import { Input } from "@/components/ui/input";
 import { Label } from "@/components/ui/label";
 import { Textarea } from "@/components/ui/textarea";
 import { formatKarachiDate, formatPKR } from "@/lib/format";
+import ServerPaginationBar from "@/features/reports/ServerPaginationBar";
 import LabOrderDialog from "./LabOrderDialog";
 import type { LabOrderRow, LabPatientOption } from "./types";
 
@@ -91,6 +92,43 @@ export default function LabOrdersPanel({
     const [remakeReason, setRemakeReason] = useState("");
     const [remakeSaving, setRemakeSaving] = useState(false);
 
+    // Server-side pagination state
+    const [page, setPage] = useState(1);
+    const [pageSize, setPageSize] = useState(10);
+    const [serverRows, setServerRows] = useState<LabOrderRow[] | null>(null);
+    const [serverTotal, setServerTotal] = useState<number | null>(null);
+    const [serverTotalPages, setServerTotalPages] = useState<number | null>(null);
+    const [tableLoading, setTableLoading] = useState(false);
+
+    const fetchLabPage = async (
+        nextPage: number,
+        nextSize = pageSize,
+        nextStatus = statusFilter,
+        nextQuery = query
+    ) => {
+        setTableLoading(true);
+        try {
+            const params = new URLSearchParams({
+                page: String(nextPage),
+                pageSize: String(nextSize),
+                status: nextStatus,
+            });
+            if (nextQuery.trim()) params.set("search", nextQuery.trim());
+            const res = await fetch(`/api/lab-orders?${params.toString()}`);
+            if (!res.ok) throw new Error("Failed to load lab orders");
+            const data = await res.json();
+            setServerRows(data.items || []);
+            setServerTotal(data.total ?? 0);
+            setServerTotalPages(data.totalPages ?? 1);
+            setPage(data.page ?? nextPage);
+            setPageSize(data.pageSize ?? nextSize);
+        } catch (err) {
+            toast.error(err instanceof Error ? err.message : "Failed to load lab orders");
+        } finally {
+            setTableLoading(false);
+        }
+    };
+
     const overdueCount = useMemo(() => orders.filter(isOrderOverdue).length, [orders]);
 
     const filtered = useMemo(() => {
@@ -113,6 +151,11 @@ export default function LabOrdersPanel({
             );
         });
     }, [orders, statusFilter, query]);
+
+    const activeTotal = serverTotal ?? filtered.length;
+    const activeTotalPages = serverTotalPages ?? Math.max(1, Math.ceil(filtered.length / pageSize));
+    const safePage = Math.min(page, activeTotalPages);
+    const displayRows = serverRows ?? filtered.slice((safePage - 1) * pageSize, safePage * pageSize);
 
     const updateStatus = async (
         id: string,
@@ -333,18 +376,37 @@ export default function LabOrdersPanel({
             <FilterBar
                 options={filterOptions}
                 value={statusFilter}
-                onChange={setStatusFilter}
+                onChange={(next) => {
+                    setStatusFilter(next);
+                    void fetchLabPage(1, pageSize, next, query);
+                }}
                 rightSlot={
-                    <SearchInput
-                        value={query}
-                        onChange={setQuery}
-                        placeholder="Search patient, #code, tooth, shade, lab..."
-                        className="w-full sm:w-72"
-                    />
+                    <div className="flex items-center gap-2 w-full sm:w-auto">
+                        <SearchInput
+                            value={query}
+                            onChange={(val) => {
+                                setQuery(val);
+                                if (!val.trim() && serverRows !== null) {
+                                    void fetchLabPage(1, pageSize, statusFilter, "");
+                                }
+                            }}
+                            placeholder="Search patient, #code, tooth, shade, lab..."
+                            className="w-full sm:w-80"
+                        />
+                        <button
+                            type="button"
+                            disabled={tableLoading}
+                            onClick={() => fetchLabPage(1, pageSize, statusFilter, query)}
+                            className="h-9 px-3 rounded-xl bg-slate-900 hover:bg-slate-800 text-white text-xs font-semibold cursor-pointer disabled:opacity-50 shrink-0"
+                        >
+                            Search
+                        </button>
+                    </div>
                 }
             />
 
-            <div className="rounded-2xl border border-slate-200 bg-white shadow-xs overflow-x-auto">
+            <div className="rounded-2xl border border-slate-200 bg-white shadow-xs overflow-hidden">
+                <div className="overflow-x-auto">
                 <table className="w-full text-left border-collapse text-xs">
                     <thead className="bg-slate-50 border-b border-slate-200 text-slate-600 font-semibold">
                         <tr>
@@ -357,14 +419,14 @@ export default function LabOrdersPanel({
                         </tr>
                     </thead>
                     <tbody className="divide-y divide-slate-100">
-                        {filtered.length === 0 ? (
+                        {displayRows.length === 0 ? (
                             <tr>
                                 <td colSpan={colSpan} className="py-10 text-center text-slate-500">
                                     No lab orders match this filter.
                                 </td>
                             </tr>
                         ) : (
-                            filtered.map((o) => {
+                            displayRows.map((o) => {
                                 const overdue = isOrderOverdue(o);
                                 const stageIdx = getStageIndex(o.status);
                                 const profileHref = getPatientProfileHref(o.patientId);
@@ -406,7 +468,7 @@ export default function LabOrdersPanel({
                                             )}
                                             {o.doctorName && (
                                                 <p className="text-[11px] text-teal-700 font-medium mt-0.5">
-                                                    Dr: {o.doctorName}
+                                                    {o.doctorName.startsWith("Dr.") ? o.doctorName : `Dr. ${o.doctorName}`}
                                                 </p>
                                             )}
                                         </td>
@@ -670,6 +732,16 @@ export default function LabOrdersPanel({
                         )}
                     </tbody>
                 </table>
+                </div>
+                <ServerPaginationBar
+                    page={safePage}
+                    pageSize={pageSize}
+                    total={activeTotal}
+                    totalPages={activeTotalPages}
+                    loading={tableLoading}
+                    onPageChange={(p) => fetchLabPage(p)}
+                    onPageSizeChange={(sz) => fetchLabPage(1, sz)}
+                />
             </div>
 
             <LabOrderDialog
@@ -682,10 +754,14 @@ export default function LabOrdersPanel({
                 patients={patients}
                 doctors={doctors}
                 editOrder={editingOrder}
-                onCreated={(row) => setOrders((p) => [row, ...p])}
-                onUpdated={(updated) =>
-                    setOrders((prev) => prev.map((o) => (o.id === updated.id ? updated : o)))
-                }
+                onCreated={(row) => {
+                    setOrders((p) => [row, ...p]);
+                    if (serverRows !== null) void fetchLabPage(1);
+                }}
+                onUpdated={(updated) => {
+                    setOrders((prev) => prev.map((o) => (o.id === updated.id ? updated : o)));
+                    if (serverRows !== null) void fetchLabPage(safePage);
+                }}
             />
 
             {/* Dispatch Requested Lab Order Modal (Reception / Admin) */}

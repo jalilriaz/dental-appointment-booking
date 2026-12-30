@@ -6,6 +6,7 @@ import SearchOutlined from "@mui/icons-material/SearchOutlined";
 import { PageHeader, StatusBadge } from "@/components/admin/shared";
 import LiveAppointmentsSync from "@/components/shared/LiveAppointmentsSync";
 import { formatKarachiTime } from "@/lib/format";
+import ServerPaginationBar from "@/features/reports/ServerPaginationBar";
 
 export interface DoctorCalendarItem {
     id: string;
@@ -24,6 +25,8 @@ type StatusTab = "ALL" | "UPCOMING" | "IN_PROGRESS" | "COMPLETED" | "MISSED";
 export default function DoctorCalendarClient({ items }: { items: DoctorCalendarItem[] }) {
     const [statusTab, setStatusTab] = useState<StatusTab>("ALL");
     const [search, setSearch] = useState("");
+    const [page, setPage] = useState(1);
+    const [pageSize, setPageSize] = useState(15);
 
     const filtered = useMemo(() => {
         const q = search.trim().toLowerCase();
@@ -44,15 +47,19 @@ export default function DoctorCalendarClient({ items }: { items: DoctorCalendarI
         });
     }, [items, statusTab, search]);
 
+    const totalPages = Math.max(1, Math.ceil(filtered.length / pageSize));
+    const safePage = Math.min(page, totalPages);
+    const paged = filtered.slice((safePage - 1) * pageSize, safePage * pageSize);
+
     const grouped = useMemo(() => {
         const map = new Map<string, DoctorCalendarItem[]>();
-        for (const apt of filtered) {
+        for (const apt of paged) {
             const list = map.get(apt.dateKey) || [];
             list.push(apt);
             map.set(apt.dateKey, list);
         }
         return Array.from(map.entries());
-    }, [filtered]);
+    }, [paged]);
 
     return (
         <div className="space-y-5">
@@ -76,7 +83,10 @@ export default function DoctorCalendarClient({ items }: { items: DoctorCalendarI
                         <button
                             key={t.key}
                             type="button"
-                            onClick={() => setStatusTab(t.key)}
+                            onClick={() => {
+                                setStatusTab(t.key);
+                                setPage(1);
+                            }}
                             className={`px-3 py-1.5 rounded-xl font-semibold cursor-pointer transition-colors ${
                                 statusTab === t.key
                                     ? "bg-teal-50 text-teal-800 border border-teal-200"
@@ -93,7 +103,10 @@ export default function DoctorCalendarClient({ items }: { items: DoctorCalendarI
                     <input
                         type="text"
                         value={search}
-                        onChange={(e) => setSearch(e.target.value)}
+                        onChange={(e) => {
+                            setSearch(e.target.value);
+                            setPage(1);
+                        }}
                         placeholder="Search patient, #MRN, treatment..."
                         className="h-8 w-56 rounded-xl border border-slate-200 pl-8 pr-3 text-xs focus:outline-none focus:ring-2 focus:ring-teal-500/30"
                     />
@@ -153,6 +166,19 @@ export default function DoctorCalendarClient({ items }: { items: DoctorCalendarI
                             </div>
                         </div>
                     ))}
+                    <div className="bg-white rounded-2xl border border-slate-200 overflow-hidden">
+                        <ServerPaginationBar
+                            page={safePage}
+                            pageSize={pageSize}
+                            total={filtered.length}
+                            totalPages={totalPages}
+                            onPageChange={setPage}
+                            onPageSizeChange={(sz) => {
+                                setPageSize(sz);
+                                setPage(1);
+                            }}
+                        />
+                    </div>
                 </div>
             )}
         </div>

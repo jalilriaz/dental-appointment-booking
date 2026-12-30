@@ -1,5 +1,6 @@
 import prisma from "@/lib/prisma";
 import { logFrontendAudit } from "@/lib/audit";
+import { buildPaginatedResult, normalizePageParams } from "@/lib/data/pagination";
 import type { LabOrderStatus, Prisma } from "@/src/generated/client";
 
 export const UNASSIGNED_LAB_LABEL = "To be assigned by desk";
@@ -40,6 +41,85 @@ export async function listLabOrders(statusFilter?: string, doctorId?: string) {
         orderBy: [{ status: "asc" }, { expectedDate: "asc" }, { createdAt: "desc" }],
         take: 200,
     });
+}
+
+export async function listPaginatedLabOrders(params: {
+    status?: string;
+    search?: string;
+    doctorId?: string;
+    page?: number | string | null;
+    pageSize?: number | string | null;
+}) {
+    const { page, pageSize } = normalizePageParams(params.page, params.pageSize);
+    const andClauses: Prisma.LabOrderWhereInput[] = [];
+
+    if (params.doctorId) {
+        andClauses.push({
+            OR: [
+                { doctorId: params.doctorId },
+                {
+                    doctorId: null,
+                    patient: {
+                        OR: [
+                            { primaryDoctorId: params.doctorId },
+                            { appointments: { some: { doctorId: params.doctorId } } },
+                        ],
+                    },
+                },
+            ],
+        });
+    }
+
+    if (params.status === "OVERDUE") {
+        const now = new Date();
+        andClauses.push({
+            status: { in: ["REQUESTED", "SENT", "IN_PROGRESS"] },
+            expectedDate: { lt: now },
+        });
+    } else if (params.status && params.status !== "ALL") {
+        andClauses.push({ status: params.status as LabOrderStatus });
+    }
+
+    const q = params.search?.trim();
+    if (q) {
+        const numericCode = Number(q.replace(/^#/, ""));
+        andClauses.push({
+            OR: [
+                { patient: { name: { contains: q, mode: "insensitive" } } },
+                ...(Number.isInteger(numericCode) && numericCode > 0 ? [{ patient: { patientCode: numericCode } }] : []),
+                { labName: { contains: q, mode: "insensitive" } },
+                { workType: { contains: q, mode: "insensitive" } },
+                { toothNumbers: { contains: q, mode: "insensitive" } },
+                { shade: { contains: q, mode: "insensitive" } },
+                { doctor: { name: { contains: q, mode: "insensitive" } } },
+            ],
+        });
+    }
+
+    const where: Prisma.LabOrderWhereInput = andClauses.length > 0 ? { AND: andClauses } : {};
+
+    const [total, items] = await Promise.all([
+        prisma.labOrder.count({ where }),
+        prisma.labOrder.findMany({
+            where,
+            include: {
+                patient: { select: { id: true, name: true, phone: true, patientCode: true } },
+                doctor: { select: { id: true, name: true } },
+                appointment: {
+                    select: {
+                        id: true,
+                        startTime: true,
+                        treatment: { select: { name: true } },
+                    },
+                },
+            },
+            orderBy: [{ status: "asc" }, { expectedDate: "asc" }, { createdAt: "desc" }],
+            skip: (page - 1) * pageSize,
+            take: pageSize,
+        }),
+    ]);
+
+    return buildPaginatedResult(items, total, page, pageSize);
 }
 
 export async function createLabOrder(
