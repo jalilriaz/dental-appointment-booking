@@ -12,7 +12,7 @@ const protectedApiRoutes = [
     "/api/admin",
     "/api/staff",
     "/api/patients",
-    "/api/appointments", // Some might be public (e.g. availability), so handle carefully or protect all except specific ones
+    "/api/appointments",
     "/api/medical-records",
     "/api/settings",
     "/api/notifications",
@@ -37,7 +37,6 @@ const protectedApiRoutes = [
 // Routes that are strictly public (whitelisted)
 const publicApiRoutes = [
     "/api/auth",
-    "/api/appointments/availability", // Public for booking form
     "/api/treatments", // Public for website
     "/api/contact",
     "/api/bot",
@@ -46,7 +45,6 @@ const publicApiRoutes = [
 ];
 
 function isPublicApiRoute(pathname: string, method?: string) {
-    if (pathname === "/api/appointments" && method === "POST") return true;
     if (/^\/api\/before-after\/[^/]+\/image$/.test(pathname) && method === "GET") return true;
     return publicApiRoutes.some((route) => pathname.startsWith(route));
 }

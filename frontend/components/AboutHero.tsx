@@ -1,12 +1,10 @@
 "use client";
 
-import React, { useState, useEffect } from "react";
+import React from "react";
 import Image from "next/image";
 import Link from "next/link";
 import {
-  CalendarMonthOutlined,
   ArrowForward,
-  Close,
   AutoAwesomeOutlined,
   VerifiedOutlined,
   PhoneInTalkOutlined,
@@ -14,8 +12,6 @@ import {
 } from "@mui/icons-material";
 import { clinicInfo } from "@/app/constants/mockData";
 import { getWhatsAppBookingUrl } from "@/lib/whatsapp";
-import BookingForm from "@/components/BookingForm";
-import type { Treatment } from "@/lib/types";
 
 function ToothIcon({ className = "size-7" }: { className?: string }) {
   return (
@@ -25,28 +21,7 @@ function ToothIcon({ className = "size-7" }: { className?: string }) {
   );
 }
 
-interface AboutHeroProps {
-  treatments: Treatment[];
-}
-
-export default function AboutHero({ treatments }: AboutHeroProps) {
-  const [isDialogOpen, setIsDialogOpen] = useState(false);
-
-  // Close modal on Escape key press
-  useEffect(() => {
-    const handleKeyDown = (e: KeyboardEvent) => {
-      if (e.key === "Escape") setIsDialogOpen(false);
-    };
-    if (isDialogOpen) {
-      window.addEventListener("keydown", handleKeyDown);
-      document.body.style.overflow = "hidden";
-    }
-    return () => {
-      window.removeEventListener("keydown", handleKeyDown);
-      document.body.style.overflow = "unset";
-    };
-  }, [isDialogOpen]);
-
+export default function AboutHero() {
   return (
     <section className="relative bg-gradient-to-b from-[#F0FDF4]/50 via-[#F8FAFC] to-white border-b border-slate-200/90 pt-12 sm:pt-16 pb-16 lg:pb-20 overflow-hidden">
       {/* Soft Ambient Background Glows */}
@@ -191,60 +166,18 @@ export default function AboutHero({ treatments }: AboutHeroProps) {
             </a>
           </div>
 
-          <button
-            type="button"
-            onClick={() => setIsDialogOpen(true)}
-            className="w-full sm:w-auto px-7 py-3 rounded-full bg-teal-600 hover:bg-teal-700 text-white font-extrabold text-xs sm:text-sm uppercase tracking-wider shadow-md shadow-teal-600/25 transition-all hover:scale-105 cursor-pointer shrink-0"
+          <a
+            href={getWhatsAppBookingUrl()}
+            target="_blank"
+            rel="noopener noreferrer"
+            className="w-full sm:w-auto text-center px-7 py-3 rounded-full bg-teal-600 hover:bg-teal-700 text-white font-extrabold text-xs sm:text-sm uppercase tracking-wider shadow-md shadow-teal-600/25 transition-all hover:scale-105 cursor-pointer shrink-0"
           >
             Book Appointment
-          </button>
+          </a>
         </div>
 
       </div>
 
-      {/* Booking Form Modal Dialog */}
-      {isDialogOpen && (
-        <div
-          className="fixed inset-0 z-50 flex items-center justify-center p-3 sm:p-6 bg-slate-950/70 backdrop-blur-sm animate-in fade-in duration-200"
-          role="dialog"
-          aria-modal="true"
-          onClick={(e) => {
-            if (e.target === e.currentTarget) setIsDialogOpen(false);
-          }}
-        >
-          <div className="relative w-full max-w-2xl bg-white rounded-3xl shadow-2xl border border-slate-200 overflow-hidden flex flex-col max-h-[92vh]">
-            {/* Dialog Header */}
-            <div className="flex items-center justify-between px-6 py-4.5 bg-gradient-to-r from-teal-50/80 via-white to-cyan-50/30 border-b border-slate-100 shrink-0">
-              <div className="flex items-center gap-3">
-                <div className="size-10 rounded-2xl bg-teal-600 text-white flex items-center justify-center shadow-md shadow-teal-600/25">
-                  <CalendarMonthOutlined sx={{ fontSize: 22 }} />
-                </div>
-                <div>
-                  <h3 className="text-base sm:text-lg font-black text-[#0B1528]">
-                    Reserve Your Appointment
-                  </h3>
-                  <p className="text-xs text-slate-500 font-medium">
-                    Schedule a clinical consultation at Elite Dental Centre Islamabad
-                  </p>
-                </div>
-              </div>
-              <button
-                type="button"
-                onClick={() => setIsDialogOpen(false)}
-                className="size-9 rounded-xl text-slate-400 hover:text-slate-700 hover:bg-slate-100 flex items-center justify-center transition-colors cursor-pointer"
-                aria-label="Close dialog"
-              >
-                <Close sx={{ fontSize: 20 }} />
-              </button>
-            </div>
-
-            {/* Dialog Body with Full BookingForm */}
-            <div className="p-4 sm:p-6 overflow-y-auto flex-1">
-              <BookingForm treatments={treatments} onSuccess={() => setIsDialogOpen(false)} />
-            </div>
-          </div>
-        </div>
-      )}
     </section>
   );
 }

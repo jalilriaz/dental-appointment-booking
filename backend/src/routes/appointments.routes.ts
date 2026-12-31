@@ -3,7 +3,7 @@ import prisma from '../lib/prisma';
 import { z } from 'zod';
 import { logger } from '../lib/logger';
 import { logAudit } from '../lib/audit';
-import { requireAuth, requireRole, optionalAuth } from '../middleware/auth.middleware';
+import { requireAuth, requireRole } from '../middleware/auth.middleware';
 import { doctorCanAccessAppointment, doctorCanAccessPatient } from '../lib/doctorScope';
 import { createCalendarEvent, updateCalendarEvent, deleteCalendarEvent } from '../lib/googleCalendar';
 import { sendAppointmentConfirmationEmail, sendAppointmentRescheduleEmail } from '../lib/email';
@@ -82,41 +82,8 @@ function buildAppointmentSearchOr(rawQuery: string): any[] {
     return orConditions;
 }
 
-const bookingSchema = z.object({
-    treatmentId: z.string().min(1, 'Treatment ID is required'),
-    doctorId: z.string().optional(),
-    date: z.string().regex(/^\d{4}-\d{2}-\d{2}$/, 'Invalid date format (YYYY-MM-DD)'),
-    time: z.string().regex(/^\d{2}:\d{2}$/, 'Invalid time format (HH:MM)'),
-    durationMin: z.coerce.number().int().min(5).max(240).optional(),
-    isEmergency: z.boolean().optional(),
-    notes: z.string().optional(),
-    medicalAlerts: z.string().max(1000).optional(),
-    patientId: z.string().optional(),
-    patientTreatmentId: z.string().optional(),
-    skipActivePlan: z.boolean().optional(),
-    newPatient: z.object({
-        name: z.string().min(1, 'Name is required'),
-        email: z.string().email().optional().or(z.literal('')),
-        phone: z.string().min(10, 'Phone number is required'),
-        dateOfBirth: z.string().optional(),
-    }).optional(),
-    guestName: z.string().optional(),
-    guestPhone: z.string().optional(),
-    guestEmail: z.string().email().optional().or(z.literal('')),
-    guestDob: z.string().optional(),
-}).superRefine((data, ctx) => {
-    if (data.guestName || data.guestPhone || data.guestEmail || data.guestDob) {
-        if (!data.guestName) {
-            ctx.addIssue({ code: z.ZodIssueCode.custom, message: 'Guest name is required', path: ['guestName'] });
-        }
-        if (!data.guestPhone) {
-            ctx.addIssue({ code: z.ZodIssueCode.custom, message: 'Guest phone is required', path: ['guestPhone'] });
-        }
-    }
-});
-
 // GET /api/appointments/availability
-router.get('/availability', optionalAuth, async (req: Request, res: Response) => {
+router.get('/availability', requireAuth, requireRole('ADMIN', 'STAFF', 'DOCTOR'), async (req: Request, res: Response) => {
     try {
         const { date, treatmentId, doctorId, excludeAppointmentId, durationMin } = req.query as {
             date?: string;
@@ -523,112 +490,6 @@ router.get('/', requireAuth, requireRole('ADMIN', 'STAFF'), async (req: Request,
     } catch (error) {
         logger.error({ err: error }, 'Failed to fetch appointments');
         return res.status(500).json({ error: 'Failed to fetch appointments' });
-    }
-});
-
-// POST /api/appointments
-router.post('/', optionalAuth, async (req: Request, res: Response) => {
-    let body = req.body;
-    try {
-        const session = req.user;
-        const bookerRole = session?.role;
-        let patientId = session?.id;
-
-        const validationResult = bookingSchema.safeParse(body);
-        if (!validationResult.success) {
-            return res.status(400).json({
-                error: 'Validation failed',
-                details: validationResult.error.format(),
-            });
-        }
-
-        const { treatmentId, date, time, durationMin, isEmergency, notes, medicalAlerts, newPatient, guestName, guestPhone, guestEmail, guestDob } =
-            validationResult.data;
-
-        if (
-            bookerRole !== 'ADMIN' &&
-            bookerRole !== 'STAFF' &&
-            (validationResult.data.patientId || body?.patientId !== undefined || newPatient)
-        ) {
-            return res.status(403).json({
-                error: 'Forbidden: Unauthenticated or patient callers cannot specify patientId or newPatient',
-            });
-        }
-
-        if (!session && (!guestName || !guestPhone)) {
-            return res.status(400).json({ error: 'Name and phone number are required to book' });
-        }
-
-        if (bookerRole === 'STAFF' || bookerRole === 'ADMIN') {
-            if (validationResult.data.patientId) {
-                patientId = validationResult.data.patientId;
-            }
-            if (!patientId && !newPatient) {
-                return res.status(400).json({ error: 'Patient ID or New Patient details required' });
-            }
-        }
-
-        let bookedBy: 'WEBSITE' | 'WALK_IN' | 'WHATSAPP_BOT' = 'WEBSITE';
-        if (bookerRole === 'STAFF' || bookerRole === 'ADMIN') {
-            bookedBy = body.bookedBy || 'WALK_IN';
-        }
-
-        const isStaffOrAdmin = bookerRole === 'STAFF' || bookerRole === 'ADMIN';
-        const bookingResult = await createAppointment({
-            patientId,
-            patientName: newPatient?.name || guestName,
-            phone: newPatient?.phone || guestPhone,
-            email: newPatient?.email || guestEmail,
-            dateOfBirth: newPatient?.dateOfBirth || guestDob,
-            medicalAlerts,
-            guestName,
-            guestPhone,
-            guestEmail,
-            guestDob,
-            treatmentId,
-            doctorId: body.doctorId,
-            date,
-            time,
-            durationMin: isStaffOrAdmin ? durationMin : undefined,
-            bookedBy,
-            notes,
-            isEmergency: isStaffOrAdmin ? Boolean(isEmergency ?? body.isEmergency) : false,
-            patientTreatmentId: isStaffOrAdmin ? validationResult.data.patientTreatmentId : undefined,
-            skipActivePlan: isStaffOrAdmin ? Boolean(validationResult.data.skipActivePlan) : false,
-        });
-
-        if (!bookingResult.success) {
-            return res.status(bookingResult.status || 400).json({
-                error: bookingResult.error || 'Failed to book appointment',
-                code: bookingResult.status === 409 ? 'DOUBLE_BOOKING' : undefined,
-            });
-        }
-
-        await logAudit({
-            userId: session?.id || null,
-            role: bookerRole || 'GUEST',
-            action: 'CREATE_APPOINTMENT',
-            entity: 'Appointment',
-            entityId: bookingResult.appointment?.id || null,
-            newValue: {
-                doctorId: bookingResult.appointment?.doctorId || null,
-                treatmentId,
-                date,
-                time,
-                bookedBy,
-            },
-            ipAddress: (req.headers['x-forwarded-for'] as string | undefined)?.split(',')[0]?.trim() || req.ip,
-        });
-
-        return res.status(201).json({
-            success: true,
-            appointment: bookingResult.appointment,
-            patientCode: bookingResult.patientCode,
-            message: 'Appointment booked successfully!',
-        });
-    } catch (error) {
-        logger.error({ err: error, body }, 'Failed to book appointment');
-        return res.status(500).json({ error: 'Failed to book appointment' });
     }
 });
 

@@ -1,8 +1,6 @@
 import { Metadata } from "next";
 import { getClinicHours } from "@/lib/getClinicHours";
 import ContactForm from "@/components/ContactForm";
-import { ALL_TREATMENTS } from "@/lib/treatmentsData";
-import prisma from "@/lib/prisma";
 
 export const metadata: Metadata = {
   title: "Contact & Location | Elite Dental Centre Islamabad (G-8 Markaz)",
@@ -22,32 +20,6 @@ export const metadata: Metadata = {
 
 export default async function ContactPage() {
   const workingHours = await getClinicHours();
-
-  // eslint-disable-next-line @typescript-eslint/no-explicit-any
-  let treatments = ALL_TREATMENTS as any;
-  try {
-    const dbTreatments = await prisma.treatment.findMany({
-      where: { isActive: true, showOnWeb: true, deletedAt: null },
-      orderBy: { name: "asc" },
-    });
-    if (dbTreatments && dbTreatments.length > 0) {
-      // eslint-disable-next-line @typescript-eslint/no-explicit-any
-      treatments = dbTreatments.map((dbT: any) => {
-        const match = ALL_TREATMENTS.find((t) => t.name.toLowerCase() === dbT.name.toLowerCase());
-        if (match) {
-          return {
-            ...dbT,
-            durationMin: match.durationMin,
-            description: match.description,
-            maxPrice: match.maxPrice,
-          };
-        }
-        return dbT;
-      });
-    }
-  } catch {
-    // Graceful fallback to static ALL_TREATMENTS
-  }
 
   const structuredData = [
     {
@@ -163,7 +135,7 @@ export default async function ContactPage() {
         type="application/ld+json"
         dangerouslySetInnerHTML={{ __html: JSON.stringify(structuredData) }}
       />
-      <ContactForm workingHours={workingHours} treatments={treatments} />
+      <ContactForm workingHours={workingHours} />
     </>
   );
 }

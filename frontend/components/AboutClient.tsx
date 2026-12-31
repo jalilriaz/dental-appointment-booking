@@ -1,6 +1,6 @@
 "use client";
 
-import React, { useState, useEffect } from "react";
+import React, { useState } from "react";
 import Image from "next/image";
 import Link from "next/link";
 import {
@@ -12,8 +12,6 @@ import {
   BiotechOutlined,
   SecurityOutlined,
   AutoAwesomeOutlined,
-  CalendarMonthOutlined,
-  Close,
   ChevronRightOutlined,
   WorkspacePremiumOutlined,
   PhoneInTalkOutlined,
@@ -23,38 +21,9 @@ import {
 } from "@mui/icons-material";
 import { clinicInfo } from "@/app/constants/mockData";
 import { getWhatsAppBookingUrl } from "@/lib/whatsapp";
-import BookingForm from "@/components/BookingForm";
-import type { Treatment } from "@/lib/types";
 
-interface AboutClientProps {
-  treatments: Treatment[];
-}
-
-export default function AboutClient({ treatments }: AboutClientProps) {
-  const [isBookingOpen, setIsBookingOpen] = useState(false);
+export default function AboutClient() {
   const [activeOperatory, setActiveOperatory] = useState<number>(0);
-
-  const openBooking = () => {
-    setIsBookingOpen(true);
-  };
-
-  const closeBooking = () => {
-    setIsBookingOpen(false);
-  };
-
-  useEffect(() => {
-    const handleKeyDown = (e: KeyboardEvent) => {
-      if (e.key === "Escape") closeBooking();
-    };
-    if (isBookingOpen) {
-      window.addEventListener("keydown", handleKeyDown);
-      document.body.style.overflow = "hidden";
-    }
-    return () => {
-      window.removeEventListener("keydown", handleKeyDown);
-      document.body.style.overflow = "unset";
-    };
-  }, [isBookingOpen]);
 
   // Clinical Operatory Facility Tour Bays
   const operatoryBays = [
@@ -556,50 +525,6 @@ export default function AboutClient({ treatments }: AboutClientProps) {
           </div>
         </div>
       </section>
-
-      {/* 6. DOCTOR CONSULTATION BOOKING MODAL */}
-      {isBookingOpen && (
-        <div
-          className="fixed inset-0 z-50 flex items-center justify-center p-3 sm:p-6 bg-slate-950/70 backdrop-blur-sm animate-in fade-in duration-200"
-          role="dialog"
-          aria-modal="true"
-          onClick={(e) => {
-            if (e.target === e.currentTarget) closeBooking();
-          }}
-        >
-          <div className="relative w-full max-w-2xl bg-white rounded-3xl shadow-2xl border border-slate-200 overflow-hidden flex flex-col max-h-[92vh]">
-            {/* Dialog Header */}
-            <div className="flex items-center justify-between px-6 py-4 bg-slate-50 border-b border-slate-100 shrink-0">
-              <div className="flex items-center gap-3">
-                <div className="size-10 rounded-xl bg-teal-50 border border-teal-200 text-teal-700 flex items-center justify-center">
-                  <CalendarMonthOutlined sx={{ fontSize: 22 }} />
-                </div>
-                <div>
-                  <h3 className="text-base sm:text-lg font-black text-[#0B1528]">
-                    Schedule Consultation with Dr. Shehryar
-                  </h3>
-                  <p className="text-xs text-slate-500 font-medium">
-                    Elite Dental Centre • G-8 Markaz Islamabad
-                  </p>
-                </div>
-              </div>
-              <button
-                type="button"
-                onClick={closeBooking}
-                className="size-9 rounded-xl text-slate-400 hover:text-slate-700 hover:bg-slate-200/60 flex items-center justify-center transition-colors cursor-pointer"
-                aria-label="Close dialog"
-              >
-                <Close sx={{ fontSize: 20 }} />
-              </button>
-            </div>
-
-            {/* Dialog Body with Full BookingForm */}
-            <div className="p-4 sm:p-6 overflow-y-auto flex-1">
-              <BookingForm treatments={treatments} onSuccess={closeBooking} />
-            </div>
-          </div>
-        </div>
-      )}
     </>
   );
 }

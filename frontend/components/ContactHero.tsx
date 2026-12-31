@@ -217,7 +217,7 @@ export default function ContactHero() {
           {/* Grid of the 3 Steps */}
           <div className="grid grid-cols-1 md:grid-cols-3 gap-12 md:gap-8 relative z-10 items-start">
             
-            {/* STEP 1: Book Online */}
+            {/* STEP 1: Message or Call */}
             <div className="flex flex-col items-center text-center group">
               {/* Visual Card / Illustration */}
               <div className="relative w-44 sm:w-52 h-44 sm:h-52 rounded-full bg-gradient-to-br from-cyan-100/80 via-teal-50/50 to-white flex items-center justify-center p-4 border border-cyan-200/60 shadow-lg shadow-teal-900/5 group-hover:scale-105 transition-transform duration-300">
@@ -245,7 +245,7 @@ export default function ContactHero() {
 
                   {/* Phone Bottom Booking Action Button */}
                   <div className="h-3.5 rounded-full bg-teal-600 flex items-center justify-center shadow-xs">
-                    <span className="text-[7px] font-black text-white uppercase tracking-wider">Book</span>
+                    <span className="text-[7px] font-black text-white uppercase tracking-wider">Chat</span>
                   </div>
                 </div>
 
@@ -262,10 +262,10 @@ export default function ContactHero() {
                 </span>
                 <div className="text-left">
                   <h3 className="font-extrabold text-[#0B1528] text-base sm:text-lg">
-                    Book Online
+                    Message or Call Us
                   </h3>
                   <p className="text-xs text-slate-500 mt-1 leading-snug">
-                    Choose a convenient date and time
+                    Agree a convenient date and time
                   </p>
                 </div>
               </div>

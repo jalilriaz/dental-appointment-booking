@@ -183,7 +183,7 @@ export default async function ServicesPage() {
                 </div>
 
                 {/* High-Converting Appointment Booking CTA Banner with Modal Dialog */}
-                <AppointmentCtaBanner treatments={treatments} />
+                <AppointmentCtaBanner />
             </div>
             <Footer />
         </div>

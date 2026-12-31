@@ -78,7 +78,7 @@ const landingFaqs = [
   {
     question: "Do you offer emergency or same-day appointments?",
     answer:
-      "Yes. We maintain reserved daily emergency slots for severe toothaches, dental trauma, knocked-out teeth, or acute facial swelling. You can contact our emergency WhatsApp line or book online for same-day priority clinical triage.",
+      "Yes. We maintain reserved daily emergency slots for severe toothaches, dental trauma, knocked-out teeth, or acute facial swelling. You can contact our emergency WhatsApp line or call us for same-day priority clinical triage.",
     icon: LocalHospitalOutlined,
   },
   {
@@ -783,7 +783,7 @@ export default async function LandingPage() {
         </section>
 
         {/* ── 10. DIRECT APPOINTMENT SCHEDULING BANNER & MODAL ── */}
-        <AppointmentCtaBanner treatments={treatments} />
+        <AppointmentCtaBanner />
 
         {/* ── 11. CLINIC LOCATION, HOURS & OPERATORY MAP ── */}
         <section className="py-20 bg-white border-b border-slate-200">

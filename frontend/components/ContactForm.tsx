@@ -29,11 +29,9 @@ import Footer from "@/components/Footer";
 import FaqSection from "@/components/FaqSection";
 import ContactHero from "@/components/ContactHero";
 import AppointmentCtaBanner from "@/components/AppointmentCtaBanner";
-import type { Treatment } from "@/lib/types";
 
 interface ContactFormProps {
   workingHours: string;
-  treatments: Treatment[];
 }
 
 const QUICK_SYMPTOMS = [
@@ -47,7 +45,7 @@ const QUICK_SYMPTOMS = [
   { id: "wisdom", label: "Wisdom Tooth Extraction", category: "Oral Surgery" },
 ];
 
-export default function ContactForm({ workingHours, treatments }: ContactFormProps) {
+export default function ContactForm({ workingHours }: ContactFormProps) {
   const [formSubmitted, setFormSubmitted] = useState(false);
   const [submitting, setSubmitting] = useState(false);
   const [submitError, setSubmitError] = useState("");
@@ -776,7 +774,7 @@ export default function ContactForm({ workingHours, treatments }: ContactFormPro
       </section>
 
       {/* 6. Booking Banner with Modal Booking Flow */}
-      <AppointmentCtaBanner treatments={treatments} />
+      <AppointmentCtaBanner />
 
       <Footer />
     </div>

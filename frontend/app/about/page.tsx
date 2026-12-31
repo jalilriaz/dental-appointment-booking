@@ -13,8 +13,6 @@ import FaqSection from "@/components/FaqSection";
 import AboutHero from "@/components/AboutHero";
 import AboutClient from "@/components/AboutClient";
 import AppointmentCtaBanner from "@/components/AppointmentCtaBanner";
-import { ALL_TREATMENTS } from "@/lib/treatmentsData";
-import prisma from "@/lib/prisma";
 
 export const metadata: Metadata = {
   title: "Our Clinic & Doctor | Elite Dental Centre Islamabad",
@@ -60,30 +58,6 @@ const aboutFaqs = [
 ];
 
 export default async function AboutPage() {
-  let treatments = ALL_TREATMENTS as any;
-  try {
-    const dbTreatments = await prisma.treatment.findMany({
-      where: { isActive: true, showOnWeb: true, deletedAt: null },
-      orderBy: { name: "asc" },
-    });
-    if (dbTreatments && dbTreatments.length > 0) {
-      treatments = dbTreatments.map((dbT) => {
-        const match = ALL_TREATMENTS.find((t) => t.name.toLowerCase() === dbT.name.toLowerCase());
-        if (match) {
-          return {
-            ...dbT,
-            durationMin: match.durationMin,
-            description: match.description,
-            maxPrice: match.maxPrice,
-          };
-        }
-        return dbT;
-      }) as any;
-    }
-  } catch (e) {
-    console.warn("[AboutPage] Using fallback authoritative treatments:", e instanceof Error ? e.message : e);
-  }
-
   // Schema.org Structured Data for Google E-E-A-T, Physician Faculty & Local SEO
   const structuredData = {
     "@context": "https://schema.org",
@@ -185,10 +159,10 @@ export default async function AboutPage() {
         <Navbar />
 
         {/* 1. Hero: Light Modern Clinical Aesthetic with Male Dentist & Contact Strip */}
-        <AboutHero treatments={treatments} />
+        <AboutHero />
 
         {/* 2. Comprehensive E-E-A-T Medical Faculty, 3D Facility Tour & Patient Care Flow */}
-        <AboutClient treatments={treatments} />
+        <AboutClient />
 
         {/* 3. Accreditations & Clinical FAQ Section */}
         <section className="bg-white border-t border-slate-200">
@@ -201,7 +175,7 @@ export default async function AboutPage() {
         </section>
 
         {/* 4. High-Converting Booking Banner with Modal Dialog */}
-        <AppointmentCtaBanner treatments={treatments} />
+        <AppointmentCtaBanner />
       </div>
 
       <Footer />

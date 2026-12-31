@@ -19,7 +19,6 @@ import {
   PsychologyOutlined,
 } from "@mui/icons-material";
 import AppointmentCtaBanner from "@/components/AppointmentCtaBanner";
-import { ALL_TREATMENTS } from "@/lib/treatmentsData";
 import prisma from "@/lib/prisma";
 
 export const metadata: Metadata = {
@@ -58,25 +57,6 @@ const LEAD_DOCTOR_FALLBACK = [
 ];
 
 export default async function DoctorsPage() {
-  // Fetch real treatments from database to feed the booking modal inside the CTA banner
-  let treatments = [];
-  try {
-    treatments = await prisma.treatment.findMany({
-      where: { isActive: true, showOnWeb: true, deletedAt: null },
-      select: {
-        id: true,
-        name: true,
-        price: true,
-        durationMin: true,
-        description: true,
-        category: true,
-      },
-      orderBy: { price: "asc" },
-    });
-  } catch {
-    treatments = ALL_TREATMENTS;
-  }
-
   // Fetch active doctors dynamically from database
   let dbDoctors: any[] = [];
   try {
@@ -368,7 +348,7 @@ export default async function DoctorsPage() {
         {/* ──────────────────────────────────────────────────────────────────
             5. APPOINTMENT CTA BANNER (Embeds the Interactive Booking Form)
             ────────────────────────────────────────────────────────────────── */}
-        <AppointmentCtaBanner treatments={treatments} />
+        <AppointmentCtaBanner />
       </main>
 
       <Footer />

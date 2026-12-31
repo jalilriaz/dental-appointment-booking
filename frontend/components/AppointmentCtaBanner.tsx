@@ -1,34 +1,12 @@
 "use client";
 
-import React, { useState, useEffect } from "react";
+import React from "react";
 import Image from "next/image";
-import { ArrowForward, Close, CalendarMonthOutlined, VerifiedOutlined, WhatsApp } from "@mui/icons-material";
-import BookingForm from "@/components/BookingForm";
-import type { Treatment } from "@/lib/types";
+import { ArrowForward, CalendarMonthOutlined, PhoneInTalkOutlined, VerifiedOutlined, WhatsApp } from "@mui/icons-material";
+import { clinicInfo } from "@/app/constants/mockData";
 import { getWhatsAppBookingUrl } from "@/lib/whatsapp";
 
-interface AppointmentCtaBannerProps {
-  treatments: Treatment[];
-}
-
-export default function AppointmentCtaBanner({ treatments }: AppointmentCtaBannerProps) {
-  const [isDialogOpen, setIsDialogOpen] = useState(false);
-
-  // Close modal on Escape key press
-  useEffect(() => {
-    const handleKeyDown = (e: KeyboardEvent) => {
-      if (e.key === "Escape") setIsDialogOpen(false);
-    };
-    if (isDialogOpen) {
-      window.addEventListener("keydown", handleKeyDown);
-      document.body.style.overflow = "hidden";
-    }
-    return () => {
-      window.removeEventListener("keydown", handleKeyDown);
-      document.body.style.overflow = "unset";
-    };
-  }, [isDialogOpen]);
-
+export default function AppointmentCtaBanner() {
   return (
     <section id="book" className="py-16 sm:py-20 bg-slate-50 border-b border-slate-200 scroll-mt-20">
       <div className="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8">
@@ -52,7 +30,7 @@ export default function AppointmentCtaBanner({ treatments }: AppointmentCtaBanne
                 needs.
               </p>
 
-              {/* Action Buttons: WhatsApp + Direct Online Booking Modal */}
+              {/* Action Buttons: WhatsApp + Phone */}
               <div className="pt-2 flex flex-wrap items-center gap-3">
                 <a
                   href={getWhatsAppBookingUrl()}
@@ -66,21 +44,20 @@ export default function AppointmentCtaBanner({ treatments }: AppointmentCtaBanne
                     <ArrowForward sx={{ fontSize: 18 }} />
                   </div>
                 </a>
-                <button
-                  type="button"
-                  onClick={() => setIsDialogOpen(true)}
+                <a
+                  href={`tel:${clinicInfo.phone}`}
                   className="inline-flex items-center gap-2 bg-white/10 hover:bg-white/20 text-white border border-white/25 font-bold text-sm px-5 py-3 rounded-full transition-all cursor-pointer"
                 >
-                  <CalendarMonthOutlined sx={{ fontSize: 18 }} />
-                  <span>Book Online</span>
-                </button>
+                  <PhoneInTalkOutlined sx={{ fontSize: 18 }} />
+                  <span>Call Us</span>
+                </a>
               </div>
 
               {/* Trust Badges */}
               <div className="flex flex-wrap items-center gap-4 pt-4 text-xs font-semibold text-teal-100/80">
                 <div className="flex items-center gap-1.5">
                   <VerifiedOutlined sx={{ fontSize: 16, color: "#34D399" }} />
-                  <span>Instant WhatsApp Confirmation</span>
+                  <span>Direct Contact With Our Desk</span>
                 </div>
                 <div className="flex items-center gap-1.5">
                   <CalendarMonthOutlined sx={{ fontSize: 16, color: "#38BDF8" }} />
@@ -117,46 +94,6 @@ export default function AppointmentCtaBanner({ treatments }: AppointmentCtaBanne
         </div>
       </div>
 
-      {/* Booking Form Modal Dialog */}
-      {isDialogOpen && (
-        <div
-          className="fixed inset-0 z-50 flex items-center justify-center p-3 sm:p-6 bg-slate-900/65 backdrop-blur-sm animate-in fade-in duration-200"
-          role="dialog"
-          aria-modal="true"
-        >
-          <div className="relative w-full max-w-2xl bg-white rounded-3xl shadow-2xl border border-slate-200 overflow-hidden flex flex-col max-h-[92vh]">
-            {/* Dialog Header */}
-            <div className="flex items-center justify-between px-6 py-4.5 bg-gradient-to-r from-teal-50/80 via-white to-cyan-50/30 border-b border-slate-100 shrink-0">
-              <div className="flex items-center gap-3">
-                <div className="size-10 rounded-2xl bg-teal-600 text-white flex items-center justify-center shadow-md shadow-teal-600/25">
-                  <CalendarMonthOutlined sx={{ fontSize: 22 }} />
-                </div>
-                <div>
-                  <h3 className="text-base sm:text-lg font-black text-[#0B1528]">
-                    Reserve Your Appointment
-                  </h3>
-                  <p className="text-xs text-slate-500 font-medium">
-                    Choose your treatment and preferred time slot
-                  </p>
-                </div>
-              </div>
-              <button
-                type="button"
-                onClick={() => setIsDialogOpen(false)}
-                className="size-9 rounded-xl text-slate-400 hover:text-slate-700 hover:bg-slate-100 flex items-center justify-center transition-colors cursor-pointer"
-                aria-label="Close dialog"
-              >
-                <Close sx={{ fontSize: 20 }} />
-              </button>
-            </div>
-
-            {/* Dialog Body with Full BookingForm */}
-            <div className="p-4 sm:p-6 overflow-y-auto flex-1">
-              <BookingForm treatments={treatments} onSuccess={() => setIsDialogOpen(false)} />
-            </div>
-          </div>
-        </div>
-      )}
     </section>
   );
 }

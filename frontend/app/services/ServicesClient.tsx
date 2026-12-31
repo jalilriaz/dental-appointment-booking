@@ -1,6 +1,6 @@
 "use client";
 
-import { useState, useEffect } from "react";
+import { useState } from "react";
 import Image from "next/image";
 import Link from "next/link";
 import {
@@ -9,7 +9,6 @@ import {
   AutoAwesomeOutlined,
   SearchOutlined,
   CheckCircleOutlined,
-  CalendarMonthOutlined,
   WhatsApp,
   HelpOutlineOutlined,
   WorkspacePremiumOutlined,
@@ -26,13 +25,11 @@ import {
   AccountBalanceOutlined,
   LocalAtmOutlined,
   SentimentSatisfiedAltOutlined,
-  Close,
   ArrowForwardOutlined,
 } from "@mui/icons-material";
 import { clinicInfo } from "@/app/constants/mockData";
 import { getTreatmentImage } from "@/lib/utils";
 import { getWhatsAppBookingUrl, getWhatsAppDoctorQuestionUrl } from "@/lib/whatsapp";
-import BookingForm from "@/components/BookingForm";
 
 function ToothIcon({ className = "size-5" }: { className?: string }) {
   return (
@@ -56,35 +53,6 @@ interface Treatment {
 export default function ServicesClient({ treatments }: { treatments: Treatment[] }) {
   const [selectedCategory, setSelectedCategory] = useState<string>("All");
   const [searchQuery, setSearchQuery] = useState<string>("");
-  const [isBookingOpen, setIsBookingOpen] = useState(false);
-  const [selectedTreatmentId, setSelectedTreatmentId] = useState<string | null>(null);
-
-  const openBookingModal = (treatmentId?: string) => {
-    setSelectedTreatmentId(treatmentId || null);
-    setIsBookingOpen(true);
-  };
-
-  const closeBookingModal = () => {
-    setIsBookingOpen(false);
-    setSelectedTreatmentId(null);
-  };
-
-  useEffect(() => {
-    const handleKeyDown = (e: KeyboardEvent) => {
-      if (e.key === "Escape") closeBookingModal();
-    };
-    if (isBookingOpen) {
-      window.addEventListener("keydown", handleKeyDown);
-      document.body.style.overflow = "hidden";
-    }
-    return () => {
-      window.removeEventListener("keydown", handleKeyDown);
-      document.body.style.overflow = "unset";
-    };
-  }, [isBookingOpen]);
-
-  const selectedTreatment = treatments.find((t) => t.id === selectedTreatmentId);
-
   const categories = [
     { label: "All Treatments", id: "All" },
     { label: "Dental Implants", id: "Implantology" },
@@ -946,59 +914,6 @@ export default function ServicesClient({ treatments }: { treatments: Treatment[]
           </div>
         </div>
       </section>
-
-      {/* 6. BOOKING FORM MODAL DIALOG (Opens when clicking any "Book" button) */}
-      {isBookingOpen && (
-        <div
-          className="fixed inset-0 z-50 flex items-center justify-center p-3 sm:p-6 bg-slate-950/70 backdrop-blur-sm animate-in fade-in duration-200"
-          role="dialog"
-          aria-modal="true"
-          onClick={(e) => {
-            if (e.target === e.currentTarget) closeBookingModal();
-          }}
-        >
-          <div className="relative w-full max-w-2xl bg-white rounded-3xl shadow-2xl border border-slate-200 overflow-hidden flex flex-col max-h-[92vh]">
-            {/* Dialog Header */}
-            <div className="flex items-center justify-between px-6 py-4.5 bg-gradient-to-r from-teal-50/80 via-white to-cyan-50/30 border-b border-slate-100 shrink-0">
-              <div className="flex items-center gap-3">
-                <div className="size-10 rounded-2xl bg-teal-600 text-white flex items-center justify-center shadow-md shadow-teal-600/25">
-                  <CalendarMonthOutlined sx={{ fontSize: 22 }} />
-                </div>
-                <div>
-                  <h3 className="text-base sm:text-lg font-black text-[#0B1528]">
-                    {selectedTreatment
-                      ? `Book: ${selectedTreatment.name}`
-                      : "Reserve Your Appointment"}
-                  </h3>
-                  <p className="text-xs text-slate-500 font-medium">
-                    {selectedTreatment
-                      ? `Clinical assessment with Dr. Shehryar Akhtar • ${selectedTreatment.durationMin} mins appointment`
-                      : "Choose your preferred treatment and date"}
-                  </p>
-                </div>
-              </div>
-              <button
-                type="button"
-                onClick={closeBookingModal}
-                className="size-9 rounded-xl text-slate-400 hover:text-slate-700 hover:bg-slate-100 flex items-center justify-center transition-colors cursor-pointer"
-                aria-label="Close dialog"
-              >
-                <Close sx={{ fontSize: 20 }} />
-              </button>
-            </div>
-
-            {/* Dialog Body with Full BookingForm */}
-            <div className="p-4 sm:p-6 overflow-y-auto flex-1">
-              <BookingForm
-                key={selectedTreatmentId || "default"}
-                treatments={treatments as any}
-                defaultTreatmentId={selectedTreatmentId || undefined}
-                onSuccess={closeBookingModal}
-              />
-            </div>
-          </div>
-        </div>
-      )}
     </div>
   );
 }

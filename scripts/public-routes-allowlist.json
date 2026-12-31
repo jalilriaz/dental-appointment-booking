@@ -14,8 +14,6 @@
     "GET /api/doctors",
     "GET /api/treatments",
     "GET /api/treatments/:id",
-    "GET /api/appointments/availability",
-    "POST /api/appointments",
     "GET /api/settings/public",
     "GET /api/settings",
     "GET /api/feedback",

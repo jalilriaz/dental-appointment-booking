@@ -124,7 +124,7 @@ export default function Footer() {
               </li>
               <li>
                 <Link href="/#book" className="text-teal-400 font-semibold hover:text-teal-300 transition-colors">
-                  Online Appointment Booking
+                  Book an Appointment
                 </Link>
               </li>
             </ul>
