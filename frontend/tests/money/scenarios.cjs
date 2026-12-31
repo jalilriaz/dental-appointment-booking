@@ -19,6 +19,8 @@ const invoicePay = require(FE + '/app/api/invoices/[id]/route.ts');
 const { getAgingReport } = require(FE + '/lib/data/agingReport.ts');
 const { getDashboardData } = require(FE + '/lib/data/dashboard.ts');
 const { buildAppointmentReceiptData } = require(FE + '/lib/receipt.ts');
+const { issueRefund } = require(FE + '/lib/services/refunds.ts');
+const { applyAppointmentCaseOutcome } = require(FE + '/lib/services/treatmentEpisodes.ts');
 const API = process.env.NEXT_PUBLIC_API_URL;
 let failed = 0;
 const check = (n, ok, extra = '') => { if (!ok) failed++; console.log(`${ok ? 'PASS' : 'FAIL'}  ${n}${ok ? '' : ' ' + JSON.stringify(extra)}`); };
@@ -210,6 +212,55 @@ const json = async (res) => ({ status: res.status, json: await res.json() });
   await visit(p, { treatmentId: braces.id, price: 50000, status: 'COMPLETED', checkoutTime: new Date() });
   await rebook(p, { treatmentId: braces.id, time: '17:20' });
   check('a finished, billed visit is not merged', (await prisma.patientTreatment.count({ where: { patientId: p.id } })) === 0, await prices(p));
+
+  console.log('--- saved checkout records');
+  const staffId = (await prisma.user.findFirstOrThrow({ where: { email: 'staff@moneytest.invalid' } })).id;
+  const adminId = (await prisma.user.findFirstOrThrow({ where: { email: 'admin@moneytest.invalid' } })).id;
+  const saved = async (id) => {
+    const a = await prisma.appointment.findUnique({ where: { id }, include: { payments: true } });
+    return { a, row: a.payments[0], rows: a.payments.length };
+  };
+  const correct = ({ a, row, rows }, amount, method) =>
+    rows === 1 && row.amount === amount && row.method === method && row.type === 'PAYMENT' && row.recordedById === staffId &&
+    row.patientTreatmentId === a.patientTreatmentId && a.amountPaid === amount && a.status === 'COMPLETED' &&
+    a.checkedOutByDoctorId === doc.id && Boolean(a.checkoutTime) && Math.abs(Date.now() - row.date.getTime()) < 60000;
+  // The dashboard passes one object
+  p = await patient(); a = await visit(p);
+  r = await checkout(a.id, 2500, { paymentMethod: 'CARD', checkedOutByDoctorId: doc.id, notes: 'Desk note' });
+  let s = await saved(a.id);
+  check('dashboard checkout saves amount, method, staff, plan and visit', r.success && correct(s, 2500, 'CARD') && s.row.notes === 'Desk note', [r.error, s]);
+  // The Appointments page passes positional arguments
+  p = await patient(); a = await visit(p);
+  r = await checkoutAppointment(a.id, 3000, undefined, 10000, 500, { paymentMethod: 'JAZZCASH', checkedOutByDoctorId: doc.id });
+  s = await saved(a.id);
+  check('appointments-page checkout saves the same fields', r.success && correct(s, 3000, 'JAZZCASH') && s.a.discount === 500, [r.error, s]);
+  check('its plan total is the discounted price', (await prisma.patientTreatment.findUnique({ where: { id: s.a.patientTreatmentId } })).totalCost === 9500);
+
+  console.log('--- refunds');
+  const refund = (paymentId, amount) => issueRefund({ refundedPaymentId: paymentId, amount, method: 'CASH', notes: 'test refund', actorUserId: adminId });
+  p = await patient();
+  r = await invoice(p, [item()], [{ amount: 10000, method: 'CASH' }]);
+  const paidInvoice = r.json.invoice.id;
+  const original = await prisma.payment.findFirstOrThrow({ where: { invoiceId: paidInvoice } });
+  both = await Promise.all([refund(original.id, 6000), refund(original.id, 6000)]);
+  let inv = await prisma.invoice.findUnique({ where: { id: paidInvoice } });
+  check('simultaneous refunds cannot exceed the payment', both.filter((x) => x.success).length === 1, both.map((x) => x.error));
+  check('refunded invoice shows the money as due again', inv.paidAmount === 4000 && inv.dueAmount === 6000 && inv.status === 'PARTIAL', inv);
+  check('...and receivables agree', (await owed(p)).join() === 'Care plan:6000', await owed(p));
+  r = await refund(original.id, 4000);
+  inv = await prisma.invoice.findUnique({ where: { id: paidInvoice } });
+  check('fully refunded invoice is unpaid', r.success && inv.status === 'UNPAID' && inv.dueAmount === 10000, [r.error, inv]);
+
+  console.log('--- discounted visit becomes a plan');
+  p = await patient();
+  await visit(p, { treatmentId: braces.id, price: 50000, discount: 5000 });
+  await rebook(p, { treatmentId: braces.id, time: '18:00' });
+  let kept = await prisma.patientTreatment.findFirst({ where: { patientId: p.id } });
+  check('booking a second session keeps the discount', kept?.totalCost === 45000, kept);
+  p = await patient(); a = await visit(p, { discount: 1000 });
+  await applyAppointmentCaseOutcome(a.id, 'ONGOING', adminId);
+  kept = await prisma.patientTreatment.findFirst({ where: { patientId: p.id } });
+  check('opening a case keeps the discount', kept?.totalCost === 9000, kept);
 
   console.log('--- receipts');
   const receipt = (totalCost) => buildAppointmentReceiptData({ id: 'x', startTime: new Date().toISOString(), price: 4000, discount: 400, patient: { name: 'x' }, treatment: { name: 'x', price: 4000 }, patientTreatment: { totalCost, totalSessions: 1, payments: [{ amount: 2000 }] } });

@@ -177,6 +177,7 @@ export default function CheckoutDialog({
             const initialPrice = (apt.price && apt.price > 0) ? apt.price : (apt.treatment?.price || 0);
             setPriceValue(String(initialPrice));
             setCheckedOutByDoctorId(apt.doctor?.id || "");
+            setPaymentMethod("CASH");
 
             let initialPct = 0;
             const initialFlat = Math.max(0, Math.round(apt.discount || 0));

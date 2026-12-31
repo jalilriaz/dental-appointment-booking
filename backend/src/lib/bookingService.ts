@@ -435,8 +435,11 @@ export async function createAppointment(input: CreateAppointmentInput): Promise<
                     });
 
                     if (existingUnlinkedVisit) {
-                        const baseTotalCost =
-                            existingUnlinkedVisit.price > 0 ? existingUnlinkedVisit.price : treatment.price;
+                        const baseTotalCost = Math.max(
+                            0,
+                            (existingUnlinkedVisit.price > 0 ? existingUnlinkedVisit.price : treatment.price) -
+                                (existingUnlinkedVisit.discount || 0)
+                        );
                         const paidOnFirst = existingUnlinkedVisit.amountPaid || 0;
                         const isFirstFullyPaid = paidOnFirst >= baseTotalCost && baseTotalCost > 0;
                         const financialStatus = isFirstFullyPaid

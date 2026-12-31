@@ -104,7 +104,7 @@ export async function applyAppointmentCaseOutcome(
             }
 
             // Create new IN_PROGRESS episode starting at Visit #1
-            const baseCost = appt.price > 0 ? appt.price : appt.treatment.price;
+            const baseCost = Math.max(0, (appt.price > 0 ? appt.price : appt.treatment.price) - (appt.discount || 0));
             const paidSoFar = appt.amountPaid || 0;
             const isFullyPaid = paidSoFar >= baseCost && baseCost > 0;
             const financialStatus = isFullyPaid

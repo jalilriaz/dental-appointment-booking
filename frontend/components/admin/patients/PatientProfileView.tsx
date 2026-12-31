@@ -559,9 +559,15 @@ export default function PatientProfileView({
             });
         });
 
+        // A checkout payment belongs to both its plan and its visit: list it once
+        const listed = new Set(list.map((p) => p.id));
+        const paidPlans = new Set(
+            patient.patientTreatments.filter((pt) => (pt.payments ?? []).length > 0).map((pt) => pt.id)
+        );
+
         patient.appointments.forEach((apt) => {
             if (apt.payments && apt.payments.length > 0) {
-                apt.payments.forEach((p) => {
+                apt.payments.filter((p) => !listed.has(p.id)).forEach((p) => {
                     list.push({
                         id: p.id,
                         date: p.date,
@@ -574,7 +580,7 @@ export default function PatientProfileView({
                         appointmentId: apt.id,
                     });
                 });
-            } else if (apt.amountPaid && apt.amountPaid > 0) {
+            } else if (apt.amountPaid && apt.amountPaid > 0 && !paidPlans.has(apt.patientTreatmentId ?? "")) {
                 list.push({
                     id: `apt-${apt.id}`,
                     date: apt.checkoutTime || apt.startTime,
