@@ -183,6 +183,9 @@ export async function POST(req: Request) {
                       select: {
                           status: true,
                           price: true,
+                          discount: true,
+                          checkoutTime: true,
+                          treatment: { select: { price: true } },
                           treatmentId: true,
                           patientTreatmentId: true,
                           invoices: { select: { invoiceNumber: true }, take: 1 },
@@ -213,12 +216,23 @@ export async function POST(req: Request) {
                 where: { id: { in: data.items.flatMap((i) => (i.treatmentId ? [i.treatmentId] : [])) } },
                 select: { id: true, price: true },
             });
-            const listPrice = totals.items.reduce((sum, item) => {
+            const booked = visit && visit.price > 0 ? visit.price : null;
+            const checkedOut = Boolean(visit?.checkoutTime);
+            let listPrice = totals.items.reduce((sum, item) => {
                 let unit = listed.find((t) => t.id === item.treatmentId)?.price ?? item.rate;
-                if (visit && visit.price > 0 && visit.treatmentId === item.treatmentId) unit = Math.min(unit, visit.price);
+                // Honour a lower booked price, but not one that checkout already discounted
+                if (booked && !checkedOut && visit?.treatmentId === item.treatmentId) unit = Math.min(unit, booked);
                 return sum + Math.max(unit, item.rate) * item.quantity;
             }, 0);
-            await assertWithinStaffDiscountCap(tx, { role: auth.user.role, listPrice, agreedTotal: totals.grandTotal });
+            // Billing a visit under another line must not drop the price below that visit's own
+            let approvedDiscount: number | undefined;
+            if (visit) {
+                const catalogue = visit.treatment.price;
+                const visitList = checkedOut ? Math.max(booked ?? 0, catalogue) : Math.min(booked ?? catalogue, catalogue);
+                listPrice = Math.max(listPrice, visitList);
+                if (checkedOut && booked) approvedDiscount = visitList - (booked - (visit.discount || 0));
+            }
+            await assertWithinStaffDiscountCap(tx, { role: auth.user.role, listPrice, agreedTotal: totals.grandTotal, approvedDiscount });
 
             const invoice = await tx.invoice.create({
                 data: {

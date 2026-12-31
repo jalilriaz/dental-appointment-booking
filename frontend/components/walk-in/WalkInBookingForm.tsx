@@ -88,7 +88,7 @@ export default function WalkInBookingForm({
                         </label>
                         <Select
                             value={bookingForm.treatmentId || "NONE"}
-                            onValueChange={(val) => setBookingForm((p) => ({ ...p, treatmentId: val === "NONE" ? "" : val, time: "" }))}
+                            onValueChange={(val) => setBookingForm((p) => ({ ...p, treatmentId: val === "NONE" ? "" : val, patientTreatmentId: undefined, time: "" }))}
                         >
                             <SelectTrigger className="w-full">
                                 <SelectValue placeholder="Select clinical procedure..." />

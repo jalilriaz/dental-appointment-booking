@@ -156,13 +156,14 @@ export async function checkoutAppointment(
 
             const isFollowUp = Boolean(fresh.patientTreatmentId && (fresh.sessionNumber ?? 1) > 1);
             if (!isFollowUp) {
-                const listPrice = fresh.price > 0 ? fresh.price : fresh.treatment.price;
-                const approvedDiscount = fresh.discount || 0;
-                const agreedTotal =
-                    !fresh.patientTreatmentId && validData.packageCost !== undefined
-                        ? validData.packageCost
-                        : (validData.billedPrice ?? listPrice) - (validData.discount ?? approvedDiscount);
-                await assertWithinStaffDiscountCap(tx, { role: auth.user.role, listPrice, agreedTotal, approvedDiscount });
+                const booked = fresh.price > 0 ? fresh.price : fresh.treatment.price;
+                // Once checked out, measure from catalogue price so a second pass cannot stack another discount
+                const listPrice = fresh.checkoutTime ? Math.max(booked, fresh.treatment.price) : booked;
+                const approvedDiscount = fresh.checkoutTime ? listPrice - (booked - (fresh.discount || 0)) : fresh.discount || 0;
+                // The visit price and a package cost can each become the amount owed, so both must pass
+                const totals = [(validData.billedPrice ?? booked) - (validData.discount ?? fresh.discount ?? 0)];
+                if (!fresh.patientTreatmentId && validData.packageCost !== undefined) totals.push(validData.packageCost);
+                await assertWithinStaffDiscountCap(tx, { role: auth.user.role, listPrice, agreedTotal: Math.min(...totals), approvedDiscount });
             }
 
             // 1b. Update Appointment Price if provided (keep follow-up visits on an already-linked plan at price = 0 so package cost isn't duplicated)

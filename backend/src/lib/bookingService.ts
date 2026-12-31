@@ -392,6 +392,15 @@ export async function createAppointment(input: CreateAppointmentInput): Promise<
 
             // E. Open-Ended Episode-of-Care (PatientTreatment) Auto-Linking (3A)
             let targetPtId = explicitPtId || null;
+
+            // A linked visit is priced by its plan (Rs. 0), so the plan must be this patient's and for this treatment
+            if (explicitPtId) {
+                const linked = await tx.patientTreatment.findFirst({
+                    where: { id: explicitPtId, patientId: user.id, treatmentId: treatment.id },
+                    select: { id: true },
+                });
+                if (!linked) throw new Error("PLAN_MISMATCH");
+            }
             let assignedSessionNumber: number | null = explicitSessionNumber || null;
             let assignedSessionLabel: string | null = explicitSessionLabel || null;
 
@@ -659,6 +668,13 @@ export async function createAppointment(input: CreateAppointmentInput): Promise<
                 success: false,
                 error: "Treatment not found.",
                 status: 404,
+            };
+        }
+        if (error.message === "PLAN_MISMATCH") {
+            return {
+                success: false,
+                error: "That treatment plan is for a different patient or procedure. Reselect the procedure and try again.",
+                status: 400,
             };
         }
         if (error.message === "PATIENT_NOT_FOUND") {
