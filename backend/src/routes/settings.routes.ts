@@ -221,7 +221,7 @@ router.put('/', requireAuth, requireRole('ADMIN'), async (req: Request, res: Res
                 entity: 'SystemSettings',
                 entityId: 'settings',
                 details: { updatedFields: Object.keys(data) },
-                ipAddress: (req.headers['x-forwarded-for'] as string | undefined)?.split(',')[0]?.trim() || req.ip,
+                ipAddress: req.ip,
             });
         }
 
@@ -274,7 +274,7 @@ router.post('/holidays', requireAuth, requireRole('ADMIN'), async (req: Request,
                 entity: 'ClinicHoliday',
                 entityId: holiday.id,
                 details: { title: holiday.title, startDate, endDate },
-                ipAddress: (req.headers['x-forwarded-for'] as string | undefined)?.split(',')[0]?.trim() || req.ip,
+                ipAddress: req.ip,
             });
         }
         return res.status(201).json({ success: true, holiday });
@@ -323,7 +323,7 @@ router.patch('/holidays/:id', requireAuth, requireRole('ADMIN'), async (req: Req
                 entity: 'ClinicHoliday',
                 entityId: id,
                 details: { updatedFields: Object.keys(updateData) },
-                ipAddress: (req.headers['x-forwarded-for'] as string | undefined)?.split(',')[0]?.trim() || req.ip,
+                ipAddress: req.ip,
             });
         }
 
@@ -352,7 +352,7 @@ router.delete('/holidays/:id', requireAuth, requireRole('ADMIN'), async (req: Re
                 entity: 'ClinicHoliday',
                 entityId: id,
                 details: { title: existing.title },
-                ipAddress: (req.headers['x-forwarded-for'] as string | undefined)?.split(',')[0]?.trim() || req.ip,
+                ipAddress: req.ip,
             });
         }
         return res.json({ success: true, message: 'Holiday deleted successfully' });

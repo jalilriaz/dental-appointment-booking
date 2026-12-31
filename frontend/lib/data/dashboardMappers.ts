@@ -12,7 +12,7 @@ export function mapQueueAppointments(
     canSeeFees: boolean
 ): DashboardQueueAppointment[] {
     return queueAppts.map((apt) => {
-        const fin = apt as { price?: number; discount?: number | null; amountPaid?: number | null };
+        const fin = apt as { price?: number; discount?: number | null; amountPaid?: number | null; plannedFee?: number | null };
         return {
             id: apt.id,
             startTime: apt.startTime.toISOString(),
@@ -22,7 +22,7 @@ export function mapQueueAppointments(
             isEmergency: apt.isEmergency,
             notes: apt.notes,
             ...(canSeeFees
-                ? { price: fin.price, discount: fin.discount ?? undefined, amountPaid: fin.amountPaid ?? 0 }
+                ? { price: fin.price, discount: fin.discount ?? undefined, amountPaid: fin.amountPaid ?? 0, plannedFee: fin.plannedFee ?? undefined }
                 : {}),
             patient: apt.patient
                 ? {

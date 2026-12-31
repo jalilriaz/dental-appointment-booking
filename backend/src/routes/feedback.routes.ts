@@ -73,7 +73,7 @@ router.get('/', async (_req: Request, res: Response) => {
 // POST /api/feedback
 router.post('/', async (req: Request, res: Response) => {
     try {
-        const rawIp = (req.headers['x-forwarded-for'] as string | undefined)?.split(',')[0]?.trim() || req.ip || 'unknown';
+        const rawIp = req.ip || 'unknown';
         const rateCheck = checkRateLimit(rawIp, '/api/feedback', { limit: 5, windowMs: 15 * 60 * 1000 });
 
         Object.entries(rateCheck.headers).forEach(([k, v]) => res.setHeader(k, v));

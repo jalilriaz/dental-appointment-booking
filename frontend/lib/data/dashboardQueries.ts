@@ -44,7 +44,7 @@ export async function fetchDashboardRawData(role: AppRole) {
             where: { startTime: { gte: queuePastLimit.startUtc, lte: futureLimit.endUtc } },
             select: {
                 id: true, startTime: true, endTime: true, status: true, isEmergency: true, notes: true,
-                ...(canSeeFees ? { price: true, discount: true, amountPaid: true } : {}),
+                ...(canSeeFees ? { price: true, discount: true, amountPaid: true, plannedFee: true } : {}),
                 patient: {
                     select: {
                         id: true, name: true, phone: true, patientCode: true,

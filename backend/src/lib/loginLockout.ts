@@ -1,6 +1,9 @@
 import prisma from "./prisma";
 
+// Five tries per account from one address, so a stranger cannot lock the owner out from elsewhere.
+// The account-wide ceiling still stops guessing spread across many addresses.
 const MAX_EMAIL_FAILURES = 5;
+const MAX_ACCOUNT_FAILURES = 50;
 const MAX_IP_FAILURES = 20;
 const FAILURE_WINDOW_MS = 15 * 60 * 1000; // 15 minutes
 const LOCKOUT_DURATION_MS = 15 * 60 * 1000; // 15 minutes
@@ -10,19 +13,18 @@ export interface LockoutStatus {
     retryAfterSeconds?: number;
 }
 
-function getIdentifiers(email: string, ip: string): { emailKey: string; ipKey: string } {
-    return {
-        emailKey: `email:${email.toLowerCase().trim()}`,
-        ipKey: `ip:${ip.trim() || "unknown"}`,
-    };
+function getIdentifiers(email: string, ip: string) {
+    const address = ip.trim() || "unknown";
+    const emailKey = `email:${email.toLowerCase().trim()}`;
+    return { emailKey: `${emailKey}|${address}`, accountKey: emailKey, ipKey: `ip:${address}` };
 }
 
 export async function checkLoginLockout(email: string, ip: string): Promise<LockoutStatus> {
-    const { emailKey, ipKey } = getIdentifiers(email, ip);
+    const { emailKey, accountKey, ipKey } = getIdentifiers(email, ip);
     const now = new Date();
 
     const attempts = await prisma.loginAttempt.findMany({
-        where: { identifier: { in: [emailKey, ipKey] } },
+        where: { identifier: { in: [emailKey, accountKey, ipKey] } },
     });
 
     let maxLockedUntil: Date | null = null;
@@ -69,26 +71,18 @@ async function bumpFailure(identifier: string, threshold: number, now: Date): Pr
 }
 
 export async function recordLoginFailure(email: string, ip: string): Promise<LockoutStatus> {
-    const { emailKey, ipKey } = getIdentifiers(email, ip);
+    const { emailKey, accountKey, ipKey } = getIdentifiers(email, ip);
     const now = new Date();
 
-    const [emailLockedUntil, ipLockedUntil] = await Promise.all([
+    const results = await Promise.all([
         bumpFailure(emailKey, MAX_EMAIL_FAILURES, now),
+        bumpFailure(accountKey, MAX_ACCOUNT_FAILURES, now),
         bumpFailure(ipKey, MAX_IP_FAILURES, now),
     ]);
+    const lockedUntil = Math.max(...results.map((d) => d?.getTime() ?? 0));
 
-    const lockedUntil =
-        emailLockedUntil && ipLockedUntil
-            ? emailLockedUntil > ipLockedUntil
-                ? emailLockedUntil
-                : ipLockedUntil
-            : emailLockedUntil || ipLockedUntil;
-
-    if (lockedUntil && lockedUntil > now) {
-        return {
-            locked: true,
-            retryAfterSeconds: Math.max(1, Math.ceil((lockedUntil.getTime() - now.getTime()) / 1000)),
-        };
+    if (lockedUntil > now.getTime()) {
+        return { locked: true, retryAfterSeconds: Math.max(1, Math.ceil((lockedUntil - now.getTime()) / 1000)) };
     }
 
     return { locked: false };
@@ -97,6 +91,6 @@ export async function recordLoginFailure(email: string, ip: string): Promise<Loc
 export async function clearLoginFailures(email: string): Promise<void> {
     const emailKey = `email:${email.toLowerCase().trim()}`;
     await prisma.loginAttempt.deleteMany({
-        where: { identifier: emailKey },
+        where: { OR: [{ identifier: emailKey }, { identifier: { startsWith: `${emailKey}|` } }] },
     });
 }

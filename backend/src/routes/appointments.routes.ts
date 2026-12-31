@@ -49,6 +49,7 @@ async function resolveTreatment(treatmentId?: string, publicOnly = false) {
     return treatment;
 }
 
+import { withoutMoney } from '../lib/withoutMoney';
 const router = Router();
 
 function buildAppointmentSearchOr(rawQuery: string): any[] {
@@ -536,7 +537,7 @@ router.post('/doctor-book', requireAuth, requireRole('DOCTOR'), async (req: Requ
                 entity: 'Appointment',
                 entityId: patientId,
                 details: { doctorId: doctor.id, patientId, reason: 'NOT_OWN_PATIENT' },
-                ipAddress: (req.headers['x-forwarded-for'] as string | undefined)?.split(',')[0]?.trim() || req.ip,
+                ipAddress: req.ip,
             });
             return res.status(403).json({
                 error: 'Forbidden: You can only schedule appointments for your own patients.',
@@ -580,12 +581,12 @@ router.post('/doctor-book', requireAuth, requireRole('DOCTOR'), async (req: Requ
                 durationMin: durationMin ?? null,
                 isEmergency: Boolean(isEmergency),
             },
-            ipAddress: (req.headers['x-forwarded-for'] as string | undefined)?.split(',')[0]?.trim() || req.ip,
+            ipAddress: req.ip,
         });
 
         return res.status(201).json({
             success: true,
-            appointment: bookingResult.appointment,
+            appointment: withoutMoney(bookingResult.appointment),
             patientCode: bookingResult.patientCode,
             isMultiSession: bookingResult.isMultiSession,
             sessionNumber: bookingResult.sessionNumber,
@@ -638,7 +639,7 @@ router.get('/:id', requireAuth, async (req: Request, res: Response) => {
             return res.status(403).json({ error: 'Forbidden: You may only view your own appointments' });
         }
 
-        return res.json({ appointment });
+        return res.json({ appointment: isDoctor ? withoutMoney(appointment) : appointment });
     } catch (error) {
         return res.status(500).json({ error: 'Failed to fetch appointment' });
     }
@@ -756,7 +757,7 @@ router.patch('/:id/status', requireAuth, requireRole('ADMIN', 'STAFF'), async (r
                     amountPaid: appointment.amountPaid,
                     discount: appointment.discount,
                 },
-                ipAddress: (req.headers['x-forwarded-for'] as string | undefined)?.split(',')[0]?.trim() || req.ip,
+                ipAddress: req.ip,
             });
         }
 
@@ -812,7 +813,7 @@ router.patch('/:id/reschedule', requireAuth, requireRole('ADMIN', 'STAFF'), asyn
                     entity: 'Appointment',
                     entityId: id,
                     details: { previousStatus: existingApt.status },
-                    ipAddress: (req.headers['x-forwarded-for'] as string | undefined)?.split(',')[0]?.trim() || req.ip,
+                    ipAddress: req.ip,
                 });
             }
 
@@ -980,7 +981,7 @@ router.patch('/:id/reschedule', requireAuth, requireRole('ADMIN', 'STAFF'), asyn
                     previousDoctorId: existingApt.doctorId,
                     newDoctorId: targetDoctorId,
                 },
-                ipAddress: (req.headers['x-forwarded-for'] as string | undefined)?.split(',')[0]?.trim() || req.ip,
+                ipAddress: req.ip,
             });
         }
 
@@ -1191,7 +1192,7 @@ router.delete('/:id/notes/:noteId', requireAuth, requireRole('ADMIN'), async (re
                 prescription: existing.prescription,
                 remarks: existing.remarks,
             },
-            ipAddress: (req.headers['x-forwarded-for'] as string | undefined)?.split(',')[0]?.trim() || req.ip,
+            ipAddress: req.ip,
         });
 
         return res.json({ success: true });

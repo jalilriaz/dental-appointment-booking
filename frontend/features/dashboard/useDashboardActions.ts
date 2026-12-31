@@ -53,6 +53,7 @@ export function useDashboardActions() {
             treatment: apt.treatment,
             price: apt.price ?? apt.treatment.price,
             discount: apt.discount ?? 0,
+            plannedFee: apt.plannedFee,
             patientTreatment: apt.patientTreatment,
         });
     };

@@ -43,6 +43,7 @@ export interface CheckoutAppointment {
     };
     price?: number | null;
     discount?: number | null;
+    plannedFee?: number | null;
     patientTreatment?: {
         id: string;
         totalCost: number;
@@ -522,6 +523,12 @@ export default function CheckoutDialog({
                                 autoFocus
                             />
                         </div>
+
+                        {apt?.plannedFee ? (
+                            <p className="text-[11px] text-[#8A5E00] font-semibold">
+                                Expected at this visit: {formatPKR(apt.plannedFee)}
+                            </p>
+                        ) : null}
 
                         {/* Live Balance Summary */}
                         <div className={`p-2.5 rounded-xl border flex items-center justify-between text-xs transition-all ${remainingBalanceDue > 0

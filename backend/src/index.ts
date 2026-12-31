@@ -57,6 +57,10 @@ app.use(
     })
 );
 
+// req.ip comes from the proxy in front of us, never from a header the caller wrote.
+// Set TRUST_PROXY_HOPS to the number of proxies if it is not one in production.
+app.set('trust proxy', Number(process.env.TRUST_PROXY_HOPS ?? (process.env.NODE_ENV === 'production' ? 1 : 0)));
+
 app.use(cookieParser());
 app.use(express.json({ limit: '10mb' }));
 app.use(express.urlencoded({ extended: true, limit: '10mb' }));

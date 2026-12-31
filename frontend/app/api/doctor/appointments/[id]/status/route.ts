@@ -1,3 +1,4 @@
+import { withoutMoney } from "@/lib/withoutMoney";
 import { NextResponse } from "next/server";
 import { z } from "zod";
 import prisma from "@/lib/prisma";
@@ -94,8 +95,8 @@ export async function PATCH(req: Request, { params }: { params: Promise<{ id: st
         });
 
         return NextResponse.json({
-            appointment: updated,
-            episode: episodeResult,
+            appointment: withoutMoney(updated),
+            episode: withoutMoney(episodeResult),
         });
     } catch {
         return NextResponse.json({ error: "Failed to update appointment status." }, { status: 500 });

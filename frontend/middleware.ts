@@ -2,6 +2,7 @@ import { NextResponse } from "next/server";
 import type { NextRequest } from "next/server";
 import { decrypt } from "@/lib/auth";
 import { checkRateLimit, rateLimitExceededResponse } from "@/lib/rateLimit";
+import { isCrossSiteWrite } from "@/lib/sameOrigin";
 
 // UI Routes
 const protectedUIRoutes = ["/admin", "/staff", "/reception", "/doctor", "/change-password"];
@@ -97,11 +98,15 @@ export default async function middleware(request: NextRequest) {
     }
     const isApiRoute = pathname.startsWith("/api");
 
+    if (isApiRoute && isCrossSiteWrite(request.method, request.headers, process.env.NEXT_PUBLIC_APP_URL)) {
+        return applySecurityHeaders(NextResponse.json({ error: "Cross-site request refused" }, { status: 403 }));
+    }
+
     // 🛡️ 1. Global Rate Limiting for API routes
     if (isApiRoute) {
         // Use x-forwarded-for header to get the IP address
         const rawIp = request.headers.get("x-forwarded-for");
-        const ip = rawIp ? rawIp.split(',')[0].trim() : "127.0.0.1";
+        const ip = rawIp ? rawIp.split(',').at(-1)!.trim() : "127.0.0.1";
         // Dynamic rate limits
         let limit = 60;
         let windowMs = 60000;

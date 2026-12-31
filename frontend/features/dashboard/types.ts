@@ -35,6 +35,7 @@ export interface DashboardQueueAppointment {
     notes?: string | null;
     price?: number;
     discount?: number;
+    plannedFee?: number;
     amountPaid?: number;
     patient: {
         id: string;

@@ -1,3 +1,4 @@
+import { withoutMoney } from "@/lib/withoutMoney";
 import prisma from "@/lib/prisma";
 import type { AppRole } from "@/lib/auth/permissions";
 import { getClinicProfile } from "@/lib/data/clinic";
@@ -191,13 +192,7 @@ export async function loadPatientProfileBundle(patientId: string, role: AppRole)
         medications: normalizeStringList(patient.medications),
     };
 
-    const sanitizedPatient = isDoctor
-        ? ({
-              ...fullPatient,
-              appointments: fullPatient.appointments.map(({ price: _p, discount: _d, amountPaid: _a, plannedFee: _pf, ...apt }) => apt),
-              patientTreatments: fullPatient.patientTreatments.map(({ totalCost: _tc, financialStatus: _fs, ...pt }) => pt),
-          } as unknown as typeof fullPatient)
-        : fullPatient;
+    const sanitizedPatient = isDoctor ? withoutMoney(fullPatient) : fullPatient;
 
     return {
         patient: sanitizedPatient,

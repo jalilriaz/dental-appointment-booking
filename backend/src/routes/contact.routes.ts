@@ -20,10 +20,7 @@ const contactSchema = z.object({
 // POST /api/contact - Public clinic inquiry submission (rate-limited)
 router.post('/', async (req: Request, res: Response) => {
     try {
-        const rawIp =
-            (req.headers['x-forwarded-for'] as string | undefined)?.split(',')[0]?.trim() ||
-            req.ip ||
-            'unknown';
+        const rawIp = req.ip || 'unknown';
 
         const rateCheck = checkRateLimit(rawIp, '/api/contact', {
             limit: 5,

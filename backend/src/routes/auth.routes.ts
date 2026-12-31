@@ -16,6 +16,7 @@ import { checkLoginLockout, recordLoginFailure, clearLoginFailures } from '../li
 import { requireAuth, requireRole } from '../middleware/auth.middleware';
 import { syncUpcomingAppointmentsToGoogleCalendar } from '../lib/googleCalendar';
 
+import { checkRateLimit } from '../lib/rateLimit';
 const router = Router();
 
 const loginSchema = z.object({
@@ -52,7 +53,6 @@ router.post('/login', async (req: Request, res: Response) => {
         const { email, password } = parseResult.data;
         const normalizedEmail = email.toLowerCase().trim();
         const clientIp =
-            (req.headers['x-forwarded-for'] as string | undefined)?.split(',')[0]?.trim() ||
             req.ip ||
             'unknown';
 
@@ -292,7 +292,7 @@ router.post('/change-password', requireAuth, async (req: Request, res: Response)
             action: 'PASSWORD_CHANGED',
             entity: 'Auth',
             entityId: updated.id,
-            ipAddress: (req.headers['x-forwarded-for'] as string | undefined)?.split(',')[0]?.trim() || req.ip,
+            ipAddress: req.ip,
         });
 
         return res.json({ success: true, role: updated.role });
@@ -310,6 +310,14 @@ router.post('/forgot-password', async (req: Request, res: Response) => {
         }
 
         const normalizedEmail = email.toLowerCase().trim();
+        // Each request can send mail, so limit both the caller and the address being mailed
+        const window = { windowMs: 15 * 60 * 1000 };
+        if (
+            !checkRateLimit(req.ip || 'unknown', '/api/auth/forgot-password', { limit: 10, ...window }).success ||
+            !checkRateLimit(normalizedEmail, '/api/auth/forgot-password:email', { limit: 3, ...window }).success
+        ) {
+            return res.status(429).json({ error: 'Too many reset requests. Try again in 15 minutes.' });
+        }
         const user = await prisma.user.findFirst({
             where: {
                 OR: [

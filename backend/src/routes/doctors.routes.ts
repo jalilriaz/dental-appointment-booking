@@ -196,7 +196,7 @@ router.delete('/:id', requireAuth, requireRole('ADMIN'), async (req: Request, re
                 entity: 'Doctor',
                 entityId: id,
                 details: { name: doctor.name },
-                ipAddress: (req.headers['x-forwarded-for'] as string | undefined)?.split(',')[0]?.trim() || req.ip,
+                ipAddress: req.ip,
             });
         }
         return res.json({ success: true, message: `Doctor ${doctor.name} deactivated.` });

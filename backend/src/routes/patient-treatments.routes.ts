@@ -6,6 +6,7 @@ import { z } from 'zod';
 import { getKarachiTodayStr } from '../lib/timezone';
 import { assertWithinStaffDiscountCap, DUPLICATE_WINDOW_MS, lockPatientMoney, MoneyRuleError } from '../lib/moneyRules';
 
+import { withoutMoney } from '../lib/withoutMoney';
 const router = Router();
 
 const paymentMethod = z.enum(['CASH', 'CARD', 'ONLINE', 'BANK_TRANSFER', 'JAZZCASH', 'EASYPAISA']);
@@ -172,11 +173,8 @@ router.get('/:id', requireAuth, requireRole('ADMIN', 'STAFF', 'DOCTOR'), async (
         );
         const remainingDue = Math.max(0, plan.totalCost - totalPaid);
 
-        return res.json({
-            ...plan,
-            totalPaid,
-            remainingDue,
-        });
+        const detail = { ...plan, totalPaid, remainingDue };
+        return res.json(req.user?.role === 'DOCTOR' ? withoutMoney(detail) : detail);
     } catch (error) {
         console.error('Error fetching treatment plan:', error);
         return res.status(500).json({ error: 'Failed to fetch treatment plan' });
@@ -337,13 +335,13 @@ router.patch('/:id/clinical-status', requireAuth, requireRole('ADMIN', 'STAFF', 
                 entityId: id,
                 oldValue: { clinicalStatus: existing.clinicalStatus },
                 newValue: { clinicalStatus: updated.clinicalStatus },
-                ipAddress: (req.headers['x-forwarded-for'] as string | undefined)?.split(',')[0]?.trim() || req.ip,
+                ipAddress: req.ip,
             });
         }
 
         return res.json({
             success: true,
-            patientTreatment: updated,
+            patientTreatment: req.user?.role === 'DOCTOR' ? withoutMoney(updated) : updated,
         });
     } catch (error) {
         console.error('Error updating treatment case clinical status:', error);

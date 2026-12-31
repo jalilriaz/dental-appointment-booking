@@ -6,8 +6,7 @@ import { ALL_TREATMENTS } from '../lib/treatmentsData';
 import { buildTreatmentUpdateData } from '../lib/treatmentHelpers';
 
 const router = Router();
-const ipFromReq = (req: Request) =>
-    (req.headers['x-forwarded-for'] as string | undefined)?.split(',')[0]?.trim() || req.ip;
+const ipFromReq = (req: Request) => req.ip;
 
 router.get('/', optionalAuth, async (req: Request, res: Response) => {
     try {

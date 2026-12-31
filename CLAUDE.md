@@ -37,7 +37,7 @@ Before calling a change done, run the frontend `tsc --noEmit` and `run lint`. Li
 
 The backend has no tests of its own. `.github/workflows/ci.yml` uses `npm` at the root and does not match this pnpm workspace, so don't treat it as the source of truth.
 
-Env files are `backend/.env` and `frontend/.env`. Both need `DATABASE_URL` and the same `JWT_SECRET_KEY` (at least 32 characters); the frontend also uses `NEXT_PUBLIC_API_URL`.
+Env files are `backend/.env` and `frontend/.env`. Both need `DATABASE_URL` and the same `JWT_SECRET_KEY` (at least 32 characters); the frontend also uses `NEXT_PUBLIC_API_URL`. Emailed links are built from `FRONTEND_URL` / `NEXT_PUBLIC_APP_URL`, never from the request. In production the backend trusts one proxy for the client address; set `TRUST_PROXY_HOPS` if that is wrong.
 
 ## Architecture
 

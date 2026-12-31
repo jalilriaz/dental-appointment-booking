@@ -232,7 +232,7 @@ router.post('/', requireAuth, requireRole('ADMIN'), async (req: Request, res: Re
                 entity: 'User',
                 entityId: staff.id,
                 details: { name, role: staff.role },
-                ipAddress: (req.headers['x-forwarded-for'] as string | undefined)?.split(',')[0]?.trim() || req.ip,
+                ipAddress: req.ip,
             });
         }
 
@@ -301,7 +301,7 @@ router.put('/:id', requireAuth, requireRole('ADMIN'), async (req: Request, res: 
                     newRole: staff.role,
                     updatedFields: Object.keys(updateData),
                 },
-                ipAddress: (req.headers['x-forwarded-for'] as string | undefined)?.split(',')[0]?.trim() || req.ip,
+                ipAddress: req.ip,
             });
         }
 
@@ -338,7 +338,7 @@ router.delete('/:id', requireAuth, requireRole('ADMIN'), async (req: Request, re
                 entity: 'User',
                 entityId: id,
                 details: { name: target.name },
-                ipAddress: (req.headers['x-forwarded-for'] as string | undefined)?.split(',')[0]?.trim() || req.ip,
+                ipAddress: req.ip,
             });
         }
 

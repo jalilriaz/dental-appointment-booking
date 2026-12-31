@@ -288,7 +288,35 @@ const json = async (res) => ({ status: res.status, json: await res.json() });
   while (new Date(dayKey(nextDay) + 'T12:00:00Z').getUTCDay() === 0) nextDay++;
   r = await checkout(a.id, 1000, { billedPrice: 50000, nextSessionDate: dayKey(nextDay), nextSessionTime: '15:00', nextSessionFee: 5000 });
   const next = await prisma.appointment.findFirst({ where: { patientId: p.id, id: { not: a.id } } });
-  check('next visit keeps doctor, length and expected fee', next?.doctorId === doc2.id && next.plannedFee === 5000 && next.endTime - next.startTime === 1800000 && /5,000/.test(next.notes), [r.error, r.nextSessionError, next]);
+  check('next visit keeps doctor, length and expected fee', next?.doctorId === doc2.id && next.plannedFee === 5000 && next.endTime - next.startTime === 1800000 && !/5,000/.test(next.notes), [r.error, r.nextSessionError, next]);
+
+  console.log('--- security');
+  const moneyKeys = /"(price|discount|amountPaid|plannedFee|totalCost|totalPaid|remainingDue|financialStatus|payments)":/;
+  p = await patient(); a = await visit(p, { discount: 500 });
+  await checkout(a.id, 1000, { discount: 500, caseOutcome: 'ONGOING' });
+  const paidPlan = (await prisma.appointment.findUnique({ where: { id: a.id } })).patientTreatmentId;
+  for (const [what, path] of [['plan', `/api/patient-treatments/${paidPlan}`], ['visit', `/api/appointments/${a.id}`]]) {
+    const asDoctor = await api(path, 'GET', undefined, doctor);
+    const asStaff = await api(path, 'GET');
+    check(`doctor reads the ${what} without money fields`, asDoctor.status === 200 && !moneyKeys.test(JSON.stringify(asDoctor)) && moneyKeys.test(JSON.stringify(asStaff)), asDoctor);
+  }
+  const { loadPatientProfileBundle } = require(FE + '/lib/data/patientClinicalData.ts');
+  const profile = await loadPatientProfileBundle(p.id, 'DOCTOR').catch((e) => ({ error: e.message }));
+  check('doctor patient profile carries no money fields', Boolean(profile?.patient) && !moneyKeys.test(JSON.stringify(profile)), profile?.error);
+
+  const login = async (email, ip) => (await fetch(process.env.NEXT_PUBLIC_API_URL + '/api/auth/login', { method: 'POST', headers: { 'Content-Type': 'application/json', 'X-Forwarded-For': ip }, body: JSON.stringify({ email, password: 'wrong-password' }) })).status;
+  const codes = [];
+  for (let i = 0; i < 6; i++) codes.push(await login('admin@moneytest.invalid', `10.0.0.${i}`));
+  check('rotating a forged address does not dodge the lockout', codes.at(-1) === 429, codes);
+  const reset = async () => (await fetch(process.env.NEXT_PUBLIC_API_URL + '/api/auth/forgot-password', { method: 'POST', headers: { 'Content-Type': 'application/json' }, body: JSON.stringify({ email: 'nobody@moneytest.invalid' }) })).status;
+  const resets = [await reset(), await reset(), await reset(), await reset()];
+  check('password reset mail is rate limited', resets.at(-1) === 429, resets);
+
+  const { NextRequest } = require(FE + '/node_modules/next/server');
+  const middleware = require(FE + '/middleware.ts').default;
+  const send = async (method, origin) => (await middleware(new NextRequest('http://localhost:3000/api/refunds', { method, headers: { host: 'localhost:3000', ...(origin ? { origin } : {}) } }))).status;
+  check('cross-site write is refused', (await send('POST', 'https://evil.example')) === 403 && (await send('DELETE', 'null')) === 403);
+  check('own-site writes, reads and scripts pass', (await send('POST', 'http://localhost:3000')) !== 403 && (await send('POST')) !== 403 && (await send('GET', 'https://evil.example')) !== 403);
 
   console.log('--- receipts');
   const receipt = (totalCost) => buildAppointmentReceiptData({ id: 'x', startTime: new Date().toISOString(), price: 4000, discount: 400, patient: { name: 'x' }, treatment: { name: 'x', price: 4000 }, patientTreatment: { totalCost, totalSessions: 1, payments: [{ amount: 2000 }] } });

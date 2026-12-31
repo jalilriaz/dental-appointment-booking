@@ -379,9 +379,7 @@ export async function checkoutAppointment(
                         doctorId: validData.checkedOutByDoctorId || appointment.doctorId || undefined,
                         durationMin: Math.round((appointment.endTime.getTime() - appointment.startTime.getTime()) / 60000),
                         plannedFee: validData.nextSessionFee || undefined,
-                        notes: validData.nextSessionFee
-                            ? `${nextSessionLabel} (expected payment Rs. ${validData.nextSessionFee.toLocaleString("en-PK")})`
-                            : nextSessionLabel,
+                        notes: nextSessionLabel,
                     }),
                 });
                 const nextData = await nextRes.json();
