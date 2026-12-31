@@ -1015,7 +1015,19 @@ export default function PatientProfileView({
                         <button
                             type="button"
                             disabled={busyStatusAptId === todayActiveDoctorApt.id}
-                            onClick={() => handleDoctorVisitStatus(todayActiveDoctorApt.id, "COMPLETED", "ONGOING")}
+                            onClick={() =>
+                                handleDoctorVisitStatus(
+                                    todayActiveDoctorApt.id,
+                                    "COMPLETED",
+                                    // A one-off visit must not open a case, or its repeat is booked at Rs 0
+                                    todayActiveDoctorApt.treatment.isMultiSession ||
+                                        patient.patientTreatments.some(
+                                            (pt) => pt.id === todayActiveDoctorApt.patientTreatmentId && pt.clinicalStatus === "IN_PROGRESS"
+                                        )
+                                        ? "ONGOING"
+                                        : "COMPLETED"
+                                )
+                            }
                             className="inline-flex items-center gap-1 text-xs font-bold text-white bg-[#0A0A0A] hover:bg-black px-3 py-1.5 rounded-xl transition-colors cursor-pointer disabled:opacity-50"
                         >
                             <CheckOutlined sx={{ fontSize: 15 }} />

@@ -264,8 +264,9 @@ export async function createAppointment(input: CreateAppointmentInput): Promise<
             const isInternalBooker = bookedBy === "WALK_IN" || bookedBy === "ADMIN" || bookedBy === "STAFF" || bookedBy === "RECEPTIONIST";
 
             const mergeMedicalAlerts = (existing: string | null | undefined, incoming: string): string | null => {
+                // A booking may replace alerts but never clear them; that is done in the patient's safety editor
                 if (isInternalBooker) {
-                    return incoming || null;
+                    return incoming || existing || null;
                 }
                 if (!incoming) return existing ?? null;
                 if (!existing?.trim()) return incoming;
@@ -416,18 +417,18 @@ export async function createAppointment(input: CreateAppointmentInput): Promise<
 
                 if (activePlan) {
                     targetPtId = activePlan.id;
-                } else {
-                    // Check if patient already has an active unlinked first visit for this procedure
+                } else if (treatment.isMultiSession) {
+                    // Only multi-visit procedures join an earlier unbilled visit; a repeat of anything else is charged
                     const existingUnlinkedVisit = await tx.appointment.findFirst({
                         where: {
                             patientId: user.id,
                             treatmentId: treatment.id,
                             patientTreatmentId: null,
-                            status: {
-                                in: treatment.isMultiSession
-                                    ? ["SCHEDULED", "CONFIRMED", "RESCHEDULED", "ARRIVED", "IN_PROGRESS", "COMPLETED"]
-                                    : ["SCHEDULED", "CONFIRMED", "RESCHEDULED", "ARRIVED", "IN_PROGRESS"],
-                            },
+                            invoices: { none: {} },
+                            OR: [
+                                { status: { in: ["SCHEDULED", "CONFIRMED", "RESCHEDULED", "ARRIVED", "IN_PROGRESS"] } },
+                                { status: "COMPLETED", checkoutTime: null },
+                            ],
                         },
                         orderBy: { startTime: "asc" },
                         include: { payments: { select: { id: true } } },

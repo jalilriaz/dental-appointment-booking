@@ -192,7 +192,7 @@ export default function RegisteredPatientWorkspace({
 
             // Refresh patient's dossier so the newly booked appointment is reflected
             await loadHistory(selectedPatientId);
-            setBookingForm({
+            setBookingForm((prev) => ({
                 date: "",
                 time: "",
                 durationMin: 10,
@@ -201,7 +201,9 @@ export default function RegisteredPatientWorkspace({
                 patientTreatmentId: undefined,
                 doctorId: undefined,
                 isEmergency: false,
-            });
+                // Keep the alerts just reloaded from the record
+                medicalAlerts: prev.medicalAlerts,
+            }));
         } catch (err) {
             setError(err instanceof Error ? err.message : "Something went wrong while booking");
         } finally {
