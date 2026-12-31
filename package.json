@@ -14,6 +14,7 @@
     "db:seed": "pnpm --filter backend run prisma:seed",
     "db:feed": "pnpm --filter backend run db:feed",
     "test:routes": "node scripts/test-routes.mjs",
+    "test:money": "node scripts/test-money.mjs",
     "lint": "turbo run lint"
   },
   "devDependencies": {

@@ -22,6 +22,7 @@ pnpm --filter frontend exec tsc --noEmit   # takes a few minutes
 pnpm --filter frontend run lint        # currently broken, see below
 pnpm --filter frontend run build
 pnpm test:routes         # route auth check, see below
+pnpm test:money          # money rules on a disposable database, see below
 ```
 
 Frontend tests (from `frontend/`; there is no `test` script, and tests use `node:test`):
@@ -32,7 +33,9 @@ pnpm exec tsx --test lib/services/__tests__/money.test.ts                  # one
 pnpm exec tsx --test --test-name-pattern="refund limit" lib/services/__tests__/money.test.ts   # one test
 ```
 
-Before calling a change done, run the frontend `tsc --noEmit` and `run lint`. Lint currently only prints ESLint's help (ESLint 4 and no config file), so say that it checked nothing rather than reporting a pass. The backend has no tests. `.github/workflows/ci.yml` uses `npm` at the root and does not match this pnpm workspace, so don't treat it as the source of truth.
+Before calling a change done, run the frontend `tsc --noEmit` and `run lint`. Lint currently only prints ESLint's help (ESLint 4 and no config file), so say that it checked nothing rather than reporting a pass. `pnpm test:money` (scenarios in `frontend/tests/money/`) is the check to run after changing checkout, invoicing, plans, discounts or receivables. It copies the local schema into `<db>_moneytest`, starts a backend on port 4100 and drops the database afterwards. Note that `lib/services/__tests__` write to whatever `DATABASE_URL` points at.
+
+The backend has no tests of its own. `.github/workflows/ci.yml` uses `npm` at the root and does not match this pnpm workspace, so don't treat it as the source of truth.
 
 Env files are `backend/.env` and `frontend/.env`. Both need `DATABASE_URL` and the same `JWT_SECRET_KEY` (at least 32 characters); the frontend also uses `NEXT_PUBLIC_API_URL`.
 

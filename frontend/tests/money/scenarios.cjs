@@ -1,0 +1,206 @@
+/**
+ * Money rule scenarios. Run with `pnpm test:money`, which builds a disposable
+ * database and starts a backend for it. Never point this at real data.
+ */
+const Module = require('module'), path = require('path'), crypto = require('crypto');
+const FE = path.resolve(__dirname, '../..');
+if (!/_moneytest(\?|$)/.test(process.env.DATABASE_URL || '')) throw new Error('refusing to run outside a *_moneytest database');
+let session = '';
+const load = Module._load;
+Module._load = function (request, ...rest) {
+  if (request === 'next/headers') return { cookies: async () => ({ get: (n) => (n === 'session' && session ? { value: session } : undefined) }), headers: async () => new Headers() };
+  if (request === 'next/cache') return { revalidatePath() {}, revalidateTag() {} };
+  return load.call(this, request, ...rest);
+};
+const prisma = require(FE + '/lib/prisma').default;
+const { checkoutAppointment } = require(FE + '/app/actions/billing.ts');
+const invoices = require(FE + '/app/api/invoices/route.ts');
+const invoicePay = require(FE + '/app/api/invoices/[id]/route.ts');
+const { getAgingReport } = require(FE + '/lib/data/agingReport.ts');
+const { getDashboardData } = require(FE + '/lib/data/dashboard.ts');
+const { buildAppointmentReceiptData } = require(FE + '/lib/receipt.ts');
+const API = process.env.NEXT_PUBLIC_API_URL;
+let failed = 0;
+const check = (n, ok, extra = '') => { if (!ok) failed++; console.log(`${ok ? 'PASS' : 'FAIL'}  ${n}${ok ? '' : ' ' + JSON.stringify(extra)}`); };
+const api = async (p, method, body, token = session) => {
+  const r = await fetch(API + p, { method, headers: { 'Content-Type': 'application/json', Cookie: `session=${token}` }, body: body && JSON.stringify(body) });
+  return { status: r.status, json: await r.json().catch(() => ({})) };
+};
+const req = (body) => new Request('http://x/api', { method: 'POST', headers: { 'Content-Type': 'application/json' }, body: JSON.stringify(body) });
+const json = async (res) => ({ status: res.status, json: await res.json() });
+
+(async () => {
+  // Throwaway accounts with random passwords
+  const password = crypto.randomBytes(18).toString('base64url');
+  const hash = await require(FE + '/node_modules/bcryptjs').hash(password, 10);
+  let doc;
+  const account = async (role) => {
+    const user = await prisma.user.create({ data: { name: `Money ${role}`, email: `${role.toLowerCase()}@moneytest.invalid`, password: hash, role } });
+    // Doctors can only sign in once they have an active profile
+    if (role === 'DOCTOR') doc = await prisma.doctor.create({ data: { userId: user.id, name: 'Money Doctor', role: 'Dentist', qualifications: 'BDS', experience: '1 year', specialty: 'General', operatory: 'Chair 1', schedule: 'Mon - Sat', isLead: true } });
+    const res = await fetch(API + '/api/auth/login', { method: 'POST', headers: { 'Content-Type': 'application/json' }, body: JSON.stringify({ email: user.email, password }) });
+    const token = res.headers.get('set-cookie')?.match(/session=([^;]+)/)?.[1];
+    if (!token) throw new Error(`login failed for ${role}: ${res.status}`);
+    return { user, token };
+  };
+  const { token: admin } = await account('ADMIN');
+  const { token: staff } = await account('STAFF');
+  const { token: doctor } = await account('DOCTOR');
+  await prisma.systemSettings.upsert({ where: { id: 'settings' }, update: { staffMaxDiscountPercent: 10 }, create: { id: 'settings', staffMaxDiscountPercent: 10 } });
+  const treatment = await prisma.treatment.create({ data: { name: 'Money Test Filling ' + Date.now(), price: 10000, durationMin: 10, isMultiSession: false } });
+  let n = 0;
+  const patient = () => prisma.user.create({ data: { name: `Money Test ${++n}`, role: 'PATIENT', phone: `+92388${Date.now() % 1000000}${n}` } });
+  const visit = async (p, extra = {}) => {
+    const start = new Date(Date.now() - 86400000 * 3 - n++ * 3600000);
+    return prisma.appointment.create({ data: { patientId: p.id, treatmentId: treatment.id, doctorId: doc.id, startTime: start, endTime: new Date(+start + 600000), status: 'SCHEDULED', price: 10000, ...extra } });
+  };
+  const money = async (id) => {
+    const a = await prisma.appointment.findUnique({ where: { id }, include: { payments: true } });
+    return { paid: a.amountPaid, rows: a.payments.length, sum: a.payments.reduce((s, x) => s + x.amount, 0), status: a.status, price: a.price };
+  };
+  const owed = async (p) => (await getAgingReport()).rows.filter((r) => r.patientId === p.id).map((r) => `${r.kind}:${r.balance}`);
+  const checkout = (id, amount, extra = {}) => checkoutAppointment({ appointmentId: id, amountCollected: amount, billedPrice: 10000, discount: 0, ...extra });
+
+  const invoice = async (p, items, payments, appointmentId) => json(await invoices.POST(req({ patientId: p.id, appointmentId, items, payments })));
+  const item = (extra = {}) => ({ treatmentId: treatment.id, description: 'Filling', rate: 10000, quantity: 1, ...extra });
+  console.log('--- status changes');
+  let p = await patient(), a = await visit(p, { amountPaid: 700 });
+  session = staff;
+  let r = await api(`/api/appointments/${a.id}/status`, 'PATCH', { status: 'ARRIVED', amountPaid: 0 });
+  check('status change carrying money is rejected', r.status === 400, r);
+  r = await api(`/api/appointments/${a.id}/status`, 'PATCH', { status: 'ARRIVED' });
+  check('plain status change keeps collected money', r.status === 200 && (await money(a.id)).paid === 700, r);
+
+  console.log('--- double payments');
+  p = await patient(); a = await visit(p);
+  let both = await Promise.all([checkout(a.id, 4000), checkout(a.id, 4000)]);
+  let m = await money(a.id);
+  check('simultaneous checkouts record one payment', both.filter((x) => x.success).length === 1 && m.rows === 1 && m.paid === 4000, { both: both.map((x) => x.error), m });
+  r = await checkout(a.id, 4000);
+  check('checking out again is refused', !r.success && /already checked out/.test(r.error), r.error);
+  p = await patient(); a = await visit(p);
+  r = await checkout(a.id, 10001);
+  check('cannot collect more than the balance', !r.success && /still due/.test(r.error) && (await money(a.id)).rows === 0, r.error);
+  r = await checkout(a.id, 0);
+  const later = await checkout(a.id, 10000);
+  check('a visit checked out unpaid can still be collected once', r.success && later.success && (await money(a.id)).sum === 10000, [r.error, later.error]);
+  p = await patient(); a = await visit(p, { status: 'CANCELLED' });
+  r = await checkout(a.id, 100);
+  check('cancelled visit cannot be checked out', !r.success, r);
+
+  console.log('--- discount cap');
+  p = await patient(); a = await visit(p);
+  r = await checkout(a.id, 0, { discount: 2000 });
+  check('staff over-cap discount refused', !r.success && /limit/.test(r.error), r.error);
+  r = await checkout(a.id, 0, { billedPrice: 5000 });
+  check('staff cannot get round it by lowering the price', !r.success && /limit/.test(r.error), r.error);
+  r = await checkout(a.id, 9000, { discount: 1000 });
+  check('staff discount at the cap accepted', r.success, r.error);
+  p = await patient(); a = await visit(p, { discount: 3000 });
+  r = await checkout(a.id, 7000, { discount: 3000 });
+  check('discount already on the visit may be kept', r.success, r.error);
+  session = admin; p = await patient(); a = await visit(p);
+  r = await checkout(a.id, 5000, { discount: 5000 });
+  check('admin is not capped', r.success, r.error);
+  session = staff;
+  p = await patient();
+  r = await invoice(p, [item({ discountValue: 50, discountType: 'PERCENT' })], []);
+  check('over-cap invoice discount refused', r.status === 403, r);
+  r = await invoice(p, [item({ rate: 100 })], []);
+  check('lowered invoice rate counts as discount', r.status === 403, r);
+  r = await api('/api/patient-treatments', 'POST', { patientId: p.id, treatmentId: treatment.id, totalCost: 5000 });
+  check('under-priced plan refused for staff', r.status === 403, r);
+
+  console.log('--- booking and follow-on discounts');
+  p = await patient(); a = await visit(p);
+  r = await checkout(a.id, 0, { billedPrice: 100, packageCost: 10000, caseOutcome: 'COMPLETED' });
+  check('package cost cannot hide a lowered visit price', !r.success && /limit/.test(r.error), r.error);
+  p = await patient(); a = await visit(p);
+  await checkout(a.id, 0, { billedPrice: 9000 });
+  r = await checkout(a.id, 100, { billedPrice: 8100 });
+  check('a second checkout cannot stack another discount', !r.success && /limit/.test(r.error), r.error);
+  r = await invoice(p, [item({ rate: 8100 })], [], a.id);
+  check('invoicing after checkout cannot stack another discount', r.status === 403, r);
+  r = await invoice(p, [item({ rate: 9000 })], [], a.id);
+  check('invoicing at the agreed price is accepted', r.status === 201, r);
+  p = await patient(); a = await visit(p);
+  r = await invoice(p, [{ description: 'Custom', rate: 100, quantity: 1 }], [], a.id);
+  check('custom line cannot replace the visit price', r.status === 403, r);
+  const day = new Date(Date.now() + 5 * 86400000); if (day.getUTCDay() === 0) day.setUTCDate(day.getUTCDate() + 1);
+  const date = day.toISOString().slice(0, 10);
+  const book = (body) => api('/api/admin/walk-in', 'POST', { date, time: '15:00', durationMin: 10, doctorId: doc.id, isEmergency: true, ...body });
+  const owner = await patient();
+  const cheap = await prisma.patientTreatment.create({ data: { patientId: owner.id, treatmentId: treatment.id, totalCost: 100, clinicalStatus: 'IN_PROGRESS' } });
+  const dear = await prisma.treatment.create({ data: { name: 'Money Test Implant ' + Date.now(), price: 90000, durationMin: 10, isMultiSession: false } });
+  r = await book({ patientId: owner.id, fullName: owner.name, phone: owner.phone, treatmentId: dear.id, patientTreatmentId: cheap.id });
+  check('cannot book a costly procedure onto a cheaper plan', r.status === 400 && /different patient or procedure/.test(r.json.error), r);
+  const other = await patient();
+  r = await book({ patientId: other.id, fullName: other.name, phone: other.phone, treatmentId: treatment.id, patientTreatmentId: cheap.id });
+  check("cannot book onto another patient's plan", r.status === 400 && /different patient or procedure/.test(r.json.error), r);
+  r = await book({ patientId: owner.id, fullName: owner.name, phone: owner.phone, treatmentId: treatment.id, patientTreatmentId: cheap.id });
+  check('booking onto the matching plan still works', r.status < 300, r);
+
+  console.log('--- invoicing and receivables');
+  p = await patient(); a = await visit(p);
+  r = await invoice(p, [item()], [{ amount: 3000, method: 'CASH' }], a.id);
+  check('partial invoice on a visit is owed once', r.status === 201 && (await owed(p)).join() === 'Care plan:7000', [r, await owed(p)]);
+  r = await invoice(p, [item()], [], a.id);
+  check('same visit cannot be invoiced twice', r.status === 409 && (await money(a.id)).paid === 3000, r);
+  p = await patient(); a = await visit(p); await checkout(a.id, 10000);
+  r = await invoice(p, [item()], [], a.id);
+  check('checked-out visit cannot be billed again', r.status === 409 && (await money(a.id)).paid === 10000, r);
+  p = await patient();
+  r = await invoice(p, [item()], []);
+  check('unpaid invoice without a visit shows as owed', (await owed(p)).join() === 'Invoice:10000', await owed(p));
+  const again = await invoice(p, [item()], []);
+  check('immediate duplicate invoice refused', again.status === 409, again);
+  const invId = r.json.invoice.id;
+  const pay = async (amount, id = invId) => json(await invoicePay.POST(req({ payments: [{ amount, method: 'CASH' }] }), { params: Promise.resolve({ id }) }));
+  both = await Promise.all([pay(4000), pay(4000)]);
+  check('simultaneous invoice payments record one', both.map((x) => x.status).sort().join() === '200,409', both.map((x) => x.status));
+  check('paid-down invoice is owed once', (await owed(p)).join() === 'Care plan:6000', await owed(p));
+  r = await pay(7000);
+  check('invoice cannot be overpaid later', r.status === 400, r);
+  p = await patient(); a = await visit(p);
+  r = await invoice(p, [item()], [], a.id);
+  check('unpaid invoice on a visit is owed once', (await owed(p)).join() === 'Invoice:10000', await owed(p));
+  await pay(2500, r.json.invoice.id);
+  m = await money(a.id);
+  check('...and still once after a part payment', (await owed(p)).join() === 'Care plan:7500' && m.paid === 2500, [await owed(p), m]);
+  const dash = await getDashboardData('ADMIN').catch((e) => e.message);
+  const total = (await getAgingReport()).summary.total;
+  check('dashboard outstanding equals the receivables total', dash.kpis?.outstandingBalance === total, [dash.kpis?.outstandingBalance ?? dash, total]);
+
+  console.log('--- plans, installments and doctors');
+  p = await patient();
+  r = await api('/api/patient-treatments', 'POST', { patientId: p.id, treatmentId: treatment.id, totalCost: 10000 }, doctor);
+  check('doctor cannot create a plan or take money', r.status === 403, r);
+  r = await api('/api/patient-treatments', 'POST', { patientId: p.id, treatmentId: treatment.id, totalCost: 10000, initialPayment: 20000 });
+  check('down payment above the total refused', r.status === 400, r);
+  r = await api('/api/patient-treatments', 'POST', { patientId: p.id, treatmentId: treatment.id, totalCost: 10000, initialPayment: 1000 });
+  const planId = r.json.id;
+  check('staff can create a plan at list price', r.status === 201, r);
+  both = await Promise.all([1, 2].map(() => api(`/api/patient-treatments/${planId}/payments`, 'POST', { amount: 3000, method: 'CASH' })));
+  check('simultaneous installments record one', both.map((x) => x.status).sort().join() === '201,409', both);
+  r = await api(`/api/patient-treatments/${planId}/payments`, 'POST', { amount: 6001, method: 'CASH' });
+  check('installment above the balance refused', r.status === 400, r);
+  check('plan balance is right', (await owed(p)).join() === 'Care plan:6000', await owed(p));
+
+  console.log('--- receipts');
+  const receipt = (totalCost) => buildAppointmentReceiptData({ id: 'x', startTime: new Date().toISOString(), price: 4000, discount: 400, patient: { name: 'x' }, treatment: { name: 'x', price: 4000 }, patientTreatment: { totalCost, totalSessions: 1, payments: [{ amount: 2000 }] } });
+  let slip = receipt(3600);
+  check('receipt takes a discount off once', slip.treatmentPrice === 4000 && slip.discount === 400 && slip.remainingBalance === 1600, slip);
+  slip = receipt(9000);
+  check('receipt total follows a package cost', slip.treatmentPrice - slip.discount === 9000 && slip.remainingBalance === 7000, slip);
+
+  console.log('--- closed day');
+  const today = new Date(new Intl.DateTimeFormat('en-CA', { timeZone: 'Asia/Karachi' }).format(new Date()) + 'T00:00:00.000Z');
+  await prisma.dailyClosing.create({ data: { closingDate: today, status: 'APPROVED' } }).then(async () => {
+    r = await api(`/api/patient-treatments/${planId}/payments`, 'POST', { amount: 100, method: 'CASH' });
+    check('no installments on an approved day', r.status === 409, r);
+  }).catch((e) => console.log('SKIP closed-day check:', e.message.split('\n').pop()));
+
+  console.log(failed ? `${failed} FAILED` : 'ALL PASSED');
+  await prisma.$disconnect();
+  process.exit(failed ? 1 : 0);
+})().catch(async (e) => { console.error(e); await prisma.$disconnect(); process.exit(1); });
