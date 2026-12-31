@@ -127,7 +127,7 @@ export default function ServiceFormDialog({
                         </div>
                         <div>
                             <Label>Service image</Label>
-                            <input type="file" accept="image/*" disabled={uploading} onChange={(e) => handleUpload(e.target.files?.[0])} className="w-full text-[11px] text-slate-600 file:mr-2 file:px-2.5 file:py-1 file:rounded-md file:border file:border-slate-200 file:bg-slate-50" />
+                            <input type="file" accept="image/*" disabled={uploading} onChange={(e) => handleUpload(e.target.files?.[0])} className="w-full text-[11px] text-[#525252] file:mr-2 file:px-2.5 file:py-1 file:rounded-md file:border file:border-[#E7E2D8] file:bg-[#FAFAF9]" />
                         </div>
                     </div>
                     <div className="flex flex-wrap gap-4 pt-1">
@@ -135,14 +135,14 @@ export default function ServiceFormDialog({
                         <label className="inline-flex items-center gap-1.5 cursor-pointer"><input type="checkbox" checked={showOnWeb} onChange={(e) => setShowOnWeb(e.target.checked)} /> Show on website</label>
                         <label className="inline-flex items-center gap-1.5 cursor-pointer"><input type="checkbox" checked={isMultiSession} onChange={(e) => setIsMultiSession(e.target.checked)} /> Multi-session plan</label>
                         {isMultiSession && (
-                            <input type="number" min={2} max={24} value={defaultSessions} onChange={(e) => setDefaultSessions(e.target.value)} className="w-16 px-2 py-0.5 border border-slate-200 rounded" aria-label="Default sessions" />
+                            <input type="number" min={2} max={24} value={defaultSessions} onChange={(e) => setDefaultSessions(e.target.value)} className="w-16 px-2 py-0.5 border border-[#E7E2D8] rounded" aria-label="Default sessions" />
                         )}
                     </div>
-                    <div><Label>Clinical description</Label><textarea rows={2} value={description} onChange={(e) => setDescription(e.target.value)} className="w-full p-2 rounded-md border border-slate-200 text-xs" placeholder="Patient-facing description..." /></div>
-                    <div><Label>Pre-visit WhatsApp instructions</Label><textarea rows={2} value={instructions} onChange={(e) => setInstructions(e.target.value)} className="w-full p-2 rounded-md border border-slate-200 text-xs" placeholder="Optional instructions sent before the appointment..." /></div>
+                    <div><Label>Clinical description</Label><textarea rows={2} value={description} onChange={(e) => setDescription(e.target.value)} className="w-full p-2 rounded-md border border-[#E7E2D8] text-xs" placeholder="Patient-facing description..." /></div>
+                    <div><Label>Pre-visit WhatsApp instructions</Label><textarea rows={2} value={instructions} onChange={(e) => setInstructions(e.target.value)} className="w-full p-2 rounded-md border border-[#E7E2D8] text-xs" placeholder="Optional instructions sent before the appointment..." /></div>
                     <DialogFooter>
-                        <button type="button" onClick={() => onOpenChange(false)} className="px-3 py-1.5 rounded-lg border border-slate-200 text-slate-600 font-semibold cursor-pointer">Cancel</button>
-                        <button type="submit" disabled={saving || uploading} className="px-4 py-1.5 rounded-lg bg-teal-600 hover:bg-teal-700 text-white font-semibold cursor-pointer disabled:opacity-50">{saving ? "Saving..." : editing ? "Save changes" : "Create service"}</button>
+                        <button type="button" onClick={() => onOpenChange(false)} className="px-3 py-1.5 rounded-lg border border-[#E7E2D8] text-[#525252] font-semibold cursor-pointer">Cancel</button>
+                        <button type="submit" disabled={saving || uploading} className="px-4 py-1.5 rounded-lg bg-[#0A0A0A] hover:bg-[#111111] text-[#FFD700] font-semibold cursor-pointer disabled:opacity-50">{saving ? "Saving..." : editing ? "Save changes" : "Create service"}</button>
                     </DialogFooter>
                 </form>
             </DialogContent>

@@ -123,23 +123,23 @@ export default function NewPatientIntake({
     const today = new Date().toISOString().split("T")[0];
 
     return (
-        <div className="bg-white border border-slate-200/90 rounded-3xl overflow-hidden shadow-2xs">
+        <div className="bg-white border border-[#E7E2D8] rounded-3xl overflow-hidden shadow-2xs">
             {/* Intake Header */}
-            <div className="px-6 py-5 border-b border-slate-100 bg-slate-50/70 flex items-center justify-between">
+            <div className="px-6 py-5 border-b border-[#F0ECE3] bg-[#FAFAF9]/70 flex items-center justify-between">
                 <div className="flex items-center gap-3">
-                    <div className="size-11 rounded-2xl bg-teal-600 text-white flex items-center justify-center shadow-xs">
+                    <div className="size-11 rounded-2xl bg-[#0A0A0A] text-[#FFD700] flex items-center justify-center shadow-xs">
                         <PersonAddOutlinedIcon sx={{ fontSize: 22 }} />
                     </div>
                     <div>
-                        <h2 className="text-base sm:text-lg font-black text-slate-900 tracking-tight">
+                        <h2 className="text-base sm:text-lg font-black text-[#111111] tracking-tight">
                             Rapid Walk-In Patient Registration
                         </h2>
-                        <p className="text-xs text-slate-500 font-medium">
+                        <p className="text-xs text-[#666666] font-medium">
                             Create permanent MRN record and secure chair slot in one step.
                         </p>
                     </div>
                 </div>
-                <span className="px-3 py-1 rounded-full text-xs font-bold bg-teal-50 text-teal-800 border border-teal-200/80">
+                <span className="px-3 py-1 rounded-full text-xs font-bold bg-[#FFFDF2] text-[#8A5E00] border border-[#EADBC1]">
                     Auto MRN
                 </span>
             </div>
@@ -165,16 +165,16 @@ export default function NewPatientIntake({
 
                 {/* Section 1: Patient Demographics */}
                 <div className="space-y-4">
-                    <div className="flex items-center gap-2 border-b border-slate-100 pb-2">
-                        <PersonOutlineOutlinedIcon sx={{ fontSize: 16, color: "#0D9488" }} />
-                        <h3 className="text-xs font-black uppercase tracking-wider text-slate-800">
+                    <div className="flex items-center gap-2 border-b border-[#F0ECE3] pb-2">
+                        <PersonOutlineOutlinedIcon sx={{ fontSize: 16, color: "#CA8A04" }} />
+                        <h3 className="text-xs font-black uppercase tracking-wider text-[#262626]">
                             1. Patient Demographics
                         </h3>
                     </div>
 
                     <div className="grid sm:grid-cols-2 gap-4">
                         <div className="space-y-1.5">
-                            <label htmlFor="new-name" className="text-xs font-extrabold text-slate-700 flex items-center gap-1">
+                            <label htmlFor="new-name" className="text-xs font-extrabold text-[#404040] flex items-center gap-1">
                                 <span>Full Name</span>
                                 <span className="text-red-500">*</span>
                             </label>
@@ -186,12 +186,12 @@ export default function NewPatientIntake({
                                 onChange={handleChange}
                                 placeholder="e.g. Tariq Mehmood"
                                 required
-                                className="w-full px-3.5 py-2.5 bg-slate-50/60 focus:bg-white border border-slate-200 rounded-xl text-xs sm:text-sm text-slate-900 placeholder:text-slate-400 focus:outline-none focus:border-teal-500 focus:ring-2 focus:ring-teal-500/20 transition-all font-medium"
+                                className="w-full px-3.5 py-2.5 bg-[#FAFAF9] focus:bg-white border border-[#E7E2D8] rounded-xl text-xs sm:text-sm text-[#111111] placeholder:text-[#737373] focus:outline-none focus:border-[#CA8A04] focus:ring-2 focus:ring-[#CA8A04]/20 transition-all font-medium"
                             />
                         </div>
 
                         <div className="space-y-1.5">
-                            <label htmlFor="new-phone" className="text-xs font-extrabold text-slate-700 flex items-center gap-1">
+                            <label htmlFor="new-phone" className="text-xs font-extrabold text-[#404040] flex items-center gap-1">
                                 <span>Phone Number</span>
                                 <span className="text-red-500">*</span>
                             </label>
@@ -203,12 +203,12 @@ export default function NewPatientIntake({
                                 onChange={handleChange}
                                 placeholder="03001234567"
                                 required
-                                className="w-full px-3.5 py-2.5 bg-slate-50/60 focus:bg-white border border-slate-200 rounded-xl text-xs sm:text-sm text-slate-900 placeholder:text-slate-400 focus:outline-none focus:border-teal-500 focus:ring-2 focus:ring-teal-500/20 transition-all font-medium font-mono"
+                                className="w-full px-3.5 py-2.5 bg-[#FAFAF9] focus:bg-white border border-[#E7E2D8] rounded-xl text-xs sm:text-sm text-[#111111] placeholder:text-[#737373] focus:outline-none focus:border-[#CA8A04] focus:ring-2 focus:ring-[#CA8A04]/20 transition-all font-medium font-mono"
                             />
                         </div>
 
                         <div className="space-y-1.5">
-                            <label htmlFor="new-age" className="text-xs font-extrabold text-slate-700 flex items-center gap-1">
+                            <label htmlFor="new-age" className="text-xs font-extrabold text-[#404040] flex items-center gap-1">
                                 <span>Age</span>
                                 <span className="text-red-500">*</span>
                             </label>
@@ -222,13 +222,13 @@ export default function NewPatientIntake({
                                 min="1"
                                 max="130"
                                 required
-                                className="w-full px-3.5 py-2.5 bg-slate-50/60 focus:bg-white border border-slate-200 rounded-xl text-xs sm:text-sm text-slate-900 placeholder:text-slate-400 focus:outline-none focus:border-teal-500 focus:ring-2 focus:ring-teal-500/20 transition-all font-medium"
+                                className="w-full px-3.5 py-2.5 bg-[#FAFAF9] focus:bg-white border border-[#E7E2D8] rounded-xl text-xs sm:text-sm text-[#111111] placeholder:text-[#737373] focus:outline-none focus:border-[#CA8A04] focus:ring-2 focus:ring-[#CA8A04]/20 transition-all font-medium"
                             />
                         </div>
 
                         <div className="space-y-1.5">
-                            <label htmlFor="new-cnic" className="text-xs font-extrabold text-slate-700">
-                                CNIC <span className="text-slate-400 text-[10px] font-normal">(Optional, 13 digits)</span>
+                            <label htmlFor="new-cnic" className="text-xs font-extrabold text-[#404040]">
+                                CNIC <span className="text-[#737373] text-[10px] font-normal">(Optional, 13 digits)</span>
                             </label>
                             <input
                                 id="new-cnic"
@@ -237,7 +237,7 @@ export default function NewPatientIntake({
                                 value={formData.cnic}
                                 onChange={handleChange}
                                 placeholder="37405-1234567-1"
-                                className="w-full px-3.5 py-2.5 bg-slate-50/60 focus:bg-white border border-slate-200 rounded-xl text-xs sm:text-sm text-slate-900 placeholder:text-slate-400 focus:outline-none focus:border-teal-500 focus:ring-2 focus:ring-teal-500/20 transition-all font-medium font-mono"
+                                className="w-full px-3.5 py-2.5 bg-[#FAFAF9] focus:bg-white border border-[#E7E2D8] rounded-xl text-xs sm:text-sm text-[#111111] placeholder:text-[#737373] focus:outline-none focus:border-[#CA8A04] focus:ring-2 focus:ring-[#CA8A04]/20 transition-all font-medium font-mono"
                             />
                         </div>
                     </div>
@@ -245,9 +245,9 @@ export default function NewPatientIntake({
 
                 {/* Section 2: Clinical Procedure & Operatory Slot */}
                 <div className="space-y-4 pt-2">
-                    <div className="flex items-center gap-2 border-b border-slate-100 pb-2">
-                        <CalendarTodayOutlinedIcon sx={{ fontSize: 16, color: "#0D9488" }} />
-                        <h3 className="text-xs font-black uppercase tracking-wider text-slate-800">
+                    <div className="flex items-center gap-2 border-b border-[#F0ECE3] pb-2">
+                        <CalendarTodayOutlinedIcon sx={{ fontSize: 16, color: "#CA8A04" }} />
+                        <h3 className="text-xs font-black uppercase tracking-wider text-[#262626]">
                             2. Clinical Visit &amp; Schedule
                         </h3>
                     </div>
@@ -255,7 +255,7 @@ export default function NewPatientIntake({
                     <div className="grid sm:grid-cols-2 gap-4">
                         {/* Date Picker */}
                         <div className="space-y-1.5">
-                            <label className="text-xs font-extrabold text-slate-700 flex items-center gap-1">
+                            <label className="text-xs font-extrabold text-[#404040] flex items-center gap-1">
                                 <span>Appointment Date</span>
                                 <span className="text-red-500">*</span>
                             </label>
@@ -271,7 +271,7 @@ export default function NewPatientIntake({
 
                         {/* Treatment Select */}
                         <div className="space-y-1.5">
-                            <label htmlFor="new-treatment" className="text-xs font-extrabold text-slate-700 flex items-center gap-1">
+                            <label htmlFor="new-treatment" className="text-xs font-extrabold text-[#404040] flex items-center gap-1">
                                 <span>Clinical Procedure</span>
                                 <span className="text-red-500">*</span>
                             </label>
@@ -309,12 +309,12 @@ export default function NewPatientIntake({
                     {/* Time Slot Selector */}
                     <div className="space-y-2 pt-1">
                         <div className="flex items-center justify-between">
-                            <label className="text-xs font-extrabold text-slate-700 flex items-center gap-1.5">
-                                <AccessTimeOutlinedIcon sx={{ fontSize: 14, color: "#0D9488" }} />
+                            <label className="text-xs font-extrabold text-[#404040] flex items-center gap-1.5">
+                                <AccessTimeOutlinedIcon sx={{ fontSize: 14, color: "#CA8A04" }} />
                                 <span>Select Operatory Time Slot</span>
                                 <span className="text-red-500">*</span>
                             </label>
-                            <span className="text-[10px] font-bold text-teal-700 bg-teal-50 px-2 py-0.5 rounded border border-teal-200">
+                            <span className="text-[10px] font-bold text-[#8A5E00] bg-[#FFFDF2] px-2 py-0.5 rounded border border-[#EADBC1]">
                                 12:00 PM – 8:00 PM Shift
                             </span>
                         </div>
@@ -335,14 +335,14 @@ export default function NewPatientIntake({
 
                     {/* Selected Procedure Preview */}
                     {selectedTreatment && (
-                        <div className="flex items-center justify-between p-3.5 rounded-2xl bg-teal-50/60 border border-teal-200/80 text-xs text-slate-700 font-semibold">
+                        <div className="flex items-center justify-between p-3.5 rounded-2xl bg-[#FFFDF2] border border-[#EADBC1] text-xs text-[#404040] font-semibold">
                             <div className="flex items-center gap-2">
-                                <span className="size-2 rounded-full bg-teal-600" />
+                                <span className="size-2 rounded-full bg-[#0A0A0A]" />
                                 <span>{selectedTreatment.name}</span>
-                                <span className="text-slate-400">·</span>
-                                <span className="text-slate-500">{formData.durationMin ?? 10} min duration</span>
+                                <span className="text-[#737373]">·</span>
+                                <span className="text-[#666666]">{formData.durationMin ?? 10} min duration</span>
                             </div>
-                            <span className="font-black text-teal-900 text-sm">
+                            <span className="font-black text-[#8A5E00] text-sm">
                                 Rs. {selectedTreatment.price.toLocaleString()}
                             </span>
                         </div>
@@ -356,7 +356,7 @@ export default function NewPatientIntake({
 
                     {/* Notes */}
                     <div className="space-y-1.5">
-                        <label htmlFor="new-notes" className="text-xs font-extrabold text-slate-700">
+                        <label htmlFor="new-notes" className="text-xs font-extrabold text-[#404040]">
                             Presenting Complaint / Patient Notes (Optional)
                         </label>
                         <textarea
@@ -366,7 +366,7 @@ export default function NewPatientIntake({
                             value={formData.notes}
                             onChange={handleChange}
                             placeholder="e.g. Severe tooth sensitivity lower right molar..."
-                            className="w-full px-3.5 py-2.5 bg-white border border-slate-200 rounded-xl text-xs sm:text-sm text-slate-900 placeholder:text-slate-400 focus:outline-none focus:border-teal-500 focus:ring-2 focus:ring-teal-500/20 transition-all resize-none font-medium"
+                            className="w-full px-3.5 py-2.5 bg-white border border-[#E7E2D8] rounded-xl text-xs sm:text-sm text-[#111111] placeholder:text-[#737373] focus:outline-none focus:border-[#CA8A04] focus:ring-2 focus:ring-[#CA8A04]/20 transition-all resize-none font-medium"
                         />
                     </div>
                 </div>
@@ -375,7 +375,7 @@ export default function NewPatientIntake({
                 <button
                     type="submit"
                     disabled={loading || isSunday(formData.date) || !formData.time}
-                    className="w-full py-4 rounded-2xl bg-teal-600 hover:bg-teal-700 text-white font-extrabold text-sm transition-all shadow-md shadow-teal-600/25 disabled:opacity-40 disabled:cursor-not-allowed flex items-center justify-center gap-2 cursor-pointer active:scale-[0.99]"
+                    className="w-full py-4 rounded-2xl bg-[#0A0A0A] hover:bg-[#111111] text-[#FFD700] font-extrabold text-sm transition-all shadow-md shadow-black/20 disabled:opacity-40 disabled:cursor-not-allowed flex items-center justify-center gap-2 cursor-pointer active:scale-[0.99]"
                 >
                     {loading ? (
                         <>

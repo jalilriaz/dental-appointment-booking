@@ -233,25 +233,25 @@ export default function SchedulePatientSessionDialog({
 
     return (
         <Dialog open={open} onOpenChange={onOpenChange}>
-            <DialogContent className="sm:max-w-xl bg-white border border-slate-200 text-slate-900 shadow-2xl rounded-3xl p-0 overflow-hidden flex flex-col max-h-[90vh]">
+            <DialogContent className="sm:max-w-xl bg-white border border-[#E7E2D8] text-[#111111] shadow-2xl rounded-3xl p-0 overflow-hidden flex flex-col max-h-[90vh]">
                 {/* Header */}
-                <DialogHeader className="p-5 sm:p-6 border-b border-slate-100 bg-slate-50/70 shrink-0 pr-14">
+                <DialogHeader className="p-5 sm:p-6 border-b border-[#F0ECE3] bg-[#FAFAF9]/70 shrink-0 pr-14">
                     <div className="flex items-center gap-2 mb-1">
-                        <span className="text-[10px] font-black uppercase tracking-wider text-teal-800 bg-teal-50 px-2.5 py-0.5 rounded-full border border-teal-200/90 inline-flex items-center gap-1">
-                            <CalendarMonthOutlined sx={{ fontSize: 13 }} className="text-teal-600" />
+                        <span className="text-[10px] font-black uppercase tracking-wider text-[#8A5E00] bg-[#FFFDF2] px-2.5 py-0.5 rounded-full border border-[#EADBC1]/90 inline-flex items-center gap-1">
+                            <CalendarMonthOutlined sx={{ fontSize: 13 }} className="text-[#8A5E00]" />
                             {plan ? "Plan Session Scheduling" : "Clinical Appointment Booking"}
                         </span>
                         {patient.patientCode && (
-                            <span className="text-[11px] font-mono font-bold text-slate-500">
+                            <span className="text-[11px] font-mono font-bold text-[#666666]">
                                 #{patient.patientCode}
                             </span>
                         )}
                     </div>
-                    <DialogTitle className="text-xl sm:text-2xl font-black text-slate-900 tracking-tight">
+                    <DialogTitle className="text-xl sm:text-2xl font-black text-[#111111] tracking-tight">
                         {plan ? `Schedule Next Session` : `Book Appointment`}
                     </DialogTitle>
-                    <DialogDescription className="text-xs text-slate-500 font-medium">
-                        Patient: <strong className="text-slate-800">{patient.name}</strong> · {patient.phone}
+                    <DialogDescription className="text-xs text-[#666666] font-medium">
+                        Patient: <strong className="text-[#262626]">{patient.name}</strong> · {patient.phone}
                     </DialogDescription>
                 </DialogHeader>
 
@@ -259,21 +259,21 @@ export default function SchedulePatientSessionDialog({
                 <form onSubmit={handleSubmit} className="flex-1 overflow-y-auto p-5 sm:p-6 space-y-4 custom-scrollbar">
                     {/* Active Plan Context Banner */}
                     {plan ? (
-                        <div className="p-3.5 rounded-2xl bg-teal-50/80 border border-teal-200/90 flex items-start justify-between gap-3 shadow-2xs">
+                        <div className="p-3.5 rounded-2xl bg-[#FFFDF2] border border-[#EADBC1]/90 flex items-start justify-between gap-3 shadow-2xs">
                             <div className="flex items-start gap-2.5">
-                                <div className="size-8 rounded-xl bg-teal-600 text-white flex items-center justify-center shrink-0 shadow-2xs mt-0.5">
+                                <div className="size-8 rounded-xl bg-[#0A0A0A] text-[#FFD700] flex items-center justify-center shrink-0 shadow-2xs mt-0.5">
                                     <AutoAwesomeOutlined sx={{ fontSize: 16 }} />
                                 </div>
                                 <div>
-                                    <p className="text-xs font-black text-teal-950">
+                                    <p className="text-xs font-black text-[#111111]">
                                         {plan.treatmentName}
                                     </p>
-                                    <p className="text-[11px] font-semibold text-teal-700 mt-0.5">
+                                    <p className="text-[11px] font-semibold text-[#8A5E00] mt-0.5">
                                         Scheduling Visit #{plan.sessionNumber || "Next"} · Open-ended ongoing case
                                     </p>
                                 </div>
                             </div>
-                            <span className="text-[10px] font-extrabold uppercase bg-white/80 text-teal-800 border border-teal-300 px-2 py-0.5 rounded-full shrink-0">
+                            <span className="text-[10px] font-extrabold uppercase bg-white/80 text-[#8A5E00] border border-[#EADBC1] px-2 py-0.5 rounded-full shrink-0">
                                 Linked Visit
                             </span>
                         </div>
@@ -281,8 +281,8 @@ export default function SchedulePatientSessionDialog({
                         /* Regular Procedure Selector + Active Ongoing Case Auto-Link Banner (3A) */
                         <div className="space-y-2.5">
                             <div className="space-y-1.5">
-                                <Label className="text-xs font-extrabold text-slate-700 flex items-center gap-1.5">
-                                    <MedicalServicesOutlined sx={{ fontSize: 14 }} className="text-teal-600" />
+                                <Label className="text-xs font-extrabold text-[#404040] flex items-center gap-1.5">
+                                    <MedicalServicesOutlined sx={{ fontSize: 14 }} className="text-[#8A5E00]" />
                                     <span>Clinical Procedure / Treatment *</span>
                                 </Label>
                                 <Select
@@ -293,10 +293,10 @@ export default function SchedulePatientSessionDialog({
                                         setTime("");
                                     }}
                                 >
-                                    <SelectTrigger className="w-full h-11 bg-slate-50/90 border-slate-200 rounded-xl text-xs sm:text-sm font-semibold">
+                                    <SelectTrigger className="w-full h-11 bg-[#FAFAF9]/90 border-[#E7E2D8] rounded-xl text-xs sm:text-sm font-semibold">
                                         <SelectValue placeholder="Select dental procedure..." />
                                     </SelectTrigger>
-                                    <SelectContent className="max-h-64 bg-white border-slate-200 shadow-xl rounded-xl">
+                                    <SelectContent className="max-h-64 bg-white border-[#E7E2D8] shadow-xl rounded-xl">
                                         {treatments.map((t) => (
                                             <SelectItem key={t.id} value={t.id} className="text-xs sm:text-sm font-medium">
                                                 {t.name} — {formatPKR(t.price)} ({t.durationMin} min)
@@ -307,26 +307,26 @@ export default function SchedulePatientSessionDialog({
                             </div>
 
                             {matchingOngoingPlan && (
-                                <div className="p-3 rounded-2xl bg-teal-50/80 border border-teal-200 space-y-2">
+                                <div className="p-3 rounded-2xl bg-[#FFFDF2] border border-[#EADBC1] space-y-2">
                                     <div className="flex items-center justify-between gap-2">
-                                        <p className="text-xs font-extrabold text-teal-950 flex items-center gap-1.5">
-                                            <AutoAwesomeOutlined sx={{ fontSize: 15 }} className="text-teal-700" />
+                                        <p className="text-xs font-extrabold text-[#111111] flex items-center gap-1.5">
+                                            <AutoAwesomeOutlined sx={{ fontSize: 15 }} className="text-[#8A5E00]" />
                                             <span>
                                                 {skipActivePlan
                                                     ? `Starting New Separate ${matchingOngoingPlan.treatmentName} Case`
                                                     : `Attaching as Visit #${matchingOngoingPlan.activeVisitsCount + 1} of Ongoing Case`}
                                             </span>
                                         </p>
-                                        <span className="text-[10px] font-bold px-2 py-0.5 rounded-full bg-white text-teal-800 border border-teal-200 shrink-0">
+                                        <span className="text-[10px] font-bold px-2 py-0.5 rounded-full bg-white text-[#8A5E00] border border-[#EADBC1] shrink-0">
                                             {skipActivePlan ? "New Fee Applies" : "Rs. 0 Extra Package Fee"}
                                         </span>
                                     </div>
-                                    <label className="flex items-center gap-2 text-[11px] font-semibold text-slate-700 cursor-pointer pt-1 border-t border-teal-200/60">
+                                    <label className="flex items-center gap-2 text-[11px] font-semibold text-[#404040] cursor-pointer pt-1 border-t border-[#EADBC1]/60">
                                         <input
                                             type="checkbox"
                                             checked={skipActivePlan}
                                             onChange={(e) => setSkipActivePlan(e.target.checked)}
-                                            className="rounded border-slate-300 text-teal-600 focus:ring-teal-500/20 size-3.5 cursor-pointer"
+                                            className="rounded border-[#D6D0C4] text-[#8A5E00] focus:ring-[#CA8A04]/20 size-3.5 cursor-pointer"
                                         />
                                         <span>Start as a separate new treatment case (e.g. different tooth)</span>
                                     </label>
@@ -338,11 +338,11 @@ export default function SchedulePatientSessionDialog({
                     {/* Date Picker */}
                     <div className="space-y-1.5">
                         <div className="flex items-center justify-between">
-                            <Label className="text-xs font-extrabold text-slate-700 flex items-center gap-1.5">
-                                <CalendarMonthOutlined sx={{ fontSize: 14 }} className="text-teal-600" />
+                            <Label className="text-xs font-extrabold text-[#404040] flex items-center gap-1.5">
+                                <CalendarMonthOutlined sx={{ fontSize: 14 }} className="text-[#8A5E00]" />
                                 <span>Appointment Date *</span>
                             </Label>
-                            <span className="text-[10px] font-semibold text-slate-400">
+                            <span className="text-[10px] font-semibold text-[#737373]">
                                 Closed Sundays
                             </span>
                         </div>
@@ -361,20 +361,20 @@ export default function SchedulePatientSessionDialog({
                     {/* Available Time Slots */}
                     <div className="space-y-1.5 pt-1">
                         <div className="flex items-center justify-between">
-                            <Label className="text-xs font-extrabold text-slate-700 flex items-center gap-1.5">
-                                <AccessTimeOutlined sx={{ fontSize: 14 }} className="text-teal-600" />
+                            <Label className="text-xs font-extrabold text-[#404040] flex items-center gap-1.5">
+                                <AccessTimeOutlined sx={{ fontSize: 14 }} className="text-[#8A5E00]" />
                                 <span>Operatory Time Slot *</span>
                             </Label>
-                            <span className="text-[10px] font-bold text-teal-800 bg-teal-50 px-2 py-0.5 rounded border border-teal-200">
+                            <span className="text-[10px] font-bold text-[#8A5E00] bg-[#FFFDF2] px-2 py-0.5 rounded border border-[#EADBC1]">
                                 12:00 PM – 8:00 PM
                             </span>
                         </div>
                         {isDoctorScoped ? (
-                            <div className="flex items-center justify-between px-3 py-2 rounded-xl bg-teal-50/80 border border-teal-200 text-xs">
-                                <span className="font-bold text-teal-900">
+                            <div className="flex items-center justify-between px-3 py-2 rounded-xl bg-[#FFFDF2] border border-[#EADBC1] text-xs">
+                                <span className="font-bold text-[#8A5E00]">
                                     Scheduling under your schedule{lockedDoctorName ? ` (${lockedDoctorName})` : ""}
                                 </span>
-                                <span className="text-[10px] font-extrabold uppercase text-teal-700 bg-white px-2 py-0.5 rounded-full border border-teal-200">
+                                <span className="text-[10px] font-extrabold uppercase text-[#8A5E00] bg-white px-2 py-0.5 rounded-full border border-[#EADBC1]">
                                     Own Calendar
                                 </span>
                             </div>
@@ -403,33 +403,33 @@ export default function SchedulePatientSessionDialog({
 
                     {/* Notes */}
                     <div className="space-y-1.5 pt-1">
-                        <Label className="text-xs font-extrabold text-slate-700 flex items-center gap-1.5">
-                            <DescriptionOutlined sx={{ fontSize: 14 }} className="text-slate-500" />
+                        <Label className="text-xs font-extrabold text-[#404040] flex items-center gap-1.5">
+                            <DescriptionOutlined sx={{ fontSize: 14 }} className="text-[#666666]" />
                             <span>Clinical / Receptionist Notes (Optional)</span>
                         </Label>
                         <Input
                             value={notes}
                             onChange={(e) => setNotes(e.target.value)}
                             placeholder={plan ? `e.g. Visit #${plan.sessionNumber || "Next"} healing check / crown trial` : "e.g. Patient prefers morning slot, routine follow-up"}
-                            className="h-10 bg-slate-50/80 border-slate-200 text-xs sm:text-sm rounded-xl font-medium"
+                            className="h-10 bg-[#FAFAF9] border-[#E7E2D8] text-xs sm:text-sm rounded-xl font-medium"
                         />
                     </div>
 
                     {/* Footer Actions */}
-                    <DialogFooter className="pt-4 border-t border-slate-100 flex flex-row items-center justify-end gap-2.5">
+                    <DialogFooter className="pt-4 border-t border-[#F0ECE3] flex flex-row items-center justify-end gap-2.5">
                         <Button
                             type="button"
                             variant="outline"
                             onClick={() => onOpenChange(false)}
                             disabled={isSubmitting}
-                            className="rounded-xl border-slate-200 text-xs font-bold h-10 px-4 cursor-pointer"
+                            className="rounded-xl border-[#E7E2D8] text-xs font-bold h-10 px-4 cursor-pointer"
                         >
                             Cancel
                         </Button>
                         <Button
                             type="submit"
                             disabled={isSubmitting || !date || !time || !selectedTreatmentId}
-                            className="bg-teal-600 hover:bg-teal-700 text-white rounded-xl text-xs font-bold h-10 px-5 shadow-xs transition-all active:scale-[0.98] cursor-pointer flex items-center gap-1.5"
+                            className="bg-[#0A0A0A] hover:bg-[#111111] text-[#FFD700] rounded-xl text-xs font-bold h-10 px-5 shadow-xs transition-all active:scale-[0.98] cursor-pointer flex items-center gap-1.5"
                         >
                             {isSubmitting ? (
                                 <>

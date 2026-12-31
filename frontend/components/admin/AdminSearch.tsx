@@ -66,12 +66,12 @@ export default function AdminSearch() {
 
     return (
         <div ref={containerRef} className="relative hidden sm:block">
-            <div className="flex items-center gap-2 bg-white/[0.04] px-3 py-2 rounded-lg border border-white/10 w-64 focus-within:ring-2 focus-within:ring-teal-500/20 focus-within:border-teal-500/50 transition-all">
-                {loading ? <AutorenewOutlinedIcon className="size-4 animate-spin text-teal-400" /> : <SearchOutlinedIcon className="size-4 text-slate-400" />}
+            <div className="flex items-center gap-2 bg-white/[0.04] px-3 py-2 rounded-lg border border-white/10 w-64 focus-within:ring-2 focus-within:ring-[#FFD700]/30 focus-within:border-[#CA8A04]/50 transition-all">
+                {loading ? <AutorenewOutlinedIcon className="size-4 animate-spin text-[#CA8A04]" /> : <SearchOutlinedIcon className="size-4 text-[#737373]" />}
                 <input
                     type="text"
                     placeholder="Search patients, staff..."
-                    className="bg-transparent text-sm text-white outline-none w-full placeholder:text-slate-500"
+                    className="bg-transparent text-sm text-white outline-none w-full placeholder:text-[#666666]"
                     value={query}
                     onChange={(e) => setQuery(e.target.value)}
                     onFocus={() => {
@@ -94,20 +94,20 @@ export default function AdminSearch() {
                                     >
                                         <div className={cn(
                                             "size-8 rounded-full flex items-center justify-center shrink-0",
-                                            result.type === 'user' ? "bg-blue-500/15 text-blue-400" : "bg-teal-500/15 text-teal-400"
+                                            result.type === 'user' ? "bg-blue-500/15 text-blue-400" : "bg-[#CA8A04]/15 text-[#CA8A04]"
                                         )}>
                                             {result.type === 'user' ? <PersonOutlineOutlinedIcon className="size-4" /> : <CalendarTodayOutlinedIcon className="size-4" />}
                                         </div>
                                         <div className="flex-1 min-w-0">
                                             <p className="text-sm font-medium text-white truncate">{result.title}</p>
-                                            <p className="text-xs text-slate-400 truncate">{result.subtitle}</p>
+                                            <p className="text-xs text-[#737373] truncate">{result.subtitle}</p>
                                         </div>
                                     </Link>
                                 </li>
                             ))}
                         </ul>
                     ) : (
-                        <div className="px-4 py-3 text-center text-sm text-slate-400">
+                        <div className="px-4 py-3 text-center text-sm text-[#737373]">
                             No results found for &quot;{query}&quot;
                         </div>
                     )}

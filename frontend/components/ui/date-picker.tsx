@@ -87,10 +87,10 @@ export function DatePicker({
                     disabled={disabled}
                     className={cn(
                         "group relative inline-flex items-center gap-2 border text-left font-semibold transition-all duration-150 cursor-pointer",
-                        "bg-white border-slate-200/90 text-slate-900 shadow-2xs",
-                        "hover:bg-slate-50/80 hover:border-teal-400",
-                        "focus:outline-none focus:border-teal-600 focus:ring-2 focus:ring-teal-500/15",
-                        "disabled:opacity-50 disabled:cursor-not-allowed disabled:bg-slate-100 disabled:text-slate-400",
+                        "bg-white border-[#E7E2D8] text-[#111111] shadow-2xs",
+                        "hover:bg-[#FAFAF9] hover:border-[#CA8A04]",
+                        "focus:outline-none focus:border-[#CA8A04] focus:ring-2 focus:ring-[#CA8A04]/20/15",
+                        "disabled:opacity-50 disabled:cursor-not-allowed disabled:bg-[#F5F3EE] disabled:text-[#737373]",
                         compact
                             ? "h-9 px-3 min-w-[138px] rounded-xl text-xs"
                             : "h-11 px-4 min-w-[200px] w-full rounded-2xl text-xs sm:text-sm",
@@ -101,10 +101,10 @@ export function DatePicker({
                         className={cn(
                             "shrink-0 transition-colors duration-150",
                             compact ? "size-3.5" : "size-4",
-                            value ? "text-teal-600" : "text-slate-400 group-hover:text-teal-600"
+                            value ? "text-[#8A5E00]" : "text-[#737373] group-hover:text-[#111111]"
                         )}
                     />
-                    <span className={cn("flex-1 truncate", value ? "text-slate-900 font-semibold" : "text-slate-400 font-medium")}>
+                    <span className={cn("flex-1 truncate", value ? "text-[#111111] font-semibold" : "text-[#737373] font-medium")}>
                         {selectedDate ? format(selectedDate, compact ? "MMM d, yyyy" : "EEEE, MMM d, yyyy") : placeholder}
                     </span>
                 </button>
@@ -116,10 +116,10 @@ export function DatePicker({
                 collisionPadding={12}
                 className="w-auto p-0 border-0 bg-transparent shadow-none z-50"
             >
-                <div className="rounded-2xl border border-slate-200/90 bg-white text-slate-900 shadow-2xl shadow-slate-900/12 overflow-hidden font-sans w-[292px]">
-                    <div className="px-3.5 py-2.5 bg-slate-50/90 border-b border-slate-100 flex items-center justify-between gap-2">
-                        <div className="flex items-center gap-1.5 text-xs text-slate-600">
-                            <CalendarTodayOutlinedIcon className="size-3.5 text-teal-600" />
+                <div className="rounded-2xl border border-[#E7E2D8] bg-white text-[#111111] shadow-2xl shadow-slate-900/12 overflow-hidden font-sans w-[292px]">
+                    <div className="px-3.5 py-2.5 bg-[#FAFAF9]/90 border-b border-[#F0ECE3] flex items-center justify-between gap-2">
+                        <div className="flex items-center gap-1.5 text-xs text-[#525252]">
+                            <CalendarTodayOutlinedIcon className="size-3.5 text-[#8A5E00]" />
                             <span className="font-semibold">{headerLabel}</span>
                         </div>
                         {!todayBlocked && (
@@ -129,7 +129,7 @@ export function DatePicker({
                                     onChange(todayKey);
                                     setOpen(false);
                                 }}
-                                className="text-[11px] font-semibold text-teal-700 hover:text-teal-800 px-2 py-0.5 rounded-md hover:bg-teal-50 transition-colors cursor-pointer"
+                                className="text-[11px] font-semibold text-[#8A5E00] hover:text-[#111111] px-2 py-0.5 rounded-md hover:bg-[#FFFDF2] transition-colors cursor-pointer"
                             >
                                 Today
                             </button>
@@ -152,19 +152,19 @@ export function DatePicker({
                             months: "relative flex flex-col w-full",
                             month: "space-y-2.5 w-full",
                             month_caption: "flex justify-center items-center h-8 relative px-8",
-                            caption_label: "text-xs font-bold text-slate-900 tracking-tight flex items-center gap-1",
+                            caption_label: "text-xs font-bold text-[#111111] tracking-tight flex items-center gap-1",
                             dropdowns: "flex items-center justify-center gap-1.5 text-xs font-semibold",
-                            dropdown_root: "relative border border-slate-200 rounded-lg bg-white px-2 py-1 text-xs",
+                            dropdown_root: "relative border border-[#E7E2D8] rounded-lg bg-white px-2 py-1 text-xs",
                             nav: "flex items-center gap-1 absolute inset-x-0 top-0 justify-between",
-                            button_previous: "size-7 inline-flex items-center justify-center rounded-lg bg-slate-50 border border-slate-200/80 text-slate-600 hover:bg-teal-50 hover:text-teal-700 hover:border-teal-200 transition-colors cursor-pointer",
-                            button_next: "size-7 inline-flex items-center justify-center rounded-lg bg-slate-50 border border-slate-200/80 text-slate-600 hover:bg-teal-50 hover:text-teal-700 hover:border-teal-200 transition-colors cursor-pointer",
+                            button_previous: "size-7 inline-flex items-center justify-center rounded-lg bg-[#FAFAF9] border border-[#E7E2D8] text-[#525252] hover:bg-[#FFFDF2] hover:text-[#111111] hover:border-[#EADBC1] transition-colors cursor-pointer",
+                            button_next: "size-7 inline-flex items-center justify-center rounded-lg bg-[#FAFAF9] border border-[#E7E2D8] text-[#525252] hover:bg-[#FFFDF2] hover:text-[#111111] hover:border-[#EADBC1] transition-colors cursor-pointer",
                             weekdays: "grid grid-cols-7",
-                            weekday: "text-slate-400 font-semibold text-[11px] uppercase tracking-wider text-center py-1",
+                            weekday: "text-[#737373] font-semibold text-[11px] uppercase tracking-wider text-center py-1",
                             week: "grid grid-cols-7 mt-0.5",
                             day: "relative p-0.5 text-center focus-within:z-20",
                             today: "",
-                            outside: "text-slate-400",
-                            disabled: "text-slate-400 cursor-not-allowed",
+                            outside: "text-[#737373]",
+                            disabled: "text-[#737373] cursor-not-allowed",
                             hidden: "invisible",
                         }}
                         components={{
@@ -184,16 +184,16 @@ export function DatePicker({
                                         type="button"
                                         disabled={isDisabled}
                                         className={cn(
-                                            "size-8 rounded-lg text-xs font-semibold transition-all duration-150 flex items-center justify-center mx-auto focus:outline-none focus:ring-2 focus:ring-teal-500/40",
+                                            "size-8 rounded-lg text-xs font-semibold transition-all duration-150 flex items-center justify-center mx-auto focus:outline-none focus:ring-2 focus:ring-[#CA8A04]/20/40",
                                             isSelected
-                                                ? "bg-teal-600 text-white shadow-sm shadow-teal-600/30 font-bold cursor-pointer"
+                                                ? "bg-[#0A0A0A] text-[#FFD700] shadow-sm shadow-black/20 font-bold cursor-pointer"
                                                 : isDisabled
-                                                  ? "text-slate-400/80 line-through cursor-not-allowed bg-slate-50/50"
+                                                  ? "text-[#737373]/80 line-through cursor-not-allowed bg-[#FAFAF9]"
                                                   : isToday
-                                                    ? "bg-teal-50 text-teal-800 border border-teal-300 font-bold cursor-pointer"
+                                                    ? "bg-[#FFFDF2] text-[#8A5E00] border border-[#EADBC1] font-bold cursor-pointer"
                                                     : isOutside
-                                                      ? "text-slate-400 hover:text-slate-600 hover:bg-slate-50 cursor-pointer"
-                                                      : "text-slate-800 hover:bg-teal-50 hover:text-teal-800 cursor-pointer"
+                                                      ? "text-[#737373] hover:text-[#525252] hover:bg-[#FAFAF9] cursor-pointer"
+                                                      : "text-[#262626] hover:bg-[#FFFDF2] hover:text-[#111111] cursor-pointer"
                                         )}
                                         {...props}
                                     />
@@ -203,9 +203,9 @@ export function DatePicker({
                     />
 
                     {selectedDate && allowClear && (
-                        <div className="px-3.5 py-2 bg-slate-50/70 border-t border-slate-100 flex items-center justify-between text-[11px]">
-                            <span className="text-slate-500">
-                                Selected: <strong className="text-slate-800">{format(selectedDate, "MMM d, yyyy")}</strong>
+                        <div className="px-3.5 py-2 bg-[#FAFAF9]/70 border-t border-[#F0ECE3] flex items-center justify-between text-[11px]">
+                            <span className="text-[#666666]">
+                                Selected: <strong className="text-[#262626]">{format(selectedDate, "MMM d, yyyy")}</strong>
                             </span>
                             <button
                                 type="button"
@@ -213,7 +213,7 @@ export function DatePicker({
                                     onChange("");
                                     setOpen(false);
                                 }}
-                                className="text-slate-500 hover:text-rose-600 font-semibold px-2 py-0.5 rounded-md hover:bg-rose-50 transition-colors cursor-pointer"
+                                className="text-[#666666] hover:text-rose-600 font-semibold px-2 py-0.5 rounded-md hover:bg-rose-50 transition-colors cursor-pointer"
                             >
                                 Clear
                             </button>

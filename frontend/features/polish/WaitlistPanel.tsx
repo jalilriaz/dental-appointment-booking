@@ -70,7 +70,7 @@ export default function WaitlistPanel({
                 title="Cancellation waitlist & backfill"
                 subtitle="Capture standby patients and fill opened slots as soon as an appointment cancels."
                 actions={
-                    <button type="button" onClick={() => setOpen(true)} className="inline-flex items-center gap-1.5 px-4 py-2 rounded-xl bg-teal-600 hover:bg-teal-700 text-white text-xs font-semibold cursor-pointer">
+                    <button type="button" onClick={() => setOpen(true)} className="inline-flex items-center gap-1.5 px-4 py-2 rounded-xl bg-[#0A0A0A] hover:bg-[#111111] text-[#FFD700] text-xs font-semibold cursor-pointer">
                         <AddOutlined sx={{ fontSize: 16 }} /> Add waitlist patient
                     </button>
                 }
@@ -94,9 +94,9 @@ export default function WaitlistPanel({
                 rightSlot={<SearchInput value={query} onChange={setQuery} placeholder="Search name or phone..." className="w-full sm:w-60" />}
             />
 
-            <div className="rounded-2xl border border-slate-200 bg-white shadow-xs overflow-x-auto">
+            <div className="rounded-2xl border border-[#E7E2D8] bg-white shadow-xs overflow-x-auto">
                 <table className="w-full text-left border-collapse text-xs">
-                    <thead className="bg-slate-50 border-b border-slate-200 text-slate-600 font-semibold">
+                    <thead className="bg-[#FAFAF9] border-b border-[#E7E2D8] text-[#525252] font-semibold">
                         <tr>
                             <th className="px-4 py-3">Patient</th>
                             <th className="px-4 py-3">Preferred date &amp; window</th>
@@ -105,23 +105,23 @@ export default function WaitlistPanel({
                             <th className="px-4 py-3 text-right">Actions</th>
                         </tr>
                     </thead>
-                    <tbody className="divide-y divide-slate-100">
+                    <tbody className="divide-y divide-[#F0ECE3]">
                         {filtered.length === 0 ? (
-                            <tr><td colSpan={5} className="py-10 text-center text-slate-500">No patients on the waitlist.</td></tr>
+                            <tr><td colSpan={5} className="py-10 text-center text-[#666666]">No patients on the waitlist.</td></tr>
                         ) : filtered.map((e) => (
-                            <tr key={e.id} className="hover:bg-slate-50/70">
-                                <td className="px-4 py-3"><p className="font-semibold text-slate-900">{e.patientName}</p><p className="text-[11px] text-slate-500">{e.patientPhone}</p></td>
-                                <td className="px-4 py-3 text-slate-700">{formatKarachiDate(e.preferredDate, "short")}{e.preferredTimeSlot ? ` · ${e.preferredTimeSlot}` : ""}</td>
-                                <td className="px-4 py-3 text-slate-600">{e.treatmentName || "Any consultation"}</td>
+                            <tr key={e.id} className="hover:bg-[#FAFAF9]/70">
+                                <td className="px-4 py-3"><p className="font-semibold text-[#111111]">{e.patientName}</p><p className="text-[11px] text-[#666666]">{e.patientPhone}</p></td>
+                                <td className="px-4 py-3 text-[#404040]">{formatKarachiDate(e.preferredDate, "short")}{e.preferredTimeSlot ? ` · ${e.preferredTimeSlot}` : ""}</td>
+                                <td className="px-4 py-3 text-[#525252]">{e.treatmentName || "Any consultation"}</td>
                                 <td className="px-4 py-3"><StatusBadge status={e.status} /></td>
                                 <td className="px-4 py-3 text-right whitespace-nowrap space-x-1">
                                     {e.status === "WAITING" && (
-                                        <button type="button" onClick={() => handleNotify(e.id)} className="px-2.5 py-1 rounded-lg bg-teal-600 hover:bg-teal-700 text-white font-semibold cursor-pointer">Notify slot</button>
+                                        <button type="button" onClick={() => handleNotify(e.id)} className="px-2.5 py-1 rounded-lg bg-[#0A0A0A] hover:bg-[#111111] text-[#FFD700] font-semibold cursor-pointer">Notify slot</button>
                                     )}
                                     {(e.status === "WAITING" || e.status === "NOTIFIED") && (
                                         <>
                                             <button type="button" onClick={() => handleStatus(e.id, "BOOKED")} className="px-2.5 py-1 rounded-lg border border-emerald-200 text-emerald-700 hover:bg-emerald-50 font-semibold cursor-pointer">Mark booked</button>
-                                            <button type="button" onClick={() => handleStatus(e.id, "CANCELLED")} className="px-2.5 py-1 rounded-lg border border-slate-200 text-slate-600 hover:bg-slate-100 font-semibold cursor-pointer">Cancel</button>
+                                            <button type="button" onClick={() => handleStatus(e.id, "CANCELLED")} className="px-2.5 py-1 rounded-lg border border-[#E7E2D8] text-[#525252] hover:bg-[#F5F3EE] font-semibold cursor-pointer">Cancel</button>
                                         </>
                                     )}
                                 </td>

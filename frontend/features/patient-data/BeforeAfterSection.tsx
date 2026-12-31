@@ -28,10 +28,10 @@ export default function BeforeAfterSection({
 
     if (!isAdmin) {
         return (
-            <div className="p-6 rounded-2xl bg-slate-50 border border-slate-200 text-center space-y-1.5">
-                <LockOutlined className="text-slate-400" sx={{ fontSize: 22 }} />
-                <p className="text-xs font-semibold text-slate-700">Doctor / Admin only</p>
-                <p className="text-xs text-slate-500">Clinical before/after photos and website publishing consent are managed by the doctor.</p>
+            <div className="p-6 rounded-2xl bg-[#FAFAF9] border border-[#E7E2D8] text-center space-y-1.5">
+                <LockOutlined className="text-[#737373]" sx={{ fontSize: 22 }} />
+                <p className="text-xs font-semibold text-[#404040]">Doctor / Admin only</p>
+                <p className="text-xs text-[#666666]">Clinical before/after photos and website publishing consent are managed by the doctor.</p>
             </div>
         );
     }
@@ -83,22 +83,22 @@ export default function BeforeAfterSection({
     return (
         <div className="space-y-4">
             <div className="flex items-center justify-between">
-                <p className="text-xs text-slate-500">Public gallery requires both patient consent and explicit publishing.</p>
-                <button type="button" onClick={() => setOpen(true)} className="inline-flex items-center gap-1.5 px-3 py-1.5 rounded-xl bg-teal-600 hover:bg-teal-700 text-white text-xs font-semibold cursor-pointer">
+                <p className="text-xs text-[#666666]">Public gallery requires both patient consent and explicit publishing.</p>
+                <button type="button" onClick={() => setOpen(true)} className="inline-flex items-center gap-1.5 px-3 py-1.5 rounded-xl bg-[#0A0A0A] hover:bg-[#111111] text-[#FFD700] text-xs font-semibold cursor-pointer">
                     <AddPhotoAlternateOutlined sx={{ fontSize: 15 }} /> Upload case photos
                 </button>
             </div>
 
             {photos.length === 0 ? (
-                <p className="text-xs text-slate-500 text-center py-6">No before/after cases uploaded for this patient.</p>
+                <p className="text-xs text-[#666666] text-center py-6">No before/after cases uploaded for this patient.</p>
             ) : (
                 <div className="grid grid-cols-1 md:grid-cols-2 gap-4">
                     {photos.map((p) => (
-                        <div key={p.id} className="p-3.5 rounded-xl border border-slate-200 bg-white text-xs space-y-2.5">
-                            <p className="font-bold text-slate-900">{p.title}</p>
+                        <div key={p.id} className="p-3.5 rounded-xl border border-[#E7E2D8] bg-white text-xs space-y-2.5">
+                            <p className="font-bold text-[#111111]">{p.title}</p>
                             <div className="grid grid-cols-2 gap-2">
-                                <div><span className="text-[10px] font-semibold text-slate-500">Before</span><img src={`/api/before-after/${p.id}/image?side=before`} alt="Before" className="w-full h-32 object-cover rounded-lg border border-slate-200 mt-0.5" /></div>
-                                <div><span className="text-[10px] font-semibold text-slate-500">After</span><img src={`/api/before-after/${p.id}/image?side=after`} alt="After" className="w-full h-32 object-cover rounded-lg border border-slate-200 mt-0.5" /></div>
+                                <div><span className="text-[10px] font-semibold text-[#666666]">Before</span><img src={`/api/before-after/${p.id}/image?side=before`} alt="Before" className="w-full h-32 object-cover rounded-lg border border-[#E7E2D8] mt-0.5" /></div>
+                                <div><span className="text-[10px] font-semibold text-[#666666]">After</span><img src={`/api/before-after/${p.id}/image?side=after`} alt="After" className="w-full h-32 object-cover rounded-lg border border-[#E7E2D8] mt-0.5" /></div>
                             </div>
                             <div className="flex flex-wrap gap-4 pt-1">
                                 <label className="inline-flex items-center gap-1.5 cursor-pointer font-medium">
@@ -124,8 +124,8 @@ export default function BeforeAfterSection({
                         <div><Label>After image</Label><input required type="file" accept="image/jpeg,image/png,image/webp" onChange={(e) => setAfterFile(e.target.files?.[0] || null)} className="w-full text-[11px]" /></div>
                         <div><Label>Clinical note (optional)</Label><Input value={notes} onChange={(e) => setNotes(e.target.value)} /></div>
                         <DialogFooter>
-                            <button type="button" onClick={() => setOpen(false)} className="px-3 py-1.5 rounded-lg border border-slate-200 text-slate-600 font-semibold cursor-pointer">Cancel</button>
-                            <button type="submit" disabled={saving} className="px-4 py-1.5 rounded-lg bg-teal-600 hover:bg-teal-700 text-white font-semibold cursor-pointer disabled:opacity-50">{saving ? "Uploading..." : "Upload securely"}</button>
+                            <button type="button" onClick={() => setOpen(false)} className="px-3 py-1.5 rounded-lg border border-[#E7E2D8] text-[#525252] font-semibold cursor-pointer">Cancel</button>
+                            <button type="submit" disabled={saving} className="px-4 py-1.5 rounded-lg bg-[#0A0A0A] hover:bg-[#111111] text-[#FFD700] font-semibold cursor-pointer disabled:opacity-50">{saving ? "Uploading..." : "Upload securely"}</button>
                         </DialogFooter>
                     </form>
                 </DialogContent>

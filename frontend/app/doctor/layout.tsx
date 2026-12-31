@@ -1,21 +1,37 @@
 "use client";
 
-import { useState } from "react";
-import DoctorSidebar from "@/components/doctor/DoctorSidebar";
-import Header from "@/components/admin/Header";
+import PortalShell, { PortalNavSection } from "@/components/shared/PortalShell";
+import {
+  DashboardOutlined,
+  CalendarMonthOutlined,
+  PeopleAltOutlined,
+  BiotechOutlined,
+  EventBusyOutlined,
+} from "@mui/icons-material";
+
+const doctorNavSections: PortalNavSection[] = [
+  {
+    title: "Clinical Practice",
+    items: [
+      { label: "Dashboard", href: "/doctor", icon: DashboardOutlined },
+      { label: "My Calendar", href: "/doctor/calendar", icon: CalendarMonthOutlined },
+      { label: "My Patients", href: "/doctor/patients", icon: PeopleAltOutlined },
+      { label: "Lab Orders", href: "/doctor/lab-orders", icon: BiotechOutlined },
+      { label: "My Schedule", href: "/doctor/schedule", icon: EventBusyOutlined },
+    ],
+  },
+];
 
 export default function DoctorLayout({ children }: { children: React.ReactNode }) {
-    const [sidebarOpen, setSidebarOpen] = useState(false);
-
-    return (
-        <div className="min-h-screen bg-[#F1F5F9] overflow-x-clip">
-            <DoctorSidebar open={sidebarOpen} onClose={() => setSidebarOpen(false)} />
-            <div className="lg:pl-64 flex flex-col min-h-screen min-w-0">
-                <Header onMenuClick={() => setSidebarOpen(true)} label="Doctor" />
-                <main className="flex-1 p-4 sm:p-6 lg:p-8 w-full max-w-[1500px] mx-auto min-w-0">
-                    {children}
-                </main>
-            </div>
-        </div>
-    );
+  return (
+    <PortalShell
+      navSections={doctorNavSections}
+      portalLabel="Doctor Portal"
+      headerLabel="Doctor"
+      homeHref="/doctor"
+      maxWidthClass="max-w-[1500px] mx-auto"
+    >
+      {children}
+    </PortalShell>
+  );
 }

@@ -42,13 +42,13 @@ export function BusiestDaysCharts({ data }: { data: BusiestDaysData }) {
                             />
                             <Tooltip
                                 contentStyle={{ backgroundColor: 'rgba(15, 23, 42, 0.9)', borderRadius: '8px', border: '1px solid rgba(255,255,255,0.1)', boxShadow: '0 4px 6px -1px rgb(0 0 0 / 0.3)' }}
-                                itemStyle={{ color: '#14b8a6' }}
+                                itemStyle={{ color: '#CA8A04' }}
                                 labelStyle={{ color: '#e2e8f0' }}
                                 cursor={{ fill: 'rgba(255,255,255,0.05)' }}
                             />
                             <Bar dataKey="total" name="Appointments" radius={[4, 4, 0, 0]}>
                                 {data.dayOfWeekData.map((entry, index) => (
-                                    <Cell key={`cell-${index}`} fill={entry.total > 0 ? "#14b8a6" : "#334155"} />
+                                    <Cell key={`cell-${index}`} fill={entry.total > 0 ? "#CA8A04" : "#334155"} />
                                 ))}
                             </Bar>
                         </BarChart>

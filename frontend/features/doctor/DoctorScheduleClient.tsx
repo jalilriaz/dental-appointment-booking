@@ -85,17 +85,17 @@ export default function DoctorScheduleClient({
                 subtitle="View your assigned working hours and submit leave requests for admin approval."
             />
 
-            <div className="bg-white rounded-2xl border border-slate-200 p-5 grid grid-cols-1 md:grid-cols-3 gap-5 text-xs">
+            <div className="bg-white rounded-2xl border border-[#E7E2D8] p-5 grid grid-cols-1 md:grid-cols-3 gap-5 text-xs">
                 <div className="min-w-0">
-                    <span className="text-[10px] uppercase font-bold text-slate-400 block mb-1.5">Working Days</span>
+                    <span className="text-[10px] uppercase font-bold text-[#737373] block mb-1.5">Working Days</span>
                     <div className="flex flex-wrap gap-1.5">
                         {workingDaysList.length === 0 ? (
-                            <span className="font-bold text-slate-900">Not configured</span>
+                            <span className="font-bold text-[#111111]">Not configured</span>
                         ) : (
                             workingDaysList.map((day) => (
                                 <span
                                     key={day}
-                                    className="px-2 py-0.5 rounded-md bg-teal-50 text-teal-800 border border-teal-200/80 font-semibold text-[11px]"
+                                    className="px-2 py-0.5 rounded-md bg-[#FFFDF2] text-[#8A5E00] border border-[#EADBC1] font-semibold text-[11px]"
                                 >
                                     {day.slice(0, 3)}
                                 </span>
@@ -104,24 +104,24 @@ export default function DoctorScheduleClient({
                     </div>
                 </div>
                 <div className="min-w-0">
-                    <span className="text-[10px] uppercase font-bold text-slate-400 block mb-1.5">Shift Hours</span>
-                    <span className="font-bold text-slate-900 text-sm block">
+                    <span className="text-[10px] uppercase font-bold text-[#737373] block mb-1.5">Shift Hours</span>
+                    <span className="font-bold text-[#111111] text-sm block">
                         {doctor.workStart} – {doctor.workEnd}
                     </span>
                 </div>
                 <div className="min-w-0">
-                    <span className="text-[10px] uppercase font-bold text-slate-400 block mb-1.5">Break Window</span>
-                    <span className="font-bold text-slate-900 text-sm block">
+                    <span className="text-[10px] uppercase font-bold text-[#737373] block mb-1.5">Break Window</span>
+                    <span className="font-bold text-[#111111] text-sm block">
                         {doctor.breakStart && doctor.breakEnd ? `${doctor.breakStart} – ${doctor.breakEnd}` : "None configured"}
                     </span>
                 </div>
             </div>
 
-            <form onSubmit={handleSubmit} className="bg-white rounded-2xl border border-slate-200 p-5 space-y-4 text-xs">
-                <h3 className="text-sm font-extrabold text-slate-900">Request Leave</h3>
+            <form onSubmit={handleSubmit} className="bg-white rounded-2xl border border-[#E7E2D8] p-5 space-y-4 text-xs">
+                <h3 className="text-sm font-extrabold text-[#111111]">Request Leave</h3>
                 <div className="grid grid-cols-1 sm:grid-cols-2 gap-3">
                     <div>
-                        <label className="font-bold text-slate-700 block mb-1">Start Date *</label>
+                        <label className="font-bold text-[#404040] block mb-1">Start Date *</label>
                         <DatePicker
                             value={startDate}
                             onChange={(v) => setStartDate(v || "")}
@@ -132,7 +132,7 @@ export default function DoctorScheduleClient({
                         />
                     </div>
                     <div>
-                        <label className="font-bold text-slate-700 block mb-1">End Date *</label>
+                        <label className="font-bold text-[#404040] block mb-1">End Date *</label>
                         <DatePicker
                             value={endDate}
                             onChange={(v) => setEndDate(v || "")}
@@ -144,7 +144,7 @@ export default function DoctorScheduleClient({
                     </div>
                 </div>
                 <div>
-                    <label className="font-bold text-slate-700 block mb-1">Reason *</label>
+                    <label className="font-bold text-[#404040] block mb-1">Reason *</label>
                     <textarea
                         required
                         minLength={3}
@@ -152,33 +152,33 @@ export default function DoctorScheduleClient({
                         value={reason}
                         onChange={(e) => setReason(e.target.value)}
                         placeholder="Reason for leave..."
-                        className="w-full p-2.5 rounded-lg border border-slate-200"
+                        className="w-full p-2.5 rounded-lg border border-[#E7E2D8]"
                     />
                 </div>
                 <button
                     type="submit"
                     disabled={submitting}
-                    className="px-4 py-2 rounded-xl bg-teal-600 hover:bg-teal-700 text-white font-bold cursor-pointer disabled:opacity-50"
+                    className="px-4 py-2 rounded-xl bg-[#0A0A0A] hover:bg-[#111111] text-[#FFD700] font-bold cursor-pointer disabled:opacity-50"
                 >
                     {submitting ? "Submitting..." : "Submit Leave Request"}
                 </button>
             </form>
 
-            <div className="bg-white rounded-2xl border border-slate-200 overflow-hidden">
-                <div className="px-5 py-3 border-b border-slate-100 text-sm font-extrabold text-slate-900">
+            <div className="bg-white rounded-2xl border border-[#E7E2D8] overflow-hidden">
+                <div className="px-5 py-3 border-b border-[#F0ECE3] text-sm font-extrabold text-[#111111]">
                     Leave Requests
                 </div>
                 {leaves.length === 0 ? (
-                    <p className="p-6 text-xs text-slate-400 text-center">No leave requests submitted.</p>
+                    <p className="p-6 text-xs text-[#737373] text-center">No leave requests submitted.</p>
                 ) : (
-                    <div className="divide-y divide-slate-100">
+                    <div className="divide-y divide-[#F0ECE3]">
                         {leaves.map((l) => (
                             <div key={l.id} className="p-4 flex items-center justify-between text-xs">
                                 <div>
-                                    <div className="font-bold text-slate-900">
+                                    <div className="font-bold text-[#111111]">
                                         {formatKarachiDate(l.startDate, "medium")} – {formatKarachiDate(l.endDate, "medium")}
                                     </div>
-                                    <div className="text-slate-500">{l.reason}</div>
+                                    <div className="text-[#666666]">{l.reason}</div>
                                 </div>
                                 <span
                                     className={`px-2.5 py-0.5 rounded-full text-[10px] font-bold ${

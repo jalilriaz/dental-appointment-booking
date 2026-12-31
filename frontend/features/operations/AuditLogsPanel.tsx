@@ -85,10 +85,10 @@ export default function AuditLogsPanel({
 
             <form
                 onSubmit={applyFilters}
-                className="bg-white rounded-2xl border border-slate-200 p-4 grid grid-cols-1 sm:grid-cols-5 gap-3 items-end text-xs"
+                className="bg-white rounded-2xl border border-[#E7E2D8] p-4 grid grid-cols-1 sm:grid-cols-5 gap-3 items-end text-xs"
             >
                 <div>
-                    <label className="font-bold text-slate-700 block mb-1">User</label>
+                    <label className="font-bold text-[#404040] block mb-1">User</label>
                     <Select value={userId || "__all__"} onValueChange={(v) => setUserId(v === "__all__" ? "" : v)}>
                         <SelectTrigger size="sm" className="h-9 bg-white text-xs">
                             <SelectValue placeholder="All Users" />
@@ -104,7 +104,7 @@ export default function AuditLogsPanel({
                     </Select>
                 </div>
                 <div>
-                    <label className="font-bold text-slate-700 block mb-1">Action</label>
+                    <label className="font-bold text-[#404040] block mb-1">Action</label>
                     <Select value={action || "__all__"} onValueChange={(v) => setAction(v === "__all__" ? "" : v)}>
                         <SelectTrigger size="sm" className="h-9 bg-white text-xs">
                             <SelectValue placeholder="All Actions" />
@@ -120,25 +120,25 @@ export default function AuditLogsPanel({
                     </Select>
                 </div>
                 <div>
-                    <label className="font-bold text-slate-700 block mb-1">From Date</label>
-                    <input type="date" value={dateFrom} onChange={(e) => setDateFrom(e.target.value)} className="w-full px-3 py-2 rounded-lg border border-slate-200" />
+                    <label className="font-bold text-[#404040] block mb-1">From Date</label>
+                    <input type="date" value={dateFrom} onChange={(e) => setDateFrom(e.target.value)} className="w-full px-3 py-2 rounded-lg border border-[#E7E2D8]" />
                 </div>
                 <div>
-                    <label className="font-bold text-slate-700 block mb-1">To Date</label>
-                    <input type="date" value={dateTo} onChange={(e) => setDateTo(e.target.value)} className="w-full px-3 py-2 rounded-lg border border-slate-200" />
+                    <label className="font-bold text-[#404040] block mb-1">To Date</label>
+                    <input type="date" value={dateTo} onChange={(e) => setDateTo(e.target.value)} className="w-full px-3 py-2 rounded-lg border border-[#E7E2D8]" />
                 </div>
                 <button
                     type="submit"
                     disabled={loading}
-                    className="px-4 py-2 rounded-xl bg-teal-600 hover:bg-teal-700 text-white font-bold cursor-pointer disabled:opacity-50"
+                    className="px-4 py-2 rounded-xl bg-[#0A0A0A] hover:bg-[#111111] text-[#FFD700] font-bold cursor-pointer disabled:opacity-50"
                 >
                     {loading ? "Filtering..." : "Filter Logs"}
                 </button>
             </form>
 
-            <div className="bg-white rounded-2xl border border-slate-200 overflow-x-auto">
+            <div className="bg-white rounded-2xl border border-[#E7E2D8] overflow-x-auto">
                 <table className="w-full text-xs text-left">
-                    <thead className="bg-slate-50 border-b border-slate-200 text-slate-500 uppercase text-[10px]">
+                    <thead className="bg-[#FAFAF9] border-b border-[#E7E2D8] text-[#666666] uppercase text-[10px]">
                         <tr>
                             <th className="px-4 py-3">Timestamp</th>
                             <th className="px-4 py-3">Actor</th>
@@ -148,27 +148,27 @@ export default function AuditLogsPanel({
                             <th className="px-4 py-3">IP</th>
                         </tr>
                     </thead>
-                    <tbody className="divide-y divide-slate-100">
+                    <tbody className="divide-y divide-[#F0ECE3]">
                         {logs.length === 0 ? (
                             <tr>
-                                <td colSpan={6} className="px-4 py-8 text-center text-slate-400">
+                                <td colSpan={6} className="px-4 py-8 text-center text-[#737373]">
                                     No audit entries match your filters.
                                 </td>
                             </tr>
                         ) : (
                             logs.map((log) => (
-                                <tr key={log.id} className="hover:bg-slate-50/70 align-top">
-                                    <td className="px-4 py-3 whitespace-nowrap text-slate-600">
+                                <tr key={log.id} className="hover:bg-[#FAFAF9]/70 align-top">
+                                    <td className="px-4 py-3 whitespace-nowrap text-[#525252]">
                                         {new Date(log.createdAt).toLocaleString()}
                                     </td>
                                     <td className="px-4 py-3">
-                                        <div className="font-bold text-slate-900">{log.user?.name || "System"}</div>
-                                        <div className="text-[10px] text-slate-500">{log.role || log.user?.role || "—"}</div>
+                                        <div className="font-bold text-[#111111]">{log.user?.name || "System"}</div>
+                                        <div className="text-[10px] text-[#666666]">{log.role || log.user?.role || "—"}</div>
                                     </td>
-                                    <td className="px-4 py-3 font-mono font-bold text-teal-700">{log.action}</td>
+                                    <td className="px-4 py-3 font-mono font-bold text-[#8A5E00]">{log.action}</td>
                                     <td className="px-4 py-3">
-                                        <span className="font-semibold text-slate-800">{log.entity}</span>
-                                        {log.entityId && <span className="block text-[10px] font-mono text-slate-400">{log.entityId.slice(0, 8)}</span>}
+                                        <span className="font-semibold text-[#262626]">{log.entity}</span>
+                                        {log.entityId && <span className="block text-[10px] font-mono text-[#737373]">{log.entityId.slice(0, 8)}</span>}
                                     </td>
                                     <td className="px-4 py-3 max-w-xs space-y-1 font-mono text-[10px]">
                                         {log.oldValue !== null && log.oldValue !== undefined && (
@@ -182,12 +182,12 @@ export default function AuditLogsPanel({
                                             </div>
                                         )}
                                         {log.details !== null && log.details !== undefined && (
-                                            <div className="text-slate-600 bg-slate-50 px-2 py-1 rounded">
+                                            <div className="text-[#525252] bg-[#FAFAF9] px-2 py-1 rounded">
                                                 {JSON.stringify(log.details)}
                                             </div>
                                         )}
                                     </td>
-                                    <td className="px-4 py-3 font-mono text-slate-500">{log.ip || log.ipAddress || "—"}</td>
+                                    <td className="px-4 py-3 font-mono text-[#666666]">{log.ip || log.ipAddress || "—"}</td>
                                 </tr>
                             ))
                         )}
@@ -195,17 +195,17 @@ export default function AuditLogsPanel({
                 </table>
             </div>
 
-            <div className="flex items-center justify-between bg-white rounded-2xl border border-slate-200 px-4 py-3 text-xs">
-                <span className="text-slate-600 font-medium">
-                    Showing page <span className="font-bold text-slate-900">{page}</span> of{" "}
-                    <span className="font-bold text-slate-900">{totalPages}</span> ({total} total entries)
+            <div className="flex items-center justify-between bg-white rounded-2xl border border-[#E7E2D8] px-4 py-3 text-xs">
+                <span className="text-[#525252] font-medium">
+                    Showing page <span className="font-bold text-[#111111]">{page}</span> of{" "}
+                    <span className="font-bold text-[#111111]">{totalPages}</span> ({total} total entries)
                 </span>
                 <div className="flex items-center gap-2">
                     <button
                         type="button"
                         disabled={loading || page <= 1}
                         onClick={() => fetchPage(page - 1)}
-                        className="px-3 py-1.5 rounded-lg border border-slate-200 font-semibold text-slate-700 hover:bg-slate-50 cursor-pointer disabled:opacity-40"
+                        className="px-3 py-1.5 rounded-lg border border-[#E7E2D8] font-semibold text-[#404040] hover:bg-[#FAFAF9] cursor-pointer disabled:opacity-40"
                     >
                         Previous
                     </button>
@@ -213,7 +213,7 @@ export default function AuditLogsPanel({
                         type="button"
                         disabled={loading || page >= totalPages}
                         onClick={() => fetchPage(page + 1)}
-                        className="px-3 py-1.5 rounded-lg border border-slate-200 font-semibold text-slate-700 hover:bg-slate-50 cursor-pointer disabled:opacity-40"
+                        className="px-3 py-1.5 rounded-lg border border-[#E7E2D8] font-semibold text-[#404040] hover:bg-[#FAFAF9] cursor-pointer disabled:opacity-40"
                     >
                         Next
                     </button>

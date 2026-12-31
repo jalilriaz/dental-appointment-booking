@@ -81,22 +81,22 @@ export default function SuccessModal({
                 <button
                     type="button"
                     onClick={onClose}
-                    className="absolute -top-3 -right-3 z-10 size-9 rounded-full bg-white border border-slate-200 flex items-center justify-center text-slate-500 hover:text-slate-900 shadow-md transition-all cursor-pointer"
+                    className="absolute -top-3 -right-3 z-10 size-9 rounded-full bg-white border border-[#E7E2D8] flex items-center justify-center text-[#666666] hover:text-[#111111] shadow-md transition-all cursor-pointer"
                     title="Close modal"
                 >
                     <CloseOutlinedIcon sx={{ fontSize: 18 }} />
                 </button>
 
-                <div className="bg-white rounded-3xl border border-slate-200/90 overflow-hidden shadow-2xl">
+                <div className="bg-white rounded-3xl border border-[#E7E2D8] overflow-hidden shadow-2xl">
                     {/* Header Banner */}
-                    <div className="p-6 text-center bg-teal-50/70 border-b border-teal-100">
+                    <div className="p-6 text-center bg-[#FFFDF2] border-b border-[#EADBC1]">
                         <div className="mx-auto size-14 rounded-2xl bg-emerald-500 text-white flex items-center justify-center mb-3 shadow-md shadow-emerald-500/30">
                             <CheckCircleOutlineOutlinedIcon sx={{ fontSize: 28 }} />
                         </div>
-                        <h3 className="text-xl font-black text-slate-900 tracking-tight">
+                        <h3 className="text-xl font-black text-[#111111] tracking-tight">
                             Appointment Confirmed!
                         </h3>
-                        <p className="text-xs font-bold text-teal-800 mt-1">
+                        <p className="text-xs font-bold text-[#8A5E00] mt-1">
                             {patientName}
                         </p>
                     </div>
@@ -104,18 +104,18 @@ export default function SuccessModal({
                     {/* MRN Callout (High visibility for receptionist) */}
                     {mrn && (
                         <div className="p-6 pb-2 space-y-3">
-                            <div className="bg-teal-50/70 border-2 border-dashed border-teal-300 rounded-2xl p-5 text-center">
-                                <p className="text-[10px] uppercase tracking-widest text-teal-800 font-extrabold mb-1">
+                            <div className="bg-[#FFFDF2] border-2 border-dashed border-[#EADBC1] rounded-2xl p-5 text-center">
+                                <p className="text-[10px] uppercase tracking-widest text-[#8A5E00] font-extrabold mb-1">
                                     Medical Record Number (MRN)
                                 </p>
                                 <div className="flex items-center justify-center gap-3">
-                                    <span className="text-3xl font-black text-slate-900 tracking-widest font-mono">
+                                    <span className="text-3xl font-black text-[#111111] tracking-widest font-mono">
                                         {mrn}
                                     </span>
                                     <button
                                         type="button"
                                         onClick={onCopy}
-                                        className="size-9 rounded-xl bg-white border border-teal-200/80 flex items-center justify-center text-teal-700 hover:bg-teal-50 transition-all shadow-2xs cursor-pointer active:scale-95"
+                                        className="size-9 rounded-xl bg-white border border-[#EADBC1] flex items-center justify-center text-[#8A5E00] hover:bg-[#FFFDF2] transition-all shadow-2xs cursor-pointer active:scale-95"
                                         title="Copy MRN to clipboard"
                                     >
                                         {copied ? (
@@ -138,25 +138,25 @@ export default function SuccessModal({
 
                     {/* Visit Summary Card */}
                     <div className="px-6 py-4">
-                        <div className="bg-slate-50 border border-slate-200/80 rounded-2xl p-4 space-y-2.5 text-xs">
+                        <div className="bg-[#FAFAF9] border border-[#E7E2D8] rounded-2xl p-4 space-y-2.5 text-xs">
                             <div className="flex justify-between items-center">
-                                <span className="text-slate-400 font-bold uppercase text-[10px]">Procedure</span>
-                                <span className="text-slate-900 font-black">{procedureName}</span>
+                                <span className="text-[#737373] font-bold uppercase text-[10px]">Procedure</span>
+                                <span className="text-[#111111] font-black">{procedureName}</span>
                             </div>
                             <div className="flex justify-between items-center">
-                                <span className="text-slate-400 font-bold uppercase text-[10px]">Date</span>
-                                <span className="text-slate-800 font-bold">
+                                <span className="text-[#737373] font-bold uppercase text-[10px]">Date</span>
+                                <span className="text-[#262626] font-bold">
                                     {formattedDate}
                                 </span>
                             </div>
                             <div className="flex justify-between items-center">
-                                <span className="text-slate-400 font-bold uppercase text-[10px]">Time Slot</span>
-                                <span className="text-teal-800 font-black">
+                                <span className="text-[#737373] font-bold uppercase text-[10px]">Time Slot</span>
+                                <span className="text-[#8A5E00] font-black">
                                     {formattedTime}
                                 </span>
                             </div>
-                            <div className="flex justify-between items-center pt-2 border-t border-slate-200/60">
-                                <span className="text-slate-400 font-bold uppercase text-[10px]">Status</span>
+                            <div className="flex justify-between items-center pt-2 border-t border-[#E7E2D8]/60">
+                                <span className="text-[#737373] font-bold uppercase text-[10px]">Status</span>
                                 <span className="px-2.5 py-0.5 rounded-full text-[10px] font-black bg-emerald-50 text-emerald-800 border border-emerald-200">
                                     {status}
                                 </span>
@@ -168,7 +168,7 @@ export default function SuccessModal({
                         <button
                             type="button"
                             onClick={onClose}
-                            className="w-full py-3.5 rounded-2xl bg-teal-600 hover:bg-teal-700 text-white font-extrabold text-xs transition-all shadow-md shadow-teal-600/20 cursor-pointer"
+                            className="w-full py-3.5 rounded-2xl bg-[#0A0A0A] hover:bg-[#111111] text-[#FFD700] font-extrabold text-xs transition-all shadow-md shadow-black/15 cursor-pointer"
                         >
                             Complete Intake &amp; Return to Desk
                         </button>

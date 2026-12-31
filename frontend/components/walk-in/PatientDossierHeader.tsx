@@ -30,21 +30,21 @@ export default function PatientDossierHeader({
     return (
         <div className="space-y-4">
             {/* Top Navigation Bar: Back to Directory & Switch Patient */}
-            <div className="flex flex-col sm:flex-row sm:items-center sm:justify-between gap-3 bg-white rounded-2xl p-4 border border-slate-200/80 shadow-2xs">
+            <div className="flex flex-col sm:flex-row sm:items-center sm:justify-between gap-3 bg-white rounded-2xl p-4 border border-[#E7E2D8] shadow-2xs">
                 <button
                     type="button"
                     onClick={onClearSelection}
-                    className="inline-flex items-center gap-2 text-xs sm:text-sm font-black text-teal-800 bg-teal-50 hover:bg-teal-100/80 border border-teal-200/80 px-4 py-2.5 rounded-xl shadow-2xs transition-all cursor-pointer w-fit"
+                    className="inline-flex items-center gap-2 text-xs sm:text-sm font-black text-[#8A5E00] bg-[#FFFDF2] hover:bg-[#FEF3C7]/80 border border-[#EADBC1] px-4 py-2.5 rounded-xl shadow-2xs transition-all cursor-pointer w-fit"
                 >
                     <ArrowBackOutlinedIcon sx={{ fontSize: 16 }} />
                     <span>Back to Patient Directory</span>
                 </button>
 
                 <div className="flex items-center gap-3 flex-wrap">
-                    <span className="text-xs text-slate-500 font-medium">
-                        Active Patient: <strong className="text-slate-900">{patient.name}</strong>{" "}
+                    <span className="text-xs text-[#666666] font-medium">
+                        Active Patient: <strong className="text-[#111111]">{patient.name}</strong>{" "}
                         {patient.patientCode && (
-                            <span className="font-mono text-teal-700 font-black ml-1">
+                            <span className="font-mono text-[#8A5E00] font-black ml-1">
                                 MRN #{patient.patientCode}
                             </span>
                         )}
@@ -52,7 +52,7 @@ export default function PatientDossierHeader({
                     <button
                         type="button"
                         onClick={onClearSelection}
-                        className="inline-flex items-center gap-1 text-xs font-black text-slate-600 hover:text-red-700 bg-slate-50 hover:bg-red-50 border border-slate-200 hover:border-red-200 px-3 py-1.5 rounded-xl transition-all cursor-pointer"
+                        className="inline-flex items-center gap-1 text-xs font-black text-[#525252] hover:text-red-700 bg-[#FAFAF9] hover:bg-red-50 border border-[#E7E2D8] hover:border-red-200 px-3 py-1.5 rounded-xl transition-all cursor-pointer"
                     >
                         <CloseOutlinedIcon sx={{ fontSize: 14 }} />
                         <span>Switch Patient</span>
@@ -61,34 +61,34 @@ export default function PatientDossierHeader({
             </div>
 
             {/* Selected Patient Dossier Header Card */}
-            <div className="bg-white rounded-3xl border border-slate-200/80 p-5 sm:p-6 shadow-2xs relative overflow-hidden">
+            <div className="bg-white rounded-3xl border border-[#E7E2D8] p-5 sm:p-6 shadow-2xs relative overflow-hidden">
                 <div className="flex flex-col sm:flex-row sm:items-center sm:justify-between gap-4">
                     <div className="flex items-center gap-3.5 min-w-0">
-                        <div className="size-13 rounded-2xl bg-gradient-to-br from-[#0F766E] to-[#0B1528] text-white flex items-center justify-center font-black text-lg shadow-sm shrink-0">
+                        <div className="size-13 rounded-2xl bg-gradient-to-br from-[#8A5E00] to-[#0A0A0A] text-[#FFD700] flex items-center justify-center font-black text-lg shadow-sm shrink-0">
                             {(patient.name || "P").charAt(0).toUpperCase()}
                         </div>
                         <div className="min-w-0">
                             <div className="flex items-center gap-2 flex-wrap">
-                                <h2 className="text-lg sm:text-xl font-black text-slate-900 truncate tracking-tight">
+                                <h2 className="text-lg sm:text-xl font-black text-[#111111] truncate tracking-tight">
                                     {patient.name}
                                 </h2>
                                 {patient.patientCode && (
-                                    <span className="px-2 py-0.5 rounded-full text-[10px] font-mono font-black bg-teal-50 text-teal-800 border border-teal-200">
+                                    <span className="px-2 py-0.5 rounded-full text-[10px] font-mono font-black bg-[#FFFDF2] text-[#8A5E00] border border-[#EADBC1]">
                                         MRN #{patient.patientCode}
                                     </span>
                                 )}
                             </div>
-                            <div className="flex flex-wrap items-center gap-x-3 gap-y-1 text-xs text-slate-500 mt-1">
+                            <div className="flex flex-wrap items-center gap-x-3 gap-y-1 text-xs text-[#666666] mt-1">
                                 {patient.phone && (
-                                    <span className="flex items-center gap-1 text-slate-700 font-semibold">
-                                        <PhoneOutlinedIcon sx={{ fontSize: 13, color: "#0D9488" }} />
+                                    <span className="flex items-center gap-1 text-[#404040] font-semibold">
+                                        <PhoneOutlinedIcon sx={{ fontSize: 13, color: "#CA8A04" }} />
                                         <span>{patient.phone}</span>
                                     </span>
                                 )}
                                 {patient.email && (
-                                    <span className="text-slate-400 truncate">{patient.email}</span>
+                                    <span className="text-[#737373] truncate">{patient.email}</span>
                                 )}
-                                <span className="text-teal-800 font-extrabold">
+                                <span className="text-[#8A5E00] font-extrabold">
                                     {visitsCount} {visitsCount === 1 ? "Visit" : "Visits"} Recorded
                                 </span>
                             </div>
@@ -96,7 +96,7 @@ export default function PatientDossierHeader({
                             {/* Booking Channels Source Bar */}
                             {patientAllChannels.length > 0 && (
                                 <div className="flex items-center gap-1.5 mt-2 flex-wrap">
-                                    <span className="text-[10px] font-bold text-slate-400 uppercase tracking-wider">
+                                    <span className="text-[10px] font-bold text-[#737373] uppercase tracking-wider">
                                         Booked via:
                                     </span>
                                     {patientAllChannels.map((ch) => (
@@ -124,7 +124,7 @@ export default function PatientDossierHeader({
                         <button
                             type="button"
                             onClick={onClearSelection}
-                            className="px-3 py-2 rounded-xl bg-slate-100 hover:bg-slate-200 text-slate-700 text-xs font-bold transition-all cursor-pointer"
+                            className="px-3 py-2 rounded-xl bg-[#F5F3EE] hover:bg-[#E7E2D8] text-[#404040] text-xs font-bold transition-all cursor-pointer"
                             title="Close dossier"
                         >
                             <CloseOutlinedIcon sx={{ fontSize: 15 }} />

@@ -17,7 +17,7 @@ interface StatCardProps {
 }
 
 const TONE_CLASSES: Record<NonNullable<StatCardProps["iconTone"]>, string> = {
-    teal: "bg-teal-50 text-teal-700 border-teal-200/80",
+    teal: "bg-[#FFFDF2] text-[#8A5E00] border-[#EADBC1]",
     sky: "bg-sky-50 text-sky-700 border-sky-200/80",
     emerald: "bg-emerald-50 text-emerald-700 border-emerald-200/80",
     amber: "bg-amber-50 text-amber-700 border-amber-200/80",
@@ -39,13 +39,13 @@ export default function StatCard({
     return (
         <div
             className={cn(
-                "bg-white rounded-2xl p-4 sm:p-5 border border-slate-200/80 transition-colors hover:border-teal-300/80",
+                "bg-white rounded-2xl p-4 sm:p-5 border border-[#E7E2D8] transition-colors hover:border-[#EADBC1]/80",
                 accent && "border-[var(--accent-gold-border)]",
                 className
             )}
         >
             <div className="flex items-center justify-between gap-2">
-                <span className="text-xs font-semibold text-slate-500">{label}</span>
+                <span className="text-xs font-semibold text-[#666666]">{label}</span>
                 <div
                     className={cn(
                         "size-8 rounded-xl border flex items-center justify-center shrink-0",
@@ -57,27 +57,27 @@ export default function StatCard({
             </div>
 
             <div className="mt-2.5">
-                <p className="text-xl sm:text-2xl font-bold text-slate-900 tracking-tight break-words">
+                <p className="text-xl sm:text-2xl font-bold text-[#111111] tracking-tight break-words">
                     {value}
                 </p>
 
                 {typeof progressPct === "number" && (
-                    <div className="mt-2 w-full bg-slate-100 rounded-full h-1.5 overflow-hidden">
+                    <div className="mt-2 w-full bg-[#F5F3EE] rounded-full h-1.5 overflow-hidden">
                         <div
-                            className="bg-teal-600 h-1.5 rounded-full transition-all duration-300"
+                            className="bg-[#0A0A0A] h-1.5 rounded-full transition-all duration-300"
                             style={{ width: `${Math.max(0, Math.min(100, progressPct))}%` }}
                         />
                     </div>
                 )}
 
                 {(trendText || subtext) && (
-                    <div className="flex items-center gap-1.5 text-xs text-slate-500 mt-1.5 flex-wrap">
+                    <div className="flex items-center gap-1.5 text-xs text-[#666666] mt-1.5 flex-wrap">
                         {trendText && (
                             <span
                                 className={cn(
                                     "inline-flex items-center px-1.5 py-0.5 rounded-md text-[11px] font-semibold",
                                     trendText === "-"
-                                        ? "bg-slate-100 text-slate-600"
+                                        ? "bg-[#F5F3EE] text-[#525252]"
                                         : trendPositive
                                             ? "bg-emerald-50 text-emerald-700"
                                             : "bg-rose-50 text-rose-700"

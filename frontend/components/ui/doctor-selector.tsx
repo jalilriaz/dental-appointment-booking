@@ -37,7 +37,7 @@ export function DoctorSelector({
     label = "Attending Doctor",
     anyLabel = "Any Available Doctor",
     className,
-    labelClassName = "text-xs font-extrabold text-slate-700 flex items-center gap-1.5 mb-1.5",
+    labelClassName = "text-xs font-extrabold text-[#404040] flex items-center gap-1.5 mb-1.5",
     doctors: providedDoctors,
 }: DoctorSelectorProps) {
     const [fetchedDoctors, setFetchedDoctors] = useState<DoctorSelectItem[]>([]);
@@ -64,7 +64,7 @@ export function DoctorSelector({
         <div>
             {label && (
                 <label className={labelClassName}>
-                    <LocalHospitalOutlinedIcon sx={{ fontSize: 14 }} className="text-teal-600" />
+                    <LocalHospitalOutlinedIcon sx={{ fontSize: 14 }} className="text-[#8A5E00]" />
                     <span>{label}</span>
                 </label>
             )}
@@ -72,20 +72,20 @@ export function DoctorSelector({
                 <SelectTrigger
                     className={
                         className ||
-                        "h-11 w-full rounded-2xl border-slate-200/90 bg-white px-4 text-xs sm:text-sm font-semibold text-slate-900 shadow-2xs hover:border-teal-400 focus:border-teal-600 focus:ring-2 focus:ring-teal-500/15"
+                        "h-11 w-full rounded-2xl border-[#E7E2D8] bg-white px-4 text-xs sm:text-sm font-semibold text-[#111111] shadow-2xs hover:border-[#CA8A04] focus:border-[#CA8A04] focus:ring-2 focus:ring-[#CA8A04]/20/15"
                     }
                 >
                     <SelectValue placeholder={anyLabel} />
                 </SelectTrigger>
-                <SelectContent className="rounded-2xl border-slate-200 bg-white shadow-xl">
-                    <SelectItem value="any" className="rounded-xl text-xs sm:text-sm font-semibold text-slate-800 focus:bg-teal-50 focus:text-teal-900 cursor-pointer">
+                <SelectContent className="rounded-2xl border-[#E7E2D8] bg-white shadow-xl">
+                    <SelectItem value="any" className="rounded-xl text-xs sm:text-sm font-semibold text-[#262626] focus:bg-[#FFFDF2] focus:text-[#8A5E00] cursor-pointer">
                         {anyLabel}
                     </SelectItem>
                     {doctors.map((doc) => (
                         <SelectItem
                             key={doc.id}
                             value={doc.id}
-                            className="rounded-xl text-xs sm:text-sm font-semibold text-slate-800 focus:bg-teal-50 focus:text-teal-900 cursor-pointer"
+                            className="rounded-xl text-xs sm:text-sm font-semibold text-[#262626] focus:bg-[#FFFDF2] focus:text-[#8A5E00] cursor-pointer"
                         >
                             {doc.name} — {doc.specialty}
                         </SelectItem>

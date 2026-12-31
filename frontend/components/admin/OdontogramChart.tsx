@@ -26,7 +26,7 @@ const issueColorMap: Record<string, string> = {
     Crown: "bg-amber-500/80 border-amber-400 text-white",
     Extraction: "bg-rose-700/80 border-rose-500 text-white line-through",
     RCT: "bg-indigo-600/80 border-indigo-400 text-white",
-    Missing: "bg-slate-700/80 border-slate-500 text-slate-400",
+    Missing: "bg-slate-700/80 border-slate-500 text-[#737373]",
 };
 
 interface OdontogramChartProps {
@@ -96,7 +96,7 @@ export default function OdontogramChart({ value, onChange, readOnly = false }: O
                             side="top"
                             align="center"
                         >
-                            <p className="text-[10px] text-slate-400 px-2 py-1 font-semibold uppercase tracking-wider">
+                            <p className="text-[10px] text-[#737373] px-2 py-1 font-semibold uppercase tracking-wider">
                                 Tooth #{t}
                             </p>
                             <div className="space-y-0.5">
@@ -106,7 +106,7 @@ export default function OdontogramChart({ value, onChange, readOnly = false }: O
                                         type="button"
                                         onClick={() => handleSelect(t, opt.value)}
                                         className={`w-full text-left px-2 py-1.5 rounded text-xs transition-colors ${value[String(t)] === opt.value
-                                            ? "bg-teal-500/20 text-teal-300 font-medium"
+                                            ? "bg-[#CA8A04]/20 text-[#CA8A04] font-medium"
                                             : "text-slate-300 hover:bg-white/[0.06]"
                                             }`}
                                     >

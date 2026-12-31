@@ -16,11 +16,11 @@ interface EmptyStateProps {
 export default function EmptyState({ icon: Icon, title, description, action }: EmptyStateProps) {
     return (
         <div className="flex flex-col items-center justify-center py-16 px-4">
-            <div className="size-16 rounded-2xl bg-slate-100 border border-slate-200 flex items-center justify-center mb-4 shadow-xs">
-                <Icon className="size-8 text-slate-500" />
+            <div className="size-16 rounded-2xl bg-[#F5F3EE] border border-[#E7E2D8] flex items-center justify-center mb-4 shadow-xs">
+                <Icon className="size-8 text-[#666666]" />
             </div>
-            <h3 className="text-lg font-bold text-slate-900 mb-1">{title}</h3>
-            <p className="text-sm text-slate-500 text-center max-w-sm mb-6">{description}</p>
+            <h3 className="text-lg font-bold text-[#111111] mb-1">{title}</h3>
+            <p className="text-sm text-[#666666] text-center max-w-sm mb-6">{description}</p>
             {action && (
                 <Button
                     onClick={action.onClick}

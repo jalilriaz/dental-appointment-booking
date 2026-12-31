@@ -77,7 +77,7 @@ export function buildReceiptPrintHtml(
               ? "740px"
               : "540px";
 
-    const accent = isInkSaver || isThermal ? "#0f172a" : "#0d9488";
+    const accent = isInkSaver || isThermal ? "#0f172a" : "#CA8A04";
     const accentSoft = isInkSaver || isThermal ? "#ffffff" : "#f0fdfa";
     const accentBorder = isInkSaver || isThermal ? "#334155" : "#99f6e4";
     const headerTitle = tpl.headerTitle.trim() || ctx.clinicName;
@@ -380,7 +380,7 @@ export function buildReceiptPrintHtml(
       }
       ${
           tpl.showBalanceSummary && ctx.advanceAmount > 0
-              ? `<div class="tot-row" style="font-weight:800;color:#0f766e;"><span>Advance Credit</span><span>${formatPKR(ctx.advanceAmount)}</span></div>`
+              ? `<div class="tot-row" style="font-weight:800;color:#8A5E00;"><span>Advance Credit</span><span>${formatPKR(ctx.advanceAmount)}</span></div>`
               : ""
       }
     </div>

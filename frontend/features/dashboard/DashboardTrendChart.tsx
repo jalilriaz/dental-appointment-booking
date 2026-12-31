@@ -31,20 +31,20 @@ export default function DashboardTrendChart({ role, chartData }: DashboardTrendC
     const hasData = series.some((pt) => (Number(pt[dataKey]) || 0) > 0);
 
     return (
-        <div className="bg-white rounded-2xl p-5 border border-slate-200/80">
-            <div className="flex flex-col sm:flex-row sm:items-center justify-between gap-3 pb-4 border-b border-slate-100">
+        <div className="bg-white rounded-2xl p-5 border border-[#E7E2D8]">
+            <div className="flex flex-col sm:flex-row sm:items-center justify-between gap-3 pb-4 border-b border-[#F0ECE3]">
                 <div>
-                    <h2 className="text-base font-bold text-slate-900">
+                    <h2 className="text-base font-bold text-[#111111]">
                         {dataKey === "revenue" ? "Revenue trend" : "Appointment volume"}
                     </h2>
-                    <p className="text-xs text-slate-500 mt-0.5">
+                    <p className="text-xs text-[#666666] mt-0.5">
                         {dataKey === "revenue" ? "Collections over time" : "Visits booked over time"}
                     </p>
                 </div>
 
                 <div className="flex flex-wrap items-center gap-2">
                     {canViewRevenue && (
-                        <div className="flex items-center p-1 rounded-xl bg-slate-100 border border-slate-200/70 text-xs font-semibold">
+                        <div className="flex items-center p-1 rounded-xl bg-[#F5F3EE] border border-[#E7E2D8]/70 text-xs font-semibold">
                             {(["revenue", "appointments"] as const).map((m) => (
                                 <button
                                     key={m}
@@ -52,7 +52,7 @@ export default function DashboardTrendChart({ role, chartData }: DashboardTrendC
                                     onClick={() => setMetric(m)}
                                     className={cn(
                                         "px-2.5 py-1 rounded-lg capitalize cursor-pointer transition-colors",
-                                        metric === m ? "bg-white text-teal-800 shadow-2xs" : "text-slate-600"
+                                        metric === m ? "bg-white text-[#8A5E00] shadow-2xs" : "text-[#525252]"
                                     )}
                                 >
                                     {m}
@@ -61,7 +61,7 @@ export default function DashboardTrendChart({ role, chartData }: DashboardTrendC
                         </div>
                     )}
 
-                    <div className="flex items-center p-1 rounded-xl bg-slate-100 border border-slate-200/70 text-xs font-semibold">
+                    <div className="flex items-center p-1 rounded-xl bg-[#F5F3EE] border border-[#E7E2D8]/70 text-xs font-semibold">
                         {(["weekly", "monthly", "yearly"] as const).map((r) => (
                             <button
                                 key={r}
@@ -69,7 +69,7 @@ export default function DashboardTrendChart({ role, chartData }: DashboardTrendC
                                 onClick={() => setRange(r)}
                                 className={cn(
                                     "px-2.5 py-1 rounded-lg capitalize cursor-pointer transition-colors",
-                                    range === r ? "bg-white text-slate-900 shadow-2xs" : "text-slate-600"
+                                    range === r ? "bg-white text-[#111111] shadow-2xs" : "text-[#525252]"
                                 )}
                             >
                                 {r}
@@ -81,7 +81,7 @@ export default function DashboardTrendChart({ role, chartData }: DashboardTrendC
 
             <div className="h-[260px] w-full pt-4 min-w-0" style={{ height: 260 }}>
                 {!hasData ? (
-                    <div className="h-full flex items-center justify-center text-center text-xs text-slate-500 bg-slate-50/70 rounded-xl border border-dashed border-slate-200">
+                    <div className="h-full flex items-center justify-center text-center text-xs text-[#666666] bg-[#FAFAF9]/70 rounded-xl border border-dashed border-[#E7E2D8]">
                         No data yet for this period.
                     </div>
                 ) : (
@@ -113,9 +113,9 @@ export default function DashboardTrendChart({ role, chartData }: DashboardTrendC
                             <Area
                                 type="monotone"
                                 dataKey={dataKey}
-                                stroke="#0d9488"
+                                stroke="#CA8A04"
                                 strokeWidth={2}
-                                fill="#0d9488"
+                                fill="#CA8A04"
                                 fillOpacity={0.12}
                             />
                         </AreaChart>

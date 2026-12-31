@@ -50,7 +50,7 @@ export default function DeskBookingClient({ patients, treatments, backUrl = "/st
         setIsNewPatientConfirmed(false);
     };
 
-    const inputClasses = "h-11 bg-white/[0.04] border-white/10 text-white placeholder:text-slate-500 focus:border-teal-500/50 focus:ring-teal-500/20";
+    const inputClasses = "h-11 bg-white/[0.04] border-white/10 text-white placeholder:text-[#666666] focus:border-[#CA8A04]/50 focus:ring-[#CA8A04]/20";
 
     if (showBookingForm) {
         let displayPatient;
@@ -70,13 +70,13 @@ export default function DeskBookingClient({ patients, treatments, backUrl = "/st
             <div className="space-y-6">
                 <div className="flex items-center justify-between glass-card p-4 rounded-xl">
                     <div className="flex items-center gap-4">
-                        <div className={`size-10 rounded-full flex items-center justify-center font-bold ${isNewPatientTab ? 'bg-blue-500/10 text-blue-400' : 'bg-teal-500/10 text-teal-400'}`}>
+                        <div className={`size-10 rounded-full flex items-center justify-center font-bold ${isNewPatientTab ? 'bg-blue-500/10 text-blue-400' : 'bg-[#FFD700]/10 text-[#CA8A04]'}`}>
                             {(displayPatient?.name || "P").charAt(0).toUpperCase()}
                         </div>
                         <div>
-                            <p className="text-sm text-slate-400">{isNewPatientTab ? "New Patient Booking" : "Booking for"}</p>
+                            <p className="text-sm text-[#737373]">{isNewPatientTab ? "New Patient Booking" : "Booking for"}</p>
                             <p className="font-semibold text-white">{displayPatient?.name}</p>
-                            <p className="text-xs text-slate-400">
+                            <p className="text-xs text-[#737373]">
                                 {displayPatient?.phone}
                                 {displayPatient?.email && displayPatient.email !== "No email provided" && ` • ${displayPatient.email}`}
                             </p>
@@ -106,10 +106,10 @@ export default function DeskBookingClient({ patients, treatments, backUrl = "/st
         <div className="glass-card rounded-2xl max-w-xl mx-auto overflow-hidden">
             <div className="px-6 py-5 border-b border-white/[0.06]">
                 <h2 className="text-xl font-semibold text-white flex items-center gap-2">
-                    <PersonOutlineOutlinedIcon className="size-5 text-teal-400" />
+                    <PersonOutlineOutlinedIcon className="size-5 text-[#CA8A04]" />
                     Select Patient
                 </h2>
-                <p className="text-sm text-slate-400 mt-1">
+                <p className="text-sm text-[#737373] mt-1">
                     Search for an existing patient or register a new one.
                 </p>
             </div>
@@ -129,19 +129,19 @@ export default function DeskBookingClient({ patients, treatments, backUrl = "/st
                                 </SelectTrigger>
                                 <SelectContent className="max-h-[300px] bg-slate-900 border-white/[0.06]">
                                     <div className="sticky top-0 p-2 bg-slate-800/80 border-b border-white/[0.06] z-10">
-                                        <p className="text-xs text-slate-400 font-medium px-2">Registered Patients</p>
+                                        <p className="text-xs text-[#737373] font-medium px-2">Registered Patients</p>
                                     </div>
                                     {patients.map((patient) => (
-                                        <SelectItem key={patient.id} value={patient.id} className="py-3 px-4 cursor-pointer text-slate-200 focus:bg-teal-500/10 focus:text-teal-400">
+                                        <SelectItem key={patient.id} value={patient.id} className="py-3 px-4 cursor-pointer text-slate-200 focus:bg-[#FFD700]/10 focus:text-[#CA8A04]">
                                             <div className="flex flex-col">
                                                 <span className="font-medium">{patient.name}</span>
-                                                <span className="text-slate-400 text-xs">{patient.email} {patient.phone ? `• ${patient.phone}` : ""}</span>
+                                                <span className="text-[#737373] text-xs">{patient.email} {patient.phone ? `• ${patient.phone}` : ""}</span>
                                             </div>
                                         </SelectItem>
                                     ))}
                                 </SelectContent>
                             </Select>
-                            <p className="text-xs text-slate-400 flex items-center gap-1">
+                            <p className="text-xs text-[#737373] flex items-center gap-1">
                                 <SearchOutlinedIcon className="size-3" />
                                 Select a registered patient to proceed.
                             </p>
@@ -174,7 +174,7 @@ export default function DeskBookingClient({ patients, treatments, backUrl = "/st
 
                         <div className="grid grid-cols-2 gap-4">
                             <div className="space-y-2">
-                                <Label htmlFor="email" className="text-slate-300">Email <span className="text-slate-500 font-normal">(Optional)</span></Label>
+                                <Label htmlFor="email" className="text-slate-300">Email <span className="text-[#666666] font-normal">(Optional)</span></Label>
                                 <Input
                                     id="email"
                                     type="email"
@@ -183,10 +183,10 @@ export default function DeskBookingClient({ patients, treatments, backUrl = "/st
                                     onChange={(e) => handleNewPatientChange("email", e.target.value)}
                                     className={inputClasses}
                                 />
-                                <p className="text-[10px] text-slate-400">Placeholder email generated if blank.</p>
+                                <p className="text-[10px] text-[#737373]">Placeholder email generated if blank.</p>
                             </div>
                             <div className="space-y-2">
-                                <Label htmlFor="dob" className="text-slate-300">Date of Birth <span className="text-slate-500 font-normal">(Optional)</span></Label>
+                                <Label htmlFor="dob" className="text-slate-300">Date of Birth <span className="text-[#666666] font-normal">(Optional)</span></Label>
                                 <DatePicker
                                     value={newPatientData.dateOfBirth}
                                     onChange={(val) => handleNewPatientChange("dateOfBirth", val)}
@@ -209,7 +209,7 @@ export default function DeskBookingClient({ patients, treatments, backUrl = "/st
                 </Tabs>
 
                 <div className="pt-4 border-t border-white/[0.06] flex justify-between items-center mt-4">
-                    <Link href={backUrl} className="text-sm text-slate-400 hover:text-teal-400 flex items-center gap-1 transition-premium font-medium">
+                    <Link href={backUrl} className="text-sm text-[#737373] hover:text-[#FFD700] flex items-center gap-1 transition-premium font-medium">
                         <ArrowBackOutlinedIcon className="size-4" /> Back to Dashboard
                     </Link>
                 </div>

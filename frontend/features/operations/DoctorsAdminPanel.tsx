@@ -241,7 +241,7 @@ export default function DoctorsAdminPanel({
                     <button
                         type="button"
                         onClick={openCreate}
-                        className="px-4 py-2 rounded-xl bg-teal-600 hover:bg-teal-700 text-white text-xs font-bold cursor-pointer"
+                        className="px-4 py-2 rounded-xl bg-[#0A0A0A] hover:bg-[#111111] text-[#FFD700] text-xs font-bold cursor-pointer"
                     >
                         + Add Doctor
                     </button>
@@ -253,7 +253,7 @@ export default function DoctorsAdminPanel({
                     <div
                         key={doc.id}
                         className={`rounded-2xl border p-5 bg-white space-y-4 ${
-                            doc.isActive ? "border-slate-200" : "border-rose-200 bg-rose-50/30 opacity-85"
+                            doc.isActive ? "border-[#E7E2D8]" : "border-rose-200 bg-rose-50/30 opacity-85"
                         }`}
                     >
                         <div className="flex items-start justify-between gap-3">
@@ -261,13 +261,13 @@ export default function DoctorsAdminPanel({
                                 <img
                                     src={doc.image || "/dr_sheriyaar.webp"}
                                     alt={doc.name}
-                                    className="size-12 rounded-xl object-cover border border-slate-200"
+                                    className="size-12 rounded-xl object-cover border border-[#E7E2D8]"
                                 />
                                 <div>
                                     <div className="flex items-center gap-2">
-                                        <h3 className="text-sm font-extrabold text-slate-900">{doc.name}</h3>
+                                        <h3 className="text-sm font-extrabold text-[#111111]">{doc.name}</h3>
                                         {doc.isLead && (
-                                            <span className="px-2 py-0.5 rounded-full text-[10px] font-bold bg-teal-50 text-teal-700 border border-teal-200">
+                                            <span className="px-2 py-0.5 rounded-full text-[10px] font-bold bg-[#FFFDF2] text-[#8A5E00] border border-[#EADBC1]">
                                                 Lead
                                             </span>
                                         )}
@@ -279,23 +279,23 @@ export default function DoctorsAdminPanel({
                                             {doc.isActive ? "Active" : "Deactivated"}
                                         </span>
                                     </div>
-                                    <p className="text-xs text-slate-500">{doc.role}</p>
-                                    <p className="text-[11px] text-slate-500">{doc.user?.email || "No linked login"}</p>
+                                    <p className="text-xs text-[#666666]">{doc.role}</p>
+                                    <p className="text-[11px] text-[#666666]">{doc.user?.email || "No linked login"}</p>
                                 </div>
                             </div>
                         </div>
 
-                        <div className="grid grid-cols-2 gap-2 text-xs bg-slate-50 rounded-xl p-3 border border-slate-100">
+                        <div className="grid grid-cols-2 gap-2 text-xs bg-[#FAFAF9] rounded-xl p-3 border border-[#F0ECE3]">
                             <div>
-                                <span className="text-[10px] uppercase text-slate-400 font-bold block">Schedule</span>
-                                <span className="font-semibold text-slate-700">{doc.workStart} – {doc.workEnd}</span>
+                                <span className="text-[10px] uppercase text-[#737373] font-bold block">Schedule</span>
+                                <span className="font-semibold text-[#404040]">{doc.workStart} – {doc.workEnd}</span>
                                 {doc.breakStart && doc.breakEnd && (
-                                    <span className="block text-[11px] text-slate-500">Break {doc.breakStart}–{doc.breakEnd}</span>
+                                    <span className="block text-[11px] text-[#666666]">Break {doc.breakStart}–{doc.breakEnd}</span>
                                 )}
                             </div>
                             <div>
-                                <span className="text-[10px] uppercase text-slate-400 font-bold block">Workload</span>
-                                <span className="font-semibold text-slate-700">
+                                <span className="text-[10px] uppercase text-[#737373] font-bold block">Workload</span>
+                                <span className="font-semibold text-[#404040]">
                                     {doc._count.primaryPatients} patients · {doc.upcomingAppointmentsCount} upcoming
                                 </span>
                             </div>
@@ -305,19 +305,19 @@ export default function DoctorsAdminPanel({
                             <button
                                 type="button"
                                 onClick={() => openEdit(doc)}
-                                className="px-3 py-1.5 rounded-lg border border-slate-200 text-xs font-semibold text-slate-700 hover:bg-slate-50 cursor-pointer"
+                                className="px-3 py-1.5 rounded-lg border border-[#E7E2D8] text-xs font-semibold text-[#404040] hover:bg-[#FAFAF9] cursor-pointer"
                             >
                                 Edit Profile
                             </button>
                             <Link
                                 href={`/admin/patients?doctorId=${doc.id}`}
-                                className="px-3 py-1.5 rounded-lg border border-slate-200 text-xs font-semibold text-teal-700 hover:bg-teal-50"
+                                className="px-3 py-1.5 rounded-lg border border-[#E7E2D8] text-xs font-semibold text-[#8A5E00] hover:bg-[#FFFDF2]"
                             >
                                 View Patients
                             </Link>
                             <Link
                                 href={`/admin/appointments?doctorId=${doc.id}`}
-                                className="px-3 py-1.5 rounded-lg border border-slate-200 text-xs font-semibold text-teal-700 hover:bg-teal-50"
+                                className="px-3 py-1.5 rounded-lg border border-[#E7E2D8] text-xs font-semibold text-[#8A5E00] hover:bg-[#FFFDF2]"
                             >
                                 View Calendar
                             </Link>
@@ -340,18 +340,18 @@ export default function DoctorsAdminPanel({
             </div>
 
             {leaveRequests.length > 0 && (
-                <div className="bg-white rounded-2xl border border-slate-200 overflow-hidden">
-                    <div className="px-5 py-3 border-b border-slate-100 text-sm font-extrabold text-slate-900">
+                <div className="bg-white rounded-2xl border border-[#E7E2D8] overflow-hidden">
+                    <div className="px-5 py-3 border-b border-[#F0ECE3] text-sm font-extrabold text-[#111111]">
                         Doctor Leave Requests
                     </div>
-                    <div className="divide-y divide-slate-100">
+                    <div className="divide-y divide-[#F0ECE3]">
                         {leaveRequests.map((lr) => (
                             <div key={lr.id} className="p-4 flex flex-wrap items-center justify-between gap-3 text-xs">
                                 <div>
-                                    <div className="font-bold text-slate-900">
+                                    <div className="font-bold text-[#111111]">
                                         {lr.doctorName} · {new Date(lr.startDate).toLocaleDateString()} – {new Date(lr.endDate).toLocaleDateString()}
                                     </div>
-                                    <div className="text-slate-500">{lr.reason}</div>
+                                    <div className="text-[#666666]">{lr.reason}</div>
                                 </div>
                                 <div className="flex items-center gap-2">
                                     {lr.status === "PENDING" ? (
@@ -385,15 +385,15 @@ export default function DoctorsAdminPanel({
 
             {modalOpen && (
                 <div className="fixed inset-0 z-50 bg-slate-950/50 flex items-center justify-center p-4 overflow-y-auto">
-                    <div className="bg-white rounded-2xl border border-slate-200 max-w-2xl w-full p-6 space-y-4 max-h-[90vh] overflow-y-auto">
-                        <div className="flex items-center justify-between border-b border-slate-100 pb-3">
-                            <h2 className="text-base font-extrabold text-slate-900">
+                    <div className="bg-white rounded-2xl border border-[#E7E2D8] max-w-2xl w-full p-6 space-y-4 max-h-[90vh] overflow-y-auto">
+                        <div className="flex items-center justify-between border-b border-[#F0ECE3] pb-3">
+                            <h2 className="text-base font-extrabold text-[#111111]">
                                 {editingId ? "Edit Doctor Profile" : "Add New Doctor"}
                             </h2>
                             <button
                                 type="button"
                                 onClick={() => setModalOpen(false)}
-                                className="text-xs font-bold text-slate-400 hover:text-slate-700 cursor-pointer"
+                                className="text-xs font-bold text-[#737373] hover:text-[#404040] cursor-pointer"
                             >
                                 Close
                             </button>
@@ -423,62 +423,62 @@ export default function DoctorsAdminPanel({
                             <form onSubmit={handleSave} className="space-y-4 text-xs">
                                 <div className="grid grid-cols-1 sm:grid-cols-2 gap-3">
                                     <div>
-                                        <label className="font-bold text-slate-700 block mb-1">Full Name *</label>
-                                        <input required value={form.name} onChange={(e) => setForm({ ...form, name: e.target.value })} className="w-full px-3 py-2 rounded-lg border border-slate-200" />
+                                        <label className="font-bold text-[#404040] block mb-1">Full Name *</label>
+                                        <input required value={form.name} onChange={(e) => setForm({ ...form, name: e.target.value })} className="w-full px-3 py-2 rounded-lg border border-[#E7E2D8]" />
                                     </div>
                                     <div>
-                                        <label className="font-bold text-slate-700 block mb-1">Email (Login) *</label>
-                                        <input required type="email" value={form.email} onChange={(e) => setForm({ ...form, email: e.target.value })} className="w-full px-3 py-2 rounded-lg border border-slate-200" />
+                                        <label className="font-bold text-[#404040] block mb-1">Email (Login) *</label>
+                                        <input required type="email" value={form.email} onChange={(e) => setForm({ ...form, email: e.target.value })} className="w-full px-3 py-2 rounded-lg border border-[#E7E2D8]" />
                                     </div>
                                     <div>
-                                        <label className="font-bold text-slate-700 block mb-1">Phone</label>
-                                        <input value={form.phone} onChange={(e) => setForm({ ...form, phone: e.target.value })} className="w-full px-3 py-2 rounded-lg border border-slate-200" />
+                                        <label className="font-bold text-[#404040] block mb-1">Phone</label>
+                                        <input value={form.phone} onChange={(e) => setForm({ ...form, phone: e.target.value })} className="w-full px-3 py-2 rounded-lg border border-[#E7E2D8]" />
                                     </div>
                                     <div>
-                                        <label className="font-bold text-slate-700 block mb-1">Specialization</label>
-                                        <input value={form.specialty} onChange={(e) => setForm({ ...form, specialty: e.target.value })} className="w-full px-3 py-2 rounded-lg border border-slate-200" />
+                                        <label className="font-bold text-[#404040] block mb-1">Specialization</label>
+                                        <input value={form.specialty} onChange={(e) => setForm({ ...form, specialty: e.target.value })} className="w-full px-3 py-2 rounded-lg border border-[#E7E2D8]" />
                                     </div>
                                     <div>
-                                        <label className="font-bold text-slate-700 block mb-1">Designation / Role</label>
-                                        <input value={form.role} onChange={(e) => setForm({ ...form, role: e.target.value })} className="w-full px-3 py-2 rounded-lg border border-slate-200" />
+                                        <label className="font-bold text-[#404040] block mb-1">Designation / Role</label>
+                                        <input value={form.role} onChange={(e) => setForm({ ...form, role: e.target.value })} className="w-full px-3 py-2 rounded-lg border border-[#E7E2D8]" />
                                     </div>
                                 </div>
 
                                 {!editingId && (
-                                    <div className="p-3 rounded-xl bg-teal-50/70 border border-teal-200 text-teal-900">
+                                    <div className="p-3 rounded-xl bg-[#FFFDF2] border border-[#EADBC1] text-[#8A5E00]">
                                         A secure 24-hour single-use invite link will be generated so the doctor can set their own password.
                                     </div>
                                 )}
 
                                 <div>
-                                    <label className="font-bold text-slate-700 block mb-1">Doctor Photo (JPG/PNG/WEBP, max 5MB)</label>
+                                    <label className="font-bold text-[#404040] block mb-1">Doctor Photo (JPG/PNG/WEBP, max 5MB)</label>
                                     <div className="flex items-center gap-3">
                                         <input type="file" accept="image/jpeg,image/png,image/webp" onChange={handlePhotoUpload} disabled={uploadingPhoto} />
-                                        {uploadingPhoto && <span className="text-teal-600 font-semibold">Uploading...</span>}
+                                        {uploadingPhoto && <span className="text-[#8A5E00] font-semibold">Uploading...</span>}
                                     </div>
                                 </div>
 
                                 <div className="grid grid-cols-2 sm:grid-cols-4 gap-3">
                                     <div>
-                                        <label className="font-bold text-slate-700 block mb-1">Work Start</label>
-                                        <input type="time" value={form.workStart} onChange={(e) => setForm({ ...form, workStart: e.target.value })} className="w-full px-2 py-1.5 rounded-lg border border-slate-200" />
+                                        <label className="font-bold text-[#404040] block mb-1">Work Start</label>
+                                        <input type="time" value={form.workStart} onChange={(e) => setForm({ ...form, workStart: e.target.value })} className="w-full px-2 py-1.5 rounded-lg border border-[#E7E2D8]" />
                                     </div>
                                     <div>
-                                        <label className="font-bold text-slate-700 block mb-1">Work End</label>
-                                        <input type="time" value={form.workEnd} onChange={(e) => setForm({ ...form, workEnd: e.target.value })} className="w-full px-2 py-1.5 rounded-lg border border-slate-200" />
+                                        <label className="font-bold text-[#404040] block mb-1">Work End</label>
+                                        <input type="time" value={form.workEnd} onChange={(e) => setForm({ ...form, workEnd: e.target.value })} className="w-full px-2 py-1.5 rounded-lg border border-[#E7E2D8]" />
                                     </div>
                                     <div>
-                                        <label className="font-bold text-slate-700 block mb-1">Break Start</label>
-                                        <input type="time" value={form.breakStart} onChange={(e) => setForm({ ...form, breakStart: e.target.value })} className="w-full px-2 py-1.5 rounded-lg border border-slate-200" />
+                                        <label className="font-bold text-[#404040] block mb-1">Break Start</label>
+                                        <input type="time" value={form.breakStart} onChange={(e) => setForm({ ...form, breakStart: e.target.value })} className="w-full px-2 py-1.5 rounded-lg border border-[#E7E2D8]" />
                                     </div>
                                     <div>
-                                        <label className="font-bold text-slate-700 block mb-1">Break End</label>
-                                        <input type="time" value={form.breakEnd} onChange={(e) => setForm({ ...form, breakEnd: e.target.value })} className="w-full px-2 py-1.5 rounded-lg border border-slate-200" />
+                                        <label className="font-bold text-[#404040] block mb-1">Break End</label>
+                                        <input type="time" value={form.breakEnd} onChange={(e) => setForm({ ...form, breakEnd: e.target.value })} className="w-full px-2 py-1.5 rounded-lg border border-[#E7E2D8]" />
                                     </div>
                                 </div>
 
                                 <div>
-                                    <label className="font-bold text-slate-700 block mb-1">Working Days</label>
+                                    <label className="font-bold text-[#404040] block mb-1">Working Days</label>
                                     <div className="flex flex-wrap gap-2">
                                         {WEEKDAYS.map((day) => (
                                             <button
@@ -487,8 +487,8 @@ export default function DoctorsAdminPanel({
                                                 onClick={() => toggleDay(day)}
                                                 className={`px-2.5 py-1 rounded-lg border font-semibold cursor-pointer ${
                                                     form.workingDays.includes(day)
-                                                        ? "bg-teal-600 text-white border-teal-600"
-                                                        : "bg-white text-slate-600 border-slate-200"
+                                                        ? "bg-[#0A0A0A] text-[#FFD700] border-[#CA8A04]"
+                                                        : "bg-white text-[#525252] border-[#E7E2D8]"
                                                 }`}
                                             >
                                                 {day.slice(0, 3)}
@@ -498,10 +498,10 @@ export default function DoctorsAdminPanel({
                                 </div>
 
                                 <div>
-                                    <label className="font-bold text-slate-700 block mb-1">Assigned Services ({form.assignedServiceIds.length})</label>
-                                    <div className="max-h-36 overflow-y-auto border border-slate-200 rounded-xl p-2 grid grid-cols-1 sm:grid-cols-2 gap-1.5">
+                                    <label className="font-bold text-[#404040] block mb-1">Assigned Services ({form.assignedServiceIds.length})</label>
+                                    <div className="max-h-36 overflow-y-auto border border-[#E7E2D8] rounded-xl p-2 grid grid-cols-1 sm:grid-cols-2 gap-1.5">
                                         {treatments.map((t) => (
-                                            <label key={t.id} className="flex items-center gap-2 cursor-pointer p-1 rounded hover:bg-slate-50">
+                                            <label key={t.id} className="flex items-center gap-2 cursor-pointer p-1 rounded hover:bg-[#FAFAF9]">
                                                 <input
                                                     type="checkbox"
                                                     checked={form.assignedServiceIds.includes(t.id)}
@@ -514,10 +514,10 @@ export default function DoctorsAdminPanel({
                                 </div>
 
                                 <div className="flex justify-end gap-2 pt-2">
-                                    <button type="button" onClick={() => setModalOpen(false)} className="px-4 py-2 rounded-xl border border-slate-200 font-semibold cursor-pointer">
+                                    <button type="button" onClick={() => setModalOpen(false)} className="px-4 py-2 rounded-xl border border-[#E7E2D8] font-semibold cursor-pointer">
                                         Cancel
                                     </button>
-                                    <button type="submit" disabled={saving} className="px-5 py-2 rounded-xl bg-teal-600 hover:bg-teal-700 text-white font-bold cursor-pointer disabled:opacity-50">
+                                    <button type="submit" disabled={saving} className="px-5 py-2 rounded-xl bg-[#0A0A0A] hover:bg-[#111111] text-[#FFD700] font-bold cursor-pointer disabled:opacity-50">
                                         {saving ? "Saving..." : editingId ? "Save Changes" : "Create Doctor"}
                                     </button>
                                 </div>

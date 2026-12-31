@@ -4,7 +4,7 @@ import { Cell, Pie, PieChart, ResponsiveContainer, Tooltip } from "recharts";
 import { formatPKR } from "@/lib/format";
 import type { ProfitReportData } from "../types";
 
-const COLORS = ["#0D9488", "#0284C7", "#10B981", "#F59E0B", "#64748B", "#0F766E"];
+const COLORS = ["#CA8A04", "#0284C7", "#10B981", "#F59E0B", "#64748B", "#8A5E00"];
 
 export default function MethodDonutChart({
     data,
@@ -16,7 +16,7 @@ export default function MethodDonutChart({
     const active = data.filter((m) => m.payments > 0);
     if (active.length === 0) {
         return (
-            <div className="h-52 flex items-center justify-center text-xs text-slate-500">
+            <div className="h-52 flex items-center justify-center text-xs text-[#666666]">
                 No payment method collections in this period.
             </div>
         );
@@ -50,8 +50,8 @@ export default function MethodDonutChart({
                     </PieChart>
                 </ResponsiveContainer>
                 <div className="pointer-events-none absolute inset-0 flex flex-col items-center justify-center text-center">
-                    <span className="text-[10px] font-semibold uppercase tracking-wide text-slate-400">Net</span>
-                    <span className="text-xs font-extrabold text-slate-900">{formatPKR(netRevenue)}</span>
+                    <span className="text-[10px] font-semibold uppercase tracking-wide text-[#737373]">Net</span>
+                    <span className="text-xs font-extrabold text-[#111111]">{formatPKR(netRevenue)}</span>
                 </div>
             </div>
 
@@ -66,11 +66,11 @@ export default function MethodDonutChart({
                                     className="size-2.5 rounded-full shrink-0"
                                     style={{ backgroundColor: COLORS[idx % COLORS.length] }}
                                 />
-                                <span className="font-medium text-slate-700 truncate">{m.label}</span>
+                                <span className="font-medium text-[#404040] truncate">{m.label}</span>
                             </div>
                             <div className="flex items-center gap-2 shrink-0">
-                                <span className="text-slate-400">{pct}%</span>
-                                <span className="font-bold text-slate-900">{formatPKR(m.payments)}</span>
+                                <span className="text-[#737373]">{pct}%</span>
+                                <span className="font-bold text-[#111111]">{formatPKR(m.payments)}</span>
                             </div>
                         </div>
                     );

@@ -159,55 +159,55 @@ export default function InventoryAdminPanel({ initialItems }: { initialItems: In
 
             <form
                 onSubmit={handleAdd}
-                className="bg-white rounded-2xl border border-slate-200 p-4 space-y-3 text-xs"
+                className="bg-white rounded-2xl border border-[#E7E2D8] p-4 space-y-3 text-xs"
             >
                 <div className="grid grid-cols-1 sm:grid-cols-5 gap-3 items-end">
                     <div className="sm:col-span-2">
-                        <label className="font-bold text-slate-700 block mb-1">Supply / Item Name *</label>
+                        <label className="font-bold text-[#404040] block mb-1">Supply / Item Name *</label>
                         <input
                             required
                             value={itemName}
                             onChange={(e) => setItemName(e.target.value)}
                             placeholder="e.g. Nitrile Gloves (Box)"
-                            className="w-full px-3 py-2 rounded-xl border border-slate-200"
+                            className="w-full px-3 py-2 rounded-xl border border-[#E7E2D8]"
                         />
                     </div>
                     <div>
-                        <label className="font-bold text-slate-700 block mb-1">Quantity</label>
+                        <label className="font-bold text-[#404040] block mb-1">Quantity</label>
                         <input
                             type="number"
                             min={0}
                             value={quantity}
                             onChange={(e) => setQuantity(e.target.value)}
-                            className="w-full px-3 py-2 rounded-xl border border-slate-200"
+                            className="w-full px-3 py-2 rounded-xl border border-[#E7E2D8]"
                         />
                     </div>
                     <div>
-                        <label className="font-bold text-slate-700 block mb-1">Min Threshold</label>
+                        <label className="font-bold text-[#404040] block mb-1">Min Threshold</label>
                         <input
                             type="number"
                             min={0}
                             value={minThreshold}
                             onChange={(e) => setMinThreshold(e.target.value)}
-                            className="w-full px-3 py-2 rounded-xl border border-slate-200"
+                            className="w-full px-3 py-2 rounded-xl border border-[#E7E2D8]"
                         />
                     </div>
                     <button
                         type="submit"
                         disabled={saving}
-                        className="px-4 py-2 rounded-xl bg-teal-600 hover:bg-teal-700 text-white font-bold cursor-pointer disabled:opacity-50"
+                        className="px-4 py-2 rounded-xl bg-[#0A0A0A] hover:bg-[#111111] text-[#FFD700] font-bold cursor-pointer disabled:opacity-50"
                     >
                         {saving ? "Adding..." : "+ Add Item"}
                     </button>
                 </div>
 
-                <div className="pt-2 border-t border-slate-100 space-y-2">
-                    <label className="inline-flex items-center gap-2 font-semibold text-slate-700 cursor-pointer">
+                <div className="pt-2 border-t border-[#F0ECE3] space-y-2">
+                    <label className="inline-flex items-center gap-2 font-semibold text-[#404040] cursor-pointer">
                         <input
                             type="checkbox"
                             checked={recordExpenseOnAdd}
                             onChange={(e) => setRecordExpenseOnAdd(e.target.checked)}
-                            className="rounded border-slate-300 text-teal-600 focus:ring-teal-500"
+                            className="rounded border-[#D6D0C4] text-[#8A5E00] focus:ring-[#CA8A04]/20"
                         />
                         <span>Record initial purchase as Clinic Expense (Supplies) — deducts from Net Profit</span>
                     </label>
@@ -215,7 +215,7 @@ export default function InventoryAdminPanel({ initialItems }: { initialItems: In
                     {recordExpenseOnAdd && (
                         <div className="grid grid-cols-1 sm:grid-cols-3 gap-3 pt-1">
                             <div>
-                                <label className="font-bold text-slate-700 block mb-1">Purchase Cost (PKR) *</label>
+                                <label className="font-bold text-[#404040] block mb-1">Purchase Cost (PKR) *</label>
                                 <input
                                     type="number"
                                     min={1}
@@ -223,15 +223,15 @@ export default function InventoryAdminPanel({ initialItems }: { initialItems: In
                                     value={addCost}
                                     onChange={(e) => setAddCost(e.target.value)}
                                     placeholder="e.g. 2500"
-                                    className="w-full px-3 py-2 rounded-xl border border-slate-200"
+                                    className="w-full px-3 py-2 rounded-xl border border-[#E7E2D8]"
                                 />
                             </div>
                             <div>
-                                <label className="font-bold text-slate-700 block mb-1">Payment Method</label>
+                                <label className="font-bold text-[#404040] block mb-1">Payment Method</label>
                                 <select
                                     value={addMethod}
                                     onChange={(e) => setAddMethod(e.target.value)}
-                                    className="w-full px-3 py-2 rounded-xl border border-slate-200 bg-white"
+                                    className="w-full px-3 py-2 rounded-xl border border-[#E7E2D8] bg-white"
                                 >
                                     {ALL_PAYMENT_METHODS.map((m) => (
                                         <option key={m.value} value={m.value}>
@@ -241,12 +241,12 @@ export default function InventoryAdminPanel({ initialItems }: { initialItems: In
                                 </select>
                             </div>
                             <div>
-                                <label className="font-bold text-slate-700 block mb-1">Vendor (optional)</label>
+                                <label className="font-bold text-[#404040] block mb-1">Vendor (optional)</label>
                                 <input
                                     value={addVendor}
                                     onChange={(e) => setAddVendor(e.target.value)}
                                     placeholder="e.g. MedSupply G-8"
-                                    className="w-full px-3 py-2 rounded-xl border border-slate-200"
+                                    className="w-full px-3 py-2 rounded-xl border border-[#E7E2D8]"
                                 />
                             </div>
                         </div>
@@ -254,9 +254,9 @@ export default function InventoryAdminPanel({ initialItems }: { initialItems: In
                 </div>
             </form>
 
-            <div className="bg-white rounded-2xl border border-slate-200 overflow-x-auto">
+            <div className="bg-white rounded-2xl border border-[#E7E2D8] overflow-x-auto">
                 <table className="w-full text-xs text-left">
-                    <thead className="bg-slate-50 border-b border-slate-200 text-[10px] uppercase text-slate-500">
+                    <thead className="bg-[#FAFAF9] border-b border-[#E7E2D8] text-[10px] uppercase text-[#666666]">
                         <tr>
                             <th className="px-4 py-3">Item</th>
                             <th className="px-4 py-3">Quantity</th>
@@ -265,10 +265,10 @@ export default function InventoryAdminPanel({ initialItems }: { initialItems: In
                             <th className="px-4 py-3 text-right">Actions</th>
                         </tr>
                     </thead>
-                    <tbody className="divide-y divide-slate-100">
+                    <tbody className="divide-y divide-[#F0ECE3]">
                         {items.length === 0 ? (
                             <tr>
-                                <td colSpan={5} className="px-4 py-8 text-center text-slate-400">
+                                <td colSpan={5} className="px-4 py-8 text-center text-[#737373]">
                                     No inventory items recorded yet.
                                 </td>
                             </tr>
@@ -276,10 +276,10 @@ export default function InventoryAdminPanel({ initialItems }: { initialItems: In
                             items.map((item) => {
                                 const isLow = item.quantity <= item.minThreshold;
                                 return (
-                                    <tr key={item.id} className="hover:bg-slate-50/70">
-                                        <td className="px-4 py-3 font-bold text-slate-900">{item.itemName}</td>
-                                        <td className="px-4 py-3 font-mono font-bold text-slate-800">{item.quantity}</td>
-                                        <td className="px-4 py-3 text-slate-500">{item.minThreshold}</td>
+                                    <tr key={item.id} className="hover:bg-[#FAFAF9]/70">
+                                        <td className="px-4 py-3 font-bold text-[#111111]">{item.itemName}</td>
+                                        <td className="px-4 py-3 font-mono font-bold text-[#262626]">{item.quantity}</td>
+                                        <td className="px-4 py-3 text-[#666666]">{item.minThreshold}</td>
                                         <td className="px-4 py-3">
                                             <span
                                                 className={`px-2 py-0.5 rounded-full text-[10px] font-bold ${
@@ -295,14 +295,14 @@ export default function InventoryAdminPanel({ initialItems }: { initialItems: In
                                             <button
                                                 type="button"
                                                 onClick={() => adjustQty(item, -1)}
-                                                className="px-2.5 py-1 rounded-lg border border-slate-200 font-bold hover:bg-slate-100 cursor-pointer"
+                                                className="px-2.5 py-1 rounded-lg border border-[#E7E2D8] font-bold hover:bg-[#F5F3EE] cursor-pointer"
                                             >
                                                 −
                                             </button>
                                             <button
                                                 type="button"
                                                 onClick={() => adjustQty(item, 1)}
-                                                className="px-2.5 py-1 rounded-lg border border-slate-200 font-bold hover:bg-slate-100 cursor-pointer"
+                                                className="px-2.5 py-1 rounded-lg border border-[#E7E2D8] font-bold hover:bg-[#F5F3EE] cursor-pointer"
                                             >
                                                 +
                                             </button>
@@ -316,7 +316,7 @@ export default function InventoryAdminPanel({ initialItems }: { initialItems: In
                                                     setRestockMethod("CASH");
                                                     setRestockVendor("");
                                                 }}
-                                                className="px-2.5 py-1 rounded-lg bg-teal-50 text-teal-800 border border-teal-200 font-semibold hover:bg-teal-100 cursor-pointer"
+                                                className="px-2.5 py-1 rounded-lg bg-[#FFFDF2] text-[#8A5E00] border border-[#EADBC1] font-semibold hover:bg-[#FEF3C7] cursor-pointer"
                                             >
                                                 Restock
                                             </button>
@@ -339,37 +339,37 @@ export default function InventoryAdminPanel({ initialItems }: { initialItems: In
             <Dialog open={Boolean(restockTarget)} onOpenChange={(open) => !open && setRestockTarget(null)}>
                 <DialogContent className="sm:max-w-md bg-white">
                     <DialogHeader>
-                        <DialogTitle className="text-base font-bold text-slate-900">
+                        <DialogTitle className="text-base font-bold text-[#111111]">
                             Restock {restockTarget?.itemName}
                         </DialogTitle>
                     </DialogHeader>
                     <form onSubmit={handleRestockSubmit} className="space-y-3 text-xs">
                         <div>
-                            <label className="font-bold text-slate-700 block mb-1">Units to add *</label>
+                            <label className="font-bold text-[#404040] block mb-1">Units to add *</label>
                             <input
                                 type="number"
                                 min={1}
                                 required
                                 value={restockQty}
                                 onChange={(e) => setRestockQty(e.target.value)}
-                                className="w-full px-3 py-2 rounded-xl border border-slate-200"
+                                className="w-full px-3 py-2 rounded-xl border border-[#E7E2D8]"
                             />
                         </div>
 
-                        <label className="inline-flex items-center gap-2 font-semibold text-slate-700 cursor-pointer pt-1">
+                        <label className="inline-flex items-center gap-2 font-semibold text-[#404040] cursor-pointer pt-1">
                             <input
                                 type="checkbox"
                                 checked={restockRecordExpense}
                                 onChange={(e) => setRestockRecordExpense(e.target.checked)}
-                                className="rounded border-slate-300 text-teal-600 focus:ring-teal-500"
+                                className="rounded border-[#D6D0C4] text-[#8A5E00] focus:ring-[#CA8A04]/20"
                             />
                             <span>Record purchase as Clinic Expense (Supplies)</span>
                         </label>
 
                         {restockRecordExpense && (
-                            <div className="space-y-2.5 p-3 rounded-xl bg-slate-50 border border-slate-200">
+                            <div className="space-y-2.5 p-3 rounded-xl bg-[#FAFAF9] border border-[#E7E2D8]">
                                 <div>
-                                    <label className="font-bold text-slate-700 block mb-1">Purchase Cost (PKR) *</label>
+                                    <label className="font-bold text-[#404040] block mb-1">Purchase Cost (PKR) *</label>
                                     <input
                                         type="number"
                                         min={1}
@@ -377,16 +377,16 @@ export default function InventoryAdminPanel({ initialItems }: { initialItems: In
                                         value={restockCost}
                                         onChange={(e) => setRestockCost(e.target.value)}
                                         placeholder="e.g. 1500"
-                                        className="w-full px-3 py-2 rounded-xl border border-slate-200 bg-white"
+                                        className="w-full px-3 py-2 rounded-xl border border-[#E7E2D8] bg-white"
                                     />
                                 </div>
                                 <div className="grid grid-cols-2 gap-2">
                                     <div>
-                                        <label className="font-bold text-slate-700 block mb-1">Method</label>
+                                        <label className="font-bold text-[#404040] block mb-1">Method</label>
                                         <select
                                             value={restockMethod}
                                             onChange={(e) => setRestockMethod(e.target.value)}
-                                            className="w-full px-2.5 py-2 rounded-xl border border-slate-200 bg-white"
+                                            className="w-full px-2.5 py-2 rounded-xl border border-[#E7E2D8] bg-white"
                                         >
                                             {ALL_PAYMENT_METHODS.map((m) => (
                                                 <option key={m.value} value={m.value}>
@@ -396,12 +396,12 @@ export default function InventoryAdminPanel({ initialItems }: { initialItems: In
                                         </select>
                                     </div>
                                     <div>
-                                        <label className="font-bold text-slate-700 block mb-1">Vendor (optional)</label>
+                                        <label className="font-bold text-[#404040] block mb-1">Vendor (optional)</label>
                                         <input
                                             value={restockVendor}
                                             onChange={(e) => setRestockVendor(e.target.value)}
                                             placeholder="Supplier"
-                                            className="w-full px-2.5 py-2 rounded-xl border border-slate-200 bg-white"
+                                            className="w-full px-2.5 py-2 rounded-xl border border-[#E7E2D8] bg-white"
                                         />
                                     </div>
                                 </div>
@@ -412,14 +412,14 @@ export default function InventoryAdminPanel({ initialItems }: { initialItems: In
                             <button
                                 type="button"
                                 onClick={() => setRestockTarget(null)}
-                                className="px-3 py-1.5 rounded-lg border border-slate-200 text-slate-600 font-semibold cursor-pointer"
+                                className="px-3 py-1.5 rounded-lg border border-[#E7E2D8] text-[#525252] font-semibold cursor-pointer"
                             >
                                 Cancel
                             </button>
                             <button
                                 type="submit"
                                 disabled={restockSaving}
-                                className="px-4 py-1.5 rounded-lg bg-teal-600 hover:bg-teal-700 text-white font-semibold cursor-pointer disabled:opacity-50"
+                                className="px-4 py-1.5 rounded-lg bg-[#0A0A0A] hover:bg-[#111111] text-[#FFD700] font-semibold cursor-pointer disabled:opacity-50"
                             >
                                 {restockSaving ? "Saving..." : "Confirm Restock"}
                             </button>

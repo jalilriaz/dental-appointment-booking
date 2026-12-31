@@ -215,7 +215,7 @@ export default function ClinicalNoteDialog({
                         className={`p-1.5 rounded-xl border transition-all cursor-pointer relative inline-flex items-center justify-center shrink-0 ${
                             hasNote
                                 ? "bg-emerald-50 text-emerald-700 border-emerald-300 hover:bg-emerald-100/70"
-                                : "bg-white text-slate-600 border-slate-200 hover:text-teal-700 hover:bg-teal-50"
+                                : "bg-white text-[#525252] border-[#E7E2D8] hover:text-[#111111] hover:bg-[#FFFDF2]"
                         }`}
                         title={hasNote ? "View Clinical Notes" : "Add Clinical Notes"}
                     >
@@ -230,7 +230,7 @@ export default function ClinicalNoteDialog({
                         size="sm"
                         className={hasNote
                             ? "text-emerald-700 border-emerald-300 hover:bg-emerald-50 gap-1.5 cursor-pointer transition-premium bg-emerald-50/50"
-                            : "bg-teal-600 hover:bg-teal-700 text-white gap-1.5 cursor-pointer transition-premium shadow-xs border-0"
+                            : "bg-[#0A0A0A] hover:bg-[#111111] text-[#FFD700] gap-1.5 cursor-pointer transition-premium shadow-xs border-0"
                         }
                     >
                         <DescriptionOutlinedIcon className="size-3.5" />
@@ -238,20 +238,20 @@ export default function ClinicalNoteDialog({
                     </Button>
                 )}
             </DialogTrigger>
-            <DialogContent className="sm:max-w-2xl bg-white border-slate-200 text-slate-900 shadow-2xl flex flex-col p-0 max-h-[90vh] overflow-hidden">
+            <DialogContent className="sm:max-w-2xl bg-white border-[#E7E2D8] text-[#111111] shadow-2xl flex flex-col p-0 max-h-[90vh] overflow-hidden">
                 {/* Sticky Header */}
-                <div className="px-6 pt-6 pb-4 border-b border-slate-200 shrink-0">
+                <div className="px-6 pt-6 pb-4 border-b border-[#E7E2D8] shrink-0">
                     <DialogHeader>
-                        <DialogTitle className="flex items-center gap-2 text-lg text-slate-900">
-                            <AssignmentOutlinedIcon className="size-5 text-teal-600" />
+                        <DialogTitle className="flex items-center gap-2 text-lg text-[#111111]">
+                            <AssignmentOutlinedIcon className="size-5 text-[#8A5E00]" />
                             {readOnly ? "View Clinical Notes" : "Clinical Notes"}
                         </DialogTitle>
-                        <DialogDescription className="text-slate-600">
-                            <span className="font-semibold text-slate-900">{patientName}</span>
+                        <DialogDescription className="text-[#525252]">
+                            <span className="font-semibold text-[#111111]">{patientName}</span>
                             {" · "}
-                            <span className="font-medium text-slate-700">{treatmentName}</span>
+                            <span className="font-medium text-[#404040]">{treatmentName}</span>
                             {" · "}
-                            <span className="text-slate-500">{appointmentDate}</span>
+                            <span className="text-[#666666]">{appointmentDate}</span>
                         </DialogDescription>
                     </DialogHeader>
                 </div>
@@ -272,7 +272,7 @@ export default function ClinicalNoteDialog({
                                     <SaveOutlinedIcon className="size-6 text-emerald-600" />
                                 )}
                             </div>
-                            <p className="font-semibold text-slate-900">
+                            <p className="font-semibold text-[#111111]">
                                 {deleted ? "Clinical note deleted." : "Notes saved successfully!"}
                             </p>
                         </div>
@@ -280,74 +280,74 @@ export default function ClinicalNoteDialog({
                         <div className="space-y-4">
                             {/* Diagnosis */}
                             <div className="space-y-2">
-                                <Label className="flex items-center gap-1.5 text-slate-700 font-semibold text-xs">
+                                <Label className="flex items-center gap-1.5 text-[#404040] font-semibold text-xs">
                                     <MedicalServicesOutlinedIcon className="size-3.5 text-blue-600" />
                                     Diagnosis
-                                    {!readOnly && <Badge variant="secondary" className="text-[10px] ml-1 bg-slate-100 text-slate-700">Optional</Badge>}
+                                    {!readOnly && <Badge variant="secondary" className="text-[10px] ml-1 bg-[#F5F3EE] text-[#404040]">Optional</Badge>}
                                 </Label>
                                 <Textarea
                                     placeholder={readOnly ? "No diagnosis recorded" : "e.g. Mild gingivitis on lower left quadrant..."}
                                     value={diagnosis}
                                     onChange={(e) => setDiagnosis(e.target.value)}
-                                    className="resize-none min-h-[70px] bg-white border-slate-200 text-slate-900 focus:border-teal-500"
+                                    className="resize-none min-h-[70px] bg-white border-[#E7E2D8] text-[#111111] focus:border-[#CA8A04]"
                                     disabled={readOnly}
                                 />
                             </div>
 
                             {/* Treatment Done */}
                             <div className="space-y-2">
-                                <Label className="flex items-center gap-1.5 text-slate-700 font-semibold text-xs">
-                                    <AssignmentOutlinedIcon className="size-3.5 text-teal-600" />
+                                <Label className="flex items-center gap-1.5 text-[#404040] font-semibold text-xs">
+                                    <AssignmentOutlinedIcon className="size-3.5 text-[#8A5E00]" />
                                     Treatment Done {!readOnly && <span className="text-red-500">*</span>}
                                 </Label>
                                 <Textarea
                                     placeholder={readOnly ? "-" : "e.g. Scaling and polishing performed, composite filling on tooth #36..."}
                                     value={treatmentDone}
                                     onChange={(e) => setTreatmentDone(e.target.value)}
-                                    className="resize-none min-h-[80px] bg-white border-slate-200 text-slate-900 focus:border-teal-500"
+                                    className="resize-none min-h-[80px] bg-white border-[#E7E2D8] text-[#111111] focus:border-[#CA8A04]"
                                     disabled={readOnly}
                                 />
                             </div>
 
                             {/* Prescription */}
                             <div className="space-y-2">
-                                <Label className="flex items-center gap-1.5 text-slate-700 font-semibold text-xs">
-                                    <MedicationOutlinedIcon className="size-3.5 text-teal-600" />
+                                <Label className="flex items-center gap-1.5 text-[#404040] font-semibold text-xs">
+                                    <MedicationOutlinedIcon className="size-3.5 text-[#8A5E00]" />
                                     Prescription
-                                    {!readOnly && <Badge variant="secondary" className="text-[10px] ml-1 bg-slate-100 text-slate-700">Optional</Badge>}
+                                    {!readOnly && <Badge variant="secondary" className="text-[10px] ml-1 bg-[#F5F3EE] text-[#404040]">Optional</Badge>}
                                 </Label>
                                 <Textarea
                                     placeholder={readOnly ? "No prescription recorded" : "e.g. Amoxicillin 500mg TID x 5 days, Ibuprofen 400mg PRN..."}
                                     value={prescription}
                                     onChange={(e) => setPrescription(e.target.value)}
-                                    className="resize-none min-h-[70px] bg-white border-slate-200 text-slate-900 focus:border-teal-500"
+                                    className="resize-none min-h-[70px] bg-white border-[#E7E2D8] text-[#111111] focus:border-[#CA8A04]"
                                     disabled={readOnly}
                                 />
                             </div>
 
                             {/* Remarks */}
                             <div className="space-y-2">
-                                <Label className="flex items-center gap-1.5 text-slate-700 font-semibold text-xs">
+                                <Label className="flex items-center gap-1.5 text-[#404040] font-semibold text-xs">
                                     <ChatBubbleOutlineOutlinedIcon className="size-3.5 text-amber-600" />
                                     Remarks / Follow-up
-                                    {!readOnly && <Badge variant="secondary" className="text-[10px] ml-1 bg-slate-100 text-slate-700">Optional</Badge>}
+                                    {!readOnly && <Badge variant="secondary" className="text-[10px] ml-1 bg-[#F5F3EE] text-[#404040]">Optional</Badge>}
                                 </Label>
                                 <Textarea
                                     placeholder={readOnly ? "No remarks" : "e.g. Follow up in 2 weeks, avoid hard food for 24 hours..."}
                                     value={remarks}
                                     onChange={(e) => setRemarks(e.target.value)}
-                                    className="resize-none min-h-[60px] bg-white border-slate-200 text-slate-900 focus:border-teal-500"
+                                    className="resize-none min-h-[60px] bg-white border-[#E7E2D8] text-[#111111] focus:border-[#CA8A04]"
                                     disabled={readOnly}
                                 />
                             </div>
 
                             {/* Odontogram - Dental Chart */}
-                            <div className="space-y-2 pt-2 border-t border-slate-200">
-                                <Label className="flex items-center gap-1.5 text-slate-700 font-semibold text-xs">
+                            <div className="space-y-2 pt-2 border-t border-[#E7E2D8]">
+                                <Label className="flex items-center gap-1.5 text-[#404040] font-semibold text-xs">
                                     🦷 Visual Dental Chart (Odontogram)
-                                    {!readOnly && <Badge variant="secondary" className="text-[10px] ml-1 bg-slate-100 text-slate-700">Optional</Badge>}
+                                    {!readOnly && <Badge variant="secondary" className="text-[10px] ml-1 bg-[#F5F3EE] text-[#404040]">Optional</Badge>}
                                 </Label>
-                                <div className="bg-slate-50 rounded-xl border border-slate-200 overflow-x-auto">
+                                <div className="bg-[#FAFAF9] rounded-xl border border-[#E7E2D8] overflow-x-auto">
                                     <div className="min-w-max p-4">
                                         <OdontogramChart
                                             value={odontogramData}
@@ -360,8 +360,8 @@ export default function ClinicalNoteDialog({
 
                             {/* Treatment Case Outcome Selector (1A) */}
                             {!readOnly && (
-                                <div className="space-y-2 pt-3 border-t border-slate-200">
-                                    <Label className="text-slate-800 font-bold text-xs">
+                                <div className="space-y-2 pt-3 border-t border-[#E7E2D8]">
+                                    <Label className="text-[#262626] font-bold text-xs">
                                         Overall Treatment Status After This Visit
                                     </Label>
                                     <div className="grid grid-cols-1 sm:grid-cols-2 gap-2.5">
@@ -370,15 +370,15 @@ export default function ClinicalNoteDialog({
                                             onClick={() => setCaseOutcome("ONGOING")}
                                             className={`p-3 rounded-xl border text-left transition-all cursor-pointer ${
                                                 caseOutcome === "ONGOING"
-                                                    ? "bg-teal-50 border-teal-500 ring-1 ring-teal-500/30"
-                                                    : "bg-white border-slate-200 hover:bg-slate-50"
+                                                    ? "bg-[#FFFDF2] border-[#CA8A04] ring-1 ring-[#FFD700]/40"
+                                                    : "bg-white border-[#E7E2D8] hover:bg-[#FAFAF9]"
                                             }`}
                                         >
-                                            <p className="text-xs font-extrabold text-slate-900 flex items-center gap-1.5">
-                                                <CalendarMonthOutlinedIcon sx={{ fontSize: 15 }} className="text-teal-600" />
+                                            <p className="text-xs font-extrabold text-[#111111] flex items-center gap-1.5">
+                                                <CalendarMonthOutlinedIcon sx={{ fontSize: 15 }} className="text-[#8A5E00]" />
                                                 <span>Ongoing — Needs Next Session</span>
                                             </p>
-                                            <p className="text-[11px] text-slate-500 mt-0.5">
+                                            <p className="text-[11px] text-[#666666] mt-0.5">
                                                 Keeps this treatment case open so follow-up visits group together.
                                             </p>
                                         </button>
@@ -389,14 +389,14 @@ export default function ClinicalNoteDialog({
                                             className={`p-3 rounded-xl border text-left transition-all cursor-pointer ${
                                                 caseOutcome === "COMPLETED"
                                                     ? "bg-emerald-50 border-emerald-500 ring-1 ring-emerald-500/30"
-                                                    : "bg-white border-slate-200 hover:bg-slate-50"
+                                                    : "bg-white border-[#E7E2D8] hover:bg-[#FAFAF9]"
                                             }`}
                                         >
-                                            <p className="text-xs font-extrabold text-slate-900 flex items-center gap-1.5">
+                                            <p className="text-xs font-extrabold text-[#111111] flex items-center gap-1.5">
                                                 <CheckCircleOutlineOutlinedIcon sx={{ fontSize: 15 }} className="text-emerald-600" />
                                                 <span>Final Visit — Case Complete</span>
                                             </p>
-                                            <p className="text-[11px] text-slate-500 mt-0.5">
+                                            <p className="text-[11px] text-[#666666] mt-0.5">
                                                 Marks the overall procedure clinically finished.
                                             </p>
                                         </button>
@@ -412,7 +412,7 @@ export default function ClinicalNoteDialog({
                 </div>
 
                 {!success && !deleted && !readOnly && (
-                    <div className="px-6 py-4 border-t border-slate-200 shrink-0">
+                    <div className="px-6 py-4 border-t border-[#E7E2D8] shrink-0">
                         <DialogFooter className="flex-wrap items-center justify-between gap-2 sm:justify-between">
                             <div className="flex items-center gap-2">
                                 {hasNote && !confirmDelete && (
@@ -445,7 +445,7 @@ export default function ClinicalNoteDialog({
                                             variant="ghost"
                                             onClick={() => setConfirmDelete(false)}
                                             disabled={deleting}
-                                            className="h-7 px-2 text-xs text-slate-600 hover:bg-white cursor-pointer"
+                                            className="h-7 px-2 text-xs text-[#525252] hover:bg-white cursor-pointer"
                                         >
                                             Cancel
                                         </Button>
@@ -453,7 +453,7 @@ export default function ClinicalNoteDialog({
                                 )}
                             </div>
                             <div className="flex flex-wrap items-center gap-2">
-                                <Button variant="outline" onClick={() => setOpen(false)} className="border-slate-300 text-slate-700 hover:bg-slate-100 cursor-pointer">
+                                <Button variant="outline" onClick={() => setOpen(false)} className="border-[#D6D0C4] text-[#404040] hover:bg-[#F5F3EE] cursor-pointer">
                                     Cancel
                                 </Button>
                                 {caseOutcome === "ONGOING" && onRequestNextSession && (
@@ -462,9 +462,9 @@ export default function ClinicalNoteDialog({
                                         variant="outline"
                                         onClick={() => handleSave(true)}
                                         disabled={saving || deleting}
-                                        className="border-teal-300 bg-teal-50/80 text-teal-900 hover:bg-teal-100 font-semibold cursor-pointer"
+                                        className="border-[#EADBC1] bg-[#FFFDF2] text-[#8A5E00] hover:bg-[#FEF3C7] font-semibold cursor-pointer"
                                     >
-                                        <CalendarMonthOutlinedIcon sx={{ fontSize: 16 }} className="mr-1.5 text-teal-700" />
+                                        <CalendarMonthOutlinedIcon sx={{ fontSize: 16 }} className="mr-1.5 text-[#8A5E00]" />
                                         Save &amp; Book Next Session
                                     </Button>
                                 )}
@@ -472,7 +472,7 @@ export default function ClinicalNoteDialog({
                                     type="button"
                                     onClick={() => handleSave(false)}
                                     disabled={saving || deleting}
-                                    className="bg-teal-600 hover:bg-teal-700 text-white font-semibold cursor-pointer"
+                                    className="bg-[#0A0A0A] hover:bg-[#111111] text-[#FFD700] font-semibold cursor-pointer"
                                 >
                                     {saving ? (
                                         <>
@@ -491,9 +491,9 @@ export default function ClinicalNoteDialog({
                     </div>
                 )}
                 {!success && !deleted && readOnly && (
-                    <div className="px-6 py-4 border-t border-slate-200 shrink-0">
+                    <div className="px-6 py-4 border-t border-[#E7E2D8] shrink-0">
                         <DialogFooter>
-                            <Button variant="outline" onClick={() => setOpen(false)} className="border-slate-300 text-slate-700 hover:bg-slate-100">
+                            <Button variant="outline" onClick={() => setOpen(false)} className="border-[#D6D0C4] text-[#404040] hover:bg-[#F5F3EE]">
                                 Close
                             </Button>
                         </DialogFooter>

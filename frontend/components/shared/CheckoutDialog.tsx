@@ -287,14 +287,14 @@ export default function CheckoutDialog({
 
     return (
         <Dialog open={!!apt} onOpenChange={(open) => !open && !submitting && onClose()}>
-            <DialogContent className="sm:max-w-[480px] bg-white border-slate-200 text-slate-900 shadow-2xl max-h-[90vh] overflow-y-auto custom-scrollbar">
+            <DialogContent className="sm:max-w-[480px] bg-white border-[#E7E2D8] text-[#111111] shadow-2xl max-h-[90vh] overflow-y-auto custom-scrollbar">
                 <DialogHeader>
-                    <div className="mx-auto size-12 rounded-full bg-teal-50 border border-teal-100 flex items-center justify-center mb-2">
-                        <CheckCircleOutlineOutlinedIcon className="size-6 text-teal-600" />
+                    <div className="mx-auto size-12 rounded-full bg-[#FFFDF2] border border-[#EADBC1] flex items-center justify-center mb-2">
+                        <CheckCircleOutlineOutlinedIcon className="size-6 text-[#8A5E00]" />
                     </div>
-                    <DialogTitle className="text-center text-lg font-bold text-slate-900">Check Out Visit</DialogTitle>
-                    <DialogDescription className="text-center text-slate-500">
-                        Recording clinical visit & payment for <strong className="text-slate-900">{apt?.patient?.name}</strong>.
+                    <DialogTitle className="text-center text-lg font-bold text-[#111111]">Check Out Visit</DialogTitle>
+                    <DialogDescription className="text-center text-[#666666]">
+                        Recording clinical visit & payment for <strong className="text-[#111111]">{apt?.patient?.name}</strong>.
                     </DialogDescription>
                 </DialogHeader>
 
@@ -310,19 +310,19 @@ export default function CheckoutDialog({
                     )}
                     {/* Multi-Session Linked Plan Ledger Card */}
                     {isLinkedPlan && apt?.patientTreatment && (
-                        <div className="p-3.5 bg-teal-50/70 rounded-xl border border-teal-200/80 space-y-2">
+                        <div className="p-3.5 bg-[#FFFDF2] rounded-xl border border-[#EADBC1] space-y-2">
                             <div className="flex items-center justify-between">
-                                <span className="text-xs font-bold uppercase tracking-wider text-teal-700 flex items-center gap-1.5">
+                                <span className="text-xs font-bold uppercase tracking-wider text-[#8A5E00] flex items-center gap-1.5">
                                     <AutoAwesomeOutlinedIcon className="size-3.5" /> Ongoing Treatment Case
                                 </span>
-                                <span className="text-xs bg-teal-100 text-teal-800 px-2.5 py-0.5 rounded-full font-bold border border-teal-200">
+                                <span className="text-xs bg-[#FEF3C7] text-[#8A5E00] px-2.5 py-0.5 rounded-full font-bold border border-[#EADBC1]">
                                     Visit #{currentSessionNumber}
                                 </span>
                             </div>
                             <div className="grid grid-cols-3 gap-2 pt-1 text-center">
-                                <div className="bg-white p-2 rounded-lg border border-slate-200 shadow-xs">
-                                    <p className="text-[10px] text-slate-500 font-medium">Package Total</p>
-                                    <p className="text-xs sm:text-sm font-bold text-slate-900">{formatPKR(existingTotalCost)}</p>
+                                <div className="bg-white p-2 rounded-lg border border-[#E7E2D8] shadow-xs">
+                                    <p className="text-[10px] text-[#666666] font-medium">Package Total</p>
+                                    <p className="text-xs sm:text-sm font-bold text-[#111111]">{formatPKR(existingTotalCost)}</p>
                                 </div>
                                 <div className="bg-emerald-50 p-2 rounded-lg border border-emerald-200 shadow-xs">
                                     <p className="text-[10px] text-emerald-700 font-medium">Paid So Far</p>
@@ -348,16 +348,16 @@ export default function CheckoutDialog({
                                 </span>
                             </div>
                             <div className="space-y-1">
-                                <Label className="text-[11px] font-bold text-slate-700">Total Agreed Treatment Fee (PKR) *</Label>
+                                <Label className="text-[11px] font-bold text-[#404040]">Total Agreed Treatment Fee (PKR) *</Label>
                                 <Input
                                     type="number"
                                     value={packageCost}
                                     onChange={(e) => setPackageCost(e.target.value)}
                                     min={0}
                                     placeholder="e.g. 90,000"
-                                    className="bg-white border-slate-300 h-9 text-xs text-slate-900 font-bold focus:border-teal-600"
+                                    className="bg-white border-[#D6D0C4] h-9 text-xs text-[#111111] font-bold focus:border-[#CA8A04]"
                                 />
-                                <p className="text-[10px] text-slate-500">
+                                <p className="text-[10px] text-[#666666]">
                                     Billed once for the case; follow-up visits attach automatically until marked Case Complete.
                                 </p>
                             </div>
@@ -366,11 +366,11 @@ export default function CheckoutDialog({
 
                     {/* Standard Treatment Details */}
                     {!isLinkedPlan && !isNewMultiSession && (
-                        <div className="p-3 bg-slate-50 rounded-lg border border-slate-200 space-y-1">
-                            <p className="text-[10px] text-slate-500 uppercase tracking-wider font-semibold">Treatment</p>
-                            <p className="text-sm font-semibold text-slate-900">{apt?.treatment?.name}</p>
+                        <div className="p-3 bg-[#FAFAF9] rounded-lg border border-[#E7E2D8] space-y-1">
+                            <p className="text-[10px] text-[#666666] uppercase tracking-wider font-semibold">Treatment</p>
+                            <p className="text-sm font-semibold text-[#111111]">{apt?.treatment?.name}</p>
                             {!editablePrice && (
-                                <p className="text-sm text-teal-700 font-bold">Price: {formatPKR(apt?.treatment?.price || 0)}</p>
+                                <p className="text-sm text-[#8A5E00] font-bold">Price: {formatPKR(apt?.treatment?.price || 0)}</p>
                             )}
                         </div>
                     )}
@@ -380,37 +380,37 @@ export default function CheckoutDialog({
                         <div className={editablePrice ? "grid grid-cols-2 gap-3" : "space-y-2"}>
                             {editablePrice && (
                                 <div className="space-y-1.5">
-                                    <Label htmlFor="checkout-price" className="text-slate-700 text-xs font-semibold">Billed Price</Label>
+                                    <Label htmlFor="checkout-price" className="text-[#404040] text-xs font-semibold">Billed Price</Label>
                                     <div className="relative">
-                                        <span className="absolute left-2.5 top-1/2 -translate-y-1/2 text-slate-400 text-xs">Rs.</span>
+                                        <span className="absolute left-2.5 top-1/2 -translate-y-1/2 text-[#737373] text-xs">Rs.</span>
                                         <Input
                                             id="checkout-price"
                                             type="number"
                                             value={priceValue}
                                             onChange={(e) => handlePriceChange(e.target.value)}
                                             min={0}
-                                            className="bg-white border-slate-300 pl-8 h-9 text-sm text-slate-900 focus:border-teal-600"
+                                            className="bg-white border-[#D6D0C4] pl-8 h-9 text-sm text-[#111111] focus:border-[#CA8A04]"
                                         />
                                     </div>
                                 </div>
                             )}
                             <div className="space-y-1.5">
                                 <div className="flex items-center justify-between gap-2">
-                                    <Label htmlFor="checkout-discount" className="text-slate-700 text-xs font-semibold">
+                                    <Label htmlFor="checkout-discount" className="text-[#404040] text-xs font-semibold">
                                         Discount ({discountMode === "PERCENT" ? "%" : "PKR"})
                                     </Label>
-                                    <div className="inline-flex rounded-md border border-slate-200 bg-slate-50 p-0.5 text-[10px] font-bold">
+                                    <div className="inline-flex rounded-md border border-[#E7E2D8] bg-[#FAFAF9] p-0.5 text-[10px] font-bold">
                                         <button
                                             type="button"
                                             onClick={() => setDiscountMode("PERCENT")}
-                                            className={`px-1.5 py-0.5 rounded cursor-pointer ${discountMode === "PERCENT" ? "bg-teal-600 text-white" : "text-slate-600"}`}
+                                            className={`px-1.5 py-0.5 rounded cursor-pointer ${discountMode === "PERCENT" ? "bg-[#0A0A0A] text-[#FFD700]" : "text-[#525252]"}`}
                                         >
                                             %
                                         </button>
                                         <button
                                             type="button"
                                             onClick={() => setDiscountMode("AMOUNT")}
-                                            className={`px-1.5 py-0.5 rounded cursor-pointer ${discountMode === "AMOUNT" ? "bg-teal-600 text-white" : "text-slate-600"}`}
+                                            className={`px-1.5 py-0.5 rounded cursor-pointer ${discountMode === "AMOUNT" ? "bg-[#0A0A0A] text-[#FFD700]" : "text-[#525252]"}`}
                                         >
                                             Rs.
                                         </button>
@@ -423,25 +423,25 @@ export default function CheckoutDialog({
                                             type="number"
                                             value={discountPercent}
                                             onChange={(e) => handleDiscountPercentChange(e.target.value)}
-                                            className="bg-white border-slate-300 pr-8 h-9 text-sm text-slate-900 font-semibold focus:border-teal-600"
+                                            className="bg-white border-[#D6D0C4] pr-8 h-9 text-sm text-[#111111] font-semibold focus:border-[#CA8A04]"
                                             min={0}
                                             max={100}
                                             step="any"
                                             placeholder="0"
                                         />
-                                        <span className="absolute right-3 top-1/2 -translate-y-1/2 text-teal-700 font-bold text-xs select-none pointer-events-none">
+                                        <span className="absolute right-3 top-1/2 -translate-y-1/2 text-[#8A5E00] font-bold text-xs select-none pointer-events-none">
                                             %
                                         </span>
                                     </div>
                                 ) : (
                                     <div className="relative">
-                                        <span className="absolute left-2.5 top-1/2 -translate-y-1/2 text-slate-400 text-xs">Rs.</span>
+                                        <span className="absolute left-2.5 top-1/2 -translate-y-1/2 text-[#737373] text-xs">Rs.</span>
                                         <Input
                                             id="checkout-discount"
                                             type="number"
                                             value={flatDiscountAmount}
                                             onChange={(e) => handleFlatDiscountChange(e.target.value)}
-                                            className="bg-white border-slate-300 pl-8 h-9 text-sm text-slate-900 font-semibold focus:border-teal-600"
+                                            className="bg-white border-[#D6D0C4] pl-8 h-9 text-sm text-[#111111] font-semibold focus:border-[#CA8A04]"
                                             min={0}
                                             max={billedPrice}
                                             placeholder="0"
@@ -449,7 +449,7 @@ export default function CheckoutDialog({
                                     </div>
                                 )}
                                 {discountAmount > 0 && (
-                                    <p className="text-[11px] font-bold text-teal-700">
+                                    <p className="text-[11px] font-bold text-[#8A5E00]">
                                         Discount: - {formatPKR(discountAmount)} ({effectiveDiscountPercent}%)
                                     </p>
                                 )}
@@ -465,8 +465,8 @@ export default function CheckoutDialog({
                                             }}
                                             className={`text-[10px] font-bold px-2 py-0.5 rounded transition-all cursor-pointer ${
                                                 discountMode === "PERCENT" && Number(discountPercent) === pct
-                                                    ? "bg-teal-600 text-white shadow-2xs"
-                                                    : "bg-slate-100 text-slate-600 hover:bg-slate-200"
+                                                    ? "bg-[#0A0A0A] text-[#FFD700] shadow-2xs"
+                                                    : "bg-[#F5F3EE] text-[#525252] hover:bg-[#E7E2D8]"
                                             }`}
                                         >
                                             {pct === 0 ? "None" : `${pct}%`}
@@ -480,14 +480,14 @@ export default function CheckoutDialog({
                     {/* Amount Collected / Paid Today */}
                     <div className="space-y-2">
                         <div className="flex items-center justify-between">
-                            <Label htmlFor="checkout-amount" className="text-slate-800 text-xs font-bold">
+                            <Label htmlFor="checkout-amount" className="text-[#262626] text-xs font-bold">
                                 {isMultiSession ? "Installment Paid Today (PKR)" : "Amount Collected (PKR)"}
                             </Label>
                             {isLinkedPlan && remainingBalance > 0 ? (
                                 <button
                                     type="button"
                                     onClick={() => setAmountValue(String(remainingBalance))}
-                                    className="text-[11px] text-teal-700 hover:text-teal-800 underline font-semibold cursor-pointer"
+                                    className="text-[11px] text-[#8A5E00] hover:text-[#111111] underline font-semibold cursor-pointer"
                                 >
                                     Pay Full Balance ({formatPKR(remainingBalance)})
                                 </button>
@@ -495,14 +495,14 @@ export default function CheckoutDialog({
                                 <button
                                     type="button"
                                     onClick={() => setAmountValue(String(netTotal))}
-                                    className="text-[11px] text-teal-700 hover:text-teal-800 underline font-semibold cursor-pointer"
+                                    className="text-[11px] text-[#8A5E00] hover:text-[#111111] underline font-semibold cursor-pointer"
                                 >
                                     Match Net Total ({formatPKR(netTotal)})
                                 </button>
                             ) : null}
                         </div>
                         <div className="relative">
-                            <span className="absolute left-2.5 top-1/2 -translate-y-1/2 text-slate-400 text-xs">Rs.</span>
+                            <span className="absolute left-2.5 top-1/2 -translate-y-1/2 text-[#737373] text-xs">Rs.</span>
                             <Input
                                 id="checkout-amount"
                                 type="number"
@@ -510,7 +510,7 @@ export default function CheckoutDialog({
                                 onChange={(e) => setAmountValue(e.target.value)}
                                 min={0}
                                 placeholder={isLinkedPlan ? "Enter installment amount..." : String(netTotal)}
-                                className="bg-white border-slate-300 pl-8 h-10 text-sm text-slate-900 font-semibold focus:border-teal-600 focus:ring-2 focus:ring-teal-500/20"
+                                className="bg-white border-[#D6D0C4] pl-8 h-10 text-sm text-[#111111] font-semibold focus:border-[#CA8A04] focus:ring-2 focus:ring-[#CA8A04]/20"
                                 autoFocus
                             />
                         </div>
@@ -541,20 +541,20 @@ export default function CheckoutDialog({
 
                     {/* Payment Method Selector */}
                     <div className="space-y-1.5">
-                        <Label className="text-slate-700 text-xs font-semibold">Payment Method</Label>
+                        <Label className="text-[#404040] text-xs font-semibold">Payment Method</Label>
                         <PaymentMethodSelector value={paymentMethod} onChange={setPaymentMethod} />
                     </div>
 
                     {/* Checked Out By (Doctor) Selector */}
                     <div className="space-y-1.5">
-                        <Label htmlFor="checkout-doctor" className="text-slate-700 text-xs font-semibold">
+                        <Label htmlFor="checkout-doctor" className="text-[#404040] text-xs font-semibold">
                             Checked Out By (Doctor)
                         </Label>
                         <select
                             id="checkout-doctor"
                             value={checkedOutByDoctorId}
                             onChange={(e) => setCheckedOutByDoctorId(e.target.value)}
-                            className="w-full h-9 rounded-md border border-slate-300 bg-white px-3 text-xs font-medium text-slate-900 focus:border-teal-600 focus:outline-none"
+                            className="w-full h-9 rounded-md border border-[#D6D0C4] bg-white px-3 text-xs font-medium text-[#111111] focus:border-[#CA8A04] focus:outline-none"
                         >
                             <option value="">Select attending doctor (optional)</option>
                             {availableDoctors.map((doc) => (
@@ -566,17 +566,17 @@ export default function CheckoutDialog({
                     </div>
 
                     {/* Case Continuation Status + Next Visit Scheduling Section (1A) */}
-                    <div className="pt-3 border-t border-slate-200 space-y-3">
+                    <div className="pt-3 border-t border-[#E7E2D8] space-y-3">
                         <div className="space-y-1.5">
-                            <Label className="text-slate-700 text-xs font-semibold">Case Clinical Status</Label>
+                            <Label className="text-[#404040] text-xs font-semibold">Case Clinical Status</Label>
                             <div className="grid grid-cols-2 gap-2">
                                 <button
                                     type="button"
                                     onClick={() => setCaseOutcome("ONGOING")}
                                     className={`px-2.5 py-2 rounded-xl border text-[11px] font-bold transition-colors cursor-pointer ${
                                         caseOutcome === "ONGOING" || scheduleNextSession
-                                            ? "bg-teal-50 border-teal-500 text-teal-900"
-                                            : "bg-white border-slate-200 text-slate-600 hover:bg-slate-50"
+                                            ? "bg-[#FFFDF2] border-[#CA8A04] text-[#8A5E00]"
+                                            : "bg-white border-[#E7E2D8] text-[#525252] hover:bg-[#FAFAF9]"
                                     }`}
                                 >
                                     Ongoing (More Visits)
@@ -588,7 +588,7 @@ export default function CheckoutDialog({
                                     className={`px-2.5 py-2 rounded-xl border text-[11px] font-bold transition-colors cursor-pointer disabled:opacity-40 ${
                                         caseOutcome === "COMPLETED" && !scheduleNextSession
                                             ? "bg-emerald-50 border-emerald-500 text-emerald-900"
-                                            : "bg-white border-slate-200 text-slate-600 hover:bg-slate-50"
+                                            : "bg-white border-[#E7E2D8] text-[#525252] hover:bg-[#FAFAF9]"
                                     }`}
                                 >
                                     Final Visit (Complete)
@@ -597,7 +597,7 @@ export default function CheckoutDialog({
                         </div>
 
                         <div className="flex items-center justify-between">
-                            <label className="text-xs font-bold text-slate-800 flex items-center gap-2 cursor-pointer">
+                            <label className="text-xs font-bold text-[#262626] flex items-center gap-2 cursor-pointer">
                                 <input
                                     type="checkbox"
                                     checked={scheduleNextSession}
@@ -614,7 +614,7 @@ export default function CheckoutDialog({
                                             }
                                         }
                                     }}
-                                    className="rounded border-slate-300 text-teal-600 focus:ring-teal-500/20 size-4 cursor-pointer"
+                                    className="rounded border-[#D6D0C4] text-[#8A5E00] focus:ring-[#CA8A04]/20 size-4 cursor-pointer"
                                 />
                                 <span>
                                     {caseOutcome === "ONGOING" || isMultiSession
@@ -627,21 +627,21 @@ export default function CheckoutDialog({
                                     Balance Due · Recommended
                                 </span>
                             ) : isMultiSession ? (
-                                <span className="text-[10px] bg-teal-50 text-teal-700 border border-teal-200 px-2 py-0.5 rounded-full font-bold">
+                                <span className="text-[10px] bg-[#FFFDF2] text-[#8A5E00] border border-[#EADBC1] px-2 py-0.5 rounded-full font-bold">
                                     Recommended
                                 </span>
                             ) : (
-                                <span className="text-[10px] bg-slate-100 text-slate-600 border border-slate-200 px-2 py-0.5 rounded-full font-semibold">
+                                <span className="text-[10px] bg-[#F5F3EE] text-[#525252] border border-[#E7E2D8] px-2 py-0.5 rounded-full font-semibold">
                                     Optional
                                 </span>
                             )}
                         </div>
 
                         {scheduleNextSession && (
-                            <div className="p-3.5 bg-slate-50 border border-slate-200 rounded-2xl space-y-3 shadow-2xs">
+                            <div className="p-3.5 bg-[#FAFAF9] border border-[#E7E2D8] rounded-2xl space-y-3 shadow-2xs">
                                 <div className="grid grid-cols-2 gap-2.5">
                                     <div className="space-y-1">
-                                        <Label className="text-[11px] font-bold text-slate-700">Next Session Date</Label>
+                                        <Label className="text-[11px] font-bold text-[#404040]">Next Session Date</Label>
                                         <DatePicker
                                             value={nextSessionDate}
                                             onChange={(val) => setNextSessionDate(val)}
@@ -651,45 +651,45 @@ export default function CheckoutDialog({
                                         />
                                     </div>
                                     <div className="space-y-1">
-                                        <Label className="text-[11px] font-bold text-slate-700">Preferred Time Slot</Label>
+                                        <Label className="text-[11px] font-bold text-[#404040]">Preferred Time Slot</Label>
                                         <Input
                                             type="time"
                                             value={nextSessionTime}
                                             onChange={(e) => setNextSessionTime(e.target.value)}
-                                            className="bg-white border-slate-300 h-9 text-xs text-slate-900 focus:border-teal-600 rounded-lg"
+                                            className="bg-white border-[#D6D0C4] h-9 text-xs text-[#111111] focus:border-[#CA8A04] rounded-lg"
                                         />
                                     </div>
                                 </div>
 
                                 {/* Next Appointment Planned Price / Expected Amount */}
-                                <div className="space-y-1 pt-1 border-t border-slate-200/80">
+                                <div className="space-y-1 pt-1 border-t border-[#E7E2D8]">
                                     <div className="flex items-center justify-between">
-                                        <Label className="text-[11px] font-bold text-slate-800 flex items-center gap-1">
+                                        <Label className="text-[11px] font-bold text-[#262626] flex items-center gap-1">
                                             <span>Next Session Expected Amount (PKR)</span>
-                                            <span className="text-[10px] font-normal text-slate-400">(Optional)</span>
+                                            <span className="text-[10px] font-normal text-[#737373]">(Optional)</span>
                                         </Label>
                                         {remainingBalanceDue > 0 && (
                                             <button
                                                 type="button"
                                                 onClick={() => setNextSessionFee(String(remainingBalanceDue))}
-                                                className="text-[10px] text-teal-700 hover:text-teal-800 font-bold underline cursor-pointer"
+                                                className="text-[10px] text-[#8A5E00] hover:text-[#111111] font-bold underline cursor-pointer"
                                             >
                                                 Set Full Balance ({formatPKR(remainingBalanceDue)})
                                             </button>
                                         )}
                                     </div>
                                     <div className="relative">
-                                        <span className="absolute left-2.5 top-1/2 -translate-y-1/2 text-slate-400 text-xs font-bold">Rs.</span>
+                                        <span className="absolute left-2.5 top-1/2 -translate-y-1/2 text-[#737373] text-xs font-bold">Rs.</span>
                                         <Input
                                             type="number"
                                             value={nextSessionFee}
                                             onChange={(e) => setNextSessionFee(e.target.value)}
                                             min={0}
                                             placeholder={remainingBalanceDue > 0 ? String(remainingBalanceDue) : "e.g. 15000"}
-                                            className="bg-white border-slate-300 pl-8 h-9 text-xs text-slate-900 font-bold focus:border-teal-600 rounded-lg"
+                                            className="bg-white border-[#D6D0C4] pl-8 h-9 text-xs text-[#111111] font-bold focus:border-[#CA8A04] rounded-lg"
                                         />
                                     </div>
-                                    <p className="text-[10px] text-slate-500 font-medium">
+                                    <p className="text-[10px] text-[#666666] font-medium">
                                         {remainingBalanceDue > 0
                                             ? `Amount expected to be collected at the next appointment to clear remaining balance.`
                                             : `Custom session installment or procedure fee for the subsequent visit.`}
@@ -698,13 +698,13 @@ export default function CheckoutDialog({
 
                                 {/* Optional Stage / Session Label */}
                                 <div className="space-y-1">
-                                    <Label className="text-[11px] font-semibold text-slate-700">Next Stage / Follow-Up Note (Optional)</Label>
+                                    <Label className="text-[11px] font-semibold text-[#404040]">Next Stage / Follow-Up Note (Optional)</Label>
                                     <Input
                                         type="text"
                                         value={nextSessionLabel}
                                         onChange={(e) => setNextSessionLabel(e.target.value)}
                                         placeholder={`Visit #${currentSessionNumber + 1} Follow-up`}
-                                        className="bg-white border-slate-300 h-8 text-xs text-slate-900 focus:border-teal-600 rounded-lg"
+                                        className="bg-white border-[#D6D0C4] h-8 text-xs text-[#111111] focus:border-[#CA8A04] rounded-lg"
                                     />
                                 </div>
                             </div>
@@ -712,12 +712,12 @@ export default function CheckoutDialog({
                     </div>
                 </div>
 
-                <DialogFooter className="sm:justify-end flex-wrap gap-2 pt-3 border-t border-slate-200">
+                <DialogFooter className="sm:justify-end flex-wrap gap-2 pt-3 border-t border-[#E7E2D8]">
                     <Button
                         variant="outline"
                         disabled={submitting}
                         onClick={onClose}
-                        className="border-slate-300 text-slate-700 hover:bg-slate-100 text-xs h-9"
+                        className="border-[#D6D0C4] text-[#404040] hover:bg-[#F5F3EE] text-xs h-9"
                     >
                         Cancel
                     </Button>
@@ -726,7 +726,7 @@ export default function CheckoutDialog({
                         variant="outline"
                         disabled={submitting}
                         onClick={() => handleConfirm(false)}
-                        className="border-teal-300 text-teal-800 bg-teal-50/70 hover:bg-teal-100 text-xs font-bold h-9 px-4 cursor-pointer disabled:opacity-50"
+                        className="border-[#EADBC1] text-[#8A5E00] bg-[#FFFDF2] hover:bg-[#FEF3C7] text-xs font-bold h-9 px-4 cursor-pointer disabled:opacity-50"
                     >
                         {submitting ? "Processing..." : scheduleNextSession ? "Save & Book Next" : "Save Only"}
                     </Button>
@@ -734,7 +734,7 @@ export default function CheckoutDialog({
                         type="button"
                         disabled={submitting}
                         onClick={() => handleConfirm(true)}
-                        className="btn-brand border-0 px-5 h-9 text-xs font-semibold shadow-md shadow-teal-600/20 gap-1.5 cursor-pointer disabled:opacity-50"
+                        className="btn-brand border-0 px-5 h-9 text-xs font-semibold shadow-md shadow-black/15 gap-1.5 cursor-pointer disabled:opacity-50"
                     >
                         <PrintOutlinedIcon sx={{ fontSize: 15 }} />
                         <span>{submitting ? "Processing..." : scheduleNextSession ? "Save, Book & Print" : "Save & Print Receipt"}</span>

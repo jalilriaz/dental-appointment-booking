@@ -25,7 +25,7 @@ export default function CashflowTrendChart({ data }: { data: DailyCashflowPoint[
 
     if (!hasActivity) {
         return (
-            <div className="h-64 flex items-center justify-center text-xs text-slate-500">
+            <div className="h-64 flex items-center justify-center text-xs text-[#666666]">
                 No cashflow activity recorded in this date range.
             </div>
         );
@@ -42,8 +42,8 @@ export default function CashflowTrendChart({ data }: { data: DailyCashflowPoint[
                 <ComposedChart data={chartData} margin={{ top: 8, right: 12, left: 0, bottom: 0 }}>
                     <defs>
                         <linearGradient id="paymentsFill" x1="0" y1="0" x2="0" y2="1">
-                            <stop offset="5%" stopColor="#0D9488" stopOpacity={0.22} />
-                            <stop offset="95%" stopColor="#0D9488" stopOpacity={0.02} />
+                            <stop offset="5%" stopColor="#CA8A04" stopOpacity={0.22} />
+                            <stop offset="95%" stopColor="#CA8A04" stopOpacity={0.02} />
                         </linearGradient>
                     </defs>
                     <CartesianGrid strokeDasharray="3 3" stroke="#E2E8F0" vertical={false} />
@@ -75,7 +75,7 @@ export default function CashflowTrendChart({ data }: { data: DailyCashflowPoint[
                         type="monotone"
                         dataKey="payments"
                         name="Payments Received"
-                        stroke="#0D9488"
+                        stroke="#CA8A04"
                         strokeWidth={2}
                         fill="url(#paymentsFill)"
                     />

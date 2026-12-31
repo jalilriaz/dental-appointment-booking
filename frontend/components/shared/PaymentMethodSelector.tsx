@@ -38,8 +38,8 @@ export default function PaymentMethodSelector({ value, onChange }: PaymentMethod
                         onClick={() => onChange(m.value)}
                         className={`flex items-center justify-center gap-1.5 py-2 px-2.5 rounded-lg text-xs font-semibold border transition-all cursor-pointer ${
                             active
-                                ? "bg-teal-600 border-teal-600 text-white shadow-xs"
-                                : "bg-slate-50 border-slate-200 text-slate-700 hover:bg-slate-100"
+                                ? "bg-[#0A0A0A] border-[#CA8A04] text-white shadow-xs"
+                                : "bg-[#FAFAF9] border-[#E7E2D8] text-[#404040] hover:bg-[#F5F3EE]"
                         }`}
                     >
                         <MethodIcon kind={m.icon} />

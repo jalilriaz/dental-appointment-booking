@@ -56,17 +56,17 @@ export default function UnifiedBookingModal({
 
     return (
         <Dialog open={open} onOpenChange={handleOpenChange}>
-            <DialogContent className="sm:max-w-4xl bg-[#F8FAFC] border-slate-200 max-h-[92vh] overflow-y-auto">
+            <DialogContent className="sm:max-w-4xl bg-[#F8FAFC] border-[#E7E2D8] max-h-[92vh] overflow-y-auto">
                 <DialogHeader>
-                    <DialogTitle className="text-lg font-black text-slate-900">
+                    <DialogTitle className="text-lg font-black text-[#111111]">
                         Book Patient Appointment
                     </DialogTitle>
-                    <DialogDescription className="text-xs text-slate-500">
+                    <DialogDescription className="text-xs text-[#666666]">
                         Search registered patients by MRN, phone, or name, or register a new walk-in patient.
                     </DialogDescription>
                 </DialogHeader>
                 {loading && treatments.length === 0 ? (
-                    <div className="py-12 text-center text-xs text-slate-500">Loading procedures...</div>
+                    <div className="py-12 text-center text-xs text-[#666666]">Loading procedures...</div>
                 ) : (
                     <WalkInRegistration treatments={treatments} />
                 )}

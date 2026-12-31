@@ -121,7 +121,7 @@ export default function ExpensesView({ initialData }: { initialData: PaginatedEx
                             setEditing(null);
                             setDialogOpen(true);
                         }}
-                        className="inline-flex items-center gap-1.5 px-3.5 py-2 rounded-xl bg-teal-600 hover:bg-teal-700 text-white text-xs font-semibold cursor-pointer"
+                        className="inline-flex items-center gap-1.5 px-3.5 py-2 rounded-xl bg-[#0A0A0A] hover:bg-[#111111] text-[#FFD700] text-xs font-semibold cursor-pointer"
                     >
                         <AddOutlined sx={{ fontSize: 16 }} />
                         <span>Add expense</span>
@@ -150,7 +150,7 @@ export default function ExpensesView({ initialData }: { initialData: PaginatedEx
                 />
             </div>
 
-            <div className="bg-white rounded-2xl border border-slate-200/80 p-4 space-y-3">
+            <div className="bg-white rounded-2xl border border-[#E7E2D8] p-4 space-y-3">
                 <div className="flex flex-wrap items-center justify-between gap-3">
                     <div className="flex flex-wrap items-center gap-2">
                         <SearchInput
@@ -180,7 +180,7 @@ export default function ExpensesView({ initialData }: { initialData: PaginatedEx
                             placeholder="From date"
                             headerLabel="From date"
                         />
-                        <span className="text-slate-400">to</span>
+                        <span className="text-[#737373]">to</span>
                         <DatePicker
                             value={endDate}
                             onChange={(v) => {
@@ -196,15 +196,15 @@ export default function ExpensesView({ initialData }: { initialData: PaginatedEx
                             type="button"
                             disabled={loading}
                             onClick={() => fetchExpenses({ page: 1 })}
-                            className="h-9 px-3.5 rounded-xl bg-teal-600 hover:bg-teal-700 text-white font-semibold cursor-pointer disabled:opacity-50"
+                            className="h-9 px-3.5 rounded-xl bg-[#0A0A0A] hover:bg-[#111111] text-[#FFD700] font-semibold cursor-pointer disabled:opacity-50"
                         >
                             Apply
                         </button>
                     </div>
                 </div>
 
-                <div className="flex flex-wrap items-center gap-1.5 text-[11px] pt-1 border-t border-slate-100">
-                    <span className="text-slate-500 font-semibold mr-1">Range:</span>
+                <div className="flex flex-wrap items-center gap-1.5 text-[11px] pt-1 border-t border-[#F0ECE3]">
+                    <span className="text-[#666666] font-semibold mr-1">Range:</span>
                     {(
                         [
                             { key: "all", label: "All time" },
@@ -221,8 +221,8 @@ export default function ExpensesView({ initialData }: { initialData: PaginatedEx
                             onClick={() => applyPreset(p.key)}
                             className={`px-2.5 py-1 rounded-lg font-semibold cursor-pointer transition-colors ${
                                 preset === p.key
-                                    ? "bg-teal-600 text-white"
-                                    : "bg-slate-100 text-slate-600 hover:bg-slate-200/70"
+                                    ? "bg-[#0A0A0A] text-[#FFD700]"
+                                    : "bg-[#F5F3EE] text-[#525252] hover:bg-[#E7E2D8]"
                             }`}
                         >
                             {p.label}
@@ -240,7 +240,7 @@ export default function ExpensesView({ initialData }: { initialData: PaginatedEx
                 />
             </div>
 
-            <div className="bg-white rounded-2xl border border-slate-200/80 overflow-hidden">
+            <div className="bg-white rounded-2xl border border-[#E7E2D8] overflow-hidden">
                 <ExpensesTable
                     rows={data.items}
                     onEdit={(row) => {

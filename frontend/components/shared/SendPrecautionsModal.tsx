@@ -79,63 +79,63 @@ export default function SendPrecautionsModal({
 
     return (
         <Dialog open={isOpen} onOpenChange={(open) => !open && onClose()}>
-            <DialogContent className="sm:max-w-[540px] bg-white border-slate-200 text-slate-900 shadow-2xl">
+            <DialogContent className="sm:max-w-[540px] bg-white border-[#E7E2D8] text-[#111111] shadow-2xl">
                 <DialogHeader>
                     <div className="mx-auto size-12 rounded-full bg-emerald-50 flex items-center justify-center mb-2 border border-emerald-200">
                         <ChatBubbleOutlineOutlinedIcon className="size-6 text-emerald-600" />
                     </div>
-                    <DialogTitle className="text-center text-xl font-bold text-slate-900">
+                    <DialogTitle className="text-center text-xl font-bold text-[#111111]">
                         Send Care Precautions via WhatsApp
                     </DialogTitle>
-                    <DialogDescription className="text-center text-slate-600">
-                        Post-treatment instructions for <strong className="text-slate-900">{patientName}</strong> ({treatmentName}).
+                    <DialogDescription className="text-center text-[#525252]">
+                        Post-treatment instructions for <strong className="text-[#111111]">{patientName}</strong> ({treatmentName}).
                     </DialogDescription>
                 </DialogHeader>
 
                 <div className="py-2 space-y-4">
-                    <div className="flex items-center justify-between p-3 rounded-xl bg-slate-50 border border-slate-200">
-                        <div className="flex items-center gap-2 text-sm text-slate-700">
+                    <div className="flex items-center justify-between p-3 rounded-xl bg-[#FAFAF9] border border-[#E7E2D8]">
+                        <div className="flex items-center gap-2 text-sm text-[#404040]">
                             <PhoneOutlinedIcon className="size-4 text-emerald-600" />
-                            <span>WhatsApp: <strong className="text-slate-900">{patientPhone || "No phone provided"}</strong></span>
+                            <span>WhatsApp: <strong className="text-[#111111]">{patientPhone || "No phone provided"}</strong></span>
                         </div>
-                        <span className="inline-flex items-center gap-1 px-2.5 py-1 rounded-full text-[11px] font-medium bg-teal-50 text-teal-700 border border-teal-200">
+                        <span className="inline-flex items-center gap-1 px-2.5 py-1 rounded-full text-[11px] font-medium bg-[#FFFDF2] text-[#8A5E00] border border-[#EADBC1]">
                             Care Guide
                         </span>
                     </div>
 
                     {loadingPreview ? (
                         <div className="py-10 flex flex-col items-center justify-center space-y-3">
-                            <AutorenewOutlinedIcon className="size-8 text-teal-600 animate-spin" />
-                            <p className="text-sm text-slate-600">Loading tailored care instructions...</p>
+                            <AutorenewOutlinedIcon className="size-8 text-[#8A5E00] animate-spin" />
+                            <p className="text-sm text-[#525252]">Loading tailored care instructions...</p>
                         </div>
                     ) : (
                         <div className="space-y-2">
                             <div className="flex items-center justify-between">
-                                <span className="text-xs font-semibold text-slate-600 uppercase tracking-wider">
+                                <span className="text-xs font-semibold text-[#525252] uppercase tracking-wider">
                                     Message Preview
                                 </span>
                                 <Button
                                     variant="ghost"
                                     size="sm"
                                     onClick={handleCopy}
-                                    className="h-7 text-xs text-slate-600 hover:text-slate-900 hover:bg-slate-100 gap-1"
+                                    className="h-7 text-xs text-[#525252] hover:text-[#111111] hover:bg-[#F5F3EE] gap-1"
                                 >
                                     {copied ? <CheckOutlinedIcon className="size-3.5 text-emerald-600" /> : <ContentCopyOutlinedIcon className="size-3.5" />}
                                     {copied ? "Copied" : "Copy Text"}
                                 </Button>
                             </div>
-                            <div className="max-h-[200px] overflow-y-auto p-3.5 rounded-xl bg-slate-50 border border-slate-200 text-xs leading-relaxed text-slate-800 whitespace-pre-wrap font-sans">
+                            <div className="max-h-[200px] overflow-y-auto p-3.5 rounded-xl bg-[#FAFAF9] border border-[#E7E2D8] text-xs leading-relaxed text-[#262626] whitespace-pre-wrap font-sans">
                                 {message || "Loading precautions..."}
                             </div>
                         </div>
                     )}
                 </div>
 
-                <DialogFooter className="flex flex-col sm:flex-row gap-2 sm:justify-end items-center pt-2 border-t border-slate-200">
+                <DialogFooter className="flex flex-col sm:flex-row gap-2 sm:justify-end items-center pt-2 border-t border-[#E7E2D8]">
                     <Button
                         variant="outline"
                         onClick={onClose}
-                        className="border-slate-300 text-slate-700 hover:bg-slate-100"
+                        className="border-[#D6D0C4] text-[#404040] hover:bg-[#F5F3EE]"
                     >
                         Close
                     </Button>

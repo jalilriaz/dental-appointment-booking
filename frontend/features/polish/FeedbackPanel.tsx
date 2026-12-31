@@ -142,15 +142,15 @@ export default function FeedbackPanel({
 
             <div className="space-y-3">
                 {visibleReviews.length === 0 ? (
-                    <div className="rounded-2xl border border-slate-200 bg-white p-10 text-center space-y-1">
-                        <p className="text-sm font-bold text-slate-700">
+                    <div className="rounded-2xl border border-[#E7E2D8] bg-white p-10 text-center space-y-1">
+                        <p className="text-sm font-bold text-[#404040]">
                             {tab === "PENDING"
                                 ? "No reviews waiting for approval"
                                 : tab === "APPROVED"
                                   ? "No approved reviews published yet"
                                   : "No rejected reviews"}
                         </p>
-                        <p className="text-xs text-slate-500">
+                        <p className="text-xs text-[#666666]">
                             {tab === "PENDING"
                                 ? "When patients submit feedback on the website, it will appear here for you to approve or reject."
                                 : tab === "APPROVED"
@@ -170,22 +170,22 @@ export default function FeedbackPanel({
                                     r.status === "PENDING"
                                         ? "border-amber-200 bg-amber-50/20"
                                         : r.status === "APPROVED"
-                                          ? "border-teal-200/80"
-                                          : "border-slate-200 bg-slate-50/40"
+                                          ? "border-[#EADBC1]"
+                                          : "border-[#E7E2D8] bg-[#FAFAF9]/40"
                                 }`}
                             >
                                 {/* Top Meta Row */}
                                 <div className="flex flex-wrap items-start justify-between gap-3">
                                     <div className="space-y-1">
                                         <div className="flex flex-wrap items-center gap-2">
-                                            <span className="text-sm font-extrabold text-slate-900">
+                                            <span className="text-sm font-extrabold text-[#111111]">
                                                 {r.patientName}
                                             </span>
                                             <span className="inline-flex items-center gap-0.5 px-2 py-0.5 rounded-full bg-amber-50 border border-amber-200 text-amber-700 text-xs font-extrabold">
                                                 {"★".repeat(Math.max(1, Math.min(5, r.rating)))}
                                                 <span className="ml-1 text-[11px]">{r.rating}.0</span>
                                             </span>
-                                            <span className="px-2 py-0.5 rounded-md bg-slate-100 text-slate-600 text-[11px] font-semibold">
+                                            <span className="px-2 py-0.5 rounded-md bg-[#F5F3EE] text-[#525252] text-[11px] font-semibold">
                                                 {r.treatmentName}
                                             </span>
                                             <span
@@ -204,7 +204,7 @@ export default function FeedbackPanel({
                                                       : "Rejected"}
                                             </span>
                                         </div>
-                                        <p className="text-[11px] text-slate-500 font-medium">
+                                        <p className="text-[11px] text-[#666666] font-medium">
                                             Submitted {formatKarachiDate(r.createdAt, "medium")}
                                             {r.patientEmail ? ` · ${r.patientEmail}` : ""}
                                         </p>
@@ -224,7 +224,7 @@ export default function FeedbackPanel({
                                                             "Review approved and published to the website!"
                                                         )
                                                     }
-                                                    className="inline-flex items-center gap-1.5 px-3.5 py-1.5 rounded-xl bg-teal-600 hover:bg-teal-700 text-white text-xs font-bold shadow-xs cursor-pointer disabled:opacity-50"
+                                                    className="inline-flex items-center gap-1.5 px-3.5 py-1.5 rounded-xl bg-[#0A0A0A] hover:bg-[#111111] text-[#FFD700] text-xs font-bold shadow-xs cursor-pointer disabled:opacity-50"
                                                 >
                                                     <CheckCircleOutlineOutlined sx={{ fontSize: 15 }} />
                                                     <span>Approve &amp; Publish</span>
@@ -277,7 +277,7 @@ export default function FeedbackPanel({
                                                             "Review restored and published to the website!"
                                                         )
                                                     }
-                                                    className="inline-flex items-center gap-1.5 px-3 py-1.5 rounded-xl bg-teal-600 hover:bg-teal-700 text-white text-xs font-bold cursor-pointer disabled:opacity-50"
+                                                    className="inline-flex items-center gap-1.5 px-3 py-1.5 rounded-xl bg-[#0A0A0A] hover:bg-[#111111] text-[#FFD700] text-xs font-bold cursor-pointer disabled:opacity-50"
                                                 >
                                                     <CheckCircleOutlineOutlined sx={{ fontSize: 15 }} />
                                                     <span>Approve &amp; Publish</span>
@@ -297,7 +297,7 @@ export default function FeedbackPanel({
                                 </div>
 
                                 {/* Patient Comment */}
-                                <div className="p-3.5 rounded-xl bg-slate-50 border border-slate-100 text-xs sm:text-sm text-slate-800 leading-relaxed font-medium">
+                                <div className="p-3.5 rounded-xl bg-[#FAFAF9] border border-[#F0ECE3] text-xs sm:text-sm text-[#262626] leading-relaxed font-medium">
                                     &ldquo;{r.comment}&rdquo;
                                 </div>
 
@@ -314,7 +314,7 @@ export default function FeedbackPanel({
                                                 }))
                                             }
                                             placeholder="Write an official clinic reply to display under this review..."
-                                            className="flex-1 h-9 px-3 rounded-xl border border-slate-200 bg-white text-xs text-slate-800 focus:outline-none focus:border-teal-500"
+                                            className="flex-1 h-9 px-3 rounded-xl border border-[#E7E2D8] bg-white text-xs text-[#262626] focus:outline-none focus:border-[#CA8A04]"
                                         />
                                         <button
                                             type="button"
@@ -328,7 +328,7 @@ export default function FeedbackPanel({
                                                         : "Clinic reply removed."
                                                 )
                                             }
-                                            className="inline-flex items-center justify-center gap-1.5 px-3.5 h-9 rounded-xl border border-teal-200 bg-teal-50 hover:bg-teal-100 text-teal-800 text-xs font-bold cursor-pointer disabled:opacity-50 shrink-0"
+                                            className="inline-flex items-center justify-center gap-1.5 px-3.5 h-9 rounded-xl border border-[#EADBC1] bg-[#FFFDF2] hover:bg-[#FEF3C7] text-[#8A5E00] text-xs font-bold cursor-pointer disabled:opacity-50 shrink-0"
                                         >
                                             <ReplyOutlined sx={{ fontSize: 15 }} />
                                             <span>{r.clinicResponse ? "Update Reply" : "Post Reply"}</span>

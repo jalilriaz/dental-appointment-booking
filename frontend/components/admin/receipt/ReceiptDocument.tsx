@@ -41,7 +41,7 @@ export default function ReceiptDocument({ ctx, template }: ReceiptDocumentProps)
 
     return (
         <div
-            className={`bg-white text-slate-900 border border-slate-200 rounded-2xl shadow-xs mx-auto transition-all ${
+            className={`bg-white text-[#111111] border border-[#E7E2D8] rounded-2xl shadow-xs mx-auto transition-all ${
                 isThermal ? "max-w-[320px] p-4 text-[11px]" : "max-w-[560px] p-5 sm:p-6 text-xs"
             }`}
         >
@@ -52,7 +52,7 @@ export default function ReceiptDocument({ ctx, template }: ReceiptDocumentProps)
                         ? "border-b border-dashed border-slate-700"
                         : isInkSaver
                           ? "border-b-2 border-slate-900"
-                          : "border-b-2 border-teal-600"
+                          : "border-b-2 border-[#CA8A04]"
                 }`}
             >
                 {template.showLogo && (
@@ -67,29 +67,29 @@ export default function ReceiptDocument({ ctx, template }: ReceiptDocumentProps)
                         }}
                     />
                 )}
-                <h2 className={`font-black tracking-tight text-slate-950 ${isThermal ? "text-sm" : "text-lg"}`}>
+                <h2 className={`font-black tracking-tight text-[#0A0A0A] ${isThermal ? "text-sm" : "text-lg"}`}>
                     {headerTitle}
                 </h2>
                 {template.headerSubtitle && (
                     <p
                         className={`font-semibold mt-0.5 ${
                             isThermal ? "text-[10px]" : "text-[11px]"
-                        } ${isMonochrome ? "text-slate-700" : "text-teal-700"}`}
+                        } ${isMonochrome ? "text-[#404040]" : "text-[#8A5E00]"}`}
                     >
                         {template.headerSubtitle}
                     </p>
                 )}
                 {template.showAddress && (
-                    <p className="text-[10.5px] text-slate-500 mt-1 leading-snug">{ctx.clinicAddress}</p>
+                    <p className="text-[10.5px] text-[#666666] mt-1 leading-snug">{ctx.clinicAddress}</p>
                 )}
                 {template.showPhones && (
-                    <p className="text-[10.5px] text-slate-600 font-medium mt-0.5">
+                    <p className="text-[10.5px] text-[#525252] font-medium mt-0.5">
                         Phone: {ctx.clinicPhones}
                     </p>
                 )}
                 {template.showPmdcReg && ctx.pmdcReg && ctx.pmdcReg !== "-" && (
-                    <p className="text-[10.5px] text-slate-500 mt-0.5">
-                        PMDC Reg #: <strong className="text-slate-800">{ctx.pmdcReg}</strong>
+                    <p className="text-[10.5px] text-[#666666] mt-0.5">
+                        PMDC Reg #: <strong className="text-[#262626]">{ctx.pmdcReg}</strong>
                     </p>
                 )}
             </div>
@@ -99,58 +99,58 @@ export default function ReceiptDocument({ ctx, template }: ReceiptDocumentProps)
                 className={`${
                     isThermal
                         ? "space-y-1 pb-2.5 mb-3 border-b border-dashed border-slate-400"
-                        : `grid grid-cols-2 gap-3 p-3 mb-3.5 rounded-xl border border-slate-200 ${
-                              isInkSaver ? "bg-white" : "bg-slate-50/80"
+                        : `grid grid-cols-2 gap-3 p-3 mb-3.5 rounded-xl border border-[#E7E2D8] ${
+                              isInkSaver ? "bg-white" : "bg-[#FAFAF9]"
                           }`
                 } text-[11px]`}
             >
                 <div className="space-y-0.5">
                     <p>
-                        <span className="text-slate-500 font-semibold">Patient: </span>
-                        <strong className="text-slate-900">{ctx.patientName}</strong>
+                        <span className="text-[#666666] font-semibold">Patient: </span>
+                        <strong className="text-[#111111]">{ctx.patientName}</strong>
                     </p>
                     {template.showPatientMrn && (
                         <p>
-                            <span className="text-slate-500 font-semibold">MR#: </span>
-                            <strong className="text-slate-900 font-mono">{ctx.mrNumber}</strong>
+                            <span className="text-[#666666] font-semibold">MR#: </span>
+                            <strong className="text-[#111111] font-mono">{ctx.mrNumber}</strong>
                         </p>
                     )}
                     {template.showPatientPhone && ctx.patientPhone && (
                         <p>
-                            <span className="text-slate-500 font-semibold">Phone: </span>
-                            <strong className="text-slate-900">{ctx.patientPhone}</strong>
+                            <span className="text-[#666666] font-semibold">Phone: </span>
+                            <strong className="text-[#111111]">{ctx.patientPhone}</strong>
                         </p>
                     )}
                     {template.showPatientAgeGender && ctx.patientAgeGender && (
                         <p>
-                            <span className="text-slate-500 font-semibold">Age / Gender: </span>
-                            <strong className="text-slate-900">{ctx.patientAgeGender}</strong>
+                            <span className="text-[#666666] font-semibold">Age / Gender: </span>
+                            <strong className="text-[#111111]">{ctx.patientAgeGender}</strong>
                         </p>
                     )}
                 </div>
 
                 <div className={`space-y-0.5 ${isThermal ? "" : "text-right"}`}>
                     <p>
-                        <span className="text-slate-500 font-semibold">Date: </span>
-                        <strong className="text-slate-900">{ctx.dateLabel}</strong>
+                        <span className="text-[#666666] font-semibold">Date: </span>
+                        <strong className="text-[#111111]">{ctx.dateLabel}</strong>
                     </p>
                     {template.showInvoiceNumber && (
                         <p>
-                            <span className="text-slate-500 font-semibold">Invoice #: </span>
-                            <strong className="text-slate-900 font-mono">{ctx.invoiceNumber}</strong>
+                            <span className="text-[#666666] font-semibold">Invoice #: </span>
+                            <strong className="text-[#111111] font-mono">{ctx.invoiceNumber}</strong>
                         </p>
                     )}
                     {template.showDoctorName && (
                         <p>
-                            <span className="text-slate-500 font-semibold">Doctor: </span>
-                            <strong className="text-slate-900">{ctx.doctorName}</strong>
+                            <span className="text-[#666666] font-semibold">Doctor: </span>
+                            <strong className="text-[#111111]">{ctx.doctorName}</strong>
                         </p>
                     )}
                     <div className="pt-0.5">
                         <span
                             className={`inline-block px-2 py-0.5 rounded-full text-[9.5px] font-extrabold uppercase tracking-wider border ${
                                 isMonochrome
-                                    ? "bg-white border-slate-900 text-slate-900"
+                                    ? "bg-white border-slate-900 text-[#111111]"
                                     : ctx.dueAmount <= 0 && ctx.paidAmount > 0
                                       ? "bg-emerald-50 border-emerald-300 text-emerald-800"
                                       : ctx.paidAmount > 0
@@ -168,10 +168,10 @@ export default function ReceiptDocument({ ctx, template }: ReceiptDocumentProps)
             <table className="w-full border-collapse mb-3.5 text-[11px]">
                 <thead>
                     <tr
-                        className={`text-[10px] font-extrabold uppercase tracking-wide text-slate-800 ${
+                        className={`text-[10px] font-extrabold uppercase tracking-wide text-[#262626] ${
                             isMonochrome
                                 ? "bg-white border-y-2 border-slate-900"
-                                : "bg-teal-50/90 border-t border-teal-200 border-b-2 border-b-teal-600"
+                                : "bg-[#FFFDF2]/90 border-t border-[#EADBC1] border-b-2 border-b-[#CA8A04]"
                         }`}
                     >
                         <th className="py-2 px-2 text-left">Description</th>
@@ -186,32 +186,32 @@ export default function ReceiptDocument({ ctx, template }: ReceiptDocumentProps)
                         )}
                     </tr>
                 </thead>
-                <tbody className="divide-y divide-slate-100">
+                <tbody className="divide-y divide-[#F0ECE3]">
                     {ctx.items.map((item, idx) => (
                         <tr key={`${item.description}-${idx}`}>
                             <td className="py-2 px-2 align-top">
-                                <div className="font-bold text-slate-900">{item.description}</div>
+                                <div className="font-bold text-[#111111]">{item.description}</div>
                                 {item.detail && (
-                                    <div className="text-[10px] text-slate-500 mt-0.5">{item.detail}</div>
+                                    <div className="text-[10px] text-[#666666] mt-0.5">{item.detail}</div>
                                 )}
                                 {item.performedBy && template.showDoctorName && (
-                                    <div className="text-[10px] text-slate-500">By: {item.performedBy}</div>
+                                    <div className="text-[10px] text-[#666666]">By: {item.performedBy}</div>
                                 )}
                             </td>
                             {template.showQuantityColumns ? (
                                 <>
-                                    <td className="py-2 px-2 text-right whitespace-nowrap align-top text-slate-700">
+                                    <td className="py-2 px-2 text-right whitespace-nowrap align-top text-[#404040]">
                                         {item.rate.toLocaleString("en-PK")}
                                     </td>
-                                    <td className="py-2 px-1.5 text-center whitespace-nowrap align-top text-slate-700">
+                                    <td className="py-2 px-1.5 text-center whitespace-nowrap align-top text-[#404040]">
                                         {item.quantity}
                                     </td>
-                                    <td className="py-2 px-2 text-right whitespace-nowrap align-top font-bold text-slate-900">
+                                    <td className="py-2 px-2 text-right whitespace-nowrap align-top font-bold text-[#111111]">
                                         {item.amount.toLocaleString("en-PK")}
                                     </td>
                                 </>
                             ) : (
-                                <td className="py-2 px-2 text-right whitespace-nowrap align-top font-bold text-slate-900">
+                                <td className="py-2 px-2 text-right whitespace-nowrap align-top font-bold text-[#111111]">
                                     {formatPKR(item.amount)}
                                 </td>
                             )}
@@ -222,41 +222,41 @@ export default function ReceiptDocument({ ctx, template }: ReceiptDocumentProps)
 
             {/* Totals & Payment Footer */}
             <div
-                className={`pt-2.5 border-t border-slate-200 ${
+                className={`pt-2.5 border-t border-[#E7E2D8] ${
                     isThermal ? "space-y-3" : "grid grid-cols-12 gap-4 items-start"
                 }`}
             >
                 <div className={isThermal ? "space-y-1.5" : "col-span-7 space-y-1.5 text-[11px]"}>
                     {template.showAmountInWords && (
                         <div>
-                            <span className="text-slate-500 font-semibold block text-[10px]">
+                            <span className="text-[#666666] font-semibold block text-[10px]">
                                 Amount in Words:
                             </span>
-                            <span className="font-bold text-slate-900 leading-snug block">
+                            <span className="font-bold text-[#111111] leading-snug block">
                                 {ctx.amountInWords}
                             </span>
                         </div>
                     )}
                     {template.showPaymentBreakdown && (
                         <p>
-                            <span className="text-slate-500 font-semibold">Payment Mode: </span>
-                            <strong className="text-slate-900">{paymentModesText}</strong>
+                            <span className="text-[#666666] font-semibold">Payment Mode: </span>
+                            <strong className="text-[#111111]">{paymentModesText}</strong>
                         </p>
                     )}
                     {template.showRecordedBy && (
                         <p>
-                            <span className="text-slate-500 font-semibold">Recorded By: </span>
-                            <strong className="text-slate-900">{ctx.recordedBy}</strong>
+                            <span className="text-[#666666] font-semibold">Recorded By: </span>
+                            <strong className="text-[#111111]">{ctx.recordedBy}</strong>
                         </p>
                     )}
                     {ctx.invoiceNote && (
-                        <p className="text-[10.5px] text-slate-600 pt-0.5">
+                        <p className="text-[10.5px] text-[#525252] pt-0.5">
                             <span className="font-semibold">Note:</span> {ctx.invoiceNote}
                         </p>
                     )}
                     {template.showPaymentBreakdown && ctx.payments.length > 1 && (
-                        <div className="pt-1.5 mt-1.5 border-t border-dashed border-slate-200 space-y-0.5">
-                            <p className="text-[9.5px] font-extrabold uppercase text-slate-500">
+                        <div className="pt-1.5 mt-1.5 border-t border-dashed border-[#E7E2D8] space-y-0.5">
+                            <p className="text-[9.5px] font-extrabold uppercase text-[#666666]">
                                 Payment Split / Ledger
                             </p>
                             {ctx.payments.map((p, idx) => {
@@ -265,7 +265,7 @@ export default function ReceiptDocument({ ctx, template }: ReceiptDocumentProps)
                                     <div
                                         key={p.id || idx}
                                         className={`flex items-center justify-between text-[10.5px] ${
-                                            isRef ? "text-rose-700" : "text-slate-700"
+                                            isRef ? "text-rose-700" : "text-[#404040]"
                                         }`}
                                     >
                                         <span>
@@ -284,23 +284,23 @@ export default function ReceiptDocument({ ctx, template }: ReceiptDocumentProps)
                 </div>
 
                 <div className={isThermal ? "space-y-1" : "col-span-5 space-y-1 text-[11px]"}>
-                    <div className="flex justify-between text-slate-600">
+                    <div className="flex justify-between text-[#525252]">
                         <span>Sub-Total</span>
-                        <span className="font-semibold text-slate-900">{formatPKR(ctx.subTotal)}</span>
+                        <span className="font-semibold text-[#111111]">{formatPKR(ctx.subTotal)}</span>
                     </div>
                     {ctx.discount > 0 && (
-                        <div className="flex justify-between text-slate-600">
+                        <div className="flex justify-between text-[#525252]">
                             <span>Discount</span>
                             <span className="font-semibold text-rose-700">− {formatPKR(ctx.discount)}</span>
                         </div>
                     )}
-                    <div className="flex justify-between py-1 my-1 border-y border-slate-900 font-black text-slate-950 text-xs">
+                    <div className="flex justify-between py-1 my-1 border-y border-slate-900 font-black text-[#0A0A0A] text-xs">
                         <span>Grand Total</span>
                         <span>{formatPKR(ctx.grandTotal)}</span>
                     </div>
                     <div
                         className={`flex justify-between font-extrabold ${
-                            isMonochrome ? "text-slate-950" : "text-teal-700"
+                            isMonochrome ? "text-[#0A0A0A]" : "text-[#8A5E00]"
                         }`}
                     >
                         <span>Paid Amount</span>
@@ -324,7 +324,7 @@ export default function ReceiptDocument({ ctx, template }: ReceiptDocumentProps)
             {/* Signature Line */}
             {template.showSignatureLine && (
                 <div className="mt-8 flex justify-end">
-                    <div className="w-44 text-center border-t border-slate-500 pt-1 text-[10px] font-bold text-slate-600">
+                    <div className="w-44 text-center border-t border-slate-500 pt-1 text-[10px] font-bold text-[#525252]">
                         {template.signatureLabel || "Authorized Signature"}
                     </div>
                 </div>
@@ -332,7 +332,7 @@ export default function ReceiptDocument({ ctx, template }: ReceiptDocumentProps)
 
             {/* Footer */}
             {(footerText || template.termsLine) && (
-                <div className="mt-4 pt-3 border-t border-dashed border-slate-200 text-center text-[10px] text-slate-500 space-y-0.5">
+                <div className="mt-4 pt-3 border-t border-dashed border-[#E7E2D8] text-center text-[10px] text-[#666666] space-y-0.5">
                     {footerText && <p>{footerText}</p>}
                     {template.termsLine && <p className="italic text-[9.5px]">{template.termsLine}</p>}
                 </div>

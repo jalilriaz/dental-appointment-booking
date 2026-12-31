@@ -2,8 +2,6 @@
 
 import { useState, useEffect, useCallback, useMemo, FormEvent } from "react";
 import { useRouter } from "next/navigation";
-import WhatsAppIcon from "@mui/icons-material/WhatsApp";
-import LanguageOutlinedIcon from "@mui/icons-material/LanguageOutlined";
 import DirectionsWalkOutlinedIcon from "@mui/icons-material/DirectionsWalkOutlined";
 import ErrorOutlineOutlinedIcon from "@mui/icons-material/ErrorOutlineOutlined";
 import CloseOutlinedIcon from "@mui/icons-material/CloseOutlined";
@@ -34,63 +32,12 @@ interface RegisteredPatientWorkspaceProps {
     onSuccess: (data: SuccessData) => void;
 }
 
-export function getChannelBadge(bookedBy?: string) {
-    if (bookedBy === "WHATSAPP_BOT") {
-        return (
-            <span className="inline-flex items-center gap-1 px-2.5 py-0.5 rounded-full text-[10px] font-extrabold bg-emerald-50 text-emerald-800 border border-emerald-200 shadow-2xs">
-                <WhatsAppIcon sx={{ fontSize: 13, color: "#10B981" }} />
-                <span>WhatsApp Chatbot</span>
-            </span>
-        );
-    }
-    if (bookedBy === "WEBSITE") {
-        return (
-            <span className="inline-flex items-center gap-1 px-2.5 py-0.5 rounded-full text-[10px] font-extrabold bg-teal-50 text-teal-800 border border-teal-200 shadow-2xs">
-                <LanguageOutlinedIcon sx={{ fontSize: 13, color: "#0D9488" }} />
-                <span>Website Portal</span>
-            </span>
-        );
-    }
+export function getChannelBadge() {
     return (
-        <span className="inline-flex items-center gap-1 px-2.5 py-0.5 rounded-full text-[10px] font-extrabold bg-slate-100 text-slate-800 border border-slate-200 shadow-2xs">
-            <DirectionsWalkOutlinedIcon sx={{ fontSize: 13, color: "#475569" }} />
+        <span className="inline-flex items-center gap-1 px-2.5 py-0.5 rounded-full text-[10px] font-extrabold bg-[#F5F3EE] text-[#262626] border border-[#E7E2D8] shadow-2xs">
+            <DirectionsWalkOutlinedIcon sx={{ fontSize: 13, color: "#8A5E00" }} />
             <span>Walk-In Desk</span>
         </span>
-    );
-}
-
-export function getPatientChannelPills(appointments?: { bookedBy?: string }[]) {
-    if (!appointments || appointments.length === 0) return null;
-    const channels = Array.from(new Set(appointments.map((a) => a.bookedBy).filter(Boolean)));
-    if (channels.length === 0) return null;
-
-    return (
-        <div className="flex items-center gap-1 flex-wrap mt-1">
-            {channels.map((ch) => {
-                if (ch === "WHATSAPP_BOT") {
-                    return (
-                        <span key={ch} className="inline-flex items-center gap-0.5 px-1.5 py-0.5 rounded text-[9px] font-extrabold bg-emerald-50 text-emerald-800 border border-emerald-200">
-                            <WhatsAppIcon sx={{ fontSize: 11, color: "#10B981" }} />
-                            <span>Bot</span>
-                        </span>
-                    );
-                }
-                if (ch === "WEBSITE") {
-                    return (
-                        <span key={ch} className="inline-flex items-center gap-0.5 px-1.5 py-0.5 rounded text-[9px] font-extrabold bg-teal-50 text-teal-800 border border-teal-200">
-                            <LanguageOutlinedIcon sx={{ fontSize: 11, color: "#0D9488" }} />
-                            <span>Web</span>
-                        </span>
-                    );
-                }
-                return (
-                    <span key={ch} className="inline-flex items-center gap-0.5 px-1.5 py-0.5 rounded text-[9px] font-extrabold bg-slate-100 text-slate-700 border border-slate-200">
-                        <DirectionsWalkOutlinedIcon sx={{ fontSize: 11, color: "#475569" }} />
-                        <span>Walk-In</span>
-                    </span>
-                );
-            })}
-        </div>
     );
 }
 
@@ -108,8 +55,6 @@ export default function RegisteredPatientWorkspace({
     onSuccess,
 }: RegisteredPatientWorkspaceProps) {
     const [searchQuery, setSearchQuery] = useState("");
-    const [channelFilter, setChannelFilter] = useState<"ALL" | "WEBSITE" | "WHATSAPP_BOT" | "WALK_IN">("ALL");
-    const [historyChannelFilter, setHistoryChannelFilter] = useState<"ALL" | "WEBSITE" | "WHATSAPP_BOT" | "WALK_IN">("ALL");
     const [results, setResults] = useState<PatientResult[]>([]);
     const [searching, setSearching] = useState(false);
     const [currentPage, setCurrentPage] = useState(1);
@@ -133,12 +78,11 @@ export default function RegisteredPatientWorkspace({
     const [activeDetailTab, setActiveDetailTab] = useState<"book" | "history">("book");
     const router = useRouter();
 
-    // Fetch patient directory with channel filter and phone normalization
-    const fetchPatients = useCallback(async (q: string, page: number, ch: string = channelFilter) => {
+    // Fetch patient directory with phone normalization
+    const fetchPatients = useCallback(async (q: string, page: number) => {
         setSearching(true);
         try {
-            const chParam = ch !== "ALL" ? `&channel=${ch}` : "";
-            const res = await fetchApi(`/api/admin/walk-in/search?q=${encodeURIComponent(q)}&page=${page}&limit=12${chParam}`);
+            const res = await fetchApi(`/api/admin/walk-in/search?q=${encodeURIComponent(q)}&page=${page}&limit=12`);
             if (res.ok) {
                 const data = await res.json();
                 setResults(data.patients || []);
@@ -150,14 +94,14 @@ export default function RegisteredPatientWorkspace({
         } finally {
             setSearching(false);
         }
-    }, [channelFilter]);
+    }, []);
 
     useEffect(() => {
         const timeout = setTimeout(() => {
-            fetchPatients(searchQuery, currentPage, channelFilter);
+            fetchPatients(searchQuery, currentPage);
         }, 300);
         return () => clearTimeout(timeout);
-    }, [searchQuery, currentPage, channelFilter, fetchPatients]);
+    }, [searchQuery, currentPage, fetchPatients]);
 
     const goToPage = (p: number) => {
         if (p >= 1 && p <= totalPages) {
@@ -303,8 +247,6 @@ export default function RegisteredPatientWorkspace({
                 <PatientDirectorySearch
                     searchQuery={searchQuery}
                     setSearchQuery={setSearchQuery}
-                    channelFilter={channelFilter}
-                    setChannelFilter={setChannelFilter}
                     results={results}
                     searching={searching}
                     totalPatients={totalPatients}
@@ -312,16 +254,15 @@ export default function RegisteredPatientWorkspace({
                     totalPages={totalPages}
                     goToPage={goToPage}
                     onSelectPatient={loadHistory}
-                    channelPillsRenderer={getPatientChannelPills}
                 />
             ) : (
                 /* SELECTED PATIENT DOSSIER & FAST BOOKING STUDIO */
                 <div className="space-y-5 animate-fade-in">
                     {loadingHistory ? (
-                        <div className="bg-white rounded-3xl border border-slate-200/80 p-16 text-center shadow-2xs space-y-3">
-                            <AutorenewOutlinedIcon sx={{ fontSize: 32 }} className="text-teal-600 animate-spin mx-auto" />
-                            <p className="text-sm font-extrabold text-slate-900">Loading Clinical Records...</p>
-                            <p className="text-xs text-slate-400">Retrieving patient treatment history and clinical profile.</p>
+                        <div className="bg-white rounded-3xl border border-[#E7E2D8] p-16 text-center shadow-2xs space-y-3">
+                            <AutorenewOutlinedIcon sx={{ fontSize: 32 }} className="text-[#8A5E00] animate-spin mx-auto" />
+                            <p className="text-sm font-extrabold text-[#111111]">Loading Clinical Records...</p>
+                            <p className="text-xs text-[#737373]">Retrieving patient treatment history and clinical profile.</p>
                         </div>
                     ) : history && currentPatient ? (
                         <div className="space-y-5">
@@ -344,8 +285,8 @@ export default function RegisteredPatientWorkspace({
                                     onClick={() => setActiveDetailTab("book")}
                                     className={`px-4 py-2 rounded-xl text-xs font-black transition-all cursor-pointer flex items-center gap-1.5 ${
                                         activeDetailTab === "book"
-                                            ? "bg-teal-600 text-white shadow-xs"
-                                            : "bg-white text-slate-600 hover:text-slate-900 border border-slate-200"
+                                            ? "bg-[#0A0A0A] text-[#FFD700] shadow-xs"
+                                            : "bg-white text-[#525252] hover:text-[#111111] border border-[#E7E2D8]"
                                     }`}
                                 >
                                     <EventAvailableOutlinedIcon sx={{ fontSize: 15 }} />
@@ -357,8 +298,8 @@ export default function RegisteredPatientWorkspace({
                                     onClick={() => setActiveDetailTab("history")}
                                     className={`px-4 py-2 rounded-xl text-xs font-black transition-all cursor-pointer flex items-center gap-1.5 ${
                                         activeDetailTab === "history"
-                                            ? "bg-teal-600 text-white shadow-xs"
-                                            : "bg-white text-slate-600 hover:text-slate-900 border border-slate-200"
+                                            ? "bg-[#0A0A0A] text-[#FFD700] shadow-xs"
+                                            : "bg-white text-[#525252] hover:text-[#111111] border border-[#E7E2D8]"
                                     }`}
                                 >
                                     <HistoryOutlinedIcon sx={{ fontSize: 15 }} />
@@ -381,8 +322,6 @@ export default function RegisteredPatientWorkspace({
                             ) : (
                                 <PatientHistoryTimeline
                                     appointments={history.appointments || []}
-                                    historyChannelFilter={historyChannelFilter}
-                                    setHistoryChannelFilter={setHistoryChannelFilter}
                                     channelBadgeRenderer={getChannelBadge}
                                 />
                             )}

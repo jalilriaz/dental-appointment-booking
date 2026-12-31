@@ -72,12 +72,12 @@ export default function RefundDialog({ target, onClose, onSuccess }: RefundDialo
                 </DialogHeader>
                 {target && (
                     <form onSubmit={handleSubmit} className="space-y-3 text-xs">
-                        <div className="p-3 rounded-xl bg-slate-50 border border-slate-200 flex items-center justify-between">
+                        <div className="p-3 rounded-xl bg-[#FAFAF9] border border-[#E7E2D8] flex items-center justify-between">
                             <div>
-                                <p className="font-semibold text-slate-900">{target.treatmentName}</p>
-                                <p className="text-slate-500">Original method: {getPaymentMethodLabel(target.method)}</p>
+                                <p className="font-semibold text-[#111111]">{target.treatmentName}</p>
+                                <p className="text-[#666666]">Original method: {getPaymentMethodLabel(target.method)}</p>
                             </div>
-                            <span className="font-bold text-slate-900">{formatPKR(target.amount)}</span>
+                            <span className="font-bold text-[#111111]">{formatPKR(target.amount)}</span>
                         </div>
                         <div>
                             <Label>Refund amount (PKR)</Label>
@@ -103,11 +103,11 @@ export default function RefundDialog({ target, onClose, onSuccess }: RefundDialo
                                 value={notes}
                                 onChange={(e) => setNotes(e.target.value)}
                                 placeholder="e.g. Treatment cancelled by patient, duplicate charge..."
-                                className="w-full p-2 rounded-md border border-slate-200 text-xs"
+                                className="w-full p-2 rounded-md border border-[#E7E2D8] text-xs"
                             />
                         </div>
                         <DialogFooter>
-                            <button type="button" onClick={onClose} className="px-3 py-1.5 rounded-lg border border-slate-200 text-slate-600 font-semibold cursor-pointer">
+                            <button type="button" onClick={onClose} className="px-3 py-1.5 rounded-lg border border-[#E7E2D8] text-[#525252] font-semibold cursor-pointer">
                                 Cancel
                             </button>
                             <button type="submit" disabled={saving} className="px-4 py-1.5 rounded-lg bg-rose-600 hover:bg-rose-700 text-white font-semibold cursor-pointer disabled:opacity-50">

@@ -20,26 +20,26 @@ export function PremiumLoader({ text = "Loading...", className, variant = "full"
                 {/* Elegant spinner */}
                 <div className="relative size-20 flex items-center justify-center">
                     {/* Outer soft glow orbit */}
-                    <div className="absolute inset-0 rounded-full border border-teal-500/20 blur-[2px]" />
+                    <div className="absolute inset-0 rounded-full border border-[#FFD700]/25 blur-[2px]" />
 
                     {/* Primary spinning ring */}
                     <div
-                        className="absolute inset-0 rounded-full border-t-2 border-r-2 border-teal-400 animate-spin"
+                        className="absolute inset-0 rounded-full border-t-2 border-r-2 border-[#CA8A04] animate-spin"
                         style={{ animationDuration: '1.2s' }}
                     />
 
                     {/* Secondary counter-spinning inner ring */}
                     <div
-                        className="absolute inset-3 rounded-full border-b-2 border-l-2 border-teal-200/60 animate-spin"
+                        className="absolute inset-3 rounded-full border-b-2 border-l-2 border-[#EADBC1]/60 animate-spin"
                         style={{ animationDuration: '1.8s', animationDirection: 'reverse' }}
                     />
 
                     {/* Center pulsing core */}
-                    <div className="size-3 bg-teal-300 rounded-full shadow-[0_0_15px_rgba(45,212,191,0.8)] animate-pulse" />
+                    <div className="size-3 bg-[#FFD700] rounded-full shadow-[0_0_15px_rgba(255,215,0,0.8)] animate-pulse" />
                 </div>
 
                 {/* Typography */}
-                <p className="text-sm font-medium text-teal-50/80 tracking-[0.2em] uppercase animate-pulse">
+                <p className="text-sm font-medium text-[#FFD700]/85 tracking-[0.2em] uppercase animate-pulse">
                     {text}
                 </p>
             </div>

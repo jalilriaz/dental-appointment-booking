@@ -121,30 +121,30 @@ export default function RescheduleDialog({
 
     return (
         <Dialog open={open} onOpenChange={onOpenChange}>
-            <DialogContent className="sm:max-w-lg max-h-[92vh] overflow-y-auto bg-white border-slate-200 text-slate-900 shadow-2xl">
+            <DialogContent className="sm:max-w-lg max-h-[92vh] overflow-y-auto bg-white border-[#E7E2D8] text-[#111111] shadow-2xl">
                 <DialogHeader>
-                    <DialogTitle className="flex items-center gap-2 text-slate-900">
-                        <RefreshOutlinedIcon className="size-5 text-teal-600" />
+                    <DialogTitle className="flex items-center gap-2 text-[#111111]">
+                        <RefreshOutlinedIcon className="size-5 text-[#8A5E00]" />
                         Reschedule Appointment
                     </DialogTitle>
                 </DialogHeader>
 
                 <div className="space-y-4">
                     {/* Current appointment info */}
-                    <div className="bg-slate-50 border border-slate-200 rounded-lg p-4">
-                        <p className="text-xs text-slate-500 uppercase tracking-wide mb-2 font-semibold">Current Appointment</p>
+                    <div className="bg-[#FAFAF9] border border-[#E7E2D8] rounded-lg p-4">
+                        <p className="text-xs text-[#666666] uppercase tracking-wide mb-2 font-semibold">Current Appointment</p>
                         <div className="grid grid-cols-2 gap-2 text-sm">
-                            <div><span className="text-slate-500">Patient:</span> <span className="font-semibold text-slate-900">{appointment.guestName || appointment.patient?.name || "Unknown"}</span></div>
-                            <div><span className="text-slate-500">Treatment:</span> <span className="font-semibold text-slate-900">{appointment.treatment.name}</span></div>
+                            <div><span className="text-[#666666]">Patient:</span> <span className="font-semibold text-[#111111]">{appointment.guestName || appointment.patient?.name || "Unknown"}</span></div>
+                            <div><span className="text-[#666666]">Treatment:</span> <span className="font-semibold text-[#111111]">{appointment.treatment.name}</span></div>
                             <div>
-                                <span className="text-slate-500">Date:</span>{" "}
-                                <span className="font-semibold text-slate-900">
+                                <span className="text-[#666666]">Date:</span>{" "}
+                                <span className="font-semibold text-[#111111]">
                                     {formatDate(appointment.startTime, "short")}
                                 </span>
                             </div>
                             <div>
-                                <span className="text-slate-500">Time:</span>{" "}
-                                <span className="font-semibold text-slate-900">
+                                <span className="text-[#666666]">Time:</span>{" "}
+                                <span className="font-semibold text-[#111111]">
                                     {formatTime(appointment.startTime)} ({initialDuration} min)
                                 </span>
                             </div>
@@ -164,8 +164,8 @@ export default function RescheduleDialog({
 
                     {/* New date picker */}
                     <div>
-                        <Label className="text-sm font-semibold text-slate-700 mb-2 block">
-                            <CalendarTodayOutlinedIcon className="size-4 inline mr-1 text-teal-600" />
+                        <Label className="text-sm font-semibold text-[#404040] mb-2 block">
+                            <CalendarTodayOutlinedIcon className="size-4 inline mr-1 text-[#8A5E00]" />
                             Select New Date
                         </Label>
                         <DatePicker
@@ -181,8 +181,8 @@ export default function RescheduleDialog({
                     {/* Time slots & custom duration/time */}
                     {selectedDate && (
                         <div className="space-y-2">
-                            <Label className="text-sm font-semibold text-slate-700 block">
-                                <AccessTimeOutlinedIcon className="size-4 inline mr-1 text-teal-600" />
+                            <Label className="text-sm font-semibold text-[#404040] block">
+                                <AccessTimeOutlinedIcon className="size-4 inline mr-1 text-[#8A5E00]" />
                                 Select New Time &amp; Duration
                             </Label>
                             <TimeSlotSelector
@@ -210,13 +210,13 @@ export default function RescheduleDialog({
 
                     {/* Actions */}
                     <div className="flex justify-end gap-2 pt-2">
-                        <Button variant="outline" onClick={() => onOpenChange(false)} className="border-slate-300 text-slate-700 hover:bg-slate-100">
+                        <Button variant="outline" onClick={() => onOpenChange(false)} className="border-[#D6D0C4] text-[#404040] hover:bg-[#F5F3EE]">
                             Cancel
                         </Button>
                         <Button
                             onClick={handleReschedule}
                             disabled={!selectedDate || !selectedTime || submitting}
-                            className="bg-teal-600 hover:bg-teal-700 text-white font-semibold border-0"
+                            className="bg-[#0A0A0A] hover:bg-[#111111] text-[#FFD700] font-semibold border-0"
                         >
                             {submitting ? (
                                 <><AutorenewOutlinedIcon className="mr-2 size-4 animate-spin" /> Rescheduling...</>

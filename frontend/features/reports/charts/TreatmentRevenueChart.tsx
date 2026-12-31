@@ -14,7 +14,7 @@ export default function TreatmentRevenueChart({ data }: { data: TreatmentRevenue
     const top = data.slice(0, 7);
     if (top.length === 0) {
         return (
-            <div className="h-56 flex items-center justify-center text-xs text-slate-500">
+            <div className="h-56 flex items-center justify-center text-xs text-[#666666]">
                 No treatment revenue recorded in this period.
             </div>
         );
@@ -51,7 +51,7 @@ export default function TreatmentRevenueChart({ data }: { data: TreatmentRevenue
                             "Revenue",
                         ]}
                     />
-                    <Bar dataKey="revenue" fill="#0F766E" radius={[0, 6, 6, 0]} barSize={18} />
+                    <Bar dataKey="revenue" fill="#8A5E00" radius={[0, 6, 6, 0]} barSize={18} />
                 </BarChart>
             </ResponsiveContainer>
         </div>

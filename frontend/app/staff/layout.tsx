@@ -1,21 +1,45 @@
 "use client";
 
-import { useState } from "react";
-import StaffSidebar from "@/components/staff/StaffSidebar";
-import Header from "@/components/admin/Header";
+import PortalShell, { PortalNavSection } from "@/components/shared/PortalShell";
+import {
+  DashboardOutlined,
+  CalendarMonthOutlined,
+  PersonAddAlt1Outlined,
+  PeopleAltOutlined,
+  LocalHospitalOutlined,
+  PointOfSaleOutlined,
+  HourglassTopOutlined,
+  BiotechOutlined,
+  AccountBalanceWalletOutlined,
+} from "@mui/icons-material";
+
+const staffNavSections: PortalNavSection[] = [
+  {
+    title: "Front Desk Operations",
+    items: [
+      { label: "Dashboard", href: "/staff", icon: DashboardOutlined },
+      { label: "Walk-In Booking", href: "/staff/book", icon: PersonAddAlt1Outlined },
+      { label: "Appointments", href: "/staff/appointments", icon: CalendarMonthOutlined },
+      { label: "Waitlist", href: "/staff/waitlist", icon: HourglassTopOutlined },
+      { label: "Lab Orders", href: "/staff/lab-orders", icon: BiotechOutlined },
+      { label: "Patients Directory", href: "/staff/patients", icon: PeopleAltOutlined },
+      { label: "Open Balances", href: "/staff/receivables", icon: AccountBalanceWalletOutlined },
+      { label: "Doctor on Duty", href: "/staff/doctors", icon: LocalHospitalOutlined },
+      { label: "Daily Closing", href: "/staff/closing", icon: PointOfSaleOutlined },
+    ],
+  },
+];
 
 export default function StaffLayout({ children }: { children: React.ReactNode }) {
-    const [sidebarOpen, setSidebarOpen] = useState(false);
-
-    return (
-        <div className="min-h-screen bg-[#F1F5F9] overflow-x-clip">
-            <StaffSidebar open={sidebarOpen} onClose={() => setSidebarOpen(false)} />
-            <div className="lg:pl-64 flex flex-col min-h-screen min-w-0">
-                <Header onMenuClick={() => setSidebarOpen(true)} label="Reception" />
-                <main className="flex-1 p-4 sm:p-6 lg:p-8 w-full min-w-0">
-                    {children}
-                </main>
-            </div>
-        </div>
-    );
+  return (
+    <PortalShell
+      navSections={staffNavSections}
+      portalLabel="Reception Desk"
+      headerLabel="Reception"
+      homeHref="/staff"
+      maxWidthClass=""
+    >
+      {children}
+    </PortalShell>
+  );
 }

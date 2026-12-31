@@ -84,40 +84,40 @@ export function AppointmentReportTab({
     return (
         <div className="space-y-5">
             <div className="grid grid-cols-1 sm:grid-cols-3 gap-4">
-                <div className="bg-white rounded-2xl border border-slate-200/80 p-4 space-y-2">
-                    <h3 className="text-sm font-bold text-slate-900">Total appointments ({data.total})</h3>
+                <div className="bg-white rounded-2xl border border-[#E7E2D8] p-4 space-y-2">
+                    <h3 className="text-sm font-bold text-[#111111]">Total appointments ({data.total})</h3>
                     {data.statusCounts.map((s) => (
                         <div key={s.status} className="flex items-center justify-between text-xs py-1">
                             <StatusBadge status={s.status} />
-                            <span className="font-bold text-slate-900">{s.count}</span>
+                            <span className="font-bold text-[#111111]">{s.count}</span>
                         </div>
                     ))}
                 </div>
-                <div className="bg-white rounded-2xl border border-slate-200/80 p-4 space-y-2">
-                    <h3 className="text-sm font-bold text-slate-900">By booking channel</h3>
+                <div className="bg-white rounded-2xl border border-[#E7E2D8] p-4 space-y-2">
+                    <h3 className="text-sm font-bold text-[#111111]">By booking channel</h3>
                     {data.sourceCounts.map((s) => (
-                        <div key={s.source} className="flex items-center justify-between text-xs py-1 border-b border-slate-100 last:border-0">
-                            <span className="text-slate-700 font-medium">{s.source}</span>
-                            <span className="font-bold text-slate-900">{s.count}</span>
+                        <div key={s.source} className="flex items-center justify-between text-xs py-1 border-b border-[#F0ECE3] last:border-0">
+                            <span className="text-[#404040] font-medium">{s.source}</span>
+                            <span className="font-bold text-[#111111]">{s.count}</span>
                         </div>
                     ))}
                 </div>
-                <div className="bg-white rounded-2xl border border-slate-200/80 p-4 space-y-2">
-                    <h3 className="text-sm font-bold text-slate-900">Top treatments</h3>
+                <div className="bg-white rounded-2xl border border-[#E7E2D8] p-4 space-y-2">
+                    <h3 className="text-sm font-bold text-[#111111]">Top treatments</h3>
                     {data.topTreatments.map((t) => (
-                        <div key={t.name} className="flex items-center justify-between text-xs py-1 border-b border-slate-100 last:border-0">
-                            <span className="text-slate-700 font-medium truncate pr-2">{t.name}</span>
-                            <span className="font-bold text-slate-900">{t.count}</span>
+                        <div key={t.name} className="flex items-center justify-between text-xs py-1 border-b border-[#F0ECE3] last:border-0">
+                            <span className="text-[#404040] font-medium truncate pr-2">{t.name}</span>
+                            <span className="font-bold text-[#111111]">{t.count}</span>
                         </div>
                     ))}
                 </div>
             </div>
 
             {data.doctorLoad.length > 0 && (
-                <div className="bg-white rounded-2xl border border-slate-200/80 p-4 space-y-3">
+                <div className="bg-white rounded-2xl border border-[#E7E2D8] p-4 space-y-3">
                     <div>
-                        <h3 className="text-sm font-bold text-slate-900">Appointments &amp; unique patients by doctor</h3>
-                        <p className="text-[11px] text-slate-500">Completed vs. missed/cancelled visits and distinct patients seen per doctor</p>
+                        <h3 className="text-sm font-bold text-[#111111]">Appointments &amp; unique patients by doctor</h3>
+                        <p className="text-[11px] text-[#666666]">Completed vs. missed/cancelled visits and distinct patients seen per doctor</p>
                     </div>
                     <div className="h-56 w-full min-w-0">
                         <ResponsiveContainer width="100%" height="100%">
@@ -128,7 +128,7 @@ export function AppointmentReportTab({
                                 <Tooltip contentStyle={{ borderRadius: "10px", border: "1px solid #E2E8F0", fontSize: "12px" }} />
                                 <Legend wrapperStyle={{ fontSize: "11px" }} />
                                 <Bar dataKey="uniquePatients" name="Unique Patients" fill="#0284C7" radius={[4, 4, 0, 0]} maxBarSize={36} />
-                                <Bar dataKey="completed" name="Completed Visits" fill="#0D9488" radius={[4, 4, 0, 0]} maxBarSize={36} />
+                                <Bar dataKey="completed" name="Completed Visits" fill="#CA8A04" radius={[4, 4, 0, 0]} maxBarSize={36} />
                                 <Bar dataKey="missedOrCancelled" name="Missed / Cancelled" fill="#F43F5E" radius={[4, 4, 0, 0]} maxBarSize={36} />
                             </BarChart>
                         </ResponsiveContainer>
@@ -136,12 +136,12 @@ export function AppointmentReportTab({
                 </div>
             )}
 
-            <div className="bg-white rounded-2xl border border-slate-200/80 overflow-hidden">
-                <div className="px-4 py-3 border-b border-slate-100 flex flex-wrap items-center justify-between gap-3">
-                    <h3 className="text-sm font-bold text-slate-900">Appointments ledger ({apptsPage.total})</h3>
+            <div className="bg-white rounded-2xl border border-[#E7E2D8] overflow-hidden">
+                <div className="px-4 py-3 border-b border-[#F0ECE3] flex flex-wrap items-center justify-between gap-3">
+                    <h3 className="text-sm font-bold text-[#111111]">Appointments ledger ({apptsPage.total})</h3>
                     <div className="flex flex-wrap items-center gap-2 text-xs no-print">
                         <div className="relative">
-                            <SearchOutlined sx={{ fontSize: 15 }} className="absolute left-2.5 top-1/2 -translate-y-1/2 text-slate-400" />
+                            <SearchOutlined sx={{ fontSize: 15 }} className="absolute left-2.5 top-1/2 -translate-y-1/2 text-[#737373]" />
                             <input
                                 type="text"
                                 value={search}
@@ -150,7 +150,7 @@ export function AppointmentReportTab({
                                     if (e.key === "Enter") void fetchPage(1, apptsPage.pageSize, statusFilter, search);
                                 }}
                                 placeholder="Search patient, treatment, doctor..."
-                                className="h-8 w-52 rounded-xl border border-slate-200 pl-8 pr-3 text-xs focus:outline-none focus:ring-2 focus:ring-teal-500/30"
+                                className="h-8 w-52 rounded-xl border border-[#E7E2D8] pl-8 pr-3 text-xs focus:outline-none focus:ring-2 focus:ring-[#CA8A04]/20/30"
                             />
                         </div>
                         <select
@@ -161,7 +161,7 @@ export function AppointmentReportTab({
                                 setStatusFilter(next);
                                 void fetchPage(1, apptsPage.pageSize, next, search);
                             }}
-                            className="h-8 rounded-xl border border-slate-200 bg-white px-2.5 text-xs font-semibold text-slate-700 cursor-pointer"
+                            className="h-8 rounded-xl border border-[#E7E2D8] bg-white px-2.5 text-xs font-semibold text-[#404040] cursor-pointer"
                         >
                             {APPOINTMENT_STATUS_OPTIONS.map((opt) => (
                                 <option key={opt.value} value={opt.value}>
@@ -181,7 +181,7 @@ export function AppointmentReportTab({
                 </div>
                 <div className="overflow-x-auto">
                     <table className="w-full text-xs text-left">
-                        <thead className="bg-slate-50 border-b border-slate-200 text-slate-500 font-semibold">
+                        <thead className="bg-[#FAFAF9] border-b border-[#E7E2D8] text-[#666666] font-semibold">
                             <tr>
                                 <th className="px-4 py-3">Date</th>
                                 <th className="px-4 py-3">Patient</th>
@@ -191,16 +191,16 @@ export function AppointmentReportTab({
                                 <th className="px-4 py-3">Status</th>
                             </tr>
                         </thead>
-                        <tbody className="divide-y divide-slate-100">
+                        <tbody className="divide-y divide-[#F0ECE3]">
                             {apptsPage.items.length === 0 ? (
-                                <tr><td colSpan={6} className="py-8 text-center text-slate-500">No appointments match this filter.</td></tr>
+                                <tr><td colSpan={6} className="py-8 text-center text-[#666666]">No appointments match this filter.</td></tr>
                             ) : apptsPage.items.map((a) => (
-                                <tr key={a.id} className="hover:bg-slate-50/60">
-                                    <td className="px-4 py-2.5 text-slate-600 whitespace-nowrap">{formatKarachiDate(a.startTime, "medium")}</td>
-                                    <td className="px-4 py-2.5 font-semibold text-slate-900">{a.patientName}</td>
-                                    <td className="px-4 py-2.5 text-slate-700">{a.doctorName}</td>
-                                    <td className="px-4 py-2.5 text-slate-700">{a.treatmentName}</td>
-                                    <td className="px-4 py-2.5 text-slate-600">{a.bookedBy}</td>
+                                <tr key={a.id} className="hover:bg-[#FAFAF9]">
+                                    <td className="px-4 py-2.5 text-[#525252] whitespace-nowrap">{formatKarachiDate(a.startTime, "medium")}</td>
+                                    <td className="px-4 py-2.5 font-semibold text-[#111111]">{a.patientName}</td>
+                                    <td className="px-4 py-2.5 text-[#404040]">{a.doctorName}</td>
+                                    <td className="px-4 py-2.5 text-[#404040]">{a.treatmentName}</td>
+                                    <td className="px-4 py-2.5 text-[#525252]">{a.bookedBy}</td>
                                     <td className="px-4 py-2.5"><StatusBadge status={a.status} /></td>
                                 </tr>
                             ))}
@@ -266,7 +266,7 @@ export function RetentionReportTab({
 
     return (
         <div className="space-y-5">
-            <div className="p-3 rounded-xl bg-teal-50/70 border border-teal-200/80 text-xs text-teal-900">
+            <div className="p-3 rounded-xl bg-[#FFFDF2] border border-[#EADBC1] text-xs text-[#8A5E00]">
                 <strong>Retention definition:</strong> Percentage of patients with a completed visit in the preceding equal period ({data.prevStartKey} to {data.prevEndKey}) who returned for a completed visit in {data.startDateKey} to {data.endDateKey}.
             </div>
             <div className="grid grid-cols-1 sm:grid-cols-4 gap-4">
@@ -276,8 +276,8 @@ export function RetentionReportTab({
                 <StatCard label="Overdue for visit" value={overduePage.total} subtext="180+ days since last visit" icon={<NotificationsActiveOutlined sx={{ fontSize: 18 }} />} iconTone="amber" />
             </div>
 
-            <div className="bg-white rounded-2xl border border-slate-200/80 p-4 space-y-2">
-                <h3 className="text-sm font-bold text-slate-900">Patient cohort comparison</h3>
+            <div className="bg-white rounded-2xl border border-[#E7E2D8] p-4 space-y-2">
+                <h3 className="text-sm font-bold text-[#111111]">Patient cohort comparison</h3>
                 <div className="h-44 w-full min-w-0">
                     <ResponsiveContainer width="100%" height="100%">
                         <BarChart data={cohortChartData} margin={{ top: 8, right: 16, left: 0, bottom: 0 }}>
@@ -285,27 +285,27 @@ export function RetentionReportTab({
                             <XAxis dataKey="label" tick={{ fontSize: 11, fill: "#334155", fontWeight: 600 }} axisLine={false} tickLine={false} />
                             <YAxis allowDecimals={false} tick={{ fontSize: 11, fill: "#64748B" }} axisLine={false} tickLine={false} width={32} />
                             <Tooltip contentStyle={{ borderRadius: "10px", border: "1px solid #E2E8F0", fontSize: "12px" }} />
-                            <Bar dataKey="count" name="Patients" fill="#0D9488" radius={[6, 6, 0, 0]} maxBarSize={56} />
+                            <Bar dataKey="count" name="Patients" fill="#CA8A04" radius={[6, 6, 0, 0]} maxBarSize={56} />
                         </BarChart>
                     </ResponsiveContainer>
                 </div>
             </div>
 
-            <div className="bg-white rounded-2xl border border-slate-200/80 overflow-hidden">
+            <div className="bg-white rounded-2xl border border-[#E7E2D8] overflow-hidden">
                 <div className="overflow-x-auto">
                     <table className="w-full text-xs text-left">
-                        <thead className="bg-slate-50 border-b border-slate-200 text-slate-500 font-semibold">
+                        <thead className="bg-[#FAFAF9] border-b border-[#E7E2D8] text-[#666666] font-semibold">
                             <tr><th className="px-4 py-3">Patient</th><th className="px-4 py-3">Phone</th><th className="px-4 py-3">Last completed visit</th><th className="px-4 py-3">Procedure</th><th className="px-4 py-3 text-right">Days overdue</th></tr>
                         </thead>
-                        <tbody className="divide-y divide-slate-100">
+                        <tbody className="divide-y divide-[#F0ECE3]">
                             {overduePage.items.length === 0 ? (
-                                <tr><td colSpan={5} className="py-8 text-center text-slate-500">No patients currently 180+ days overdue.</td></tr>
+                                <tr><td colSpan={5} className="py-8 text-center text-[#666666]">No patients currently 180+ days overdue.</td></tr>
                             ) : overduePage.items.map((r) => (
-                                <tr key={r.patientId} className="hover:bg-slate-50/60">
-                                    <td className="px-4 py-2.5"><Link href={`/admin/patients/${r.patientId}`} className="font-semibold text-teal-800 hover:underline">{r.patientName}</Link></td>
-                                    <td className="px-4 py-2.5 text-slate-600">{r.phone || "—"}</td>
-                                    <td className="px-4 py-2.5 text-slate-600">{formatKarachiDate(r.lastVisitDate, "medium")}</td>
-                                    <td className="px-4 py-2.5 text-slate-800">{r.lastTreatment}</td>
+                                <tr key={r.patientId} className="hover:bg-[#FAFAF9]">
+                                    <td className="px-4 py-2.5"><Link href={`/admin/patients/${r.patientId}`} className="font-semibold text-[#8A5E00] hover:underline">{r.patientName}</Link></td>
+                                    <td className="px-4 py-2.5 text-[#525252]">{r.phone || "—"}</td>
+                                    <td className="px-4 py-2.5 text-[#525252]">{formatKarachiDate(r.lastVisitDate, "medium")}</td>
+                                    <td className="px-4 py-2.5 text-[#262626]">{r.lastTreatment}</td>
                                     <td className="px-4 py-2.5 text-right font-bold text-amber-800">{r.daysSinceVisit}d</td>
                                 </tr>
                             ))}

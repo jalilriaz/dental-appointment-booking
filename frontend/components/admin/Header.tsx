@@ -275,7 +275,7 @@ export default function Header({
 
   return (
     <header
-      className={`sticky top-0 z-30 border-b border-slate-200/90 bg-white/95 backdrop-blur-md transition-all duration-300 ${
+      className={`sticky top-0 z-30 border-b border-[#EADBC1] bg-white/95 backdrop-blur-md transition-all duration-300 ${
         visible ? "translate-y-0 opacity-100" : "-translate-y-full opacity-0"
       }`}
     >
@@ -286,7 +286,7 @@ export default function Header({
             type="button"
             onClick={onMenuClick}
             aria-label="Toggle navigation menu"
-            className="lg:hidden p-2 rounded-xl hover:bg-slate-100 text-slate-700 transition-colors cursor-pointer shrink-0"
+            className="lg:hidden min-w-[44px] min-h-[44px] flex items-center justify-center rounded-xl hover:bg-[#FFFDF2] text-[#111111] border border-transparent hover:border-[#EADBC1] transition-colors cursor-pointer shrink-0"
           >
             <MenuOutlined sx={{ fontSize: 22 }} />
           </button>
@@ -297,12 +297,12 @@ export default function Header({
               {searchingDb ? (
                 <AutorenewOutlined
                   sx={{ fontSize: 18 }}
-                  className="absolute left-3.5 text-teal-600 animate-spin pointer-events-none"
+                  className="absolute left-3.5 text-[#9A6B00] animate-spin pointer-events-none"
                 />
               ) : (
                 <SearchOutlined
                   sx={{ fontSize: 18 }}
-                  className="absolute left-3.5 text-slate-400 pointer-events-none"
+                  className="absolute left-3.5 text-neutral-400 pointer-events-none"
                 />
               )}
               <input
@@ -317,7 +317,7 @@ export default function Header({
                 }}
                 aria-label="Search patients, appointments, treatments"
                 placeholder="Search patients, appointments, MRN..."
-                className="w-full pl-10 pr-10 sm:pr-16 py-2 text-xs sm:text-sm bg-slate-50 hover:bg-slate-100/80 focus:bg-white border border-slate-200/80 focus:border-teal-500 rounded-xl text-slate-800 placeholder-slate-400 transition-all outline-hidden shadow-2xs font-medium"
+                className="w-full pl-10 pr-10 sm:pr-16 py-2 text-xs sm:text-sm bg-[#FAFAF9] hover:bg-[#FFFDF2] focus:bg-white border border-[#E7E2D8] focus:border-[#CA8A04] rounded-xl text-[#111111] placeholder-neutral-400 transition-all outline-hidden shadow-2xs font-medium"
               />
               {searchQuery ? (
                 <button
@@ -328,28 +328,28 @@ export default function Header({
                     setSearchOpen(false);
                   }}
                   aria-label="Clear search"
-                  className="absolute right-3 p-1 rounded-md text-slate-400 hover:text-slate-600 transition-colors cursor-pointer"
+                  className="absolute right-3 p-1 rounded-md text-[#737373] hover:text-[#525252] transition-colors cursor-pointer"
                 >
                   <CloseOutlined sx={{ fontSize: 14 }} />
                 </button>
               ) : (
-                <div className="absolute right-3 hidden sm:flex items-center gap-0.5 px-1.5 py-0.5 rounded-md bg-slate-200/60 text-[10px] font-bold text-slate-500 border border-slate-300/50">
+                <div className="absolute right-3 hidden sm:flex items-center gap-0.5 px-1.5 py-0.5 rounded-md bg-[#E7E2D8]/60 text-[10px] font-bold text-[#666666] border border-[#D6D0C4]/50">
                   <span>Enter</span>
                 </div>
               )}
             </div>
 
             {searchOpen && (
-              <div className="absolute left-0 right-0 mt-2 rounded-2xl bg-white border border-slate-200 shadow-xl py-2 z-50 max-h-96 overflow-y-auto">
+              <div className="absolute left-0 right-0 mt-2 rounded-2xl bg-white border border-[#E7E2D8] shadow-xl py-2 z-50 max-h-96 overflow-y-auto">
                 {searchResults.patients.length === 0 && searchResults.appointments.length === 0 ? (
-                  <div className="px-4 py-4 text-center text-xs text-slate-500 font-medium">
+                  <div className="px-4 py-4 text-center text-xs text-[#666666] font-medium">
                     {searchingDb ? "Searching database..." : `No records found for "${searchQuery.trim()}"`}
                   </div>
                 ) : (
-                  <div className="divide-y divide-slate-100">
+                  <div className="divide-y divide-[#F0ECE3]">
                     {searchResults.patients.length > 0 && (
                       <div className="py-1">
-                        <p className="px-4 py-1 text-[10px] font-extrabold uppercase tracking-wider text-slate-400">
+                        <p className="px-4 py-1 text-[10px] font-extrabold uppercase tracking-wider text-[#737373]">
                           Patients
                         </p>
                         {searchResults.patients.map((p) => (
@@ -357,27 +357,27 @@ export default function Header({
                             key={p.id}
                             href={`${patientsBasePath}/${p.id}`}
                             onClick={() => setSearchOpen(false)}
-                            className="flex items-center justify-between gap-3 px-4 py-2 hover:bg-teal-50/60 transition-colors"
+                            className="flex items-center justify-between gap-3 px-4 py-2 hover:bg-[#FFFDF2] transition-colors"
                           >
                             <div className="flex items-center gap-2.5 min-w-0">
-                              <div className="size-7 rounded-lg bg-teal-50 text-teal-700 border border-teal-200 flex items-center justify-center shrink-0">
+                              <div className="size-7 rounded-lg bg-[#FFFDF2] text-[#8A5E00] border border-[#EADBC1] flex items-center justify-center shrink-0">
                                 <PersonOutlineOutlined sx={{ fontSize: 15 }} />
                               </div>
                               <div className="min-w-0">
-                                <p className="text-xs font-bold text-slate-900 truncate">
+                                <p className="text-xs font-bold text-[#111111] truncate">
                                   {p.name}
                                   {p.patientCode ? (
-                                    <span className="ml-1.5 text-[10px] font-mono text-slate-500">
+                                    <span className="ml-1.5 text-[10px] font-mono text-neutral-500">
                                       #{p.patientCode}
                                     </span>
                                   ) : null}
                                 </p>
-                                <p className="text-[11px] text-slate-500 truncate">
+                                <p className="text-[11px] text-neutral-500 truncate">
                                   {p.phone || "No phone"}
                                 </p>
                               </div>
                             </div>
-                            <span className="text-[10px] font-bold text-teal-700 shrink-0">
+                            <span className="text-[10px] font-bold text-[#8A5E00] shrink-0">
                               Profile →
                             </span>
                           </Link>
@@ -387,7 +387,7 @@ export default function Header({
 
                     {searchResults.appointments.length > 0 && (
                       <div className="py-1">
-                        <p className="px-4 py-1 text-[10px] font-extrabold uppercase tracking-wider text-slate-400">
+                        <p className="px-4 py-1 text-[10px] font-extrabold uppercase tracking-wider text-[#737373]">
                           Appointments
                         </p>
                         {searchResults.appointments.map((apt) => {
@@ -407,22 +407,22 @@ export default function Header({
                                 setPendingAppointmentSearch(filterTerm);
                                 router.push(appointmentsBasePath);
                               }}
-                              className="w-full text-left flex items-center justify-between gap-3 px-4 py-2 hover:bg-teal-50/60 transition-colors cursor-pointer"
+                              className="w-full text-left flex items-center justify-between gap-3 px-4 py-2 hover:bg-[#FFFDF2] transition-colors cursor-pointer"
                             >
                               <div className="flex items-center gap-2.5 min-w-0">
-                                <div className="size-7 rounded-lg bg-slate-100 text-slate-700 border border-slate-200 flex items-center justify-center shrink-0">
+                                <div className="size-7 rounded-lg bg-neutral-100 text-neutral-700 border border-neutral-200 flex items-center justify-center shrink-0">
                                   <CalendarTodayOutlined sx={{ fontSize: 14 }} />
                                 </div>
                                 <div className="min-w-0">
-                                  <p className="text-xs font-bold text-slate-900 truncate">
+                                  <p className="text-xs font-bold text-[#111111] truncate">
                                     {patientName} · {apt.treatment.name}
                                   </p>
-                                  <p className="text-[11px] text-slate-500 truncate">
+                                  <p className="text-[11px] text-neutral-500 truncate">
                                     {dateStr} · {apt.status}
                                   </p>
                                 </div>
                               </div>
-                              <span className="text-[10px] font-bold text-teal-700 shrink-0">
+                              <span className="text-[10px] font-bold text-[#8A5E00] shrink-0">
                                 View →
                               </span>
                             </button>
@@ -433,7 +433,7 @@ export default function Header({
 
                     <button
                       type="submit"
-                      className="w-full px-4 py-2.5 text-left text-xs font-bold text-teal-700 hover:bg-teal-50 transition-colors cursor-pointer"
+                      className="w-full px-4 py-2.5 text-left text-xs font-bold text-[#8A5E00] hover:bg-[#FFFDF2] transition-colors cursor-pointer"
                     >
                       View all matching appointments for &quot;{searchQuery.trim()}&quot; →
                     </button>
@@ -447,10 +447,10 @@ export default function Header({
         {/* Right: Status context + Notification bell + Profile menu */}
         <div className="flex items-center gap-2 sm:gap-3.5 shrink-0">
           {/* Shift status badge (hidden on small mobile) */}
-          <div className="hidden xl:flex items-center gap-2 px-3 py-1.5 rounded-full bg-slate-50 border border-slate-200/80 text-xs text-slate-600">
-            <CalendarTodayOutlined sx={{ fontSize: 14, color: "#0d9488" }} />
-            <span className="font-semibold text-slate-800">{currentDateStr || "Today"}</span>
-            <span className="text-slate-300">·</span>
+          <div className="hidden xl:flex items-center gap-2 px-3 py-1.5 rounded-full bg-[#FFFDF2] border border-[#EADBC1] text-xs text-neutral-700">
+            <CalendarTodayOutlined sx={{ fontSize: 14, color: "#9A6B00" }} />
+            <span className="font-semibold text-[#111111]">{currentDateStr || "Today"}</span>
+            <span className="text-neutral-300">·</span>
             <div className="flex items-center gap-1.5 text-emerald-700 font-bold">
               <Circle sx={{ fontSize: 8, color: "#10b981" }} className="animate-pulse" />
               <span>Shift active (12 PM – 8 PM)</span>
@@ -459,10 +459,10 @@ export default function Header({
 
           {/* Public site link */}
           <Link
-            href="/"
+            href="/site"
             target="_blank"
             rel="noopener noreferrer"
-            className="hidden md:inline-flex items-center gap-1.5 px-3 py-1.5 rounded-xl text-xs font-bold text-slate-600 hover:text-teal-700 hover:bg-teal-50/70 border border-slate-200/80 transition-all cursor-pointer"
+            className="hidden md:inline-flex items-center gap-1.5 px-3 py-1.5 rounded-xl text-xs font-bold text-neutral-700 hover:text-[#8A5E00] hover:bg-[#FFFDF2] border border-[#E7E2D8] hover:border-[#EADBC1] transition-all cursor-pointer"
             title="Open patient-facing website"
           >
             <OpenInNewOutlined sx={{ fontSize: 14 }} />
@@ -476,29 +476,29 @@ export default function Header({
               type="button"
               onClick={() => setNotifOpen(!notifOpen)}
               aria-label="View notifications"
-              className="relative p-2 rounded-xl text-slate-600 hover:text-teal-700 hover:bg-teal-50/70 border border-slate-200/80 transition-all cursor-pointer"
+              className="relative min-w-[44px] min-h-[44px] flex items-center justify-center rounded-xl text-neutral-700 hover:text-[#8A5E00] hover:bg-[#FFFDF2] border border-[#E7E2D8] hover:border-[#EADBC1] transition-all cursor-pointer"
             >
               <NotificationsNoneOutlined sx={{ fontSize: 20 }} />
               {notifications.length > 0 && (
-                <span className="absolute top-1.5 right-1.5 size-2 rounded-full bg-teal-600 ring-2 ring-white" />
+                <span className="absolute top-2 right-2 size-2 rounded-full bg-[#CA8A04] ring-2 ring-white" />
               )}
             </button>
 
             {/* Notification Dropdown */}
             {notifOpen && (
-              <div className="fixed inset-x-3 top-16 mt-2 sm:absolute sm:inset-x-auto sm:right-0 sm:top-full sm:mt-2 w-auto sm:w-88 rounded-2xl bg-white border border-slate-200 shadow-xl py-3 z-50 text-left animate-in fade-in slide-in-from-top-2 duration-150">
-                <div className="flex items-center justify-between px-4 pb-2 border-b border-slate-100">
+              <div className="fixed inset-x-3 top-16 mt-2 sm:absolute sm:inset-x-auto sm:right-0 sm:top-full sm:mt-2 w-auto sm:w-88 rounded-2xl bg-white border border-[#EADBC1] shadow-xl py-3 z-50 text-left animate-in fade-in slide-in-from-top-2 duration-150">
+                <div className="flex items-center justify-between px-4 pb-2 border-b border-neutral-100">
                   <div className="flex items-center gap-2">
-                    <NotificationsActiveOutlined sx={{ fontSize: 18, color: "#0d9488" }} />
-                    <span className="text-xs font-bold text-slate-900">Notifications</span>
+                    <NotificationsActiveOutlined sx={{ fontSize: 18, color: "#9A6B00" }} />
+                    <span className="text-xs font-bold text-[#111111]">Notifications</span>
                   </div>
-                  <span className="text-[10px] font-bold text-teal-700 bg-teal-50 px-2 py-0.5 rounded-full border border-teal-200">
+                  <span className="text-[10px] font-bold text-[#8A5E00] bg-[#FFFDF2] px-2 py-0.5 rounded-full border border-[#EADBC1]">
                     {notifications.length > 0 ? `${notifications.length} Live` : "0 New"}
                   </span>
                 </div>
-                <div className="divide-y divide-slate-100 max-h-72 overflow-y-auto">
+                <div className="divide-y divide-[#F0ECE3] max-h-72 overflow-y-auto">
                   {notifications.length === 0 ? (
-                    <div className="px-4 py-6 text-center text-xs text-slate-500 font-medium">
+                    <div className="px-4 py-6 text-center text-xs text-[#666666] font-medium">
                       No recent clinical activity today.
                     </div>
                   ) : (
@@ -513,20 +513,20 @@ export default function Header({
                           }
                           router.push(appointmentsBasePath);
                         }}
-                        className="w-full text-left block px-4 py-3 hover:bg-slate-50 transition-colors cursor-pointer"
+                        className="w-full text-left block px-4 py-3 hover:bg-[#FAFAF9] transition-colors cursor-pointer"
                       >
-                        <p className="text-xs font-semibold text-slate-800">{item.title}</p>
-                        <p className="text-[11px] text-slate-500 mt-0.5">{item.description}</p>
-                        <span className="text-[10px] text-slate-400 mt-1 block">{item.meta}</span>
+                        <p className="text-xs font-semibold text-[#262626]">{item.title}</p>
+                        <p className="text-[11px] text-[#666666] mt-0.5">{item.description}</p>
+                        <span className="text-[10px] text-[#737373] mt-1 block">{item.meta}</span>
                       </button>
                     ))
                   )}
                 </div>
-                <div className="px-4 pt-2 border-t border-slate-100">
+                <div className="px-4 pt-2 border-t border-neutral-100">
                   <Link
                     href={appointmentsBasePath}
                     onClick={() => setNotifOpen(false)}
-                    className="block text-center text-xs font-bold text-teal-700 hover:text-teal-800 py-1 rounded-lg hover:bg-teal-50 transition-colors"
+                    className="block text-center text-xs font-bold text-[#8A5E00] hover:text-[#111111] py-1 rounded-lg hover:bg-[#FFFDF2] transition-colors"
                   >
                     View all appointments
                   </Link>

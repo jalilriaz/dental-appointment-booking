@@ -358,7 +358,7 @@ export default function LabOrdersPanel({
                             setOpen(true);
                         }}
                         disabled={patients.length === 0}
-                        className="inline-flex items-center gap-1.5 px-4 py-2 rounded-xl bg-teal-600 hover:bg-teal-700 text-white text-xs font-semibold cursor-pointer disabled:opacity-50 shadow-xs"
+                        className="inline-flex items-center gap-1.5 px-4 py-2 rounded-xl bg-[#0A0A0A] hover:bg-[#111111] text-[#FFD700] text-xs font-semibold cursor-pointer disabled:opacity-50 shadow-xs"
                     >
                         <AddOutlined sx={{ fontSize: 16 }} />
                         <span>{isDoctor ? "Request lab work" : "New lab order"}</span>
@@ -405,10 +405,10 @@ export default function LabOrdersPanel({
                 }
             />
 
-            <div className="rounded-2xl border border-slate-200 bg-white shadow-xs overflow-hidden">
+            <div className="rounded-2xl border border-[#E7E2D8] bg-white shadow-xs overflow-hidden">
                 <div className="overflow-x-auto">
                 <table className="w-full text-left border-collapse text-xs">
-                    <thead className="bg-slate-50 border-b border-slate-200 text-slate-600 font-semibold">
+                    <thead className="bg-[#FAFAF9] border-b border-[#E7E2D8] text-[#525252] font-semibold">
                         <tr>
                             <th className="px-4 py-3">Patient &amp; Case</th>
                             <th className="px-4 py-3">Prosthetic Work &amp; Lab</th>
@@ -418,10 +418,10 @@ export default function LabOrdersPanel({
                             <th className="px-4 py-3 text-right">Actions</th>
                         </tr>
                     </thead>
-                    <tbody className="divide-y divide-slate-100">
+                    <tbody className="divide-y divide-[#F0ECE3]">
                         {displayRows.length === 0 ? (
                             <tr>
-                                <td colSpan={colSpan} className="py-10 text-center text-slate-500">
+                                <td colSpan={colSpan} className="py-10 text-center text-[#666666]">
                                     No lab orders match this filter.
                                 </td>
                             </tr>
@@ -434,7 +434,7 @@ export default function LabOrdersPanel({
                                 return (
                                     <tr
                                         key={o.id}
-                                        className={`hover:bg-slate-50/70 transition-colors ${
+                                        className={`hover:bg-[#FAFAF9]/70 transition-colors ${
                                             overdue ? "bg-amber-50/30" : ""
                                         }`}
                                     >
@@ -444,19 +444,19 @@ export default function LabOrdersPanel({
                                                 {profileHref ? (
                                                     <Link
                                                         href={profileHref}
-                                                        className="font-bold text-slate-900 hover:text-teal-700 inline-flex items-center gap-1 group"
+                                                        className="font-bold text-[#111111] hover:text-[#111111] inline-flex items-center gap-1 group"
                                                     >
                                                         <span>{o.patientName}</span>
                                                         <OpenInNewOutlined
                                                             sx={{ fontSize: 12 }}
-                                                            className="text-slate-400 group-hover:text-teal-600"
+                                                            className="text-[#737373] group-hover:text-[#111111]"
                                                         />
                                                     </Link>
                                                 ) : (
-                                                    <span className="font-bold text-slate-900">{o.patientName}</span>
+                                                    <span className="font-bold text-[#111111]">{o.patientName}</span>
                                                 )}
                                                 {o.patientCode && (
-                                                    <span className="text-[10px] font-mono font-bold px-1.5 py-0.5 rounded bg-slate-100 text-slate-600 border border-slate-200">
+                                                    <span className="text-[10px] font-mono font-bold px-1.5 py-0.5 rounded bg-[#F5F3EE] text-[#525252] border border-[#E7E2D8]">
                                                         #{o.patientCode}
                                                     </span>
                                                 )}
@@ -467,7 +467,7 @@ export default function LabOrdersPanel({
                                                 </p>
                                             )}
                                             {o.doctorName && (
-                                                <p className="text-[11px] text-teal-700 font-medium mt-0.5">
+                                                <p className="text-[11px] text-[#8A5E00] font-medium mt-0.5">
                                                     {o.doctorName.startsWith("Dr.") ? o.doctorName : `Dr. ${o.doctorName}`}
                                                 </p>
                                             )}
@@ -476,23 +476,23 @@ export default function LabOrdersPanel({
                                         {/* 2. Work Specs, Tooth, Shade & Notes */}
                                         <td className="px-4 py-3.5 align-top">
                                             <div className="flex items-center gap-1.5 flex-wrap">
-                                                <span className="font-bold text-slate-900">{o.workType}</span>
+                                                <span className="font-bold text-[#111111]">{o.workType}</span>
                                                 {o.toothNumbers && (
-                                                    <span className="px-2 py-0.5 rounded-md bg-teal-50 text-teal-800 border border-teal-200 font-bold text-[10px]">
+                                                    <span className="px-2 py-0.5 rounded-md bg-[#FFFDF2] text-[#8A5E00] border border-[#EADBC1] font-bold text-[10px]">
                                                         Tooth {o.toothNumbers}
                                                     </span>
                                                 )}
                                                 {o.shade && (
-                                                    <span className="px-2 py-0.5 rounded-md bg-slate-100 text-slate-700 border border-slate-200 font-bold text-[10px]">
+                                                    <span className="px-2 py-0.5 rounded-md bg-[#F5F3EE] text-[#404040] border border-[#E7E2D8] font-bold text-[10px]">
                                                         Shade {o.shade}
                                                     </span>
                                                 )}
                                             </div>
-                                            <p className="text-[11px] text-slate-600 font-medium mt-1">
+                                            <p className="text-[11px] text-[#525252] font-medium mt-1">
                                                 Lab: <span className="font-semibold">{o.labName}</span>
                                             </p>
                                             {o.notes && (
-                                                <p className="text-[11px] text-slate-500 mt-0.5 max-w-xs leading-snug">
+                                                <p className="text-[11px] text-[#666666] mt-0.5 max-w-xs leading-snug">
                                                     {o.notes}
                                                 </p>
                                             )}
@@ -501,16 +501,16 @@ export default function LabOrdersPanel({
                                         {/* 3. Dates & Overdue Indicator */}
                                         <td className="px-4 py-3.5 align-top whitespace-nowrap">
                                             <div className="space-y-0.5">
-                                                <p className="text-slate-800 font-semibold">
+                                                <p className="text-[#262626] font-semibold">
                                                     Due:{" "}
                                                     {o.expectedDate ? formatKarachiDate(o.expectedDate, "short") : "Not set"}
                                                 </p>
-                                                <p className="text-[10px] text-slate-500">
+                                                <p className="text-[10px] text-[#666666]">
                                                     {o.status === "REQUESTED" ? "Requested" : "Sent"}:{" "}
                                                     {formatKarachiDate(o.sentDate, "short")}
                                                 </p>
                                                 {o.receivedDate && (
-                                                    <p className="text-[10px] text-teal-700 font-semibold">
+                                                    <p className="text-[10px] text-[#8A5E00] font-semibold">
                                                         Rcvd: {formatKarachiDate(o.receivedDate, "short")}
                                                     </p>
                                                 )}
@@ -532,20 +532,20 @@ export default function LabOrdersPanel({
                                         {!isDoctor && (
                                             <td className="px-4 py-3.5 align-top text-right font-semibold whitespace-nowrap">
                                                 {o.status === "CANCELLED" ? (
-                                                    <span className="text-slate-400">—</span>
+                                                    <span className="text-[#737373]">—</span>
                                                 ) : (
                                                     <button
                                                         type="button"
                                                         onClick={() => handleOpenCostEdit(o)}
                                                         className={`inline-flex items-center gap-1 cursor-pointer ${
                                                             o.cost > 0
-                                                                ? "text-slate-900 hover:text-teal-700"
-                                                                : "text-teal-700 hover:text-teal-800 text-[11px]"
+                                                                ? "text-[#111111] hover:text-[#111111]"
+                                                                : "text-[#8A5E00] hover:text-[#111111] text-[11px]"
                                                         }`}
                                                         title="Add or update optional lab price"
                                                     >
                                                         <span>{o.cost > 0 ? formatPKR(o.cost) : "+ Add price"}</span>
-                                                        <EditOutlined sx={{ fontSize: 13 }} className="text-slate-400" />
+                                                        <EditOutlined sx={{ fontSize: 13 }} className="text-[#737373]" />
                                                     </button>
                                                 )}
                                             </td>
@@ -567,8 +567,8 @@ export default function LabOrdersPanel({
                                                                     step <= stageIdx
                                                                         ? stageIdx === 4
                                                                             ? "bg-emerald-500"
-                                                                            : "bg-teal-600"
-                                                                        : "bg-slate-200"
+                                                                            : "bg-[#0A0A0A]"
+                                                                        : "bg-[#E7E2D8]"
                                                                 }`}
                                                             />
                                                         ))}
@@ -596,7 +596,7 @@ export default function LabOrdersPanel({
                                                                 setEditingOrder(o);
                                                                 setOpen(true);
                                                             }}
-                                                            className="inline-flex items-center gap-1 px-2.5 py-1 rounded-lg border border-slate-200 bg-white hover:bg-slate-50 text-slate-700 font-semibold cursor-pointer"
+                                                            className="inline-flex items-center gap-1 px-2.5 py-1 rounded-lg border border-[#E7E2D8] bg-white hover:bg-[#FAFAF9] text-[#404040] font-semibold cursor-pointer"
                                                         >
                                                             <EditOutlined sx={{ fontSize: 13 }} />
                                                             <span>Edit</span>
@@ -618,7 +618,7 @@ export default function LabOrdersPanel({
                                                     <button
                                                         type="button"
                                                         onClick={() => handleOpenReceive(o)}
-                                                        className="px-2.5 py-1 rounded-lg border border-teal-200 text-teal-700 hover:bg-teal-50 font-semibold cursor-pointer"
+                                                        className="px-2.5 py-1 rounded-lg border border-[#EADBC1] text-[#8A5E00] hover:bg-[#FFFDF2] font-semibold cursor-pointer"
                                                     >
                                                         Mark received
                                                     </button>
@@ -636,7 +636,7 @@ export default function LabOrdersPanel({
                                                                     "Prosthetic marked seated in patient mouth"
                                                                 )
                                                             }
-                                                            className="px-2.5 py-1 rounded-lg bg-teal-600 hover:bg-teal-700 text-white font-semibold cursor-pointer"
+                                                            className="px-2.5 py-1 rounded-lg bg-[#0A0A0A] hover:bg-[#111111] text-[#FFD700] font-semibold cursor-pointer"
                                                         >
                                                             Mark seated
                                                         </button>
@@ -670,7 +670,7 @@ export default function LabOrdersPanel({
                                                                 setEditingOrder(o);
                                                                 setOpen(true);
                                                             }}
-                                                            className="p-1.5 rounded-lg border border-slate-200 text-slate-600 hover:bg-slate-50 cursor-pointer"
+                                                            className="p-1.5 rounded-lg border border-[#E7E2D8] text-[#525252] hover:bg-[#FAFAF9] cursor-pointer"
                                                             title="Edit specifications"
                                                         >
                                                             <EditOutlined sx={{ fontSize: 14 }} />
@@ -683,7 +683,7 @@ export default function LabOrdersPanel({
                                                         <button
                                                             type="button"
                                                             onClick={() => handleOpenReceive(o)}
-                                                            className="px-2.5 py-1 rounded-lg border border-teal-200 text-teal-700 hover:bg-teal-50 font-semibold cursor-pointer"
+                                                            className="px-2.5 py-1 rounded-lg border border-[#EADBC1] text-[#8A5E00] hover:bg-[#FFFDF2] font-semibold cursor-pointer"
                                                         >
                                                             Mark received
                                                         </button>
@@ -693,7 +693,7 @@ export default function LabOrdersPanel({
                                                                 setEditingOrder(o);
                                                                 setOpen(true);
                                                             }}
-                                                            className="p-1.5 rounded-lg border border-slate-200 text-slate-600 hover:bg-slate-50 cursor-pointer"
+                                                            className="p-1.5 rounded-lg border border-[#E7E2D8] text-[#525252] hover:bg-[#FAFAF9] cursor-pointer"
                                                             title="Edit specifications"
                                                         >
                                                             <EditOutlined sx={{ fontSize: 14 }} />
@@ -706,7 +706,7 @@ export default function LabOrdersPanel({
                                                         <button
                                                             type="button"
                                                             onClick={() => updateStatus(o.id, "DELIVERED")}
-                                                            className="px-2.5 py-1 rounded-lg bg-teal-600 hover:bg-teal-700 text-white font-semibold cursor-pointer"
+                                                            className="px-2.5 py-1 rounded-lg bg-[#0A0A0A] hover:bg-[#111111] text-[#FFD700] font-semibold cursor-pointer"
                                                         >
                                                             Mark seated
                                                         </button>
@@ -772,15 +772,15 @@ export default function LabOrdersPanel({
                     </DialogHeader>
                     {dispatchTarget && (
                         <form onSubmit={handleConfirmDispatch} className="space-y-3 text-xs">
-                            <div className="rounded-xl bg-slate-50 border border-slate-200 p-3 space-y-0.5">
-                                <p className="font-bold text-slate-900">{dispatchTarget.patientName}</p>
-                                <p className="text-slate-600">
+                            <div className="rounded-xl bg-[#FAFAF9] border border-[#E7E2D8] p-3 space-y-0.5">
+                                <p className="font-bold text-[#111111]">{dispatchTarget.patientName}</p>
+                                <p className="text-[#525252]">
                                     {dispatchTarget.workType}
                                     {dispatchTarget.toothNumbers ? ` · ${dispatchTarget.toothNumbers}` : ""}
                                     {dispatchTarget.shade ? ` (${dispatchTarget.shade})` : ""}
                                 </p>
                                 {dispatchTarget.notes && (
-                                    <p className="text-slate-500">Notes: {dispatchTarget.notes}</p>
+                                    <p className="text-[#666666]">Notes: {dispatchTarget.notes}</p>
                                 )}
                             </div>
                             <div>
@@ -795,7 +795,7 @@ export default function LabOrdersPanel({
                             </div>
                             <div>
                                 <Label>
-                                    Lab price (PKR) <span className="text-slate-400 font-normal">(Optional)</span>
+                                    Lab price (PKR) <span className="text-[#737373] font-normal">(Optional)</span>
                                 </Label>
                                 <Input
                                     type="number"
@@ -805,7 +805,7 @@ export default function LabOrdersPanel({
                                     placeholder="Optional — leave blank to add on receive"
                                     className="mt-1"
                                 />
-                                <p className="text-[11px] text-slate-500 mt-1">
+                                <p className="text-[11px] text-[#666666] mt-1">
                                     Leave empty if the lab bill will arrive when the prosthetic is delivered.
                                 </p>
                             </div>
@@ -813,14 +813,14 @@ export default function LabOrdersPanel({
                                 <button
                                     type="button"
                                     onClick={() => setDispatchTarget(null)}
-                                    className="px-3 py-1.5 rounded-lg border border-slate-200 text-slate-600 font-semibold cursor-pointer"
+                                    className="px-3 py-1.5 rounded-lg border border-[#E7E2D8] text-[#525252] font-semibold cursor-pointer"
                                 >
                                     Cancel
                                 </button>
                                 <button
                                     type="submit"
                                     disabled={dispatchSaving}
-                                    className="px-4 py-1.5 rounded-lg bg-teal-600 hover:bg-teal-700 text-white font-semibold cursor-pointer disabled:opacity-50"
+                                    className="px-4 py-1.5 rounded-lg bg-[#0A0A0A] hover:bg-[#111111] text-[#FFD700] font-semibold cursor-pointer disabled:opacity-50"
                                 >
                                     {dispatchSaving ? "Updating..." : "Mark as Sent"}
                                 </button>
@@ -839,15 +839,15 @@ export default function LabOrdersPanel({
                     {remakeTarget && (
                         <form onSubmit={handleConfirmRemake} className="space-y-3 text-xs">
                             <div className="rounded-xl bg-amber-50/70 border border-amber-200 p-3 space-y-0.5">
-                                <p className="font-bold text-slate-900">{remakeTarget.patientName}</p>
-                                <p className="text-slate-700">
+                                <p className="font-bold text-[#111111]">{remakeTarget.patientName}</p>
+                                <p className="text-[#404040]">
                                     {remakeTarget.workType}
                                     {remakeTarget.toothNumbers ? ` · ${remakeTarget.toothNumbers}` : ""}
                                     {remakeTarget.shade ? ` (${remakeTarget.shade})` : ""}
                                 </p>
                             </div>
                             <div className="space-y-1">
-                                <Label className="font-bold text-slate-800">
+                                <Label className="font-bold text-[#262626]">
                                     Clinical adjustment instructions <span className="text-rose-500">*</span>
                                 </Label>
                                 <Textarea
@@ -862,7 +862,7 @@ export default function LabOrdersPanel({
                                 <button
                                     type="button"
                                     onClick={() => setRemakeTarget(null)}
-                                    className="px-3 py-1.5 rounded-lg border border-slate-200 text-slate-600 font-semibold cursor-pointer"
+                                    className="px-3 py-1.5 rounded-lg border border-[#E7E2D8] text-[#525252] font-semibold cursor-pointer"
                                 >
                                     Cancel
                                 </button>
@@ -887,20 +887,20 @@ export default function LabOrdersPanel({
                     </DialogHeader>
                     {receiveTarget && (
                         <form onSubmit={handleConfirmReceive} className="space-y-3 text-xs">
-                            <div className="rounded-xl bg-teal-50/70 border border-teal-200 p-3 space-y-0.5">
-                                <p className="font-bold text-slate-900">{receiveTarget.patientName}</p>
-                                <p className="text-slate-700">
+                            <div className="rounded-xl bg-[#FFFDF2] border border-[#EADBC1] p-3 space-y-0.5">
+                                <p className="font-bold text-[#111111]">{receiveTarget.patientName}</p>
+                                <p className="text-[#404040]">
                                     {receiveTarget.workType}
                                     {receiveTarget.toothNumbers ? ` · ${receiveTarget.toothNumbers}` : ""}
                                     {receiveTarget.shade ? ` (${receiveTarget.shade})` : ""}
                                 </p>
-                                <p className="text-slate-600">
+                                <p className="text-[#525252]">
                                     Vendor: <span className="font-semibold">{receiveTarget.labName}</span>
                                 </p>
                             </div>
                             <div>
                                 <Label>
-                                    Lab price (PKR) <span className="text-slate-400 font-normal">(Optional)</span>
+                                    Lab price (PKR) <span className="text-[#737373] font-normal">(Optional)</span>
                                 </Label>
                                 <Input
                                     type="number"
@@ -911,7 +911,7 @@ export default function LabOrdersPanel({
                                     className="mt-1"
                                     autoFocus
                                 />
-                                <p className="text-[11px] text-slate-500 mt-1">
+                                <p className="text-[11px] text-[#666666] mt-1">
                                     {receiveTarget.cost > 0
                                         ? "Pre-filled from dispatch — keep as-is or update if the final lab invoice changed."
                                         : "Optional: enter the lab invoice price now, or leave blank if not billed."}
@@ -921,14 +921,14 @@ export default function LabOrdersPanel({
                                 <button
                                     type="button"
                                     onClick={() => setReceiveTarget(null)}
-                                    className="px-3 py-1.5 rounded-lg border border-slate-200 text-slate-600 font-semibold cursor-pointer"
+                                    className="px-3 py-1.5 rounded-lg border border-[#E7E2D8] text-[#525252] font-semibold cursor-pointer"
                                 >
                                     Cancel
                                 </button>
                                 <button
                                     type="submit"
                                     disabled={receiveSaving}
-                                    className="px-4 py-1.5 rounded-lg bg-teal-600 hover:bg-teal-700 text-white font-semibold cursor-pointer disabled:opacity-50"
+                                    className="px-4 py-1.5 rounded-lg bg-[#0A0A0A] hover:bg-[#111111] text-[#FFD700] font-semibold cursor-pointer disabled:opacity-50"
                                 >
                                     {receiveSaving ? "Saving..." : "Confirm received"}
                                 </button>
@@ -966,7 +966,7 @@ export default function LabOrdersPanel({
                             )}
                             <div>
                                 <Label>
-                                    Lab price (PKR) <span className="text-slate-400 font-normal">(Optional)</span>
+                                    Lab price (PKR) <span className="text-[#737373] font-normal">(Optional)</span>
                                 </Label>
                                 <Input
                                     type="number"
@@ -982,14 +982,14 @@ export default function LabOrdersPanel({
                                 <button
                                     type="button"
                                     onClick={() => setCostTarget(null)}
-                                    className="px-3 py-1.5 rounded-lg border border-slate-200 text-slate-600 font-semibold cursor-pointer"
+                                    className="px-3 py-1.5 rounded-lg border border-[#E7E2D8] text-[#525252] font-semibold cursor-pointer"
                                 >
                                     Cancel
                                 </button>
                                 <button
                                     type="submit"
                                     disabled={costSaving}
-                                    className="px-4 py-1.5 rounded-lg bg-teal-600 hover:bg-teal-700 text-white font-semibold cursor-pointer disabled:opacity-50"
+                                    className="px-4 py-1.5 rounded-lg bg-[#0A0A0A] hover:bg-[#111111] text-[#FFD700] font-semibold cursor-pointer disabled:opacity-50"
                                 >
                                     {costSaving ? "Saving..." : "Save"}
                                 </button>

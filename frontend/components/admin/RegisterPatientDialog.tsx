@@ -126,19 +126,19 @@ export default function RegisterPatientDialog({
 
     return (
         <Dialog open={open} onOpenChange={handleDialogClose}>
-            <DialogContent className="sm:max-w-lg p-0 overflow-hidden rounded-3xl border border-slate-200/90 shadow-2xl bg-white max-h-[92vh] flex flex-col font-sans">
+            <DialogContent className="sm:max-w-lg p-0 overflow-hidden rounded-3xl border border-[#E7E2D8] shadow-2xl bg-white max-h-[92vh] flex flex-col font-sans">
                 {/* ─── Header with Close Button Clearance ─── */}
-                <div className="bg-gradient-to-b from-slate-50 to-white px-6 pt-6 pb-4 border-b border-slate-200/70">
+                <div className="bg-gradient-to-b from-slate-50 to-white px-6 pt-6 pb-4 border-b border-[#E7E2D8]/70">
                     <DialogHeader className="pr-12 sm:pr-14 text-left">
                         <div className="flex items-center gap-3">
-                            <div className="size-10 rounded-2xl bg-teal-50 text-teal-700 border border-teal-200 flex items-center justify-center shrink-0 shadow-2xs">
+                            <div className="size-10 rounded-2xl bg-[#FFFDF2] text-[#8A5E00] border border-[#EADBC1] flex items-center justify-center shrink-0 shadow-2xs">
                                 <PersonAddOutlined sx={{ fontSize: 22 }} />
                             </div>
                             <div>
-                                <DialogTitle className="text-lg sm:text-xl font-black text-[#0B1528] tracking-tight">
+                                <DialogTitle className="text-lg sm:text-xl font-black text-[#111111] tracking-tight">
                                     Register New Patient
                                 </DialogTitle>
-                                <DialogDescription className="text-xs font-medium text-slate-500 mt-0.5">
+                                <DialogDescription className="text-xs font-medium text-[#666666] mt-0.5">
                                     Enrolls patient into electronic registry with auto-assigned MRN.
                                 </DialogDescription>
                             </div>
@@ -176,7 +176,7 @@ export default function RegisterPatientDialog({
                                             setIsSubmitting(false);
                                         }
                                     }}
-                                    className="px-3 py-1.5 rounded-xl bg-teal-600 hover:bg-teal-700 text-white font-semibold cursor-pointer"
+                                    className="px-3 py-1.5 rounded-xl bg-[#0A0A0A] hover:bg-[#111111] text-[#FFD700] font-semibold cursor-pointer"
                                 >
                                     Restore patient ({archivedMatch.name})
                                 </button>
@@ -193,8 +193,8 @@ export default function RegisterPatientDialog({
                     {/* Section 1: Core Identity */}
                     <div className="space-y-3.5">
                         <div className="space-y-1.5">
-                            <Label className="text-xs font-bold text-slate-700 flex items-center gap-1.5">
-                                <PersonOutlineOutlined sx={{ fontSize: 14 }} className="text-teal-600" />
+                            <Label className="text-xs font-bold text-[#404040] flex items-center gap-1.5">
+                                <PersonOutlineOutlined sx={{ fontSize: 14 }} className="text-[#8A5E00]" />
                                 <span>Full Name *</span>
                             </Label>
                             <Input
@@ -203,14 +203,14 @@ export default function RegisterPatientDialog({
                                 placeholder="e.g. Sarah Khan"
                                 required
                                 disabled={isSubmitting}
-                                className="h-10 text-xs sm:text-sm font-medium rounded-xl border-slate-200 focus-visible:ring-2 focus-visible:ring-teal-500/20"
+                                className="h-10 text-xs sm:text-sm font-medium rounded-xl border-[#E7E2D8] focus-visible:ring-2 focus-visible:ring-[#FFD700]/30"
                             />
                         </div>
 
                         <div className="grid grid-cols-1 sm:grid-cols-2 gap-3">
                             <div className="space-y-1.5">
-                                <Label className="text-xs font-bold text-slate-700 flex items-center gap-1.5">
-                                    <PhoneOutlined sx={{ fontSize: 14 }} className="text-teal-600" />
+                                <Label className="text-xs font-bold text-[#404040] flex items-center gap-1.5">
+                                    <PhoneOutlined sx={{ fontSize: 14 }} className="text-[#8A5E00]" />
                                     <span>Phone / WhatsApp *</span>
                                 </Label>
                                 <Input
@@ -219,13 +219,13 @@ export default function RegisterPatientDialog({
                                     placeholder="0300 1234567"
                                     required
                                     disabled={isSubmitting}
-                                    className="h-10 text-xs sm:text-sm font-medium rounded-xl border-slate-200 focus-visible:ring-2 focus-visible:ring-teal-500/20"
+                                    className="h-10 text-xs sm:text-sm font-medium rounded-xl border-[#E7E2D8] focus-visible:ring-2 focus-visible:ring-[#FFD700]/30"
                                 />
                             </div>
 
                             <div className="space-y-1.5">
-                                <Label className="text-xs font-bold text-slate-700 flex items-center gap-1.5">
-                                    <EmailOutlined sx={{ fontSize: 14 }} className="text-teal-600" />
+                                <Label className="text-xs font-bold text-[#404040] flex items-center gap-1.5">
+                                    <EmailOutlined sx={{ fontSize: 14 }} className="text-[#8A5E00]" />
                                     <span>Email (Optional)</span>
                                 </Label>
                                 <Input
@@ -234,17 +234,17 @@ export default function RegisterPatientDialog({
                                     onChange={(e) => setEmail(e.target.value)}
                                     placeholder="patient@example.com"
                                     disabled={isSubmitting}
-                                    className="h-10 text-xs sm:text-sm font-medium rounded-xl border-slate-200 focus-visible:ring-2 focus-visible:ring-teal-500/20"
+                                    className="h-10 text-xs sm:text-sm font-medium rounded-xl border-[#E7E2D8] focus-visible:ring-2 focus-visible:ring-[#FFD700]/30"
                                 />
                             </div>
                         </div>
                     </div>
 
                     {/* Section 2: Demographics */}
-                    <div className="pt-2 border-t border-slate-100 space-y-3.5">
+                    <div className="pt-2 border-t border-[#F0ECE3] space-y-3.5">
                         <div className="grid grid-cols-1 sm:grid-cols-2 gap-3 items-end">
                             <div className="space-y-1.5">
-                                <Label className="text-xs font-bold text-slate-700">Gender</Label>
+                                <Label className="text-xs font-bold text-[#404040]">Gender</Label>
                                 <div className="grid grid-cols-3 gap-1.5">
                                     {(["Male", "Female", "Other"] as const).map((g) => (
                                         <button
@@ -254,8 +254,8 @@ export default function RegisterPatientDialog({
                                             onClick={() => setGender(gender === g ? "" : g)}
                                             className={`h-9 text-xs font-bold rounded-xl border transition-all cursor-pointer ${
                                                 gender === g
-                                                    ? "bg-teal-50 border-teal-500 text-teal-800 shadow-2xs"
-                                                    : "bg-white border-slate-200 text-slate-600 hover:border-slate-300"
+                                                    ? "bg-[#FFFDF2] border-[#CA8A04] text-[#8A5E00] shadow-2xs"
+                                                    : "bg-white border-[#E7E2D8] text-[#525252] hover:border-[#D6D0C4]"
                                             }`}
                                         >
                                             {g}
@@ -265,8 +265,8 @@ export default function RegisterPatientDialog({
                             </div>
 
                             <div className="space-y-1.5">
-                                <Label className="text-xs font-bold text-slate-700 flex items-center gap-1.5">
-                                    <CalendarMonthOutlined sx={{ fontSize: 14 }} className="text-teal-600" />
+                                <Label className="text-xs font-bold text-[#404040] flex items-center gap-1.5">
+                                    <CalendarMonthOutlined sx={{ fontSize: 14 }} className="text-[#8A5E00]" />
                                     <span>Date of Birth</span>
                                 </Label>
                                 <DatePicker
@@ -282,9 +282,9 @@ export default function RegisterPatientDialog({
                     </div>
 
                     {/* Section 3: Address */}
-                    <div className="pt-2 border-t border-slate-100 space-y-1.5">
-                        <Label className="text-xs font-bold text-slate-700 flex items-center gap-1.5">
-                            <HomeOutlined sx={{ fontSize: 14 }} className="text-slate-500" />
+                    <div className="pt-2 border-t border-[#F0ECE3] space-y-1.5">
+                        <Label className="text-xs font-bold text-[#404040] flex items-center gap-1.5">
+                            <HomeOutlined sx={{ fontSize: 14 }} className="text-[#666666]" />
                             <span>Residential Address / City</span>
                         </Label>
                         <Input
@@ -292,19 +292,19 @@ export default function RegisterPatientDialog({
                             onChange={(e) => setAddress(e.target.value)}
                             placeholder="e.g. House #14, Sector F-8/2, Islamabad"
                             disabled={isSubmitting}
-                            className="h-10 text-xs sm:text-sm font-medium rounded-xl border-slate-200 focus-visible:ring-2 focus-visible:ring-teal-500/20"
+                            className="h-10 text-xs sm:text-sm font-medium rounded-xl border-[#E7E2D8] focus-visible:ring-2 focus-visible:ring-[#FFD700]/30"
                         />
                     </div>
                 </form>
 
                 {/* ─── Footer Actions ─── */}
-                <div className="px-6 py-4 bg-slate-50/80 border-t border-slate-200/70 flex items-center justify-end gap-2.5">
+                <div className="px-6 py-4 bg-[#FAFAF9] border-t border-[#E7E2D8]/70 flex items-center justify-end gap-2.5">
                     <Button
                         type="button"
                         variant="outline"
                         onClick={() => handleDialogClose(false)}
                         disabled={isSubmitting}
-                        className="h-9 px-4 rounded-xl text-xs font-bold border-slate-200 text-slate-600 hover:bg-slate-100 cursor-pointer"
+                        className="h-9 px-4 rounded-xl text-xs font-bold border-[#E7E2D8] text-[#525252] hover:bg-[#F5F3EE] cursor-pointer"
                     >
                         Cancel
                     </Button>
@@ -312,7 +312,7 @@ export default function RegisterPatientDialog({
                         type="button"
                         onClick={handleSubmit}
                         disabled={isSubmitting || !name.trim() || !phone.trim()}
-                        className="h-9 px-5 rounded-xl text-xs font-bold bg-teal-600 hover:bg-teal-700 text-white shadow-xs cursor-pointer gap-1.5 disabled:opacity-50"
+                        className="h-9 px-5 rounded-xl text-xs font-bold bg-[#0A0A0A] hover:bg-[#111111] text-[#FFD700] shadow-xs cursor-pointer gap-1.5 disabled:opacity-50"
                     >
                         {isSubmitting ? (
                             <span>Registering...</span>

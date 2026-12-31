@@ -32,7 +32,7 @@ export default function GlobalError({
                     <div className="pt-4">
                         <Button
                             onClick={() => reset()}
-                            className="bg-teal-600 hover:bg-teal-700 text-white border-0 transition-all font-semibold py-2.5 px-6 rounded-xl shadow-xs cursor-pointer active:scale-95 text-xs"
+                            className="bg-[#0A0A0A] hover:bg-[#111111] text-[#FFD700] border-0 transition-all font-semibold py-2.5 px-6 rounded-xl shadow-xs cursor-pointer active:scale-95 text-xs"
                         >
                             <RefreshOutlinedIcon className="mr-2 size-4" /> Reload Application
                         </Button>

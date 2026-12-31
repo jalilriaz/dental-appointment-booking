@@ -31,14 +31,14 @@ export default function BookingRulesCard({ initialRules }: { initialRules: Booki
     };
 
     return (
-        <section id="booking-rules" className="rounded-3xl border border-slate-200 bg-white p-5 sm:p-6 shadow-xs space-y-4">
-            <div className="flex items-center gap-3 border-b border-slate-100 pb-3">
-                <div className="size-10 rounded-xl bg-teal-50 border border-teal-200 text-teal-700 flex items-center justify-center">
+        <section id="booking-rules" className="rounded-3xl border border-[#E7E2D8] bg-white p-5 sm:p-6 shadow-xs space-y-4">
+            <div className="flex items-center gap-3 border-b border-[#F0ECE3] pb-3">
+                <div className="size-10 rounded-xl bg-[#FFFDF2] border border-[#EADBC1] text-[#8A5E00] flex items-center justify-center">
                     <RuleOutlined sx={{ fontSize: 20 }} />
                 </div>
                 <div>
-                    <h2 className="text-base font-bold text-slate-900">Break windows, buffer &amp; booking rules</h2>
-                    <p className="text-xs text-slate-500">Enforced live on slot availability, website booking, WhatsApp bot, and cancellations.</p>
+                    <h2 className="text-base font-bold text-[#111111]">Break windows, buffer &amp; booking rules</h2>
+                    <p className="text-xs text-[#666666]">Enforced live on slot availability, walk-in booking, and cancellations.</p>
                 </div>
             </div>
 
@@ -81,10 +81,10 @@ export default function BookingRulesCard({ initialRules }: { initialRules: Booki
                             }))
                         }
                     />
-                    <p className="text-[10px] text-slate-400 mt-0.5">0% = no staff discounts; Admin is always unlimited.</p>
+                    <p className="text-[10px] text-[#737373] mt-0.5">0% = no staff discounts; Admin is always unlimited.</p>
                 </div>
                 <div className="sm:col-span-3 flex justify-end">
-                    <button type="submit" disabled={saving} className="px-4 py-2 rounded-xl bg-teal-600 hover:bg-teal-700 text-white font-semibold cursor-pointer disabled:opacity-50">
+                    <button type="submit" disabled={saving} className="px-4 py-2 rounded-xl bg-[#0A0A0A] hover:bg-[#111111] text-[#FFD700] font-semibold cursor-pointer disabled:opacity-50">
                         {saving ? "Saving..." : "Save booking rules"}
                     </button>
                 </div>

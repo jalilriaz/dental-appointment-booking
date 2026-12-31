@@ -175,29 +175,29 @@ export default function PatientHistoryDialog({
 
     return (
         <Dialog open={open} onOpenChange={onOpenChange}>
-            <DialogContent className="sm:max-w-3xl bg-white border-slate-200 text-slate-900 shadow-2xl max-h-[88vh] overflow-hidden flex flex-col p-0 rounded-3xl">
+            <DialogContent className="sm:max-w-3xl bg-white border-[#E7E2D8] text-[#111111] shadow-2xl max-h-[88vh] overflow-hidden flex flex-col p-0 rounded-3xl">
                 {/* Header */}
-                <DialogHeader className="p-5 pr-14 sm:pr-16 border-b border-slate-200 bg-white shrink-0">
+                <DialogHeader className="p-5 pr-14 sm:pr-16 border-b border-[#E7E2D8] bg-white shrink-0">
                     <div className="flex flex-col sm:flex-row sm:items-center sm:justify-between gap-3">
                         <div className="flex items-center gap-3">
-                            <div className="size-11 rounded-full bg-teal-50 border border-teal-200 flex items-center justify-center text-teal-700 font-bold text-lg shrink-0 shadow-2xs">
+                            <div className="size-11 rounded-full bg-[#FFFDF2] border border-[#EADBC1] flex items-center justify-center text-[#8A5E00] font-bold text-lg shrink-0 shadow-2xs">
                                 {(history?.patient?.name || "P").charAt(0).toUpperCase()}
                             </div>
                             <div>
                                 <div className="flex items-center gap-2">
-                                    <DialogTitle className="text-lg font-bold text-slate-900">
+                                    <DialogTitle className="text-lg font-bold text-[#111111]">
                                         {history?.patient?.name || "Patient Profile"}
                                     </DialogTitle>
                                     {history?.patient?.patientCode && (
-                                        <span className="text-[11px] font-mono bg-teal-50 text-teal-700 border border-teal-200 px-2 py-0.5 rounded-full font-bold flex items-center gap-1">
+                                        <span className="text-[11px] font-mono bg-[#FFFDF2] text-[#8A5E00] border border-[#EADBC1] px-2 py-0.5 rounded-full font-bold flex items-center gap-1">
                                             <TagOutlinedIcon className="size-3" /> {history.patient.patientCode}
                                         </span>
                                     )}
                                 </div>
-                                <div className="flex items-center gap-3 text-xs text-slate-500 mt-0.5">
+                                <div className="flex items-center gap-3 text-xs text-[#666666] mt-0.5">
                                     {history?.patient?.phone && (
-                                        <span className="flex items-center gap-1 text-slate-600 font-medium">
-                                            <PhoneOutlinedIcon className="size-3 text-slate-400" /> {history.patient.phone}
+                                        <span className="flex items-center gap-1 text-[#525252] font-medium">
+                                            <PhoneOutlinedIcon className="size-3 text-[#737373]" /> {history.patient.phone}
                                         </span>
                                     )}
                                     {history?.patient?.email && (
@@ -219,7 +219,7 @@ export default function PatientHistoryDialog({
                                     setSelectedPlanForBooking(null);
                                     setScheduleOpen(true);
                                 }}
-                                className="bg-teal-600 hover:bg-teal-700 text-white font-extrabold text-xs h-9 px-3.5 rounded-xl shadow-xs transition-all active:scale-[0.98] cursor-pointer flex items-center gap-1.5"
+                                className="bg-[#0A0A0A] hover:bg-[#111111] text-[#FFD700] font-extrabold text-xs h-9 px-3.5 rounded-xl shadow-xs transition-all active:scale-[0.98] cursor-pointer flex items-center gap-1.5"
                             >
                                 <CalendarMonthOutlinedIcon sx={{ fontSize: 15 }} />
                                 <span>Book Visit</span>
@@ -228,13 +228,13 @@ export default function PatientHistoryDialog({
                     </div>
 
                     {/* Navigation Tabs & Secondary Actions */}
-                    <div className="flex items-center justify-between pt-4 border-t border-slate-100 mt-3 flex-wrap gap-2">
+                    <div className="flex items-center justify-between pt-4 border-t border-[#F0ECE3] mt-3 flex-wrap gap-2">
                         <div className="flex items-center gap-2">
                             <button
                                 onClick={() => setActiveTab("plans")}
                                 className={`px-3 py-1.5 rounded-lg text-xs font-semibold flex items-center gap-1.5 transition-all cursor-pointer ${activeTab === "plans"
-                                    ? "bg-teal-600 text-white shadow-xs"
-                                    : "text-slate-600 hover:text-slate-900 hover:bg-slate-100"
+                                    ? "bg-[#0A0A0A] text-[#FFD700] shadow-xs"
+                                    : "text-[#525252] hover:text-[#111111] hover:bg-[#F5F3EE]"
                                     }`}
                             >
                                 <AutoAwesomeOutlinedIcon className="size-3.5" />
@@ -243,8 +243,8 @@ export default function PatientHistoryDialog({
                             <button
                                 onClick={() => setActiveTab("appointments")}
                                 className={`px-3 py-1.5 rounded-lg text-xs font-semibold flex items-center gap-1.5 transition-all cursor-pointer ${activeTab === "appointments"
-                                    ? "bg-teal-600 text-white shadow-xs"
-                                    : "text-slate-600 hover:text-slate-900 hover:bg-slate-100"
+                                    ? "bg-[#0A0A0A] text-[#FFD700] shadow-xs"
+                                    : "text-[#525252] hover:text-[#111111] hover:bg-[#F5F3EE]"
                                     }`}
                             >
                                 <CalendarMonthOutlinedIcon className="size-3.5" />
@@ -253,8 +253,8 @@ export default function PatientHistoryDialog({
                             <button
                                 onClick={() => setActiveTab("payments")}
                                 className={`px-3 py-1.5 rounded-lg text-xs font-semibold flex items-center gap-1.5 transition-all cursor-pointer ${activeTab === "payments"
-                                    ? "bg-teal-600 text-white shadow-xs"
-                                    : "text-slate-600 hover:text-slate-900 hover:bg-slate-100"
+                                    ? "bg-[#0A0A0A] text-[#FFD700] shadow-xs"
+                                    : "text-[#525252] hover:text-[#111111] hover:bg-[#F5F3EE]"
                                     }`}
                             >
                                 <CreditCardOutlinedIcon className="size-3.5" />
@@ -271,7 +271,7 @@ export default function PatientHistoryDialog({
                                     <Button
                                         variant="outline"
                                         size="sm"
-                                        className="h-8 px-3 rounded-lg border-teal-300 text-teal-800 hover:bg-teal-50 text-xs font-bold shadow-2xs flex items-center gap-1 cursor-pointer"
+                                        className="h-8 px-3 rounded-lg border-[#EADBC1] text-[#8A5E00] hover:bg-[#FFFDF2] text-xs font-bold shadow-2xs flex items-center gap-1 cursor-pointer"
                                     >
                                         <AddOutlinedIcon sx={{ fontSize: 14 }} />
                                         <span>New Treatment Plan</span>
@@ -283,10 +283,10 @@ export default function PatientHistoryDialog({
                 </DialogHeader>
 
                 {/* Content Area */}
-                <div className="flex-1 overflow-y-auto p-5 space-y-4 custom-scrollbar bg-slate-50/50">
+                <div className="flex-1 overflow-y-auto p-5 space-y-4 custom-scrollbar bg-[#FAFAF9]">
                     {loading ? (
-                        <div className="flex flex-col items-center justify-center py-16 text-slate-500">
-                            <AutorenewOutlinedIcon className="size-8 animate-spin mb-3 text-teal-600" />
+                        <div className="flex flex-col items-center justify-center py-16 text-[#666666]">
+                            <AutorenewOutlinedIcon className="size-8 animate-spin mb-3 text-[#8A5E00]" />
                             <p className="text-sm font-medium">Loading clinical records & financial ledger...</p>
                         </div>
                     ) : error ? (
@@ -299,7 +299,7 @@ export default function PatientHistoryDialog({
                             {activeTab === "plans" && (
                                 <div className="space-y-4">
                                     {(!history.plans || history.plans.length === 0) ? (
-                                        <div className="text-center py-12 text-slate-500 text-sm bg-white rounded-xl border border-slate-200 shadow-xs space-y-3">
+                                        <div className="text-center py-12 text-[#666666] text-sm bg-white rounded-xl border border-[#E7E2D8] shadow-xs space-y-3">
                                             <AutoAwesomeOutlinedIcon className="size-8 text-slate-300 mx-auto" />
                                             <p>No multi-session treatment plans found for this patient.</p>
                                             {history?.patient && (
@@ -320,15 +320,15 @@ export default function PatientHistoryDialog({
                                             const isPaid = plan.financialStatus === "FULLY_PAID" || plan.remainingBalance === 0;
 
                                             return (
-                                                <div key={plan.id} className="p-4 rounded-xl bg-white border border-slate-200 shadow-xs space-y-3 hover:border-teal-400 transition-all">
+                                                <div key={plan.id} className="p-4 rounded-xl bg-white border border-[#E7E2D8] shadow-xs space-y-3 hover:border-[#CA8A04] transition-all">
                                                     {/* Plan Header */}
                                                     <div className="flex flex-col sm:flex-row sm:items-center sm:justify-between gap-2">
                                                         <div>
                                                             <div className="flex items-center gap-2">
-                                                                <h4 className="text-base font-bold text-slate-900">{plan.treatment.name}</h4>
+                                                                <h4 className="text-base font-bold text-[#111111]">{plan.treatment.name}</h4>
                                                                 <Badge variant="outline" className={`text-[10px] uppercase font-bold px-2 py-0.5 rounded-full ${plan.clinicalStatus === "COMPLETED"
                                                                     ? "bg-emerald-50 text-emerald-700 border-emerald-200"
-                                                                    : "bg-teal-50 text-teal-800 border-teal-200"
+                                                                    : "bg-[#FFFDF2] text-[#8A5E00] border-[#EADBC1]"
                                                                     }`}>
                                                                     {plan.clinicalStatus === "IN_PROGRESS" ? "Ongoing" : "Completed"}
                                                                 </Badge>
@@ -339,14 +339,14 @@ export default function PatientHistoryDialog({
                                                                     {isPaid ? "Fully Paid" : "Partial Payment"}
                                                                 </Badge>
                                                             </div>
-                                                            <p className="text-xs text-slate-500 mt-0.5">
+                                                            <p className="text-xs text-[#666666] mt-0.5">
                                                                 Started on {format(new Date(plan.startDate), "MMM d, yyyy")}
                                                             </p>
                                                         </div>
 
                                                         {/* Open-Ended Visit Counter & Schedule Next Action */}
                                                         <div className="flex items-center gap-2 flex-wrap sm:flex-nowrap justify-end">
-                                                            <span className="text-xs font-semibold text-teal-800 bg-teal-50 border border-teal-200 px-2.5 py-1 rounded-lg">
+                                                            <span className="text-xs font-semibold text-[#8A5E00] bg-[#FFFDF2] border border-[#EADBC1] px-2.5 py-1 rounded-lg">
                                                                 {activeVisits.length} Visit{activeVisits.length !== 1 ? "s" : ""} · {plan.completedSessions} Done
                                                             </span>
                                                             {plan.clinicalStatus === "IN_PROGRESS" && (
@@ -362,7 +362,7 @@ export default function PatientHistoryDialog({
                                                                         });
                                                                         setScheduleOpen(true);
                                                                     }}
-                                                                    className="bg-teal-600 hover:bg-teal-700 text-white font-bold text-xs h-8 px-3 rounded-lg shadow-2xs transition-all active:scale-[0.98] flex items-center gap-1 cursor-pointer"
+                                                                    className="bg-[#0A0A0A] hover:bg-[#111111] text-[#FFD700] font-bold text-xs h-8 px-3 rounded-lg shadow-2xs transition-all active:scale-[0.98] flex items-center gap-1 cursor-pointer"
                                                                 >
                                                                     <CalendarMonthOutlinedIcon sx={{ fontSize: 13 }} />
                                                                     <span>+ Book Visit #{activeVisits.length + 1}</span>
@@ -372,10 +372,10 @@ export default function PatientHistoryDialog({
                                                     </div>
 
                                                     {/* Financial Breakdown */}
-                                                    <div className="grid grid-cols-3 gap-2 p-2.5 bg-slate-50 rounded-lg border border-slate-200 text-center">
+                                                    <div className="grid grid-cols-3 gap-2 p-2.5 bg-[#FAFAF9] rounded-lg border border-[#E7E2D8] text-center">
                                                         <div>
-                                                            <p className="text-[10px] text-slate-500 font-medium">Total Package</p>
-                                                            <p className="text-xs sm:text-sm font-bold text-slate-900">{formatPKR(plan.totalCost)}</p>
+                                                            <p className="text-[10px] text-[#666666] font-medium">Total Package</p>
+                                                            <p className="text-xs sm:text-sm font-bold text-[#111111]">{formatPKR(plan.totalCost)}</p>
                                                         </div>
                                                         <div>
                                                             <p className="text-[10px] text-emerald-700 font-medium">Total Paid</p>
@@ -389,24 +389,24 @@ export default function PatientHistoryDialog({
 
                                                     {/* Linked Sessions List */}
                                                     {plan.appointments && plan.appointments.length > 0 && (
-                                                        <div className="space-y-1.5 pt-2 border-t border-slate-100">
-                                                            <p className="text-[11px] font-bold text-slate-700 uppercase tracking-wider">Scheduled & Completed Sessions</p>
+                                                        <div className="space-y-1.5 pt-2 border-t border-[#F0ECE3]">
+                                                            <p className="text-[11px] font-bold text-[#404040] uppercase tracking-wider">Scheduled & Completed Sessions</p>
                                                             <div className="grid gap-1.5">
                                                                 {plan.appointments.map((apt) => (
-                                                                    <div key={apt.id} className="flex items-center justify-between text-xs py-1.5 px-3 bg-slate-50 rounded-lg border border-slate-200">
-                                                                        <span className="font-semibold text-slate-800">
+                                                                    <div key={apt.id} className="flex items-center justify-between text-xs py-1.5 px-3 bg-[#FAFAF9] rounded-lg border border-[#E7E2D8]">
+                                                                        <span className="font-semibold text-[#262626]">
                                                                             {apt.sessionLabel && apt.sessionLabel !== "Single Visit"
                                                                                 ? apt.sessionLabel
                                                                                 : `Visit #${apt.sessionNumber || "-"}`}
                                                                             {apt.doctor?.name ? ` · ${apt.doctor.name}` : ""}
                                                                         </span>
                                                                         <div className="flex items-center gap-2">
-                                                                            <span className="text-slate-500">
+                                                                            <span className="text-[#666666]">
                                                                                 {format(new Date(apt.startTime), "MMM d, yyyy h:mm a")}
                                                                             </span>
                                                                             <Badge variant="outline" className={`text-[9px] uppercase px-1.5 py-0 font-bold rounded ${apt.status === "COMPLETED" ? "bg-emerald-50 text-emerald-700 border-emerald-200" :
                                                                                 apt.status === "SCHEDULED" ? "bg-blue-50 text-blue-700 border-blue-200" :
-                                                                                    "bg-slate-100 text-slate-600 border-slate-200"
+                                                                                    "bg-[#F5F3EE] text-[#525252] border-[#E7E2D8]"
                                                                                 }`}>
                                                                                 {apt.status}
                                                                             </Badge>
@@ -427,7 +427,7 @@ export default function PatientHistoryDialog({
                             {activeTab === "appointments" && (
                                 <div className="space-y-3">
                                     <div className="flex items-center justify-between pb-1">
-                                        <p className="text-xs font-bold text-slate-700 uppercase tracking-wider">Clinical Encounter Timeline</p>
+                                        <p className="text-xs font-bold text-[#404040] uppercase tracking-wider">Clinical Encounter Timeline</p>
                                         <Button
                                             type="button"
                                             size="sm"
@@ -435,35 +435,35 @@ export default function PatientHistoryDialog({
                                                 setSelectedPlanForBooking(null);
                                                 setScheduleOpen(true);
                                             }}
-                                            className="bg-teal-600 hover:bg-teal-700 text-white font-bold text-xs h-7 px-2.5 rounded-lg shadow-2xs transition-all active:scale-[0.98] flex items-center gap-1 cursor-pointer"
+                                            className="bg-[#0A0A0A] hover:bg-[#111111] text-[#FFD700] font-bold text-xs h-7 px-2.5 rounded-lg shadow-2xs transition-all active:scale-[0.98] flex items-center gap-1 cursor-pointer"
                                         >
                                             <CalendarMonthOutlinedIcon sx={{ fontSize: 13 }} />
                                             <span>  Book Visit</span>
                                         </Button>
                                     </div>
                                     {history.appointments.length === 0 ? (
-                                        <div className="text-center py-12 text-slate-500 text-sm bg-white rounded-xl border border-slate-200 shadow-xs">
+                                        <div className="text-center py-12 text-[#666666] text-sm bg-white rounded-xl border border-[#E7E2D8] shadow-xs">
                                             No appointments found for this patient.
                                         </div>
                                     ) : (
-                                        <div className="space-y-3 relative border-l border-slate-200 ml-3 pl-5">
+                                        <div className="space-y-3 relative border-l border-[#E7E2D8] ml-3 pl-5">
                                             {history.appointments.map((apt) => {
                                                 const statusColor =
                                                     apt.status === "COMPLETED" ? "bg-emerald-50 text-emerald-700 border-emerald-200" :
                                                         apt.status === "SCHEDULED" ? "bg-blue-50 text-blue-700 border-blue-200" :
                                                             apt.status === "CANCELLED" ? "bg-red-50 text-red-700 border-red-200" :
                                                                 apt.status === "Not_Visited" ? "bg-amber-50 text-amber-700 border-amber-200" :
-                                                                    "bg-slate-100 text-slate-600 border-slate-200";
+                                                                    "bg-[#F5F3EE] text-[#525252] border-[#E7E2D8]";
 
                                                 return (
                                                     <div key={apt.id} className="relative">
                                                         <div className={`absolute -left-[27px] top-2 size-3 rounded-full border-2 border-white shadow-xs ${apt.status === "COMPLETED" ? "bg-emerald-600" : "bg-slate-400"}`} />
-                                                        <div className="bg-white border border-slate-200 shadow-xs rounded-xl p-3.5 space-y-1.5 hover:border-teal-400 transition-all">
+                                                        <div className="bg-white border border-[#E7E2D8] shadow-xs rounded-xl p-3.5 space-y-1.5 hover:border-[#CA8A04] transition-all">
                                                             <div className="flex items-center justify-between">
                                                                 <div className="flex items-center gap-2">
-                                                                    <p className="font-bold text-slate-900">{apt.treatment.name}</p>
+                                                                    <p className="font-bold text-[#111111]">{apt.treatment.name}</p>
                                                                     {apt.sessionLabel && (
-                                                                        <span className="bg-teal-50 text-teal-700 border border-teal-200 px-1.5 py-0.5 rounded text-[10px] font-bold">
+                                                                        <span className="bg-[#FFFDF2] text-[#8A5E00] border border-[#EADBC1] px-1.5 py-0.5 rounded text-[10px] font-bold">
                                                                             {apt.sessionLabel}
                                                                         </span>
                                                                     )}
@@ -472,8 +472,8 @@ export default function PatientHistoryDialog({
                                                                     {apt.status.replace("_", " ")}
                                                                 </Badge>
                                                             </div>
-                                                            <p className="text-xs text-slate-500 flex items-center gap-2">
-                                                                <AccessTimeOutlinedIcon className="size-3 text-slate-400" />
+                                                            <p className="text-xs text-[#666666] flex items-center gap-2">
+                                                                <AccessTimeOutlinedIcon className="size-3 text-[#737373]" />
                                                                 {format(new Date(apt.startTime), "EEEE, MMM d, yyyy · h:mm a")}
                                                             </p>
                                                         </div>
@@ -489,12 +489,12 @@ export default function PatientHistoryDialog({
                             {activeTab === "payments" && (
                                 <div className="space-y-3">
                                     {(!history.allPayments || history.allPayments.length === 0) ? (
-                                        <div className="text-center py-12 text-slate-500 text-sm bg-white rounded-xl border border-slate-200 shadow-xs">
+                                        <div className="text-center py-12 text-[#666666] text-sm bg-white rounded-xl border border-[#E7E2D8] shadow-xs">
                                             <CreditCardOutlinedIcon className="size-8 text-slate-300 mx-auto mb-2" />
                                             No payments recorded for this patient yet.
                                         </div>
                                     ) : (
-                                        <div className="divide-y divide-slate-100 bg-white border border-slate-200 shadow-xs rounded-xl overflow-hidden">
+                                        <div className="divide-y divide-[#F0ECE3] bg-white border border-[#E7E2D8] shadow-xs rounded-xl overflow-hidden">
                                             {history.allPayments.map((payment) => (
                                                 <div key={payment.id} className="p-3.5 flex items-center justify-between gap-3">
                                                     <div className="flex items-center gap-3">
@@ -503,17 +503,17 @@ export default function PatientHistoryDialog({
                                                         </div>
                                                         <div>
                                                             <div className="flex items-center gap-2">
-                                                                <p className="text-xs font-bold text-slate-900">
+                                                                <p className="text-xs font-bold text-[#111111]">
                                                                     {payment.appointment?.treatment?.name || "Treatment Payment"}
                                                                 </p>
                                                                 {payment.appointment?.sessionLabel && (
-                                                                    <span className="text-[10px] text-teal-700 font-bold bg-teal-50 border border-teal-200 px-1.5 py-0.2 rounded">
+                                                                    <span className="text-[10px] text-[#8A5E00] font-bold bg-[#FFFDF2] border border-[#EADBC1] px-1.5 py-0.2 rounded">
                                                                         {payment.appointment.sessionLabel}
                                                                     </span>
                                                                 )}
                                                             </div>
-                                                            <p className="text-[11px] text-slate-500 mt-0.5">
-                                                                {format(new Date(payment.date), "MMM d, yyyy · h:mm a")} · <span className="uppercase font-semibold text-slate-700">{payment.method}</span>
+                                                            <p className="text-[11px] text-[#666666] mt-0.5">
+                                                                {format(new Date(payment.date), "MMM d, yyyy · h:mm a")} · <span className="uppercase font-semibold text-[#404040]">{payment.method}</span>
                                                             </p>
                                                         </div>
                                                     </div>

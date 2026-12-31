@@ -84,30 +84,30 @@ function SetupPasswordForm() {
 
     if (success) {
         return (
-            <div className="bg-white border border-slate-200/80 shadow-xl rounded-2xl p-10 text-center">
-                <div className="size-16 rounded-full bg-emerald-50 border border-emerald-200 flex items-center justify-center mx-auto mb-4">
-                    <CheckCircleOutlineOutlinedIcon className="size-8 text-emerald-600" />
+            <div className="bg-white border border-[#EADBC1] shadow-xl rounded-2xl p-8 sm:p-10 text-center">
+                <div className="size-16 rounded-full bg-[#FFFDF2] border border-[#EADBC1] flex items-center justify-center mx-auto mb-4">
+                    <CheckCircleOutlineOutlinedIcon className="size-8 text-[#9A6B00]" />
                 </div>
-                <h2 className="text-2xl font-extrabold text-slate-900 mb-2">Account Ready!</h2>
-                <p className="text-slate-600 text-xs mb-6 max-w-sm mx-auto font-medium">
+                <h2 className="font-[family-name:var(--font-cinzel)] text-2xl font-bold text-[#111111] mb-2">Account Ready!</h2>
+                <p className="text-neutral-600 text-xs mb-6 max-w-sm mx-auto font-medium">
                     Your password has been set and your clinical profile is complete. Redirecting you to login...
                 </p>
                 <div className="flex justify-center">
-                    <AutorenewOutlinedIcon className="animate-spin text-teal-600 size-6" />
+                    <AutorenewOutlinedIcon className="animate-spin text-[#9A6B00] size-6" />
                 </div>
             </div>
         );
     }
 
     return (
-        <div className="bg-white border border-slate-200/80 shadow-xl rounded-2xl p-8 sm:p-10 text-slate-900">
+        <div className="bg-white border border-[#EADBC1] shadow-xl rounded-2xl p-6 sm:p-10 text-[#111111]">
             <div className="flex items-center gap-3 mb-6">
-                <div className="size-12 rounded-xl bg-teal-50 border border-teal-200 flex items-center justify-center shrink-0">
-                    <VerifiedUserOutlinedIcon className="size-6 text-teal-600" />
+                <div className="size-12 rounded-xl bg-[#0A0A0A] border border-[#FFD700]/40 flex items-center justify-center shrink-0">
+                    <VerifiedUserOutlinedIcon className="size-6 text-[#FFD700]" />
                 </div>
                 <div>
-                    <h1 className="text-xl font-extrabold text-slate-900 tracking-tight">Complete Profile</h1>
-                    <p className="text-slate-500 text-xs font-medium">Set your secure password and clinical details</p>
+                    <h1 className="font-[family-name:var(--font-cinzel)] text-xl font-bold text-[#111111] tracking-tight">Complete Profile</h1>
+                    <p className="text-neutral-500 text-xs font-medium">Set your secure password and clinical details</p>
                 </div>
             </div>
 
@@ -128,7 +128,7 @@ function SetupPasswordForm() {
                                 required
                                 value={password}
                                 onChange={(e) => setPassword(e.target.value)}
-                                className="h-10 bg-white border-slate-300 text-slate-900 text-xs pr-10 focus:border-teal-600"
+                                className="h-11 bg-white border-[#D6D0C4] text-[#111111] text-sm pr-10 focus:border-[#CA8A04]"
                             />
                             <button
                                 type="button"
@@ -148,7 +148,7 @@ function SetupPasswordForm() {
                             required
                             value={confirmPassword}
                             onChange={(e) => setConfirmPassword(e.target.value)}
-                            className="h-10 bg-white border-slate-300 text-slate-900 text-xs focus:border-teal-600"
+                            className="h-11 bg-white border-[#D6D0C4] text-[#111111] text-sm focus:border-[#CA8A04]"
                         />
                     </div>
 
@@ -162,7 +162,7 @@ function SetupPasswordForm() {
                                 required
                                 value={phone}
                                 onChange={(e) => setPhone(e.target.value)}
-                                className="pl-9 h-10 bg-white border-slate-300 text-slate-900 text-xs focus:border-teal-600"
+                                className="pl-9 h-11 bg-white border-[#D6D0C4] text-[#111111] text-sm focus:border-[#CA8A04]"
                             />
                         </div>
                     </div>
@@ -181,7 +181,7 @@ function SetupPasswordForm() {
                     <div className="space-y-1.5">
                         <Label className="text-slate-700 text-xs font-semibold">Gender</Label>
                         <Select onValueChange={setGender} required>
-                            <SelectTrigger className="h-10 bg-white border-slate-300 text-slate-900 text-xs focus:border-teal-600 w-full">
+                            <SelectTrigger className="h-11 bg-white border-[#D6D0C4] text-[#111111] text-sm focus:border-[#CA8A04] w-full">
                                 <SelectValue placeholder="Select Gender" />
                             </SelectTrigger>
                             <SelectContent>
@@ -200,7 +200,7 @@ function SetupPasswordForm() {
                                 id="address"
                                 value={address}
                                 onChange={(e) => setAddress(e.target.value)}
-                                className="pl-9 h-10 bg-white border-slate-300 text-slate-900 text-xs focus:border-teal-600"
+                                className="pl-9 h-11 bg-white border-[#D6D0C4] text-[#111111] text-sm focus:border-[#CA8A04]"
                             />
                         </div>
                     </div>
@@ -208,7 +208,7 @@ function SetupPasswordForm() {
 
                 <Button
                     disabled={loading || !token}
-                    className="w-full h-11 btn-brand border-0 font-semibold text-xs shadow-md shadow-teal-600/20 mt-2 cursor-pointer"
+                    className="w-full h-11 btn-brand font-bold text-xs uppercase tracking-wider mt-2 cursor-pointer"
                 >
                     {loading ? (
                         <>
@@ -226,22 +226,22 @@ function SetupPasswordForm() {
 
 export default function SetupPasswordPage() {
     return (
-        <div className="min-h-screen bg-slate-50 relative py-12 px-4 flex flex-col justify-center">
+        <div className="min-h-screen bg-[#FAFAF9] relative py-12 px-4 flex flex-col justify-center">
             <SimpleNavbar />
 
             <div className="w-full max-w-2xl mx-auto relative z-10 pt-12">
                 <div className="text-center mb-8">
-                    <Link href="/" className="inline-flex items-center gap-2.5">
-                        <div className="relative size-10 rounded-xl overflow-hidden border border-slate-200 shadow-xs flex items-center justify-center bg-white p-1">
-                            <Image src="/logo.svg" alt="Elite Dental" width={28} height={28} className="object-contain" />
+                    <Link href="/site" className="inline-flex items-center gap-3">
+                        <div className="relative size-11 rounded-full overflow-hidden border-2 border-[#FFD700] shadow-xs bg-black">
+                            <Image src="/media/elite_new_logo.jpeg" alt="Elite Dental" fill className="object-cover" sizes="44px" />
                         </div>
-                        <span className="text-xl font-extrabold tracking-tight text-slate-900">
-                            Elite <span className="text-teal-600">Dental</span>
+                        <span className="font-[family-name:var(--font-cinzel)] text-xl font-bold tracking-wider text-[#111111]">
+                            ELITE <span className="text-[#9A6B00]">DENTAL</span>
                         </span>
                     </Link>
                 </div>
 
-                <Suspense fallback={<div className="text-center p-12"><AutorenewOutlinedIcon className="animate-spin size-8 mx-auto text-teal-600" /></div>}>
+                <Suspense fallback={<div className="text-center p-12"><AutorenewOutlinedIcon className="animate-spin size-8 mx-auto text-[#9A6B00]" /></div>}>
                     <SetupPasswordForm />
                 </Suspense>
             </div>

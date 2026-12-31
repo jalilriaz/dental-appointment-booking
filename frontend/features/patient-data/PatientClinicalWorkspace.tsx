@@ -44,11 +44,11 @@ export default function PatientClinicalWorkspace(props: Props) {
     ];
 
     return (
-        <section className="rounded-2xl border border-slate-200/80 bg-white shadow-sm p-4 sm:p-5 space-y-4">
-            <div className="flex flex-wrap items-center justify-between gap-3 border-b border-slate-100 pb-3">
+        <section className="rounded-2xl border border-[#E7E2D8] bg-white shadow-sm p-4 sm:p-5 space-y-4">
+            <div className="flex flex-wrap items-center justify-between gap-3 border-b border-[#F0ECE3] pb-3">
                 <div>
-                    <h2 className="text-sm font-bold text-slate-900">Clinical records &amp; prescriptions</h2>
-                    <p className="text-xs text-slate-500">Encrypted X-rays, signed consents, clinical photos, and printable Rx slips</p>
+                    <h2 className="text-sm font-bold text-[#111111]">Clinical records &amp; prescriptions</h2>
+                    <p className="text-xs text-[#666666]">Encrypted X-rays, signed consents, clinical photos, and printable Rx slips</p>
                 </div>
                 <div className="flex flex-wrap gap-1.5">
                     {tabs.map((item) => (
@@ -58,13 +58,13 @@ export default function PatientClinicalWorkspace(props: Props) {
                             onClick={() => setTab(item.id)}
                             className={`inline-flex items-center gap-1.5 px-3 py-1.5 rounded-lg text-xs font-semibold transition-colors cursor-pointer ${
                                 tab === item.id
-                                    ? "bg-teal-600 text-white shadow-xs"
-                                    : "bg-slate-100 text-slate-600 hover:bg-slate-200"
+                                    ? "bg-[#0A0A0A] text-[#FFD700] shadow-xs"
+                                    : "bg-[#F5F3EE] text-[#525252] hover:bg-[#E7E2D8]"
                             }`}
                         >
                             {item.icon}
                             <span>{item.label}</span>
-                            <span className={`px-1.5 py-0.2 rounded text-[10px] ${tab === item.id ? "bg-teal-700 text-white" : "bg-white text-slate-600"}`}>
+                            <span className={`px-1.5 py-0.2 rounded text-[10px] ${tab === item.id ? "bg-[#111111] text-[#FFD700]" : "bg-white text-[#525252]"}`}>
                                 {item.count}
                             </span>
                         </button>

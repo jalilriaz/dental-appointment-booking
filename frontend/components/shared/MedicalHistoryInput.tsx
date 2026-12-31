@@ -76,7 +76,7 @@ export default function MedicalHistoryInput({
                     <button
                         type="button"
                         onClick={() => onChange("")}
-                        className="text-[10px] font-bold text-slate-500 hover:text-red-700 cursor-pointer"
+                        className="text-[10px] font-bold text-[#666666] hover:text-red-700 cursor-pointer"
                     >
                         Clear
                     </button>
@@ -97,7 +97,7 @@ export default function MedicalHistoryInput({
                                     ? cond.critical
                                         ? "bg-red-600 text-white border-red-700 shadow-xs"
                                         : "bg-red-100 text-red-800 border-red-400 shadow-2xs"
-                                    : "bg-white text-slate-700 border-slate-200 hover:border-red-300 hover:text-red-700"
+                                    : "bg-white text-[#404040] border-[#E7E2D8] hover:border-red-300 hover:text-red-700"
                             )}
                         >
                             {active && <CheckIcon sx={{ fontSize: 12 }} />}
@@ -113,11 +113,11 @@ export default function MedicalHistoryInput({
                 onChange={(e) => onChange(e.target.value)}
                 placeholder="Or type details (e.g. Diabetes Type 2, High BP, Allergic to Penicillin)..."
                 maxLength={500}
-                className="w-full h-9 px-3 rounded-lg border border-red-200 bg-white text-xs text-slate-900 placeholder:text-slate-400 focus:outline-none focus:border-red-500 focus:ring-2 focus:ring-red-500/15 font-medium"
+                className="w-full h-9 px-3 rounded-lg border border-red-200 bg-white text-xs text-[#111111] placeholder:text-[#737373] focus:outline-none focus:border-red-500 focus:ring-2 focus:ring-red-500/15 font-medium"
             />
 
             {helperText && (
-                <p className="text-[10.5px] text-slate-500 font-medium leading-snug">
+                <p className="text-[10.5px] text-[#666666] font-medium leading-snug">
                     {helperText}
                 </p>
             )}

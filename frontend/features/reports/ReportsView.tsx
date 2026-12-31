@@ -93,7 +93,7 @@ export default function ReportsView({ initialData }: { initialData: ReportsBundl
                     <div className="flex flex-wrap items-center gap-2 no-print">
                         <a
                             href={`/api/reports/export?type=${tab}&start=${encodeURIComponent(start)}&end=${encodeURIComponent(end)}&doctorId=${encodeURIComponent(doctorId)}`}
-                            className="inline-flex items-center gap-1.5 px-3 py-1.5 rounded-xl border border-slate-200 bg-white hover:bg-slate-50 text-xs font-semibold text-slate-700"
+                            className="inline-flex items-center gap-1.5 px-3 py-1.5 rounded-xl border border-[#E7E2D8] bg-white hover:bg-[#FAFAF9] text-xs font-semibold text-[#404040]"
                         >
                             <DownloadOutlined sx={{ fontSize: 15 }} />
                             <span>Export CSV</span>
@@ -101,7 +101,7 @@ export default function ReportsView({ initialData }: { initialData: ReportsBundl
                         <button
                             type="button"
                             onClick={() => window.print()}
-                            className="inline-flex items-center gap-1.5 px-3 py-1.5 rounded-xl bg-teal-600 hover:bg-teal-700 text-white text-xs font-semibold cursor-pointer"
+                            className="inline-flex items-center gap-1.5 px-3 py-1.5 rounded-xl bg-[#0A0A0A] hover:bg-[#111111] text-[#FFD700] text-xs font-semibold cursor-pointer"
                         >
                             <PrintOutlined sx={{ fontSize: 15 }} />
                             <span>Print PDF</span>
@@ -110,7 +110,7 @@ export default function ReportsView({ initialData }: { initialData: ReportsBundl
                 }
             />
 
-            <div className="bg-white rounded-2xl border border-slate-200/80 p-3 space-y-3 no-print">
+            <div className="bg-white rounded-2xl border border-[#E7E2D8] p-3 space-y-3 no-print">
                 <div className="flex flex-wrap items-center justify-between gap-3">
                     <div className="flex flex-wrap gap-1.5">
                         {TABS.map((t) => (
@@ -120,8 +120,8 @@ export default function ReportsView({ initialData }: { initialData: ReportsBundl
                                 onClick={() => setTab(t.key)}
                                 className={`px-3 py-1.5 rounded-xl text-xs font-semibold cursor-pointer transition-colors ${
                                     tab === t.key
-                                        ? "bg-teal-50 text-teal-800 border border-teal-200"
-                                        : "text-slate-600 hover:bg-slate-50 border border-transparent"
+                                        ? "bg-[#FFFDF2] text-[#8A5E00] border border-[#EADBC1]"
+                                        : "text-[#525252] hover:bg-[#FAFAF9] border border-transparent"
                                 }`}
                             >
                                 {t.label}
@@ -135,7 +135,7 @@ export default function ReportsView({ initialData }: { initialData: ReportsBundl
                             value={doctorId}
                             disabled={loading}
                             onChange={(e) => handleDoctorChange(e.target.value)}
-                            className="h-9 rounded-xl border border-slate-200 bg-white px-3 text-xs font-semibold text-slate-700 cursor-pointer focus:outline-none focus:ring-2 focus:ring-teal-500/30"
+                            className="h-9 rounded-xl border border-[#E7E2D8] bg-white px-3 text-xs font-semibold text-[#404040] cursor-pointer focus:outline-none focus:ring-2 focus:ring-[#CA8A04]/20/30"
                         >
                             <option value="all">All Doctors</option>
                             {data.profit.doctorsList.map((d) => (
@@ -156,7 +156,7 @@ export default function ReportsView({ initialData }: { initialData: ReportsBundl
                             allowClear={false}
                             headerLabel="Start date"
                         />
-                        <span className="text-slate-400">to</span>
+                        <span className="text-[#737373]">to</span>
                         <DatePicker
                             value={end}
                             onChange={(v) => {
@@ -174,15 +174,15 @@ export default function ReportsView({ initialData }: { initialData: ReportsBundl
                             type="button"
                             disabled={loading}
                             onClick={() => refreshReports(start, end, doctorId)}
-                            className="h-9 px-3.5 rounded-xl bg-teal-600 hover:bg-teal-700 text-white font-semibold cursor-pointer disabled:opacity-50"
+                            className="h-9 px-3.5 rounded-xl bg-[#0A0A0A] hover:bg-[#111111] text-[#FFD700] font-semibold cursor-pointer disabled:opacity-50"
                         >
                             {loading ? "Loading..." : "Apply"}
                         </button>
                     </div>
                 </div>
 
-                <div className="flex flex-wrap items-center gap-1.5 pt-2 border-t border-slate-100 text-[11px]">
-                    <span className="text-slate-500 font-semibold mr-1">Quick range:</span>
+                <div className="flex flex-wrap items-center gap-1.5 pt-2 border-t border-[#F0ECE3] text-[11px]">
+                    <span className="text-[#666666] font-semibold mr-1">Quick range:</span>
                     {(
                         [
                             { key: "today", label: "Today" },
@@ -199,8 +199,8 @@ export default function ReportsView({ initialData }: { initialData: ReportsBundl
                             onClick={() => applyPreset(p.key)}
                             className={`px-2.5 py-1 rounded-lg font-semibold cursor-pointer transition-colors ${
                                 activePreset === p.key
-                                    ? "bg-teal-600 text-white"
-                                    : "bg-slate-100 text-slate-600 hover:bg-slate-200/70"
+                                    ? "bg-[#0A0A0A] text-[#FFD700]"
+                                    : "bg-[#F5F3EE] text-[#525252] hover:bg-[#E7E2D8]"
                             }`}
                         >
                             {p.label}

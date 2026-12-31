@@ -21,19 +21,19 @@ export default function PageHeader({
     return (
         <div
             className={cn(
-                "flex flex-col md:flex-row md:items-center md:justify-between gap-4 pb-3 border-b border-slate-200/80",
+                "flex flex-col md:flex-row md:items-center md:justify-between gap-4 pb-3 border-b border-[#EADBC1]",
                 className
             )}
         >
             <div className="space-y-1 min-w-0">
                 <div className="flex items-center gap-2.5 flex-wrap">
-                    <h1 className="text-xl sm:text-2xl font-bold text-slate-900 tracking-tight">
+                    <h1 className="font-[family-name:var(--font-cinzel)] text-xl sm:text-2xl font-bold text-[#111111] tracking-tight">
                         {title}
                     </h1>
                     {badge}
                 </div>
                 {subtitle && (
-                    <p className="text-xs sm:text-sm text-slate-500 font-medium">
+                    <p className="text-xs sm:text-sm text-neutral-600 font-medium">
                         {subtitle}
                     </p>
                 )}

@@ -6,7 +6,7 @@ export function LoadingSpinner({ size = "md", className = "" }: { size?: "sm" | 
     const sizeMap = { sm: "h-4 w-4", md: "h-8 w-8", lg: "h-12 w-12" };
     return (
         <div className={`flex items-center justify-center ${className}`}>
-            <AutorenewOutlinedIcon className={`animate-spin text-teal-600 ${sizeMap[size]}`} />
+            <AutorenewOutlinedIcon className={`animate-spin text-[#8A5E00] ${sizeMap[size]}`} />
         </div>
     );
 }
@@ -15,7 +15,7 @@ export function PageLoader() {
     return (
         <div className="flex items-center justify-center min-h-[400px]">
             <div className="text-center">
-                <AutorenewOutlinedIcon className="h-10 w-10 animate-spin text-teal-600 mx-auto mb-3" />
+                <AutorenewOutlinedIcon className="h-10 w-10 animate-spin text-[#8A5E00] mx-auto mb-3" />
                 <p className="text-sm text-slate-400">Loading...</p>
             </div>
         </div>

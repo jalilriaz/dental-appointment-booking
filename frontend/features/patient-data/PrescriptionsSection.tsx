@@ -76,23 +76,23 @@ export default function PrescriptionsSection(props: Props) {
     return (
         <div className="space-y-4">
             {props.isAdmin && (
-                <form onSubmit={handleCreate} className="p-3.5 rounded-xl bg-slate-50 border border-slate-200 space-y-2.5 text-xs">
+                <form onSubmit={handleCreate} className="p-3.5 rounded-xl bg-[#FAFAF9] border border-[#E7E2D8] space-y-2.5 text-xs">
                     <div className="flex items-center justify-between">
-                        <span className="font-bold text-slate-800 inline-flex items-center gap-1.5">
-                            <MedicationOutlined sx={{ fontSize: 16 }} className="text-teal-700" /> Write structured prescription (Rx)
+                        <span className="font-bold text-[#262626] inline-flex items-center gap-1.5">
+                            <MedicationOutlined sx={{ fontSize: 16 }} className="text-[#8A5E00]" /> Write structured prescription (Rx)
                         </span>
-                        <button type="button" onClick={() => setEntries((p) => [...p, EMPTY_ENTRY()])} className="inline-flex items-center gap-1 px-2.5 py-1 rounded-lg bg-white border border-slate-200 font-semibold text-teal-700 hover:bg-teal-50 cursor-pointer">
+                        <button type="button" onClick={() => setEntries((p) => [...p, EMPTY_ENTRY()])} className="inline-flex items-center gap-1 px-2.5 py-1 rounded-lg bg-white border border-[#E7E2D8] font-semibold text-[#8A5E00] hover:bg-[#FFFDF2] cursor-pointer">
                             <AddOutlined sx={{ fontSize: 14 }} /> Add medicine
                         </button>
                     </div>
                     {entries.map((row, i) => (
-                        <div key={i} className="grid grid-cols-1 sm:grid-cols-12 gap-2 items-center bg-white p-2 rounded-lg border border-slate-200">
-                            <input required placeholder="Medicine (e.g. Amoxicillin)" value={row.drug} onChange={(e) => updateRow(i, "drug", e.target.value)} className="sm:col-span-3 px-2.5 py-1.5 rounded-md border border-slate-200" />
-                            <input required placeholder="Dose (e.g. 500 mg)" value={row.dose} onChange={(e) => updateRow(i, "dose", e.target.value)} className="sm:col-span-2 px-2.5 py-1.5 rounded-md border border-slate-200" />
-                            <input required placeholder="Freq (1+0+1)" value={row.frequency} onChange={(e) => updateRow(i, "frequency", e.target.value)} className="sm:col-span-2 px-2.5 py-1.5 rounded-md border border-slate-200" />
-                            <input required placeholder="Duration (5 days)" value={row.duration} onChange={(e) => updateRow(i, "duration", e.target.value)} className="sm:col-span-2 px-2.5 py-1.5 rounded-md border border-slate-200" />
-                            <input placeholder="Notes (after meals)" value={row.instructions || ""} onChange={(e) => updateRow(i, "instructions", e.target.value)} className="sm:col-span-2 px-2.5 py-1.5 rounded-md border border-slate-200" />
-                            <button type="button" aria-label="Remove medicine" disabled={entries.length <= 1} onClick={() => setEntries((p) => p.filter((_, idx) => idx !== i))} className="sm:col-span-1 justify-self-end p-1.5 rounded-md text-slate-400 hover:text-rose-600 disabled:opacity-30 cursor-pointer">
+                        <div key={i} className="grid grid-cols-1 sm:grid-cols-12 gap-2 items-center bg-white p-2 rounded-lg border border-[#E7E2D8]">
+                            <input required placeholder="Medicine (e.g. Amoxicillin)" value={row.drug} onChange={(e) => updateRow(i, "drug", e.target.value)} className="sm:col-span-3 px-2.5 py-1.5 rounded-md border border-[#E7E2D8]" />
+                            <input required placeholder="Dose (e.g. 500 mg)" value={row.dose} onChange={(e) => updateRow(i, "dose", e.target.value)} className="sm:col-span-2 px-2.5 py-1.5 rounded-md border border-[#E7E2D8]" />
+                            <input required placeholder="Freq (1+0+1)" value={row.frequency} onChange={(e) => updateRow(i, "frequency", e.target.value)} className="sm:col-span-2 px-2.5 py-1.5 rounded-md border border-[#E7E2D8]" />
+                            <input required placeholder="Duration (5 days)" value={row.duration} onChange={(e) => updateRow(i, "duration", e.target.value)} className="sm:col-span-2 px-2.5 py-1.5 rounded-md border border-[#E7E2D8]" />
+                            <input placeholder="Notes (after meals)" value={row.instructions || ""} onChange={(e) => updateRow(i, "instructions", e.target.value)} className="sm:col-span-2 px-2.5 py-1.5 rounded-md border border-[#E7E2D8]" />
+                            <button type="button" aria-label="Remove medicine" disabled={entries.length <= 1} onClick={() => setEntries((p) => p.filter((_, idx) => idx !== i))} className="sm:col-span-1 justify-self-end p-1.5 rounded-md text-[#737373] hover:text-rose-600 disabled:opacity-30 cursor-pointer">
                                 <DeleteOutlineOutlined sx={{ fontSize: 16 }} />
                             </button>
                         </div>
@@ -108,8 +108,8 @@ export default function PrescriptionsSection(props: Props) {
                         </div>
                     )}
                     <div className="flex flex-col sm:flex-row gap-2">
-                        <input placeholder="Additional clinical instructions (optional)" value={notes} onChange={(e) => setNotes(e.target.value)} className="flex-1 px-3 py-1.5 rounded-lg border border-slate-200 bg-white" />
-                        <button type="submit" disabled={saving} className="px-4 py-1.5 rounded-lg bg-teal-600 hover:bg-teal-700 text-white font-semibold cursor-pointer disabled:opacity-50">
+                        <input placeholder="Additional clinical instructions (optional)" value={notes} onChange={(e) => setNotes(e.target.value)} className="flex-1 px-3 py-1.5 rounded-lg border border-[#E7E2D8] bg-white" />
+                        <button type="submit" disabled={saving} className="px-4 py-1.5 rounded-lg bg-[#0A0A0A] hover:bg-[#111111] text-[#FFD700] font-semibold cursor-pointer disabled:opacity-50">
                             {saving ? "Saving..." : "Issue prescription"}
                         </button>
                     </div>
@@ -117,18 +117,18 @@ export default function PrescriptionsSection(props: Props) {
             )}
 
             {list.length === 0 ? (
-                <p className="text-xs text-slate-500 text-center py-8 border border-dashed border-slate-200 rounded-xl">No prescriptions issued yet.</p>
+                <p className="text-xs text-[#666666] text-center py-8 border border-dashed border-[#E7E2D8] rounded-xl">No prescriptions issued yet.</p>
             ) : (
                 <div className="space-y-2">
                     {list.map((rx) => (
-                        <div key={rx.id} className="p-3 rounded-xl border border-slate-200 bg-white flex flex-col sm:flex-row sm:items-center justify-between gap-2 text-xs">
+                        <div key={rx.id} className="p-3 rounded-xl border border-[#E7E2D8] bg-white flex flex-col sm:flex-row sm:items-center justify-between gap-2 text-xs">
                             <div className="min-w-0">
-                                <p className="font-semibold text-slate-900">{rx.entries.map((e) => `${e.drug} (${e.dose})`).join(", ")}</p>
-                                <p className="text-[11px] text-slate-500 mt-0.5">
+                                <p className="font-semibold text-[#111111]">{rx.entries.map((e) => `${e.drug} (${e.dose})`).join(", ")}</p>
+                                <p className="text-[11px] text-[#666666] mt-0.5">
                                     {rx.doctorName}{rx.doctorPmdc ? ` · PMDC ${rx.doctorPmdc}` : ""} · {formatKarachiDate(rx.createdAt)}
                                 </p>
                             </div>
-                            <button type="button" onClick={() => setPrintTarget(rx)} className="inline-flex items-center gap-1 px-3 py-1.5 rounded-lg border border-slate-200 text-slate-700 hover:bg-slate-50 font-semibold shrink-0 cursor-pointer">
+                            <button type="button" onClick={() => setPrintTarget(rx)} className="inline-flex items-center gap-1 px-3 py-1.5 rounded-lg border border-[#E7E2D8] text-[#404040] hover:bg-[#FAFAF9] font-semibold shrink-0 cursor-pointer">
                                 <PrintOutlined sx={{ fontSize: 15 }} /> View &amp; Print
                             </button>
                         </div>

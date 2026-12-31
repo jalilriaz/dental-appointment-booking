@@ -258,13 +258,13 @@ export default function ReceiptDialog({
 
     return (
         <Dialog open={open} onOpenChange={onOpenChange}>
-            <DialogContent className="sm:max-w-2xl bg-slate-50 border-slate-200 text-slate-900 shadow-2xl max-h-[92vh] overflow-y-auto">
+            <DialogContent className="sm:max-w-2xl bg-[#FAFAF9] border-[#E7E2D8] text-[#111111] shadow-2xl max-h-[92vh] overflow-y-auto">
                 <DialogHeader className="pb-2">
                     <div className="flex items-center justify-between gap-2 pr-8">
-                        <DialogTitle className="flex items-center gap-2 text-slate-900 text-base font-extrabold">
-                            <ReceiptLongOutlinedIcon className="size-5 text-teal-600" />
+                        <DialogTitle className="flex items-center gap-2 text-[#111111] text-base font-extrabold">
+                            <ReceiptLongOutlinedIcon className="size-5 text-[#8A5E00]" />
                             <span>Payment Receipt</span>
-                            <span className="text-[11px] font-bold px-2 py-0.5 rounded-full bg-teal-50 text-teal-800 border border-teal-200">
+                            <span className="text-[11px] font-bold px-2 py-0.5 rounded-full bg-[#FFFDF2] text-[#8A5E00] border border-[#EADBC1]">
                                 {template.preset === "modern"
                                     ? "Modern Clinical"
                                     : template.preset === "ink-saver"
@@ -274,7 +274,7 @@ export default function ReceiptDialog({
                         </DialogTitle>
                         <Link
                             href="/admin/settings#receipt-template"
-                            className="hidden sm:inline-flex items-center gap-1 text-[11px] font-bold text-slate-500 hover:text-teal-700"
+                            className="hidden sm:inline-flex items-center gap-1 text-[11px] font-bold text-[#666666] hover:text-[#111111]"
                         >
                             <TuneOutlinedIcon sx={{ fontSize: 14 }} />
                             <span>Customize template</span>
@@ -286,19 +286,19 @@ export default function ReceiptDialog({
                     <ReceiptDocument ctx={normalizedCtx} template={template} />
                 </div>
 
-                <DialogFooter className="pt-3 border-t border-slate-200 flex-row justify-end gap-2">
+                <DialogFooter className="pt-3 border-t border-[#E7E2D8] flex-row justify-end gap-2">
                     <Button
                         type="button"
                         variant="outline"
                         onClick={() => onOpenChange(false)}
-                        className="border-slate-300 text-slate-700 hover:bg-slate-100 text-xs h-9"
+                        className="border-[#D6D0C4] text-[#404040] hover:bg-[#F5F3EE] text-xs h-9"
                     >
                         Close
                     </Button>
                     <Button
                         type="button"
                         onClick={handlePrint}
-                        className="bg-teal-600 hover:bg-teal-700 text-white text-xs font-bold h-9 px-5 gap-1.5 cursor-pointer"
+                        className="bg-[#0A0A0A] hover:bg-[#111111] text-[#FFD700] text-xs font-bold h-9 px-5 gap-1.5 cursor-pointer"
                     >
                         <PrintOutlinedIcon sx={{ fontSize: 16 }} />
                         <span>Print Receipt</span>

@@ -173,8 +173,8 @@ export function TimeSlotSelector({
 
     if (!date) {
         return (
-            <div className="flex items-center gap-2 p-3 text-sm text-slate-500 bg-slate-50 border border-slate-200 rounded-xl italic">
-                <AccessTimeOutlinedIcon className="size-4 text-slate-400" />
+            <div className="flex items-center gap-2 p-3 text-sm text-[#666666] bg-[#FAFAF9] border border-[#E7E2D8] rounded-xl italic">
+                <AccessTimeOutlinedIcon className="size-4 text-[#737373]" />
                 Please select a date first
             </div>
         );
@@ -182,8 +182,8 @@ export function TimeSlotSelector({
 
     if (!treatmentId && !excludeAppointmentId) {
         return (
-            <div className="flex items-center gap-2 p-3 text-sm text-slate-500 bg-slate-50 border border-slate-200 rounded-xl italic">
-                <AccessTimeOutlinedIcon className="size-4 text-slate-400" />
+            <div className="flex items-center gap-2 p-3 text-sm text-[#666666] bg-[#FAFAF9] border border-[#E7E2D8] rounded-xl italic">
+                <AccessTimeOutlinedIcon className="size-4 text-[#737373]" />
                 Please select a treatment first
             </div>
         );
@@ -192,16 +192,16 @@ export function TimeSlotSelector({
     return (
         <div className="space-y-2.5">
             {allowCustomSlot && (
-                <div className="rounded-xl border border-slate-200 bg-slate-50/80 p-3 space-y-2.5">
+                <div className="rounded-xl border border-[#E7E2D8] bg-[#FAFAF9] p-3 space-y-2.5">
                     {/* Duration selector */}
                     {onDurationChange && (
                         <div className="space-y-1.5">
                             <div className="flex items-center justify-between gap-2">
-                                <span className="text-[11px] font-bold text-slate-700 flex items-center gap-1">
-                                    <TuneOutlinedIcon sx={{ fontSize: 14 }} className="text-teal-600" />
+                                <span className="text-[11px] font-bold text-[#404040] flex items-center gap-1">
+                                    <TuneOutlinedIcon sx={{ fontSize: 14 }} className="text-[#8A5E00]" />
                                     Slot Duration
                                 </span>
-                                <span className="text-[10px] font-semibold text-slate-500">
+                                <span className="text-[10px] font-semibold text-[#666666]">
                                     Blocks doctor for {activeDuration} min
                                 </span>
                             </div>
@@ -215,8 +215,8 @@ export function TimeSlotSelector({
                                             onClick={() => handleDurationPreset(mins)}
                                             className={`px-2.5 py-1 rounded-lg text-[11px] font-bold border transition-all cursor-pointer ${
                                                 isActive
-                                                    ? "bg-teal-600 text-white border-teal-600 shadow-2xs"
-                                                    : "bg-white text-slate-700 border-slate-200 hover:border-teal-400 hover:text-teal-800"
+                                                    ? "bg-[#0A0A0A] text-[#FFD700] border-[#CA8A04] shadow-2xs"
+                                                    : "bg-white text-[#404040] border-[#E7E2D8] hover:border-[#CA8A04] hover:text-[#111111]"
                                             }`}
                                         >
                                             {mins}m{mins === clinicDefaultMin ? " (Default)" : ""}
@@ -231,8 +231,8 @@ export function TimeSlotSelector({
                                     }}
                                     className={`px-2.5 py-1 rounded-lg text-[11px] font-bold border transition-all cursor-pointer ${
                                         customDurationOpen
-                                            ? "bg-teal-600 text-white border-teal-600 shadow-2xs"
-                                            : "bg-white text-slate-700 border-slate-200 hover:border-teal-400 hover:text-teal-800"
+                                            ? "bg-[#0A0A0A] text-[#FFD700] border-[#CA8A04] shadow-2xs"
+                                            : "bg-white text-[#404040] border-[#E7E2D8] hover:border-[#CA8A04] hover:text-[#111111]"
                                     }`}
                                 >
                                     Custom
@@ -246,10 +246,10 @@ export function TimeSlotSelector({
                                             step={5}
                                             value={customDurationDraft}
                                             onChange={(e) => handleCustomDurationInput(e.target.value)}
-                                            className="w-16 h-7 px-2 rounded-lg border border-teal-300 bg-white text-xs font-bold text-slate-900 focus:outline-none focus:ring-2 focus:ring-teal-500/20"
+                                            className="w-16 h-7 px-2 rounded-lg border border-[#EADBC1] bg-white text-xs font-bold text-[#111111] focus:outline-none focus:ring-2 focus:ring-[#CA8A04]/20"
                                             aria-label="Custom slot duration in minutes"
                                         />
-                                        <span className="text-[11px] font-semibold text-slate-500">min</span>
+                                        <span className="text-[11px] font-semibold text-[#666666]">min</span>
                                     </div>
                                 )}
                             </div>
@@ -257,15 +257,15 @@ export function TimeSlotSelector({
                     )}
 
                     {/* Grid vs Custom start time mode toggle */}
-                    <div className="flex flex-wrap items-center justify-between gap-2 pt-1 border-t border-slate-200/70">
-                        <div className="inline-flex rounded-lg bg-white border border-slate-200 p-0.5">
+                    <div className="flex flex-wrap items-center justify-between gap-2 pt-1 border-t border-[#E7E2D8]/70">
+                        <div className="inline-flex rounded-lg bg-white border border-[#E7E2D8] p-0.5">
                             <button
                                 type="button"
                                 onClick={() => setTimeMode("grid")}
                                 className={`px-2.5 py-1 rounded-md text-[11px] font-bold transition-colors cursor-pointer ${
                                     timeMode === "grid"
-                                        ? "bg-teal-600 text-white"
-                                        : "text-slate-600 hover:text-slate-900"
+                                        ? "bg-[#0A0A0A] text-[#FFD700]"
+                                        : "text-[#525252] hover:text-[#111111]"
                                 }`}
                             >
                                 {clinicDefaultMin}-Min Grid Slots
@@ -275,8 +275,8 @@ export function TimeSlotSelector({
                                 onClick={() => setTimeMode("custom")}
                                 className={`px-2.5 py-1 rounded-md text-[11px] font-bold transition-colors cursor-pointer ${
                                     timeMode === "custom"
-                                        ? "bg-teal-600 text-white"
-                                        : "text-slate-600 hover:text-slate-900"
+                                        ? "bg-[#0A0A0A] text-[#FFD700]"
+                                        : "text-[#525252] hover:text-[#111111]"
                                 }`}
                             >
                                 Custom Start Time
@@ -288,7 +288,7 @@ export function TimeSlotSelector({
                                 className={`inline-flex items-center gap-1.5 px-2.5 py-1 rounded-lg border text-[11px] font-bold cursor-pointer transition-colors ${
                                     isEmergency
                                         ? "bg-rose-50 border-rose-300 text-rose-800"
-                                        : "bg-white border-slate-200 text-slate-600 hover:border-rose-200 hover:text-rose-700"
+                                        : "bg-white border-[#E7E2D8] text-[#525252] hover:border-rose-200 hover:text-rose-700"
                                 }`}
                             >
                                 <input
@@ -297,7 +297,7 @@ export function TimeSlotSelector({
                                     onChange={(e) => onEmergencyChange(e.target.checked)}
                                     className="accent-rose-600 cursor-pointer"
                                 />
-                                <WarningAmberOutlinedIcon sx={{ fontSize: 13 }} className={isEmergency ? "text-rose-600" : "text-slate-400"} />
+                                <WarningAmberOutlinedIcon sx={{ fontSize: 13 }} className={isEmergency ? "text-rose-600" : "text-[#737373]"} />
                                 <span>Emergency Override</span>
                             </label>
                         )}
@@ -313,18 +313,18 @@ export function TimeSlotSelector({
 
             {/* Custom Start Time Picker (Staff/Admin only) */}
             {allowCustomSlot && timeMode === "custom" ? (
-                <div className="p-3.5 rounded-xl border border-teal-200 bg-teal-50/40 space-y-2">
+                <div className="p-3.5 rounded-xl border border-[#EADBC1] bg-[#FFFDF2] space-y-2">
                     <div className="flex flex-col sm:flex-row sm:items-center gap-2.5">
-                        <label className="text-xs font-bold text-slate-700 shrink-0">
+                        <label className="text-xs font-bold text-[#404040] shrink-0">
                             Exact Start Time:
                         </label>
                         <input
                             type="time"
                             value={value}
                             onChange={(e) => onChange(e.target.value)}
-                            className="h-9 px-3 rounded-lg border border-slate-300 bg-white text-sm font-bold text-slate-900 focus:outline-none focus:border-teal-500 focus:ring-2 focus:ring-teal-500/20"
+                            className="h-9 px-3 rounded-lg border border-[#D6D0C4] bg-white text-sm font-bold text-[#111111] focus:outline-none focus:border-[#CA8A04] focus:ring-2 focus:ring-[#CA8A04]/20"
                         />
-                        <span className="text-[11px] text-slate-500 font-medium">
+                        <span className="text-[11px] text-[#666666] font-medium">
                             {isEmergency
                                 ? "Any time allowed (Emergency Override)"
                                 : "Validated against doctor schedule & overlaps"}
@@ -332,8 +332,8 @@ export function TimeSlotSelector({
                     </div>
                 </div>
             ) : isLoading ? (
-                <div className="flex items-center justify-center p-8 bg-slate-50 border border-slate-200 rounded-xl">
-                    <AutorenewOutlinedIcon className="size-6 text-teal-600 animate-spin" />
+                <div className="flex items-center justify-center p-8 bg-[#FAFAF9] border border-[#E7E2D8] rounded-xl">
+                    <AutorenewOutlinedIcon className="size-6 text-[#8A5E00] animate-spin" />
                 </div>
             ) : error ? (
                 <div className="flex items-center gap-2 p-4 text-sm text-amber-800 bg-amber-50 border border-amber-200 rounded-xl font-medium">
@@ -341,7 +341,7 @@ export function TimeSlotSelector({
                     {error}
                 </div>
             ) : slots.length === 0 ? (
-                <div className="flex items-center justify-center p-6 text-sm text-slate-500 bg-slate-50 border border-slate-200 rounded-xl font-medium">
+                <div className="flex items-center justify-center p-6 text-sm text-[#666666] bg-[#FAFAF9] border border-[#E7E2D8] rounded-xl font-medium">
                     No slots available on this date for a {activeDuration}-min visit.
                 </div>
             ) : (
@@ -363,14 +363,14 @@ export function TimeSlotSelector({
                                 }}
                                 className={`relative px-2.5 py-2 text-xs font-semibold rounded-lg border transition-all duration-150 overflow-hidden group
                                     ${isDisabled
-                                        ? "bg-slate-100 border-slate-200 text-slate-400 cursor-not-allowed opacity-60 line-through"
+                                        ? "bg-[#F5F3EE] border-[#E7E2D8] text-[#737373] cursor-not-allowed opacity-60 line-through"
                                         : isSelected
                                             ? isBusyOverride
                                                 ? "bg-rose-600 border-rose-600 text-white shadow-md shadow-rose-600/20 scale-[0.98] cursor-pointer"
-                                                : "bg-teal-600 border-teal-600 text-white shadow-md shadow-teal-600/20 scale-[0.98] cursor-pointer"
+                                                : "bg-[#0A0A0A] border-[#CA8A04] text-white shadow-md shadow-black/15 scale-[0.98] cursor-pointer"
                                             : isBusyOverride
                                                 ? "bg-rose-50/70 border-rose-200 text-rose-800 hover:bg-rose-100 hover:border-rose-400 cursor-pointer"
-                                                : "bg-white border-slate-200 text-slate-700 hover:bg-teal-50/60 hover:border-teal-400 hover:text-teal-900 cursor-pointer shadow-2xs"
+                                                : "bg-white border-[#E7E2D8] text-[#404040] hover:bg-[#FFFDF2] hover:border-[#CA8A04] hover:text-[#111111] cursor-pointer shadow-2xs"
                                     }
                                 `}
                             >
@@ -396,7 +396,7 @@ export function TimeSlotSelector({
                     className={`flex items-center justify-between px-3 py-2 rounded-xl border text-xs font-semibold ${
                         isEmergency
                             ? "bg-rose-50 border-rose-200 text-rose-900"
-                            : "bg-teal-50/80 border-teal-200 text-teal-900"
+                            : "bg-[#FFFDF2] border-[#EADBC1] text-[#8A5E00]"
                     }`}
                 >
                     <span>

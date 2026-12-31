@@ -67,23 +67,23 @@ export default function DailyClosingForm({ role, preview, onUpdated }: DailyClos
     const payload = { dateKey: preview.dateKey, openingCash: openNum, openingNote, actualCash: countedNum, notes };
 
     return (
-        <div className="bg-white rounded-2xl border border-slate-200/80 p-5 space-y-4">
-            <div className="flex flex-wrap items-center justify-between gap-2 pb-3 border-b border-slate-100">
+        <div className="bg-white rounded-2xl border border-[#E7E2D8] p-5 space-y-4">
+            <div className="flex flex-wrap items-center justify-between gap-2 pb-3 border-b border-[#F0ECE3]">
                 <div>
-                    <h2 className="text-base font-bold text-slate-900">Cash drawer reconciliation · {preview.dateKey}</h2>
-                    <p className="text-xs text-slate-500">Reconciles cash only (Opening + Cash collected − Cash refunds − Cash expenses)</p>
+                    <h2 className="text-base font-bold text-[#111111]">Cash drawer reconciliation · {preview.dateKey}</h2>
+                    <p className="text-xs text-[#666666]">Reconciles cash only (Opening + Cash collected − Cash refunds − Cash expenses)</p>
                 </div>
-                <span className={`inline-flex items-center gap-1 px-2.5 py-1 rounded-full text-xs font-semibold border ${isLocked ? "bg-emerald-50 text-emerald-700 border-emerald-200" : preview.closing?.status === "SUBMITTED" ? "bg-amber-50 text-amber-800 border-amber-200" : "bg-slate-100 text-slate-600 border-slate-200"}`}>
+                <span className={`inline-flex items-center gap-1 px-2.5 py-1 rounded-full text-xs font-semibold border ${isLocked ? "bg-emerald-50 text-emerald-700 border-emerald-200" : preview.closing?.status === "SUBMITTED" ? "bg-amber-50 text-amber-800 border-amber-200" : "bg-[#F5F3EE] text-[#525252] border-[#E7E2D8]"}`}>
                     {isLocked ? <LockOutlined sx={{ fontSize: 13 }} /> : <LockOpenOutlined sx={{ fontSize: 13 }} />}
                     {isLocked ? "Approved & locked" : preview.closing?.status === "SUBMITTED" ? "Submitted (awaiting admin)" : preview.closing?.status === "REOPENED" ? "Reopened" : "Open"}
                 </span>
             </div>
 
             <div className="grid grid-cols-2 sm:grid-cols-4 gap-3 text-xs">
-                <div className="p-3 rounded-xl bg-slate-50 border border-slate-200/70"><span className="text-slate-500">Cash payments</span><p className="font-bold text-slate-900 mt-1">{formatPKR(preview.totals.cashCollected)}</p></div>
-                <div className="p-3 rounded-xl bg-slate-50 border border-slate-200/70"><span className="text-slate-500">Cash refunds</span><p className="font-bold text-rose-700 mt-1">− {formatPKR(preview.totals.cashRefundsTotal)}</p></div>
-                <div className="p-3 rounded-xl bg-slate-50 border border-slate-200/70"><span className="text-slate-500">Cash expenses</span><p className="font-bold text-rose-700 mt-1">− {formatPKR(preview.totals.cashExpensesTotal)}</p></div>
-                <div className="p-3 rounded-xl bg-teal-50/70 border border-teal-200"><span className="text-teal-800">Expected cash</span><p className="font-bold text-teal-900 mt-1">{formatPKR(expectedCash)}</p></div>
+                <div className="p-3 rounded-xl bg-[#FAFAF9] border border-[#E7E2D8]/70"><span className="text-[#666666]">Cash payments</span><p className="font-bold text-[#111111] mt-1">{formatPKR(preview.totals.cashCollected)}</p></div>
+                <div className="p-3 rounded-xl bg-[#FAFAF9] border border-[#E7E2D8]/70"><span className="text-[#666666]">Cash refunds</span><p className="font-bold text-rose-700 mt-1">− {formatPKR(preview.totals.cashRefundsTotal)}</p></div>
+                <div className="p-3 rounded-xl bg-[#FAFAF9] border border-[#E7E2D8]/70"><span className="text-[#666666]">Cash expenses</span><p className="font-bold text-rose-700 mt-1">− {formatPKR(preview.totals.cashExpensesTotal)}</p></div>
+                <div className="p-3 rounded-xl bg-[#FFFDF2] border border-[#EADBC1]"><span className="text-[#8A5E00]">Expected cash</span><p className="font-bold text-[#8A5E00] mt-1">{formatPKR(expectedCash)}</p></div>
             </div>
 
             <div className="grid grid-cols-1 sm:grid-cols-3 gap-3 text-xs">
@@ -95,7 +95,7 @@ export default function DailyClosingForm({ role, preview, onUpdated }: DailyClos
                     <Label>Counted cash in drawer (PKR) <span className="text-rose-500">*</span></Label>
                     <Input type="number" min={0} disabled={isLocked} value={actualCash} onChange={(e) => setActualCash(e.target.value)} placeholder="Count physical drawer cash..." />
                 </div>
-                <div className={`p-3 rounded-xl border flex flex-col justify-center ${!hasCountedInput ? "bg-slate-50 border-slate-200 text-slate-600" : diff === 0 ? "bg-emerald-50 border-emerald-200 text-emerald-800" : "bg-amber-50 border-amber-200 text-amber-900"}`}>
+                <div className={`p-3 rounded-xl border flex flex-col justify-center ${!hasCountedInput ? "bg-[#FAFAF9] border-[#E7E2D8] text-[#525252]" : diff === 0 ? "bg-emerald-50 border-emerald-200 text-emerald-800" : "bg-amber-50 border-amber-200 text-amber-900"}`}>
                     <span className="text-[11px]">Difference (Counted − Expected)</span>
                     <span className="text-sm font-bold tabular-nums">
                         {!hasCountedInput ? "Enter counted cash" : diff > 0 ? `+${formatPKR(diff)}` : formatPKR(diff)}
@@ -119,20 +119,20 @@ export default function DailyClosingForm({ role, preview, onUpdated }: DailyClos
                     <Input value={reopenReason} onChange={(e) => setReopenReason(e.target.value)} placeholder="e.g. Missed afternoon refund entry..." />
                     <div className="flex gap-2">
                         <button type="button" disabled={busy || reopenReason.trim().length < 3} onClick={() => callClosingApi("/api/closing", { action: "reopen", dateKey: preview.dateKey, reason: reopenReason }, "Closing reopened")} className="px-3 py-1.5 rounded-lg bg-amber-700 text-white font-semibold cursor-pointer disabled:opacity-50">Confirm reopen</button>
-                        <button type="button" onClick={() => setReopenMode(false)} className="px-3 py-1.5 rounded-lg border border-slate-300 bg-white text-slate-700 font-semibold cursor-pointer">Cancel</button>
+                        <button type="button" onClick={() => setReopenMode(false)} className="px-3 py-1.5 rounded-lg border border-[#D6D0C4] bg-white text-[#404040] font-semibold cursor-pointer">Cancel</button>
                     </div>
                 </div>
             )}
 
-            <div className="flex flex-wrap items-center justify-between gap-3 pt-2 border-t border-slate-100">
-                <p className="text-[11px] text-slate-500">
+            <div className="flex flex-wrap items-center justify-between gap-3 pt-2 border-t border-[#F0ECE3]">
+                <p className="text-[11px] text-[#666666]">
                     Non-cash: Card {formatPKR(preview.totals.cardCollected)} · Bank {formatPKR(preview.totals.bankTransferCollected)} · JazzCash {formatPKR(preview.totals.jazzcashCollected)} · EasyPaisa {formatPKR(preview.totals.easypaisaCollected)}
                 </p>
                 <div className="flex items-center gap-2 no-print">
                     <button
                         type="button"
                         onClick={() => window.print()}
-                        className="inline-flex items-center gap-1.5 px-3 py-2 rounded-xl border border-slate-200 bg-white hover:bg-slate-50 text-slate-700 text-xs font-semibold cursor-pointer"
+                        className="inline-flex items-center gap-1.5 px-3 py-2 rounded-xl border border-[#E7E2D8] bg-white hover:bg-[#FAFAF9] text-[#404040] text-xs font-semibold cursor-pointer"
                     >
                         <PrintOutlined sx={{ fontSize: 15 }} /> Print slip
                     </button>
@@ -141,7 +141,7 @@ export default function DailyClosingForm({ role, preview, onUpdated }: DailyClos
                             type="button"
                             disabled={busy || !hasCountedInput || missingOpeningNote}
                             onClick={() => callClosingApi("/api/closing/submit", payload, "Cash count submitted")}
-                            className="px-3.5 py-2 rounded-xl border border-teal-200 bg-teal-50 text-teal-800 text-xs font-semibold cursor-pointer disabled:opacity-50"
+                            className="px-3.5 py-2 rounded-xl border border-[#EADBC1] bg-[#FFFDF2] text-[#8A5E00] text-xs font-semibold cursor-pointer disabled:opacity-50"
                         >
                             Submit count
                         </button>
@@ -151,7 +151,7 @@ export default function DailyClosingForm({ role, preview, onUpdated }: DailyClos
                             type="button"
                             disabled={busy || !hasCountedInput || missingOpeningNote}
                             onClick={() => callClosingApi("/api/closing", payload, "Day approved and locked")}
-                            className="inline-flex items-center gap-1.5 px-4 py-2 rounded-xl bg-teal-600 hover:bg-teal-700 text-white text-xs font-semibold cursor-pointer disabled:opacity-50"
+                            className="inline-flex items-center gap-1.5 px-4 py-2 rounded-xl bg-[#0A0A0A] hover:bg-[#111111] text-[#FFD700] text-xs font-semibold cursor-pointer disabled:opacity-50"
                         >
                             <CheckCircleOutlineOutlined sx={{ fontSize: 15 }} /> Approve &amp; lock day
                         </button>

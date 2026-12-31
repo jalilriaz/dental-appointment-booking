@@ -34,9 +34,9 @@ export default function PatientQueueTable({
     return (
         <>
             {/* Mobile Stacked Cards (< md) */}
-            <div className="md:hidden divide-y divide-slate-100 bg-white">
+            <div className="md:hidden divide-y divide-[#F0ECE3] bg-white">
                 {appointments.length === 0 ? (
-                    <div className="py-10 px-4 text-center text-xs text-slate-500">
+                    <div className="py-10 px-4 text-center text-xs text-[#666666]">
                         No appointments match the selected date or status.
                     </div>
                 ) : (
@@ -51,13 +51,13 @@ export default function PatientQueueTable({
                                     <div className="min-w-0 space-y-1">
                                         <div className="flex items-center gap-1.5 flex-wrap">
                                             {apt.patient?.id ? (
-                                                <Link href={`${baseHref}/patients/${apt.patient.id}`} className="font-bold text-slate-900 hover:text-teal-700 truncate">
+                                                <Link href={`${baseHref}/patients/${apt.patient.id}`} className="font-bold text-[#111111] hover:text-[#111111] truncate">
                                                     {pName}
                                                 </Link>
                                             ) : (
-                                                <span className="font-bold text-slate-900 truncate">{pName}</span>
+                                                <span className="font-bold text-[#111111] truncate">{pName}</span>
                                             )}
-                                            <span className="px-1.5 py-0.5 rounded text-[10px] font-medium bg-slate-100 text-slate-600">
+                                            <span className="px-1.5 py-0.5 rounded text-[10px] font-medium bg-[#F5F3EE] text-[#525252]">
                                                 {apt.patient?.isFirstVisit ? "First visit" : "Returning"}
                                             </span>
                                             {apt.isEmergency && (
@@ -72,7 +72,7 @@ export default function PatientQueueTable({
                                             allergies={apt.patient?.allergies}
                                             medications={apt.patient?.medications}
                                         />
-                                        <p className="text-[11px] text-slate-500 flex items-center gap-1">
+                                        <p className="text-[11px] text-[#666666] flex items-center gap-1">
                                             <PhoneOutlined sx={{ fontSize: 12 }} />
                                             <span>{formatPhoneDisplay(apt.patient?.phone)}</span>
                                         </p>
@@ -80,9 +80,9 @@ export default function PatientQueueTable({
                                     <StatusBadge status={apt.status} />
                                 </div>
 
-                                <div className="flex items-center justify-between gap-2 text-[11px] bg-slate-50 rounded-xl px-3 py-2 border border-slate-100">
-                                    <span className="font-semibold text-slate-800 truncate">{apt.treatment.name}</span>
-                                    <span className="text-slate-600 whitespace-nowrap font-medium">
+                                <div className="flex items-center justify-between gap-2 text-[11px] bg-[#FAFAF9] rounded-xl px-3 py-2 border border-[#F0ECE3]">
+                                    <span className="font-semibold text-[#262626] truncate">{apt.treatment.name}</span>
+                                    <span className="text-[#525252] whitespace-nowrap font-medium">
                                         {formatKarachiTime(apt.startTime)} · {formatKarachiDate(apt.startTime, "short")}
                                     </span>
                                 </div>
@@ -94,7 +94,7 @@ export default function PatientQueueTable({
                                                 type="button"
                                                 disabled={isBusy}
                                                 onClick={() => onStatusChange(apt.id, "ARRIVED")}
-                                                className="px-2.5 py-1.5 rounded-lg text-xs font-semibold border border-teal-200 text-teal-700 hover:bg-teal-50 cursor-pointer disabled:opacity-50"
+                                                className="px-2.5 py-1.5 rounded-lg text-xs font-semibold border border-[#EADBC1] text-[#8A5E00] hover:bg-[#FFFDF2] cursor-pointer disabled:opacity-50"
                                             >
                                                 Mark arrived
                                             </button>
@@ -104,7 +104,7 @@ export default function PatientQueueTable({
                                                 type="button"
                                                 disabled={isBusy}
                                                 onClick={() => onStatusChange(apt.id, "IN_PROGRESS")}
-                                                className="px-2.5 py-1.5 rounded-lg text-xs font-semibold border border-cyan-200 text-cyan-800 hover:bg-cyan-50 cursor-pointer disabled:opacity-50"
+                                                className="px-2.5 py-1.5 rounded-lg text-xs font-semibold border border-[#EADBC1] text-[#8A5E00] bg-[#FFFDF2] hover:bg-[#FEF3C7] cursor-pointer disabled:opacity-50"
                                             >
                                                 Start
                                             </button>
@@ -113,17 +113,17 @@ export default function PatientQueueTable({
                                             type="button"
                                             disabled={isBusy}
                                             onClick={() => onCheckout(apt)}
-                                            className="px-2.5 py-1.5 rounded-lg text-xs font-semibold bg-teal-600 hover:bg-teal-700 text-white cursor-pointer disabled:opacity-50"
+                                            className="px-2.5 py-1.5 rounded-lg text-xs font-semibold bg-[#0A0A0A] hover:bg-[#111111] text-[#FFD700] cursor-pointer disabled:opacity-50"
                                         >
                                             Complete
                                         </button>
                                         <DropdownMenu>
                                             <DropdownMenuTrigger asChild>
-                                                <button type="button" aria-label={`More actions for ${pName}`} disabled={isBusy} className="p-1.5 rounded-lg border border-slate-200 text-slate-600 hover:bg-slate-100 cursor-pointer">
+                                                <button type="button" aria-label={`More actions for ${pName}`} disabled={isBusy} className="p-1.5 rounded-lg border border-[#E7E2D8] text-[#525252] hover:bg-[#F5F3EE] cursor-pointer">
                                                     <MoreHorizOutlined sx={{ fontSize: 16 }} />
                                                 </button>
                                             </DropdownMenuTrigger>
-                                            <DropdownMenuContent align="end" className="bg-white border-slate-200">
+                                            <DropdownMenuContent align="end" className="bg-white border-[#E7E2D8]">
                                                 <DropdownMenuItem onClick={() => onCheckout(apt)}>Check out &amp; collect payment</DropdownMenuItem>
                                                 <DropdownMenuItem onClick={() => onReschedule(apt)}>Reschedule</DropdownMenuItem>
                                                 <DropdownMenuItem onClick={() => onStatusChange(apt.id, "Not_Visited")}>Mark missed</DropdownMenuItem>
@@ -141,7 +141,7 @@ export default function PatientQueueTable({
             {/* Tablet & Desktop Table (md+) */}
             <div className="hidden md:block overflow-x-auto">
                 <table className="w-full text-left text-xs">
-                    <thead className="bg-slate-50/90 border-b border-slate-200/80 text-slate-500 font-semibold">
+                    <thead className="bg-[#FAFAF9]/90 border-b border-[#E7E2D8] text-[#666666] font-semibold">
                         <tr>
                             <th className="px-3 py-2.5 whitespace-nowrap">Patient</th>
                             <th className="hidden 2xl:table-cell px-3 py-2.5 whitespace-nowrap">Phone</th>
@@ -151,10 +151,10 @@ export default function PatientQueueTable({
                             <th className="px-3 py-2.5 text-right whitespace-nowrap">Actions</th>
                         </tr>
                     </thead>
-                    <tbody className="divide-y divide-slate-100 bg-white">
+                    <tbody className="divide-y divide-[#F0ECE3] bg-white">
                         {appointments.length === 0 ? (
                             <tr>
-                                <td colSpan={6} className="py-10 text-center text-slate-500">
+                                <td colSpan={6} className="py-10 text-center text-[#666666]">
                                     No appointments match the selected date or status.
                                 </td>
                             </tr>

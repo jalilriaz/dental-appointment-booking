@@ -69,20 +69,20 @@ export default function DoctorAvailabilityCard({
     };
 
     return (
-        <section id="doctor-leave" className="rounded-3xl border border-slate-200 bg-white p-5 sm:p-6 shadow-xs space-y-5">
-            <div className="flex flex-wrap items-center justify-between gap-3 border-b border-slate-100 pb-4">
+        <section id="doctor-leave" className="rounded-3xl border border-[#E7E2D8] bg-white p-5 sm:p-6 shadow-xs space-y-5">
+            <div className="flex flex-wrap items-center justify-between gap-3 border-b border-[#F0ECE3] pb-4">
                 <div className="flex items-center gap-3">
-                    <div className="size-10 rounded-xl bg-teal-50 border border-teal-200 text-teal-700 flex items-center justify-center">
+                    <div className="size-10 rounded-xl bg-[#FFFDF2] border border-[#EADBC1] text-[#8A5E00] flex items-center justify-center">
                         <EventBusyOutlined sx={{ fontSize: 20 }} />
                     </div>
                     <div>
-                        <h2 className="text-base font-bold text-slate-900">Doctor availability &amp; planned leave</h2>
-                        <p className="text-xs text-slate-500">
-                            Blocks website, WhatsApp bot, and staff booking slots when inactive or during leave dates.
+                        <h2 className="text-base font-bold text-[#111111]">Doctor availability &amp; planned leave</h2>
+                        <p className="text-xs text-[#666666]">
+                            Blocks walk-in and staff booking slots when inactive or during leave dates.
                         </p>
                     </div>
                 </div>
-                <label className="inline-flex items-center gap-2.5 text-xs font-semibold text-slate-700 cursor-pointer">
+                <label className="inline-flex items-center gap-2.5 text-xs font-semibold text-[#404040] cursor-pointer">
                     <Switch checked={isActive} onCheckedChange={setIsActive} />
                     <span>{isActive ? "Accepting appointments" : "Doctor marked inactive (all slots blocked)"}</span>
                 </label>
@@ -102,17 +102,17 @@ export default function DoctorAvailabilityCard({
                     <Input value={reason} onChange={(e) => setReason(e.target.value)} placeholder="e.g. Surgical conference / Annual leave" />
                 </div>
                 <div className="sm:col-span-2">
-                    <button type="submit" disabled={saving} className="w-full h-9 px-3 rounded-lg bg-teal-600 hover:bg-teal-700 text-white font-semibold cursor-pointer disabled:opacity-50">
+                    <button type="submit" disabled={saving} className="w-full h-9 px-3 rounded-lg bg-[#0A0A0A] hover:bg-[#111111] text-[#FFD700] font-semibold cursor-pointer disabled:opacity-50">
                         {saving ? "Saving..." : "Save leave"}
                     </button>
                 </div>
             </form>
 
-            <div className="rounded-2xl border border-slate-200 bg-slate-50/70 p-4 space-y-3">
+            <div className="rounded-2xl border border-[#E7E2D8] bg-[#FAFAF9]/70 p-4 space-y-3">
                 <div className="flex flex-wrap items-center justify-between gap-2">
                     <div>
-                        <p className="text-xs font-bold text-slate-900">Affected upcoming appointments ({affected.length})</p>
-                        <p className="text-[11px] text-slate-500">Scheduled or rescheduled visits overlapping the leave range or inactive status.</p>
+                        <p className="text-xs font-bold text-[#111111]">Affected upcoming appointments ({affected.length})</p>
+                        <p className="text-[11px] text-[#666666]">Scheduled or rescheduled visits overlapping the leave range or inactive status.</p>
                     </div>
                     {affected.length > 0 && (
                         <button type="button" onClick={() => setConfirmNotify(true)} className="inline-flex items-center gap-1.5 px-3 py-1.5 rounded-xl bg-amber-600 hover:bg-amber-700 text-white text-xs font-semibold cursor-pointer">
@@ -121,13 +121,13 @@ export default function DoctorAvailabilityCard({
                     )}
                 </div>
                 {affected.length === 0 ? (
-                    <p className="text-xs text-slate-500 py-2">No upcoming appointments overlap the selected unavailability window.</p>
+                    <p className="text-xs text-[#666666] py-2">No upcoming appointments overlap the selected unavailability window.</p>
                 ) : (
-                    <div className="divide-y divide-slate-200 bg-white rounded-xl border border-slate-200 overflow-hidden text-xs">
+                    <div className="divide-y divide-[#E7E2D8] bg-white rounded-xl border border-[#E7E2D8] overflow-hidden text-xs">
                         {affected.map((apt) => (
                             <div key={apt.id} className="px-3.5 py-2.5 flex flex-wrap items-center justify-between gap-2">
-                                <div><span className="font-semibold text-slate-900">{apt.patientName}</span><span className="text-slate-500 ml-2">{apt.treatmentName}</span></div>
-                                <div className="text-slate-600 font-medium">{formatKarachiDate(apt.startTime, "short")} · {formatKarachiTime(apt.startTime)}{apt.patientPhone ? ` · ${apt.patientPhone}` : " · No phone"}</div>
+                                <div><span className="font-semibold text-[#111111]">{apt.patientName}</span><span className="text-[#666666] ml-2">{apt.treatmentName}</span></div>
+                                <div className="text-[#525252] font-medium">{formatKarachiDate(apt.startTime, "short")} · {formatKarachiTime(apt.startTime)}{apt.patientPhone ? ` · ${apt.patientPhone}` : " · No phone"}</div>
                             </div>
                         ))}
                     </div>

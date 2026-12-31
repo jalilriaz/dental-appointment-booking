@@ -105,11 +105,11 @@ export default async function StaffAppointmentsPage({
             <LiveAppointmentsSync />
             <div className="flex flex-col sm:flex-row sm:items-center justify-between gap-4">
                 <div>
-                    <Link href="/staff" className="text-xs text-teal-700 hover:text-teal-800 flex items-center gap-1.5 mb-1.5 font-bold transition-premium">
+                    <Link href="/staff" className="text-xs text-[#8A5E00] hover:text-[#111111] flex items-center gap-1.5 mb-1.5 font-bold transition-premium">
                         <ArrowBackOutlinedIcon sx={{ fontSize: 14 }} /> Back to Dashboard
                     </Link>
-                    <h1 className="text-2xl sm:text-3xl font-black text-slate-900 tracking-tight">All Appointments</h1>
-                    <p className="text-xs sm:text-sm text-slate-500 font-medium mt-0.5">Manage schedule, operatory allocations, and view patient details.</p>
+                    <h1 className="text-2xl sm:text-3xl font-black text-[#111111] tracking-tight">All Appointments</h1>
+                    <p className="text-xs sm:text-sm text-[#666666] font-medium mt-0.5">Manage schedule, operatory allocations, and view patient details.</p>
                 </div>
                 <StaffBookAppointmentButton label="Book for Patient" />
             </div>

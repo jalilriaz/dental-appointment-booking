@@ -46,34 +46,34 @@ export default function ClinicDashboard({ data }: { data: ClinicDashboardData })
                     </span>
                 }
                 actions={
-                    <>
+                    <div className="flex flex-wrap items-center gap-2">
                         {isAdmin ? (
                             <Link
                                 href={walkInHref}
-                                className="inline-flex items-center gap-1.5 px-3.5 py-2 rounded-xl bg-white hover:bg-slate-50 text-slate-700 text-xs font-semibold border border-slate-200"
+                                className="inline-flex items-center gap-1.5 min-h-[40px] px-3.5 py-2 rounded-xl bg-white hover:bg-[#FFFDF2] text-[#111111] text-xs font-semibold border border-[#EADBC1] transition-colors"
                             >
-                                <PersonAddAlt1Outlined sx={{ fontSize: 16 }} className="text-teal-600" />
+                                <PersonAddAlt1Outlined sx={{ fontSize: 16 }} className="text-[#8A5E00]" />
                                 <span>New walk-in patient</span>
                             </Link>
                         ) : (
                             <button
                                 type="button"
                                 onClick={() => { setBookMode("new"); setBookModalOpen(true); }}
-                                className="inline-flex items-center gap-1.5 px-3.5 py-2 rounded-xl bg-white hover:bg-slate-50 text-slate-700 text-xs font-semibold border border-slate-200 cursor-pointer"
+                                className="inline-flex items-center gap-1.5 min-h-[40px] px-3.5 py-2 rounded-xl bg-white hover:bg-[#FFFDF2] text-[#111111] text-xs font-semibold border border-[#EADBC1] transition-colors cursor-pointer"
                             >
-                                <PersonAddAlt1Outlined sx={{ fontSize: 16 }} className="text-teal-600" />
+                                <PersonAddAlt1Outlined sx={{ fontSize: 16 }} className="text-[#8A5E00]" />
                                 <span>New walk-in patient</span>
                             </button>
                         )}
                         <button
                             type="button"
                             onClick={() => { setBookMode("existing"); setBookModalOpen(true); }}
-                            className="inline-flex items-center gap-1.5 px-3.5 py-2 rounded-xl bg-teal-600 hover:bg-teal-700 text-white text-xs font-semibold cursor-pointer"
+                            className="inline-flex items-center gap-1.5 min-h-[40px] px-3.5 py-2 rounded-xl bg-[#0A0A0A] hover:bg-black text-[#FFD700] border border-[#FFD700]/45 text-xs font-semibold transition-colors cursor-pointer"
                         >
                             <CalendarMonthOutlined sx={{ fontSize: 16 }} />
                             <span>New appointment</span>
                         </button>
-                    </>
+                    </div>
                 }
             />
 

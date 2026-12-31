@@ -36,19 +36,19 @@ export default function ConfirmDialog({
 }: ConfirmDialogProps) {
     return (
         <AlertDialog open={open} onOpenChange={onOpenChange}>
-            <AlertDialogContent className="bg-white border-slate-200 text-slate-900">
+            <AlertDialogContent className="bg-white border-[#E7E2D8] text-[#111111]">
                 <AlertDialogHeader>
-                    <AlertDialogTitle className="text-base font-bold text-slate-900">
+                    <AlertDialogTitle className="text-base font-bold text-[#111111]">
                         {title}
                     </AlertDialogTitle>
-                    <AlertDialogDescription className="text-xs sm:text-sm text-slate-600">
+                    <AlertDialogDescription className="text-xs sm:text-sm text-[#525252]">
                         {description}
                     </AlertDialogDescription>
                 </AlertDialogHeader>
                 <AlertDialogFooter>
                     <AlertDialogCancel
                         disabled={loading}
-                        className="border-slate-200 text-slate-700 hover:bg-slate-100"
+                        className="border-[#E7E2D8] text-[#404040] hover:bg-[#F5F3EE]"
                     >
                         {cancelLabel}
                     </AlertDialogCancel>
@@ -61,7 +61,7 @@ export default function ConfirmDialog({
                         className={
                             variant === "danger"
                                 ? "bg-rose-600 hover:bg-rose-700 text-white"
-                                : "bg-teal-600 hover:bg-teal-700 text-white"
+                                : "bg-[#0A0A0A] hover:bg-[#111111] text-[#FFD700]"
                         }
                     >
                         {loading ? "Processing..." : confirmLabel}

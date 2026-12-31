@@ -58,36 +58,36 @@ export default function MedicalAlertEditor({ patientId, initialAlerts }: Medical
                 variant="outline"
                 size="sm"
                 onClick={() => setOpen(true)}
-                className="text-xs gap-1.5 text-slate-700 border-slate-200 bg-white hover:bg-slate-50 font-medium rounded-xl shadow-xs transition-premium"
+                className="text-xs gap-1.5 text-[#404040] border-[#E7E2D8] bg-white hover:bg-[#FAFAF9] font-medium rounded-xl shadow-xs transition-premium"
             >
-                <EditOutlinedIcon className="size-3 text-teal-600" />
+                <EditOutlinedIcon className="size-3 text-[#8A5E00]" />
                 {initialAlerts ? "Edit Alerts" : "Add Alerts"}
             </Button>
 
             <Dialog open={open} onOpenChange={setOpen}>
-                <DialogContent className="sm:max-w-md bg-white border border-slate-200 text-slate-900 shadow-2xl rounded-2xl">
+                <DialogContent className="sm:max-w-md bg-white border border-[#E7E2D8] text-[#111111] shadow-2xl rounded-2xl">
                     <DialogHeader>
-                        <DialogTitle className="flex items-center gap-2 text-lg font-bold text-slate-900">
+                        <DialogTitle className="flex items-center gap-2 text-lg font-bold text-[#111111]">
                             <SecurityOutlinedIcon className="size-5 text-rose-600" />
                             Medical Alerts
                         </DialogTitle>
                     </DialogHeader>
                     <div className="space-y-3 py-2">
-                        <Label className="text-sm font-semibold text-slate-700">
+                        <Label className="text-sm font-semibold text-[#404040]">
                             Record any critical health information for this patient
                         </Label>
                         <Textarea
                             placeholder="e.g. Diabetic, Allergic to Penicillin, Heart condition, Blood thinner medication..."
                             value={value}
                             onChange={(e) => setValue(e.target.value)}
-                            className="resize-none min-h-[100px] bg-slate-50 border-slate-200 text-slate-900 placeholder:text-slate-400 focus:border-rose-500 focus:ring-rose-500/20 rounded-xl"
+                            className="resize-none min-h-[100px] bg-[#FAFAF9] border-[#E7E2D8] text-[#111111] placeholder:text-[#737373] focus:border-rose-500 focus:ring-rose-500/20 rounded-xl"
                         />
-                        <p className="text-[11px] text-slate-500 italic">
+                        <p className="text-[11px] text-[#666666] italic">
                             This will be prominently displayed as a warning on the patient&apos;s profile and today&apos;s appointments.
                         </p>
                     </div>
                     <DialogFooter className="gap-2">
-                        <Button variant="outline" onClick={() => setOpen(false)} className="border-slate-200 bg-slate-100 hover:bg-slate-200 text-slate-800 font-semibold rounded-xl">
+                        <Button variant="outline" onClick={() => setOpen(false)} className="border-[#E7E2D8] bg-[#F5F3EE] hover:bg-[#E7E2D8] text-[#262626] font-semibold rounded-xl">
                             Cancel
                         </Button>
                         <Button onClick={handleSave} disabled={saving} className="bg-rose-600 hover:bg-rose-700 text-white font-semibold rounded-xl shadow-xs border-0">

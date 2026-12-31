@@ -28,7 +28,7 @@ export default function QueueDateFilter({
                 <button
                     type="button"
                     onClick={() => onChange(todayKey)}
-                    className="px-2.5 py-1.5 rounded-lg border border-teal-200 bg-teal-50 text-teal-800 text-xs font-semibold cursor-pointer"
+                    className="px-2.5 py-1.5 rounded-lg border border-[#EADBC1] bg-[#FFFDF2] text-[#8A5E00] text-xs font-semibold cursor-pointer"
                 >
                     Today
                 </button>

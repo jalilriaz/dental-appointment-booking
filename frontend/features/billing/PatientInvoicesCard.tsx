@@ -81,15 +81,15 @@ export default function PatientInvoicesCard({
     };
 
     return (
-        <div className="rounded-2xl border border-slate-200 bg-white overflow-hidden shadow-2xs">
-            <div className="px-4 py-3 border-b border-slate-100 flex flex-wrap items-center justify-between gap-2 bg-slate-50/70">
+        <div className="rounded-2xl border border-[#E7E2D8] bg-white overflow-hidden shadow-2xs">
+            <div className="px-4 py-3 border-b border-[#F0ECE3] flex flex-wrap items-center justify-between gap-2 bg-[#FAFAF9]/70">
                 <div className="flex items-center gap-2">
-                    <ReceiptLongOutlinedIcon sx={{ fontSize: 18 }} className="text-teal-600" />
+                    <ReceiptLongOutlinedIcon sx={{ fontSize: 18 }} className="text-[#8A5E00]" />
                     <div>
-                        <h3 className="text-sm font-extrabold text-slate-900">
+                        <h3 className="text-sm font-extrabold text-[#111111]">
                             Itemized Invoices ({invoices.length})
                         </h3>
-                        <p className="text-[11px] text-slate-500">
+                        <p className="text-[11px] text-[#666666]">
                             Multi-procedure bills with quantities, split payments, and printable receipts
                         </p>
                     </div>
@@ -97,7 +97,7 @@ export default function PatientInvoicesCard({
                 <button
                     type="button"
                     onClick={onCreateClick}
-                    className="inline-flex items-center gap-1 px-3 py-1.5 rounded-xl bg-teal-600 hover:bg-teal-700 text-white text-xs font-bold cursor-pointer"
+                    className="inline-flex items-center gap-1 px-3 py-1.5 rounded-xl bg-[#0A0A0A] hover:bg-[#111111] text-[#FFD700] text-xs font-bold cursor-pointer"
                 >
                     <AddOutlinedIcon sx={{ fontSize: 15 }} />
                     <span>Create Invoice</span>
@@ -105,15 +105,15 @@ export default function PatientInvoicesCard({
             </div>
 
             {loading ? (
-                <div className="p-6 text-center text-xs text-slate-400">Loading invoices...</div>
+                <div className="p-6 text-center text-xs text-[#737373]">Loading invoices...</div>
             ) : invoices.length === 0 ? (
-                <div className="p-6 text-center text-xs text-slate-500">
+                <div className="p-6 text-center text-xs text-[#666666]">
                     No itemized invoices created for this patient yet.
                 </div>
             ) : (
                 <div className="overflow-x-auto">
                     <table className="w-full text-xs text-left">
-                        <thead className="bg-slate-50 border-b border-slate-200 text-slate-500 font-semibold">
+                        <thead className="bg-[#FAFAF9] border-b border-[#E7E2D8] text-[#666666] font-semibold">
                             <tr>
                                 <th className="px-4 py-2.5">Invoice #</th>
                                 <th className="px-4 py-2.5">Date</th>
@@ -125,22 +125,22 @@ export default function PatientInvoicesCard({
                                 <th className="px-4 py-2.5 text-right">Actions</th>
                             </tr>
                         </thead>
-                        <tbody className="divide-y divide-slate-100">
+                        <tbody className="divide-y divide-[#F0ECE3]">
                             {invoices.map((inv) => (
-                                <tr key={inv.id} className="hover:bg-slate-50/70">
-                                    <td className="px-4 py-2.5 font-mono font-bold text-slate-900">
+                                <tr key={inv.id} className="hover:bg-[#FAFAF9]/70">
+                                    <td className="px-4 py-2.5 font-mono font-bold text-[#111111]">
                                         #{inv.invoiceNumber}
                                     </td>
-                                    <td className="px-4 py-2.5 whitespace-nowrap text-slate-600">
+                                    <td className="px-4 py-2.5 whitespace-nowrap text-[#525252]">
                                         {formatDate(inv.createdAt, "short")}
                                     </td>
-                                    <td className="px-4 py-2.5 text-slate-800 max-w-xs">
+                                    <td className="px-4 py-2.5 text-[#262626] max-w-xs">
                                         {inv.items.map((it) => `${it.description} ×${it.quantity}`).join(", ")}
                                     </td>
-                                    <td className="px-4 py-2.5 text-right font-bold text-slate-900 whitespace-nowrap">
+                                    <td className="px-4 py-2.5 text-right font-bold text-[#111111] whitespace-nowrap">
                                         {formatPKR(inv.grandTotal)}
                                     </td>
-                                    <td className="px-4 py-2.5 text-right font-semibold text-teal-700 whitespace-nowrap">
+                                    <td className="px-4 py-2.5 text-right font-semibold text-[#8A5E00] whitespace-nowrap">
                                         {formatPKR(inv.paidAmount)}
                                     </td>
                                     <td className="px-4 py-2.5 text-right font-bold text-rose-700 whitespace-nowrap">
@@ -177,7 +177,7 @@ export default function PatientInvoicesCard({
                                         <button
                                             type="button"
                                             onClick={() => onPrintInvoice(inv, false)}
-                                            className="inline-flex items-center gap-1 px-2.5 py-1 rounded-lg border border-slate-200 bg-white hover:bg-slate-50 text-slate-700 font-bold cursor-pointer"
+                                            className="inline-flex items-center gap-1 px-2.5 py-1 rounded-lg border border-[#E7E2D8] bg-white hover:bg-[#FAFAF9] text-[#404040] font-bold cursor-pointer"
                                         >
                                             <PrintOutlinedIcon sx={{ fontSize: 13 }} />
                                             <span>Receipt</span>
@@ -195,27 +195,27 @@ export default function PatientInvoicesCard({
                 <div className="fixed inset-0 z-50 bg-slate-950/50 flex items-center justify-center p-4">
                     <form
                         onSubmit={handleCollectDue}
-                        className="bg-white rounded-2xl border border-slate-200 max-w-sm w-full p-5 space-y-3 text-xs shadow-2xl"
+                        className="bg-white rounded-2xl border border-[#E7E2D8] max-w-sm w-full p-5 space-y-3 text-xs shadow-2xl"
                     >
-                        <h4 className="text-sm font-extrabold text-slate-900">
+                        <h4 className="text-sm font-extrabold text-[#111111]">
                             Collect Due — Invoice #{payingInvoice.invoiceNumber}
                         </h4>
-                        <p className="text-slate-500">
+                        <p className="text-[#666666]">
                             Remaining balance: <strong className="text-rose-700">{formatPKR(payingInvoice.dueAmount)}</strong>
                         </p>
                         <div className="space-y-1">
-                            <label className="font-bold text-slate-700 block">Payment Amount (Rs.)</label>
+                            <label className="font-bold text-[#404040] block">Payment Amount (Rs.)</label>
                             <input
                                 type="number"
                                 min={1}
                                 required
                                 value={payAmount}
                                 onChange={(e) => setPayAmount(e.target.value)}
-                                className="w-full h-9 px-3 rounded-lg border border-slate-300 font-bold text-slate-900"
+                                className="w-full h-9 px-3 rounded-lg border border-[#D6D0C4] font-bold text-[#111111]"
                             />
                         </div>
                         <div className="space-y-1">
-                            <label className="font-bold text-slate-700 block">Payment Method</label>
+                            <label className="font-bold text-[#404040] block">Payment Method</label>
                             <Select value={payMethod} onValueChange={(v) => setPayMethod(v as PaymentMethodValue)}>
                                 <SelectTrigger size="sm" className="h-9 bg-white text-xs">
                                     <SelectValue />
@@ -233,14 +233,14 @@ export default function PatientInvoicesCard({
                             <button
                                 type="button"
                                 onClick={() => setPayingInvoice(null)}
-                                className="px-3 py-1.5 rounded-lg border border-slate-200 font-semibold text-slate-600 cursor-pointer"
+                                className="px-3 py-1.5 rounded-lg border border-[#E7E2D8] font-semibold text-[#525252] cursor-pointer"
                             >
                                 Cancel
                             </button>
                             <button
                                 type="submit"
                                 disabled={savingPay}
-                                className="px-4 py-1.5 rounded-lg bg-teal-600 hover:bg-teal-700 text-white font-bold cursor-pointer disabled:opacity-50"
+                                className="px-4 py-1.5 rounded-lg bg-[#0A0A0A] hover:bg-[#111111] text-[#FFD700] font-bold cursor-pointer disabled:opacity-50"
                             >
                                 {savingPay ? "Saving..." : "Record Payment"}
                             </button>

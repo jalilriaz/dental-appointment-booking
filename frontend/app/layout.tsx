@@ -1,7 +1,22 @@
 import type { Metadata } from "next";
+import { Cinzel, Poppins } from "next/font/google";
 import { Toaster } from "sonner";
 import "./globals.css";
 import Providers from "./providers";
+
+const cinzel = Cinzel({
+  subsets: ["latin"],
+  weight: ["500", "600", "700"],
+  variable: "--font-cinzel",
+  display: "swap",
+});
+
+const poppins = Poppins({
+  subsets: ["latin"],
+  weight: ["300", "400", "500", "600", "700"],
+  variable: "--font-poppins",
+  display: "swap",
+});
 
 export const metadata: Metadata = {
   title: "Elite Dental Centre | Premier Dental Care",
@@ -25,7 +40,7 @@ export default function RootLayout({
   children: React.ReactNode;
 }>) {
   return (
-    <html lang="en" suppressHydrationWarning className="overflow-x-hidden">
+    <html lang="en" suppressHydrationWarning className={`overflow-x-hidden ${poppins.variable} ${cinzel.variable}`}>
       <head>
         <link rel="icon" href="/favicon.ico" sizes="any" />
         <link rel="icon" href="/favicon.svg" type="image/svg+xml" />
@@ -33,7 +48,7 @@ export default function RootLayout({
       </head>
       <body
         suppressHydrationWarning
-        className="font-sans antialiased bg-slate-50 text-slate-900 selection:bg-teal-500 selection:text-white overflow-x-hidden min-h-screen"
+        className="font-sans antialiased bg-[#FAFAF9] text-[#111111] selection:bg-[#FFD700] selection:text-black overflow-x-hidden min-h-screen"
       >
         <Providers>
           {children}
@@ -42,11 +57,11 @@ export default function RootLayout({
             richColors
             toastOptions={{
               className:
-                "!bg-slate-900/90 !backdrop-blur-xl !border !border-slate-700 !text-slate-100 !shadow-2xl !rounded-xl",
+                "!bg-[#0A0A0A]/95 !backdrop-blur-xl !border !border-[#FFD700]/30 !text-neutral-100 !shadow-2xl !rounded-xl",
               style: {
-                background: "rgba(15, 23, 42, 0.92)",
-                border: "1px solid rgba(100, 116, 139, 0.3)",
-                color: "#f1f5f9",
+                background: "rgba(10, 10, 10, 0.94)",
+                border: "1px solid rgba(255, 215, 0, 0.28)",
+                color: "#fafaf9",
               },
             }}
           />

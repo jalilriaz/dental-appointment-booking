@@ -35,10 +35,10 @@ export default function PatientQueueRow({
     const isActionable = ["SCHEDULED", "CONFIRMED", "RESCHEDULED", "ARRIVED", "IN_PROGRESS"].includes(apt.status);
 
     return (
-        <tr className="hover:bg-slate-50/70 transition-colors">
+        <tr className="hover:bg-[#FAFAF9]/70 transition-colors">
             <td className="px-3 py-3">
                 <div className="flex items-center gap-2.5">
-                    <div className="size-8 rounded-full bg-teal-50 border border-teal-200/80 text-teal-800 font-bold flex items-center justify-center text-xs shrink-0">
+                    <div className="size-8 rounded-full bg-[#FFFDF2] border border-[#EADBC1] text-[#8A5E00] font-bold flex items-center justify-center text-xs shrink-0">
                         {initial}
                     </div>
                     <div className="min-w-0">
@@ -46,14 +46,14 @@ export default function PatientQueueRow({
                             {apt.patient?.id ? (
                                 <Link
                                     href={`${baseHref}/patients/${apt.patient.id}`}
-                                    className="font-semibold text-slate-900 hover:text-teal-700 truncate"
+                                    className="font-semibold text-[#111111] hover:text-[#111111] truncate"
                                 >
                                     {pName}
                                 </Link>
                             ) : (
-                                <span className="font-semibold text-slate-900 truncate">{pName}</span>
+                                <span className="font-semibold text-[#111111] truncate">{pName}</span>
                             )}
-                            <span className="px-1.5 py-0.5 rounded text-[10px] font-medium bg-slate-100 text-slate-600">
+                            <span className="px-1.5 py-0.5 rounded text-[10px] font-medium bg-[#F5F3EE] text-[#525252]">
                                 {apt.patient?.isFirstVisit ? "First visit" : "Returning"}
                             </span>
                             {apt.isEmergency && (
@@ -63,25 +63,25 @@ export default function PatientQueueRow({
                             )}
                             <MedicalAlertBanner variant="badge" alerts={apt.patient?.medicalAlerts} allergies={apt.patient?.allergies} medications={apt.patient?.medications} />
                         </div>
-                        <p className="2xl:hidden text-[11px] text-slate-500 mt-0.5 flex items-center gap-1 truncate">
-                            <PhoneOutlined sx={{ fontSize: 12 }} className="text-slate-400 shrink-0" />
+                        <p className="2xl:hidden text-[11px] text-[#666666] mt-0.5 flex items-center gap-1 truncate">
+                            <PhoneOutlined sx={{ fontSize: 12 }} className="text-[#737373] shrink-0" />
                             <span className="truncate">{formatPhoneDisplay(apt.patient?.phone)}</span>
                         </p>
                     </div>
                 </div>
             </td>
-            <td className="hidden 2xl:table-cell px-3 py-3 text-slate-600 whitespace-nowrap">
+            <td className="hidden 2xl:table-cell px-3 py-3 text-[#525252] whitespace-nowrap">
                 <span className="inline-flex items-center gap-1">
-                    <PhoneOutlined sx={{ fontSize: 13 }} className="text-slate-400" />
+                    <PhoneOutlined sx={{ fontSize: 13 }} className="text-[#737373]" />
                     {formatPhoneDisplay(apt.patient?.phone)}
                 </span>
             </td>
-            <td className="px-3 py-3 font-medium text-slate-800 max-w-[150px] truncate" title={apt.treatment.name}>
+            <td className="px-3 py-3 font-medium text-[#262626] max-w-[150px] truncate" title={apt.treatment.name}>
                 {apt.treatment.name}
             </td>
             <td className="px-3 py-3 whitespace-nowrap">
-                <div className="font-medium text-slate-800">{formatKarachiTime(apt.startTime)}</div>
-                <div className="text-[11px] text-slate-500">{formatKarachiDate(apt.startTime, "short")}</div>
+                <div className="font-medium text-[#262626]">{formatKarachiTime(apt.startTime)}</div>
+                <div className="text-[11px] text-[#666666]">{formatKarachiDate(apt.startTime, "short")}</div>
             </td>
             <td className="px-3 py-3 whitespace-nowrap">
                 <StatusBadge status={apt.status} />
@@ -93,7 +93,7 @@ export default function PatientQueueRow({
                             type="button"
                             disabled={isBusy}
                             onClick={() => onStatusChange(apt.id, "ARRIVED")}
-                            className="px-2 py-1 rounded-lg text-xs font-semibold border border-teal-200 text-teal-700 hover:bg-teal-50 cursor-pointer disabled:opacity-50"
+                            className="px-2 py-1 rounded-lg text-xs font-semibold border border-[#EADBC1] text-[#8A5E00] hover:bg-[#FFFDF2] cursor-pointer disabled:opacity-50"
                         >
                             Mark arrived
                         </button>
@@ -103,23 +103,23 @@ export default function PatientQueueRow({
                             type="button"
                             disabled={isBusy}
                             onClick={() => onStatusChange(apt.id, "IN_PROGRESS")}
-                            className="px-2 py-1 rounded-lg text-xs font-semibold border border-cyan-200 text-cyan-800 hover:bg-cyan-50 cursor-pointer disabled:opacity-50"
+                            className="px-2 py-1 rounded-lg text-xs font-semibold border border-[#EADBC1] text-[#8A5E00] bg-[#FFFDF2] hover:bg-[#FEF3C7] cursor-pointer disabled:opacity-50"
                         >
                             Start
                         </button>
                     )}
                     {isActionable && (
                         <>
-                            <button type="button" disabled={isBusy} onClick={() => onCheckout(apt)} className="px-2.5 py-1 rounded-lg text-xs font-semibold bg-teal-600 hover:bg-teal-700 text-white cursor-pointer disabled:opacity-50">
+                            <button type="button" disabled={isBusy} onClick={() => onCheckout(apt)} className="px-2.5 py-1 rounded-lg text-xs font-semibold bg-[#0A0A0A] hover:bg-[#111111] text-[#FFD700] cursor-pointer disabled:opacity-50">
                                 Complete
                             </button>
                             <DropdownMenu>
                                 <DropdownMenuTrigger asChild>
-                                    <button type="button" aria-label={`More actions for ${pName}`} disabled={isBusy} className="p-1.5 rounded-lg border border-slate-200 text-slate-600 hover:bg-slate-100 cursor-pointer">
+                                    <button type="button" aria-label={`More actions for ${pName}`} disabled={isBusy} className="p-1.5 rounded-lg border border-[#E7E2D8] text-[#525252] hover:bg-[#F5F3EE] cursor-pointer">
                                         <MoreHorizOutlined sx={{ fontSize: 16 }} />
                                     </button>
                                 </DropdownMenuTrigger>
-                                <DropdownMenuContent align="end" className="bg-white border-slate-200">
+                                <DropdownMenuContent align="end" className="bg-white border-[#E7E2D8]">
                                     <DropdownMenuItem onClick={() => onCheckout(apt)}>Check out &amp; collect payment</DropdownMenuItem>
                                     <DropdownMenuItem onClick={() => onReschedule(apt)}>Reschedule</DropdownMenuItem>
                                     <DropdownMenuItem onClick={() => onStatusChange(apt.id, "Not_Visited")}>Mark missed</DropdownMenuItem>

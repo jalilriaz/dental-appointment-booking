@@ -22,7 +22,7 @@ function formatCompactPKR(value: number): string {
 export default function DoctorPerformanceChart({ data }: { data: DoctorBreakdownItem[] }) {
     if (data.length === 0) {
         return (
-            <div className="h-64 flex items-center justify-center text-xs text-slate-500">
+            <div className="h-64 flex items-center justify-center text-xs text-[#666666]">
                 No doctor revenue or patient activity in this period.
             </div>
         );
@@ -80,7 +80,7 @@ export default function DoctorPerformanceChart({ data }: { data: DoctorBreakdown
                         }}
                     />
                     <Legend wrapperStyle={{ fontSize: "11px", paddingTop: "8px" }} />
-                    <Bar yAxisId="money" dataKey="netAfterLab" name="Net After Lab" fill="#0D9488" radius={[6, 6, 0, 0]} maxBarSize={42} />
+                    <Bar yAxisId="money" dataKey="netAfterLab" name="Net After Lab" fill="#CA8A04" radius={[6, 6, 0, 0]} maxBarSize={42} />
                     <Bar yAxisId="money" dataKey="labCosts" name="Lab Costs" fill="#F59E0B" radius={[6, 6, 0, 0]} maxBarSize={42} />
                     <Bar yAxisId="count" dataKey="uniquePatients" name="Patients Treated" fill="#0284C7" radius={[6, 6, 0, 0]} maxBarSize={28} />
                 </BarChart>

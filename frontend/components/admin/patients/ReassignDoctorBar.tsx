@@ -52,10 +52,10 @@ export default function ReassignDoctorBar({
     return (
         <form
             onSubmit={handleReassign}
-            className="mb-4 bg-white rounded-2xl border border-slate-200 px-4 py-3 flex flex-wrap items-center justify-between gap-3 text-xs"
+            className="mb-4 bg-white rounded-2xl border border-[#E7E2D8] px-4 py-3 flex flex-wrap items-center justify-between gap-3 text-xs"
         >
             <div className="flex flex-wrap items-center gap-3">
-                <span className="font-bold text-slate-700">Primary Doctor:</span>
+                <span className="font-bold text-[#404040]">Primary Doctor:</span>
                 <Select value={doctorId || "__unassigned__"} onValueChange={(v) => setDoctorId(v === "__unassigned__" ? "" : v)}>
                     <SelectTrigger size="sm" className="w-60 h-9 bg-white text-xs">
                         <SelectValue placeholder="Unassigned" />
@@ -69,7 +69,7 @@ export default function ReassignDoctorBar({
                         ))}
                     </SelectContent>
                 </Select>
-                <label className="flex items-center gap-1.5 text-slate-600 cursor-pointer">
+                <label className="flex items-center gap-1.5 text-[#525252] cursor-pointer">
                     <input
                         type="checkbox"
                         checked={reassignUpcoming}
@@ -81,7 +81,7 @@ export default function ReassignDoctorBar({
             <button
                 type="submit"
                 disabled={saving || !doctorId}
-                className="px-3.5 py-1.5 rounded-lg bg-teal-600 hover:bg-teal-700 text-white font-bold cursor-pointer disabled:opacity-50"
+                className="px-3.5 py-1.5 rounded-lg bg-[#0A0A0A] hover:bg-[#111111] text-[#FFD700] font-bold cursor-pointer disabled:opacity-50"
             >
                 {saving ? "Saving..." : "Reassign Doctor"}
             </button>

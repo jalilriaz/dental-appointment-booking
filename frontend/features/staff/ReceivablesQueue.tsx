@@ -55,12 +55,12 @@ export default function ReceivablesQueue({ initialData }: { initialData: AgingRe
                 <StatCard label="90+ days" value={formatPKR(summary.bucket90Plus)} subtext="High priority" icon={<AccessTimeOutlined sx={{ fontSize: 18 }} />} iconTone="amber" />
             </div>
 
-            <div className="bg-white rounded-2xl border border-slate-200/80 overflow-hidden">
-                <div className="px-4 py-3 border-b border-slate-100 flex flex-wrap items-center justify-between gap-3">
-                    <h3 className="text-sm font-bold text-slate-900">Receivables queue ({rowsPage.total})</h3>
+            <div className="bg-white rounded-2xl border border-[#E7E2D8] overflow-hidden">
+                <div className="px-4 py-3 border-b border-[#F0ECE3] flex flex-wrap items-center justify-between gap-3">
+                    <h3 className="text-sm font-bold text-[#111111]">Receivables queue ({rowsPage.total})</h3>
                     <div className="flex items-center gap-2 text-xs">
                         <div className="relative">
-                            <SearchOutlined sx={{ fontSize: 15 }} className="absolute left-2.5 top-1/2 -translate-y-1/2 text-slate-400" />
+                            <SearchOutlined sx={{ fontSize: 15 }} className="absolute left-2.5 top-1/2 -translate-y-1/2 text-[#737373]" />
                             <input
                                 type="text"
                                 value={search}
@@ -69,7 +69,7 @@ export default function ReceivablesQueue({ initialData }: { initialData: AgingRe
                                     if (e.key === "Enter") void fetchPage(1, rowsPage.pageSize, search);
                                 }}
                                 placeholder="Search patient, phone, service..."
-                                className="h-8 w-56 rounded-xl border border-slate-200 pl-8 pr-3 text-xs focus:outline-none focus:ring-2 focus:ring-teal-500/30"
+                                className="h-8 w-56 rounded-xl border border-[#E7E2D8] pl-8 pr-3 text-xs focus:outline-none focus:ring-2 focus:ring-[#CA8A04]/20/30"
                             />
                         </div>
                         <button
@@ -85,7 +85,7 @@ export default function ReceivablesQueue({ initialData }: { initialData: AgingRe
 
                 <div className="overflow-x-auto">
                     <table className="w-full text-xs text-left">
-                        <thead className="bg-slate-50 border-b border-slate-200 text-slate-500 font-semibold">
+                        <thead className="bg-[#FAFAF9] border-b border-[#E7E2D8] text-[#666666] font-semibold">
                             <tr>
                                 <th className="px-4 py-3">Patient</th>
                                 <th className="px-4 py-3">Type</th>
@@ -98,25 +98,25 @@ export default function ReceivablesQueue({ initialData }: { initialData: AgingRe
                                 <th className="px-4 py-3 text-right">Action</th>
                             </tr>
                         </thead>
-                        <tbody className="divide-y divide-slate-100">
+                        <tbody className="divide-y divide-[#F0ECE3]">
                             {rowsPage.items.length === 0 ? (
                                 <tr>
-                                    <td colSpan={9} className="py-10 text-center text-slate-500">
+                                    <td colSpan={9} className="py-10 text-center text-[#666666]">
                                         No open patient balances match this filter.
                                     </td>
                                 </tr>
                             ) : (
                                 rowsPage.items.map((r) => (
-                                    <tr key={`${r.kind}-${r.id}`} className="hover:bg-slate-50/60">
+                                    <tr key={`${r.kind}-${r.id}`} className="hover:bg-[#FAFAF9]">
                                         <td className="px-4 py-3">
-                                            <Link href={`/staff/patients/${r.patientId}`} className="font-semibold text-teal-800 hover:underline">
+                                            <Link href={`/staff/patients/${r.patientId}`} className="font-semibold text-[#8A5E00] hover:underline">
                                                 {r.patientName}
                                             </Link>
-                                            {r.patientPhone && <p className="text-[11px] text-slate-500">{r.patientPhone}</p>}
+                                            {r.patientPhone && <p className="text-[11px] text-[#666666]">{r.patientPhone}</p>}
                                         </td>
-                                        <td className="px-4 py-3 text-slate-600">{r.kind}</td>
-                                        <td className="px-4 py-3 font-medium text-slate-800">{r.treatmentName}</td>
-                                        <td className="px-4 py-3 text-slate-600 whitespace-nowrap">{formatKarachiDate(r.referenceDate, "medium")}</td>
+                                        <td className="px-4 py-3 text-[#525252]">{r.kind}</td>
+                                        <td className="px-4 py-3 font-medium text-[#262626]">{r.treatmentName}</td>
+                                        <td className="px-4 py-3 text-[#525252] whitespace-nowrap">{formatKarachiDate(r.referenceDate, "medium")}</td>
                                         <td className="px-4 py-3 text-right font-semibold">{r.ageDays}d</td>
                                         <td className="px-4 py-3 text-right">{formatPKR(r.totalCost)}</td>
                                         <td className="px-4 py-3 text-right text-emerald-700">{formatPKR(r.paid)}</td>
@@ -124,7 +124,7 @@ export default function ReceivablesQueue({ initialData }: { initialData: AgingRe
                                         <td className="px-4 py-3 text-right">
                                             <Link
                                                 href={`/staff/patients/${r.patientId}`}
-                                                className="inline-flex items-center px-2.5 py-1 rounded-lg bg-teal-50 text-teal-800 border border-teal-200 hover:bg-teal-100 font-semibold"
+                                                className="inline-flex items-center px-2.5 py-1 rounded-lg bg-[#FFFDF2] text-[#8A5E00] border border-[#EADBC1] hover:bg-[#FEF3C7] font-semibold"
                                             >
                                                 Collect
                                             </Link>

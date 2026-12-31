@@ -60,8 +60,8 @@ export default function SignaturePad({ onChange }: SignaturePadProps) {
     return (
         <div className="space-y-1.5">
             <div className="flex items-center justify-between text-xs">
-                <span className="font-semibold text-slate-700">Patient signature (draw below)</span>
-                <button type="button" onClick={clear} className="text-teal-700 hover:underline font-semibold cursor-pointer">
+                <span className="font-semibold text-[#404040]">Patient signature (draw below)</span>
+                <button type="button" onClick={clear} className="text-[#8A5E00] hover:underline font-semibold cursor-pointer">
                     Clear signature
                 </button>
             </div>
@@ -73,7 +73,7 @@ export default function SignaturePad({ onChange }: SignaturePadProps) {
                 onPointerMove={moveDraw}
                 onPointerUp={endDraw}
                 onPointerLeave={endDraw}
-                className="w-full h-28 rounded-xl border border-slate-300 bg-slate-50 touch-none cursor-crosshair"
+                className="w-full h-28 rounded-xl border border-[#D6D0C4] bg-[#FAFAF9] touch-none cursor-crosshair"
             />
         </div>
     );

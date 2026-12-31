@@ -97,10 +97,10 @@ export default function RecordPayment({ treatmentPlanId, treatmentName, remainin
                     Record Payment
                 </Button>
             </DialogTrigger>
-            <DialogContent className="sm:max-w-[440px] bg-white border border-slate-200 text-slate-900 shadow-2xl rounded-2xl">
+            <DialogContent className="sm:max-w-[440px] bg-white border border-[#E7E2D8] text-[#111111] shadow-2xl rounded-2xl">
                 <DialogHeader>
-                    <DialogTitle className="text-xl font-bold text-slate-900">Record Payment</DialogTitle>
-                    <DialogDescription className="text-slate-500 font-medium">
+                    <DialogTitle className="text-xl font-bold text-[#111111]">Record Payment</DialogTitle>
+                    <DialogDescription className="text-[#666666] font-medium">
                         Record a new installment payment for {treatmentName}.
                         <br />
                         Remaining Balance: <strong className="text-amber-800 font-bold">Rs. {remainingBalance.toLocaleString("en-PK")}</strong>
@@ -108,7 +108,7 @@ export default function RecordPayment({ treatmentPlanId, treatmentName, remainin
                 </DialogHeader>
                 <form onSubmit={handleSubmit} className="space-y-4 pt-2">
                     <div className="space-y-1.5">
-                        <Label htmlFor="amount" className="text-xs font-bold text-slate-700 uppercase tracking-wider">Amount (PKR) *</Label>
+                        <Label htmlFor="amount" className="text-xs font-bold text-[#404040] uppercase tracking-wider">Amount (PKR) *</Label>
                         <Input
                             id="amount"
                             type="number"
@@ -117,18 +117,18 @@ export default function RecordPayment({ treatmentPlanId, treatmentName, remainin
                             placeholder={`Max: ${remainingBalance}`}
                             value={amount}
                             onChange={(e) => setAmount(e.target.value)}
-                            className="bg-slate-50 border-slate-200 text-slate-900 rounded-xl focus:border-teal-500 focus:ring-teal-500/20 placeholder:text-slate-400"
+                            className="bg-[#FAFAF9] border-[#E7E2D8] text-[#111111] rounded-xl focus:border-[#CA8A04] focus:ring-[#CA8A04]/20 placeholder:text-[#737373]"
                             required
                         />
                     </div>
 
                     <div className="space-y-1.5">
-                        <Label htmlFor="method" className="text-xs font-bold text-slate-700 uppercase tracking-wider">Payment Method</Label>
+                        <Label htmlFor="method" className="text-xs font-bold text-[#404040] uppercase tracking-wider">Payment Method</Label>
                         <Select value={method} onValueChange={setMethod}>
-                            <SelectTrigger className="bg-slate-50 border-slate-200 text-slate-900 rounded-xl focus:border-teal-500 focus:ring-teal-500/20">
+                            <SelectTrigger className="bg-[#FAFAF9] border-[#E7E2D8] text-[#111111] rounded-xl focus:border-[#CA8A04] focus:ring-[#CA8A04]/20">
                                 <SelectValue placeholder="Select method" />
                             </SelectTrigger>
-                            <SelectContent className="bg-white border-slate-200 text-slate-900 shadow-xl rounded-xl">
+                            <SelectContent className="bg-white border-[#E7E2D8] text-[#111111] shadow-xl rounded-xl">
                                 {SELECTABLE_PAYMENT_METHODS.map((m) => (
                                     <SelectItem key={m.value} value={m.value}>
                                         {m.label}
@@ -139,13 +139,13 @@ export default function RecordPayment({ treatmentPlanId, treatmentName, remainin
                     </div>
 
                     <div className="space-y-1.5">
-                        <Label htmlFor="notes" className="text-xs font-bold text-slate-700 uppercase tracking-wider">Notes (Optional)</Label>
+                        <Label htmlFor="notes" className="text-xs font-bold text-[#404040] uppercase tracking-wider">Notes (Optional)</Label>
                         <Input
                             id="notes"
                             placeholder="e.g. 2nd Installment"
                             value={notes}
                             onChange={(e) => setNotes(e.target.value)}
-                            className="bg-slate-50 border-slate-200 text-slate-900 rounded-xl focus:border-teal-500 focus:ring-teal-500/20 placeholder:text-slate-400"
+                            className="bg-[#FAFAF9] border-[#E7E2D8] text-[#111111] rounded-xl focus:border-[#CA8A04] focus:ring-[#CA8A04]/20 placeholder:text-[#737373]"
                         />
                     </div>
 
@@ -154,7 +154,7 @@ export default function RecordPayment({ treatmentPlanId, treatmentName, remainin
                             type="button"
                             variant="outline"
                             onClick={() => setOpen(false)}
-                            className="border-slate-200 bg-slate-100 hover:bg-slate-200 text-slate-800 font-semibold rounded-xl"
+                            className="border-[#E7E2D8] bg-[#F5F3EE] hover:bg-[#E7E2D8] text-[#262626] font-semibold rounded-xl"
                             disabled={isLoading}
                         >
                             Cancel

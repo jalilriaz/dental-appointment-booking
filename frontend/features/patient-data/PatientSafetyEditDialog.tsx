@@ -99,7 +99,7 @@ export default function PatientSafetyEditDialog({ open, onOpenChange, patient, i
                             <Label>Structured allergies (checked on prescriptions)</Label>
                             <div className="flex gap-2">
                                 <Input value={newAllergy} onChange={(e) => setNewAllergy(e.target.value)} placeholder="e.g. Penicillin, Ibuprofen..." />
-                                <button type="button" onClick={() => addChip(newAllergy, allergies, setAllergies, () => setNewAllergy(""))} className="px-3 rounded-md bg-slate-100 border border-slate-200 font-semibold cursor-pointer">Add</button>
+                                <button type="button" onClick={() => addChip(newAllergy, allergies, setAllergies, () => setNewAllergy(""))} className="px-3 rounded-md bg-[#F5F3EE] border border-[#E7E2D8] font-semibold cursor-pointer">Add</button>
                             </div>
                             <div className="flex flex-wrap gap-1.5">
                                 {allergies.map((a) => (
@@ -115,7 +115,7 @@ export default function PatientSafetyEditDialog({ open, onOpenChange, patient, i
                             <Label>Current medications</Label>
                             <div className="flex gap-2">
                                 <Input value={newMed} onChange={(e) => setNewMed(e.target.value)} placeholder="e.g. Aspirin 75mg, Metformin..." />
-                                <button type="button" onClick={() => addChip(newMed, meds, setMeds, () => setNewMed(""))} className="px-3 rounded-md bg-slate-100 border border-slate-200 font-semibold cursor-pointer">Add</button>
+                                <button type="button" onClick={() => addChip(newMed, meds, setMeds, () => setNewMed(""))} className="px-3 rounded-md bg-[#F5F3EE] border border-[#E7E2D8] font-semibold cursor-pointer">Add</button>
                             </div>
                             <div className="flex flex-wrap gap-1.5">
                                 {meds.map((m) => (
@@ -127,15 +127,15 @@ export default function PatientSafetyEditDialog({ open, onOpenChange, patient, i
                             </div>
                         </div>
 
-                        <div><Label>Medical notes &amp; systemic alerts</Label><textarea rows={2} value={alerts} onChange={(e) => setAlerts(e.target.value)} placeholder="Diabetic, pacemaker, pregnancy..." className="w-full p-2 rounded-md border border-slate-200 text-xs" /></div>
+                        <div><Label>Medical notes &amp; systemic alerts</Label><textarea rows={2} value={alerts} onChange={(e) => setAlerts(e.target.value)} placeholder="Diabetic, pacemaker, pregnancy..." className="w-full p-2 rounded-md border border-[#E7E2D8] text-xs" /></div>
 
                         <DialogFooter className="flex sm:justify-between gap-2 pt-2">
                             {isAdmin ? (
                                 <button type="button" onClick={() => setArchiveConfirm(true)} className="px-3 py-1.5 rounded-lg border border-rose-200 text-rose-700 hover:bg-rose-50 font-semibold cursor-pointer">Archive patient</button>
                             ) : <span />}
                             <div className="flex gap-2">
-                                <button type="button" onClick={() => onOpenChange(false)} className="px-3 py-1.5 rounded-lg border border-slate-200 text-slate-600 font-semibold cursor-pointer">Cancel</button>
-                                <button type="submit" disabled={saving} className="px-4 py-1.5 rounded-lg bg-teal-600 hover:bg-teal-700 text-white font-semibold cursor-pointer disabled:opacity-50">{saving ? "Saving..." : "Save details"}</button>
+                                <button type="button" onClick={() => onOpenChange(false)} className="px-3 py-1.5 rounded-lg border border-[#E7E2D8] text-[#525252] font-semibold cursor-pointer">Cancel</button>
+                                <button type="submit" disabled={saving} className="px-4 py-1.5 rounded-lg bg-[#0A0A0A] hover:bg-[#111111] text-[#FFD700] font-semibold cursor-pointer disabled:opacity-50">{saving ? "Saving..." : "Save details"}</button>
                             </div>
                         </DialogFooter>
                     </form>

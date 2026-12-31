@@ -138,11 +138,11 @@ export default function ProfitOverviewTab({
 
     return (
         <div className="space-y-5">
-            <div className="p-3 rounded-xl bg-teal-50/70 border border-teal-200/80 text-xs text-teal-900 flex flex-wrap items-center justify-between gap-2">
+            <div className="p-3 rounded-xl bg-[#FFFDF2] border border-[#EADBC1] text-xs text-[#8A5E00] flex flex-wrap items-center justify-between gap-2">
                 <span>
                     <strong>Cash-basis profit definition:</strong> Net Profit = (Payments received − Refunds issued) − Dental lab costs − Operating expenses for {data.startDateKey} to {data.endDateKey}.
                 </span>
-                <span className="font-bold text-teal-800">
+                <span className="font-bold text-[#8A5E00]">
                     {data.totalUniquePatients} unique {data.totalUniquePatients === 1 ? "patient" : "patients"} treated · {data.profitMarginPercent}% net margin
                 </span>
             </div>
@@ -187,46 +187,46 @@ export default function ProfitOverviewTab({
 
             {/* Charts Row 1: Cashflow Trend + Payment Method Donut */}
             <div className="grid grid-cols-1 lg:grid-cols-3 gap-5">
-                <div className="lg:col-span-2 bg-white rounded-2xl border border-slate-200/80 p-4 space-y-3">
+                <div className="lg:col-span-2 bg-white rounded-2xl border border-[#E7E2D8] p-4 space-y-3">
                     <div className="flex items-center justify-between">
                         <div>
-                            <h3 className="text-sm font-bold text-slate-900">Revenue vs. deductions trend</h3>
-                            <p className="text-[11px] text-slate-500">Daily collections compared with lab, expense, and refund outflows</p>
+                            <h3 className="text-sm font-bold text-[#111111]">Revenue vs. deductions trend</h3>
+                            <p className="text-[11px] text-[#666666]">Daily collections compared with lab, expense, and refund outflows</p>
                         </div>
                     </div>
                     <CashflowTrendChart data={data.dailySeries} />
                 </div>
 
-                <div className="bg-white rounded-2xl border border-slate-200/80 p-4 space-y-3">
+                <div className="bg-white rounded-2xl border border-[#E7E2D8] p-4 space-y-3">
                     <div>
-                        <h3 className="text-sm font-bold text-slate-900">Collections by payment method</h3>
-                        <p className="text-[11px] text-slate-500">Gross receipts split across cash &amp; digital channels</p>
+                        <h3 className="text-sm font-bold text-[#111111]">Collections by payment method</h3>
+                        <p className="text-[11px] text-[#666666]">Gross receipts split across cash &amp; digital channels</p>
                     </div>
                     <MethodDonutChart data={data.methodBreakdown} netRevenue={data.netRevenue} />
                 </div>
             </div>
 
             {/* Doctor Performance & Patient Volume (Chart + Expandable Table) */}
-            <div className="bg-white rounded-2xl border border-slate-200/80 overflow-hidden">
-                <div className="px-4 py-3 border-b border-slate-100 flex flex-wrap items-center justify-between gap-2">
+            <div className="bg-white rounded-2xl border border-[#E7E2D8] overflow-hidden">
+                <div className="px-4 py-3 border-b border-[#F0ECE3] flex flex-wrap items-center justify-between gap-2">
                     <div>
-                        <h3 className="text-sm font-bold text-slate-900">Doctor performance &amp; patient volume</h3>
-                        <p className="text-[11px] text-slate-500">
+                        <h3 className="text-sm font-bold text-[#111111]">Doctor performance &amp; patient volume</h3>
+                        <p className="text-[11px] text-[#666666]">
                             Unique patients treated, new vs. returning split, and net revenue per doctor. Click any doctor row to inspect their treated patients.
                         </p>
                     </div>
-                    <span className="text-xs font-semibold text-teal-700 bg-teal-50 px-2.5 py-1 rounded-full">
+                    <span className="text-xs font-semibold text-[#8A5E00] bg-[#FFFDF2] px-2.5 py-1 rounded-full">
                         {data.doctorBreakdown.length} {data.doctorBreakdown.length === 1 ? "doctor" : "doctors"}
                     </span>
                 </div>
 
-                <div className="p-4 border-b border-slate-100">
+                <div className="p-4 border-b border-[#F0ECE3]">
                     <DoctorPerformanceChart data={data.doctorBreakdown} />
                 </div>
 
                 <div className="overflow-x-auto">
                     <table className="w-full text-xs text-left">
-                        <thead className="bg-slate-50 border-b border-slate-200 text-slate-500 font-semibold">
+                        <thead className="bg-[#FAFAF9] border-b border-[#E7E2D8] text-[#666666] font-semibold">
                             <tr>
                                 <th className="px-4 py-2.5">Doctor</th>
                                 <th className="px-4 py-2.5 text-right">Patients treated</th>
@@ -238,10 +238,10 @@ export default function ProfitOverviewTab({
                                 <th className="px-4 py-2.5 text-right">Share</th>
                             </tr>
                         </thead>
-                        <tbody className="divide-y divide-slate-100">
+                        <tbody className="divide-y divide-[#F0ECE3]">
                             {data.doctorBreakdown.length === 0 ? (
                                 <tr>
-                                    <td colSpan={8} className="py-8 text-center text-slate-500">
+                                    <td colSpan={8} className="py-8 text-center text-[#666666]">
                                         No doctor activity in this period.
                                     </td>
                                 </tr>
@@ -254,35 +254,35 @@ export default function ProfitOverviewTab({
                                         <Fragment key={rowKey}>
                                             <tr
                                                 onClick={() => setExpandedDoctorKey(isExpanded ? null : rowKey)}
-                                                className="hover:bg-teal-50/40 cursor-pointer transition-colors"
+                                                className="hover:bg-[#FFFDF2]/40 cursor-pointer transition-colors"
                                             >
                                                 <td className="px-4 py-2.5">
                                                     <div className="flex items-center gap-2">
                                                         {isExpanded ? (
-                                                            <KeyboardArrowDownOutlined sx={{ fontSize: 16 }} className="text-teal-700" />
+                                                            <KeyboardArrowDownOutlined sx={{ fontSize: 16 }} className="text-[#8A5E00]" />
                                                         ) : (
-                                                            <KeyboardArrowRightOutlined sx={{ fontSize: 16 }} className="text-slate-400" />
+                                                            <KeyboardArrowRightOutlined sx={{ fontSize: 16 }} className="text-[#737373]" />
                                                         )}
                                                         <div>
-                                                            <div className="font-semibold text-slate-900">{d.doctorName}</div>
-                                                            <div className="text-[11px] text-slate-500">{d.specialty}</div>
+                                                            <div className="font-semibold text-[#111111]">{d.doctorName}</div>
+                                                            <div className="text-[11px] text-[#666666]">{d.specialty}</div>
                                                         </div>
                                                     </div>
                                                 </td>
                                                 <td className="px-4 py-2.5 text-right">
-                                                    <span className="font-bold text-slate-900">{d.uniquePatients}</span>
-                                                    <div className="text-[10px] text-slate-500">
+                                                    <span className="font-bold text-[#111111]">{d.uniquePatients}</span>
+                                                    <div className="text-[10px] text-[#666666]">
                                                         {d.newPatients} new · {d.returningPatients} ret
                                                     </div>
                                                 </td>
                                                 <td className="px-4 py-2.5 text-right">
-                                                    <span className="font-semibold text-slate-800">{d.completedVisits}</span>
-                                                    <span className="text-slate-400"> / {d.totalAppointments}</span>
+                                                    <span className="font-semibold text-[#262626]">{d.completedVisits}</span>
+                                                    <span className="text-[#737373]"> / {d.totalAppointments}</span>
                                                     {d.cancelledOrMissed > 0 && (
                                                         <div className="text-[10px] text-rose-600">{d.cancelledOrMissed} missed/canc</div>
                                                     )}
                                                 </td>
-                                                <td className="px-4 py-2.5 text-right text-slate-700">
+                                                <td className="px-4 py-2.5 text-right text-[#404040]">
                                                     <div>{formatPKR(d.payments)}</div>
                                                     {d.refunds > 0 && (
                                                         <div className="text-[10px] text-rose-600">− {formatPKR(d.refunds)} ref</div>
@@ -294,30 +294,30 @@ export default function ProfitOverviewTab({
                                                 <td className="px-4 py-2.5 text-right font-bold text-emerald-700">
                                                     {formatPKR(d.netAfterLab)}
                                                 </td>
-                                                <td className="px-4 py-2.5 text-right font-medium text-slate-700">
+                                                <td className="px-4 py-2.5 text-right font-medium text-[#404040]">
                                                     {formatPKR(d.avgRevenuePerPatient)}
                                                 </td>
                                                 <td className="px-4 py-2.5 text-right">
-                                                    <span className="inline-flex items-center px-2 py-0.5 rounded-full bg-slate-100 text-slate-700 font-semibold">
+                                                    <span className="inline-flex items-center px-2 py-0.5 rounded-full bg-[#F5F3EE] text-[#404040] font-semibold">
                                                         {share}%
                                                     </span>
                                                 </td>
                                             </tr>
                                             {isExpanded && (
-                                                <tr className="bg-slate-50/80">
+                                                <tr className="bg-[#FAFAF9]">
                                                     <td colSpan={8} className="px-6 py-3">
                                                         <div className="space-y-2">
                                                             <div className="flex flex-wrap items-center justify-between gap-2">
-                                                                <span className="text-xs font-bold text-slate-800">
+                                                                <span className="text-xs font-bold text-[#262626]">
                                                                     Patients treated by {d.doctorName} ({d.patientsList.length})
                                                                 </span>
                                                                 {d.topProcedures.length > 0 && (
                                                                     <div className="flex flex-wrap items-center gap-1.5 text-[11px]">
-                                                                        <span className="text-slate-500">Top procedures:</span>
+                                                                        <span className="text-[#666666]">Top procedures:</span>
                                                                         {d.topProcedures.map((proc) => (
                                                                             <span
                                                                                 key={proc.name}
-                                                                                className="px-2 py-0.5 rounded-md bg-white border border-slate-200 text-slate-700 font-medium"
+                                                                                className="px-2 py-0.5 rounded-md bg-white border border-[#E7E2D8] text-[#404040] font-medium"
                                                                             >
                                                                                 {proc.name} ({proc.count})
                                                                             </span>
@@ -326,11 +326,11 @@ export default function ProfitOverviewTab({
                                                                 )}
                                                             </div>
                                                             {d.patientsList.length === 0 ? (
-                                                                <p className="text-xs text-slate-500 py-2">No patient records linked in this period.</p>
+                                                                <p className="text-xs text-[#666666] py-2">No patient records linked in this period.</p>
                                                             ) : (
-                                                                <div className="overflow-x-auto rounded-xl border border-slate-200 bg-white">
+                                                                <div className="overflow-x-auto rounded-xl border border-[#E7E2D8] bg-white">
                                                                     <table className="w-full text-xs text-left">
-                                                                        <thead className="bg-slate-50 border-b border-slate-200 text-slate-500">
+                                                                        <thead className="bg-[#FAFAF9] border-b border-[#E7E2D8] text-[#666666]">
                                                                             <tr>
                                                                                 <th className="px-3 py-2">Patient</th>
                                                                                 <th className="px-3 py-2">Procedures</th>
@@ -339,33 +339,33 @@ export default function ProfitOverviewTab({
                                                                                 <th className="px-3 py-2 text-right">Net Paid</th>
                                                                             </tr>
                                                                         </thead>
-                                                                        <tbody className="divide-y divide-slate-100">
+                                                                        <tbody className="divide-y divide-[#F0ECE3]">
                                                                             {d.patientsList.map((pt) => (
-                                                                                <tr key={pt.patientId} className="hover:bg-slate-50">
+                                                                                <tr key={pt.patientId} className="hover:bg-[#FAFAF9]">
                                                                                     <td className="px-3 py-2">
                                                                                         <Link
                                                                                             href={`/admin/patients/${pt.patientId}`}
-                                                                                            className="font-semibold text-teal-800 hover:underline"
+                                                                                            className="font-semibold text-[#8A5E00] hover:underline"
                                                                                             onClick={(e) => e.stopPropagation()}
                                                                                         >
                                                                                             {pt.patientName}
                                                                                         </Link>
                                                                                         {pt.patientCode && (
-                                                                                            <span className="ml-1.5 text-[10px] font-mono px-1.5 py-0.5 rounded bg-slate-100 text-slate-600">
+                                                                                            <span className="ml-1.5 text-[10px] font-mono px-1.5 py-0.5 rounded bg-[#F5F3EE] text-[#525252]">
                                                                                                 #{pt.patientCode}
                                                                                             </span>
                                                                                         )}
                                                                                     </td>
-                                                                                    <td className="px-3 py-2 text-slate-600">
+                                                                                    <td className="px-3 py-2 text-[#525252]">
                                                                                         {pt.procedures.join(", ") || "—"}
                                                                                     </td>
-                                                                                    <td className="px-3 py-2 text-right font-medium text-slate-700">
+                                                                                    <td className="px-3 py-2 text-right font-medium text-[#404040]">
                                                                                         {pt.visitsCount}
                                                                                     </td>
-                                                                                    <td className="px-3 py-2 text-slate-500 whitespace-nowrap">
+                                                                                    <td className="px-3 py-2 text-[#666666] whitespace-nowrap">
                                                                                         {formatKarachiDate(pt.lastVisitDate, "medium")}
                                                                                     </td>
-                                                                                    <td className="px-3 py-2 text-right font-bold text-slate-900">
+                                                                                    <td className="px-3 py-2 text-right font-bold text-[#111111]">
                                                                                         {formatPKR(pt.totalPaid)}
                                                                                     </td>
                                                                                 </tr>
@@ -389,18 +389,18 @@ export default function ProfitOverviewTab({
 
             {/* Row 3: Top Treatments Chart + Operating Expense Categories */}
             <div className="grid grid-cols-1 lg:grid-cols-2 gap-5">
-                <div className="bg-white rounded-2xl border border-slate-200/80 p-4 space-y-3">
+                <div className="bg-white rounded-2xl border border-[#E7E2D8] p-4 space-y-3">
                     <div>
-                        <h3 className="text-sm font-bold text-slate-900">Top procedures by revenue</h3>
-                        <p className="text-[11px] text-slate-500">Highest-earning dental services and patient count in period</p>
+                        <h3 className="text-sm font-bold text-[#111111]">Top procedures by revenue</h3>
+                        <p className="text-[11px] text-[#666666]">Highest-earning dental services and patient count in period</p>
                     </div>
                     <TreatmentRevenueChart data={data.treatmentBreakdown} />
                 </div>
 
-                <div className="bg-white rounded-2xl border border-slate-200/80 p-4 space-y-3">
-                    <h3 className="text-sm font-bold text-slate-900">Operating expenses by category</h3>
+                <div className="bg-white rounded-2xl border border-[#E7E2D8] p-4 space-y-3">
+                    <h3 className="text-sm font-bold text-[#111111]">Operating expenses by category</h3>
                     {data.expenseBreakdown.length === 0 ? (
-                        <p className="text-xs text-slate-500 py-10 text-center">No operating expenses recorded in this date range.</p>
+                        <p className="text-xs text-[#666666] py-10 text-center">No operating expenses recorded in this date range.</p>
                     ) : (
                         <div className="space-y-2.5 text-xs">
                             {data.expenseBreakdown.map((e) => {
@@ -408,12 +408,12 @@ export default function ProfitOverviewTab({
                                 return (
                                     <div key={e.category} className="space-y-1">
                                         <div className="flex items-center justify-between">
-                                            <span className="font-medium text-slate-700">{getExpenseCategoryLabel(e.category)}</span>
-                                            <span className="font-bold text-slate-900">
-                                                {formatPKR(e.amount)} <span className="text-slate-400 font-normal">({pct}%)</span>
+                                            <span className="font-medium text-[#404040]">{getExpenseCategoryLabel(e.category)}</span>
+                                            <span className="font-bold text-[#111111]">
+                                                {formatPKR(e.amount)} <span className="text-[#737373] font-normal">({pct}%)</span>
                                             </span>
                                         </div>
-                                        <div className="h-1.5 w-full rounded-full bg-slate-100 overflow-hidden">
+                                        <div className="h-1.5 w-full rounded-full bg-[#F5F3EE] overflow-hidden">
                                             <div className="h-full rounded-full bg-sky-600" style={{ width: `${pct}%` }} />
                                         </div>
                                     </div>
@@ -425,13 +425,13 @@ export default function ProfitOverviewTab({
             </div>
 
             {/* Dental Lab Orders Deduction Ledger (Server-side Paginated) */}
-            <div className="bg-white rounded-2xl border border-slate-200/80 overflow-hidden">
-                <div className="px-4 py-3 border-b border-slate-100 flex flex-col sm:flex-row sm:items-center justify-between gap-2">
+            <div className="bg-white rounded-2xl border border-[#E7E2D8] overflow-hidden">
+                <div className="px-4 py-3 border-b border-[#F0ECE3] flex flex-col sm:flex-row sm:items-center justify-between gap-2">
                     <div>
-                        <h3 className="text-sm font-bold text-slate-900">
+                        <h3 className="text-sm font-bold text-[#111111]">
                             Dental lab order deductions ({labOrdersPage.total})
                         </h3>
-                        <p className="text-[11px] text-slate-500">
+                        <p className="text-[11px] text-[#666666]">
                             Directly deducted from clinic revenue by lab work type, tooth specs, and vendor
                         </p>
                     </div>
@@ -442,19 +442,19 @@ export default function ProfitOverviewTab({
                 </div>
 
                 {data.labVendorBreakdown.length > 0 && (
-                    <div className="px-4 py-2.5 bg-slate-50/70 border-b border-slate-100 flex flex-wrap items-center gap-2 text-xs">
-                        <span className="text-[11px] font-semibold text-slate-500">By dental lab vendor:</span>
+                    <div className="px-4 py-2.5 bg-[#FAFAF9]/70 border-b border-[#F0ECE3] flex flex-wrap items-center gap-2 text-xs">
+                        <span className="text-[11px] font-semibold text-[#666666]">By dental lab vendor:</span>
                         {data.labVendorBreakdown.map((v) => (
                             <span
                                 key={v.labName}
-                                className="inline-flex items-center gap-1.5 px-2.5 py-1 rounded-lg bg-white border border-slate-200 text-slate-800"
+                                className="inline-flex items-center gap-1.5 px-2.5 py-1 rounded-lg bg-white border border-[#E7E2D8] text-[#262626]"
                             >
                                 <span className="font-semibold">{v.labName}</span>
-                                <span className="text-slate-400">·</span>
-                                <span className="text-[11px] text-slate-500">
+                                <span className="text-[#737373]">·</span>
+                                <span className="text-[11px] text-[#666666]">
                                     {v.ordersCount} {v.ordersCount === 1 ? "order" : "orders"}
                                 </span>
-                                <span className="font-bold text-teal-700">{formatPKR(v.totalCost)}</span>
+                                <span className="font-bold text-[#8A5E00]">{formatPKR(v.totalCost)}</span>
                             </span>
                         ))}
                     </div>
@@ -462,7 +462,7 @@ export default function ProfitOverviewTab({
 
                 <div className="overflow-x-auto">
                     <table className="w-full text-xs text-left">
-                        <thead className="bg-slate-50 border-b border-slate-200 text-slate-500 font-semibold">
+                        <thead className="bg-[#FAFAF9] border-b border-[#E7E2D8] text-[#666666] font-semibold">
                             <tr>
                                 <th className="px-4 py-2.5">Date</th>
                                 <th className="px-4 py-2.5">Patient</th>
@@ -473,27 +473,27 @@ export default function ProfitOverviewTab({
                                 <th className="px-4 py-2.5 text-right">Deducted price</th>
                             </tr>
                         </thead>
-                        <tbody className="divide-y divide-slate-100">
+                        <tbody className="divide-y divide-[#F0ECE3]">
                             {labOrdersPage.items.length === 0 ? (
                                 <tr>
-                                    <td colSpan={7} className="py-8 text-center text-slate-500">
+                                    <td colSpan={7} className="py-8 text-center text-[#666666]">
                                         No priced dental lab orders in this period.
                                     </td>
                                 </tr>
                             ) : (
                                 labOrdersPage.items.map((o) => (
-                                    <tr key={o.id} className="hover:bg-slate-50/60">
-                                        <td className="px-4 py-2.5 whitespace-nowrap text-slate-600">
+                                    <tr key={o.id} className="hover:bg-[#FAFAF9]">
+                                        <td className="px-4 py-2.5 whitespace-nowrap text-[#525252]">
                                             <div>{formatKarachiDate(o.effectiveDate, "medium")}</div>
-                                            <span className="text-[10px] font-semibold text-slate-400">
+                                            <span className="text-[10px] font-semibold text-[#737373]">
                                                 {o.dateBasis === "RECEIVED" ? "On receive" : "On dispatch"}
                                             </span>
                                         </td>
                                         <td className="px-4 py-2.5">
                                             <div className="flex items-center gap-1.5 flex-wrap">
-                                                <span className="font-semibold text-slate-900">{o.patientName}</span>
+                                                <span className="font-semibold text-[#111111]">{o.patientName}</span>
                                                 {o.patientCode && (
-                                                    <span className="text-[10px] font-mono font-bold px-1.5 py-0.5 rounded bg-slate-100 text-slate-600 border border-slate-200">
+                                                    <span className="text-[10px] font-mono font-bold px-1.5 py-0.5 rounded bg-[#F5F3EE] text-[#525252] border border-[#E7E2D8]">
                                                         #{o.patientCode}
                                                     </span>
                                                 )}
@@ -502,24 +502,24 @@ export default function ProfitOverviewTab({
                                                 <div className="text-[11px] text-emerald-700 font-medium">{o.treatmentName}</div>
                                             )}
                                         </td>
-                                        <td className="px-4 py-2.5 text-slate-700">{o.doctorName || "Unassigned"}</td>
+                                        <td className="px-4 py-2.5 text-[#404040]">{o.doctorName || "Unassigned"}</td>
                                         <td className="px-4 py-2.5">
                                             <div className="flex items-center gap-1.5 flex-wrap">
-                                                <span className="font-semibold text-slate-900">{o.workType}</span>
+                                                <span className="font-semibold text-[#111111]">{o.workType}</span>
                                                 {o.toothNumbers && (
-                                                    <span className="px-1.5 py-0.5 rounded bg-teal-50 text-teal-800 border border-teal-200 text-[10px] font-bold">
+                                                    <span className="px-1.5 py-0.5 rounded bg-[#FFFDF2] text-[#8A5E00] border border-[#EADBC1] text-[10px] font-bold">
                                                         Tooth {o.toothNumbers}
                                                     </span>
                                                 )}
                                                 {o.shade && (
-                                                    <span className="px-1.5 py-0.5 rounded bg-slate-100 text-slate-700 border border-slate-200 text-[10px] font-bold">
+                                                    <span className="px-1.5 py-0.5 rounded bg-[#F5F3EE] text-[#404040] border border-[#E7E2D8] text-[10px] font-bold">
                                                         Shade {o.shade}
                                                     </span>
                                                 )}
                                             </div>
-                                            {o.notes && <div className="text-[11px] text-slate-500 truncate max-w-xs mt-0.5">{o.notes}</div>}
+                                            {o.notes && <div className="text-[11px] text-[#666666] truncate max-w-xs mt-0.5">{o.notes}</div>}
                                         </td>
-                                        <td className="px-4 py-2.5 font-medium text-slate-800">{o.labName}</td>
+                                        <td className="px-4 py-2.5 font-medium text-[#262626]">{o.labName}</td>
                                         <td className="px-4 py-2.5">
                                             <StatusBadge status={o.status} />
                                         </td>
@@ -544,11 +544,11 @@ export default function ProfitOverviewTab({
             </div>
 
             {/* Operating Expenses Ledger (Server-side Paginated) */}
-            <div className="bg-white rounded-2xl border border-slate-200/80 overflow-hidden">
-                <div className="px-4 py-3 border-b border-slate-100 flex items-center justify-between">
+            <div className="bg-white rounded-2xl border border-[#E7E2D8] overflow-hidden">
+                <div className="px-4 py-3 border-b border-[#F0ECE3] flex items-center justify-between">
                     <div>
-                        <h3 className="text-sm font-bold text-slate-900">Operating expenses ledger ({expensesPage.total})</h3>
-                        <p className="text-[11px] text-slate-500">Itemized clinic bills deducted from net revenue</p>
+                        <h3 className="text-sm font-bold text-[#111111]">Operating expenses ledger ({expensesPage.total})</h3>
+                        <p className="text-[11px] text-[#666666]">Itemized clinic bills deducted from net revenue</p>
                     </div>
                     <span className="text-xs font-bold text-rose-700 bg-rose-50 border border-rose-200 px-3 py-1 rounded-full">
                         − {formatPKR(data.expensesTotal)}
@@ -556,7 +556,7 @@ export default function ProfitOverviewTab({
                 </div>
                 <div className="overflow-x-auto">
                     <table className="w-full text-xs text-left">
-                        <thead className="bg-slate-50 border-b border-slate-200 text-slate-500 font-semibold">
+                        <thead className="bg-[#FAFAF9] border-b border-[#E7E2D8] text-[#666666] font-semibold">
                             <tr>
                                 <th className="px-4 py-2.5">Date</th>
                                 <th className="px-4 py-2.5">Expense Title</th>
@@ -566,24 +566,24 @@ export default function ProfitOverviewTab({
                                 <th className="px-4 py-2.5 text-right">Amount</th>
                             </tr>
                         </thead>
-                        <tbody className="divide-y divide-slate-100">
+                        <tbody className="divide-y divide-[#F0ECE3]">
                             {expensesPage.items.length === 0 ? (
                                 <tr>
-                                    <td colSpan={6} className="py-8 text-center text-slate-500">
+                                    <td colSpan={6} className="py-8 text-center text-[#666666]">
                                         No operating expenses recorded in this period.
                                     </td>
                                 </tr>
                             ) : (
                                 expensesPage.items.map((e) => (
-                                    <tr key={e.id} className="hover:bg-slate-50/60">
-                                        <td className="px-4 py-2.5 whitespace-nowrap text-slate-600">{formatKarachiDate(e.date, "medium")}</td>
+                                    <tr key={e.id} className="hover:bg-[#FAFAF9]">
+                                        <td className="px-4 py-2.5 whitespace-nowrap text-[#525252]">{formatKarachiDate(e.date, "medium")}</td>
                                         <td className="px-4 py-2.5">
-                                            <div className="font-semibold text-slate-900">{e.title}</div>
-                                            {e.notes && <div className="text-[11px] text-slate-400 truncate max-w-xs">{e.notes}</div>}
+                                            <div className="font-semibold text-[#111111]">{e.title}</div>
+                                            {e.notes && <div className="text-[11px] text-[#737373] truncate max-w-xs">{e.notes}</div>}
                                         </td>
-                                        <td className="px-4 py-2.5 text-slate-700">{getExpenseCategoryLabel(e.category)}</td>
-                                        <td className="px-4 py-2.5 text-slate-600">{e.vendor || "—"}</td>
-                                        <td className="px-4 py-2.5 text-slate-600">{getPaymentMethodLabel(e.method)}</td>
+                                        <td className="px-4 py-2.5 text-[#404040]">{getExpenseCategoryLabel(e.category)}</td>
+                                        <td className="px-4 py-2.5 text-[#525252]">{e.vendor || "—"}</td>
+                                        <td className="px-4 py-2.5 text-[#525252]">{getPaymentMethodLabel(e.method)}</td>
                                         <td className="px-4 py-2.5 text-right font-bold text-rose-700 whitespace-nowrap">
                                             − {formatPKR(e.amount)}
                                         </td>
@@ -605,14 +605,14 @@ export default function ProfitOverviewTab({
             </div>
 
             {/* Recent Payments & Refunds (Searchable, Filterable, Server-side Paginated) */}
-            <div className="bg-white rounded-2xl border border-slate-200/80 overflow-hidden">
-                <div className="px-4 py-3 border-b border-slate-100 flex flex-wrap items-center justify-between gap-3">
-                    <h3 className="text-sm font-bold text-slate-900">
+            <div className="bg-white rounded-2xl border border-[#E7E2D8] overflow-hidden">
+                <div className="px-4 py-3 border-b border-[#F0ECE3] flex flex-wrap items-center justify-between gap-3">
+                    <h3 className="text-sm font-bold text-[#111111]">
                         Payments &amp; refunds ledger ({paymentsPage.total})
                     </h3>
                     <div className="flex flex-wrap items-center gap-2 text-xs no-print">
                         <div className="relative">
-                            <SearchOutlined sx={{ fontSize: 15 }} className="absolute left-2.5 top-1/2 -translate-y-1/2 text-slate-400" />
+                            <SearchOutlined sx={{ fontSize: 15 }} className="absolute left-2.5 top-1/2 -translate-y-1/2 text-[#737373]" />
                             <input
                                 type="text"
                                 value={paymentSearch}
@@ -621,7 +621,7 @@ export default function ProfitOverviewTab({
                                     if (e.key === "Enter") void fetchPaymentsPage(1, paymentsPage.pageSize, paymentSearch, paymentMethod);
                                 }}
                                 placeholder="Search patient, service, notes..."
-                                className="h-8 w-52 rounded-xl border border-slate-200 pl-8 pr-3 text-xs focus:outline-none focus:ring-2 focus:ring-teal-500/30"
+                                className="h-8 w-52 rounded-xl border border-[#E7E2D8] pl-8 pr-3 text-xs focus:outline-none focus:ring-2 focus:ring-[#CA8A04]/20/30"
                             />
                         </div>
                         <select
@@ -632,7 +632,7 @@ export default function ProfitOverviewTab({
                                 setPaymentMethod(next);
                                 void fetchPaymentsPage(1, paymentsPage.pageSize, paymentSearch, next);
                             }}
-                            className="h-8 rounded-xl border border-slate-200 bg-white px-2.5 text-xs font-semibold text-slate-700 cursor-pointer"
+                            className="h-8 rounded-xl border border-[#E7E2D8] bg-white px-2.5 text-xs font-semibold text-[#404040] cursor-pointer"
                         >
                             <option value="all">All Methods</option>
                             {ALL_PAYMENT_METHODS.map((m) => (
@@ -653,7 +653,7 @@ export default function ProfitOverviewTab({
                 </div>
                 <div className="overflow-x-auto">
                     <table className="w-full text-xs text-left">
-                        <thead className="bg-slate-50 border-b border-slate-200 text-slate-500 font-semibold">
+                        <thead className="bg-[#FAFAF9] border-b border-[#E7E2D8] text-[#666666] font-semibold">
                             <tr>
                                 <th className="px-4 py-2.5">Date</th>
                                 <th className="px-4 py-2.5">Patient</th>
@@ -663,10 +663,10 @@ export default function ProfitOverviewTab({
                                 <th className="px-4 py-2.5 text-right no-print">Action</th>
                             </tr>
                         </thead>
-                        <tbody className="divide-y divide-slate-100">
+                        <tbody className="divide-y divide-[#F0ECE3]">
                             {paymentsPage.items.length === 0 ? (
                                 <tr>
-                                    <td colSpan={6} className="py-8 text-center text-slate-500">
+                                    <td colSpan={6} className="py-8 text-center text-[#666666]">
                                         No payments or refunds match this filter.
                                     </td>
                                 </tr>
@@ -675,17 +675,17 @@ export default function ProfitOverviewTab({
                                     const isRef = p.type === "REFUND";
                                     const refundable = Math.max(0, p.amount - p.priorRefunded);
                                     return (
-                                        <tr key={p.id} className="hover:bg-slate-50/60">
-                                            <td className="px-4 py-2.5 whitespace-nowrap text-slate-600">{formatKarachiDate(p.date, "medium")}</td>
-                                            <td className="px-4 py-2.5 font-semibold text-slate-900">{p.patientName}</td>
-                                            <td className="px-4 py-2.5 text-slate-700">
+                                        <tr key={p.id} className="hover:bg-[#FAFAF9]">
+                                            <td className="px-4 py-2.5 whitespace-nowrap text-[#525252]">{formatKarachiDate(p.date, "medium")}</td>
+                                            <td className="px-4 py-2.5 font-semibold text-[#111111]">{p.patientName}</td>
+                                            <td className="px-4 py-2.5 text-[#404040]">
                                                 <div>{p.treatmentName}</div>
                                                 {p.doctorName ? (
-                                                    <span className="inline-block text-[10px] font-semibold text-teal-700 bg-teal-50 px-1.5 py-0.5 rounded mt-0.5">
+                                                    <span className="inline-block text-[10px] font-semibold text-[#8A5E00] bg-[#FFFDF2] px-1.5 py-0.5 rounded mt-0.5">
                                                         {p.doctorName}
                                                     </span>
                                                 ) : null}
-                                                {p.notes ? <span className="block text-[11px] text-slate-400 truncate max-w-xs">{p.notes}</span> : null}
+                                                {p.notes ? <span className="block text-[11px] text-[#737373] truncate max-w-xs">{p.notes}</span> : null}
                                             </td>
                                             <td className="px-4 py-2.5">
                                                 {getPaymentMethodLabel(p.method)}
@@ -695,7 +695,7 @@ export default function ProfitOverviewTab({
                                                     </span>
                                                 ) : null}
                                             </td>
-                                            <td className={`px-4 py-2.5 text-right font-bold whitespace-nowrap ${isRef ? "text-rose-700" : "text-slate-900"}`}>
+                                            <td className={`px-4 py-2.5 text-right font-bold whitespace-nowrap ${isRef ? "text-rose-700" : "text-[#111111]"}`}>
                                                 {isRef ? "− " : ""}
                                                 {formatPKR(p.amount)}
                                             </td>

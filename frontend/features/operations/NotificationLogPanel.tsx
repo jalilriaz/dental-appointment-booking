@@ -134,10 +134,10 @@ export default function NotificationLogPanel({
                 }
             />
 
-            <div className="rounded-2xl border border-slate-200 bg-white shadow-xs overflow-hidden">
+            <div className="rounded-2xl border border-[#E7E2D8] bg-white shadow-xs overflow-hidden">
                 <div className="overflow-x-auto">
                     <table className="w-full text-left border-collapse text-xs">
-                        <thead className="bg-slate-50 border-b border-slate-200 text-slate-600 font-semibold">
+                        <thead className="bg-[#FAFAF9] border-b border-[#E7E2D8] text-[#525252] font-semibold">
                             <tr>
                                 <th className="px-4 py-3">Timestamp</th>
                                 <th className="px-4 py-3">Channel</th>
@@ -147,29 +147,29 @@ export default function NotificationLogPanel({
                                 <th className="px-4 py-3 text-right">Action</th>
                             </tr>
                         </thead>
-                        <tbody className={`divide-y divide-slate-100 transition-opacity ${loading ? "opacity-60" : ""}`}>
+                        <tbody className={`divide-y divide-[#F0ECE3] transition-opacity ${loading ? "opacity-60" : ""}`}>
                             {logs.length === 0 ? (
-                                <tr><td colSpan={6} className="py-10 text-center text-slate-500">No notification attempts match this filter.</td></tr>
+                                <tr><td colSpan={6} className="py-10 text-center text-[#666666]">No notification attempts match this filter.</td></tr>
                             ) : logs.map((l) => (
-                                <tr key={l.id} className="hover:bg-slate-50/70">
-                                    <td className="px-4 py-3 whitespace-nowrap text-slate-600">{formatKarachiDate(l.createdAt, "short")} · {formatKarachiTime(l.createdAt)}</td>
-                                    <td className="px-4 py-3 font-semibold text-slate-800">{l.channel}</td>
+                                <tr key={l.id} className="hover:bg-[#FAFAF9]/70">
+                                    <td className="px-4 py-3 whitespace-nowrap text-[#525252]">{formatKarachiDate(l.createdAt, "short")} · {formatKarachiTime(l.createdAt)}</td>
+                                    <td className="px-4 py-3 font-semibold text-[#262626]">{l.channel}</td>
                                     <td className="px-4 py-3">
-                                        <p className="font-semibold text-slate-900">{l.patientName || "Patient"}</p>
-                                        <p className="text-[11px] text-slate-500">{l.recipient}</p>
+                                        <p className="font-semibold text-[#111111]">{l.patientName || "Patient"}</p>
+                                        <p className="text-[11px] text-[#666666]">{l.recipient}</p>
                                     </td>
                                     <td className="px-4 py-3 max-w-xs">
-                                        <p className="font-medium text-slate-800">{l.templateKey}</p>
+                                        <p className="font-medium text-[#262626]">{l.templateKey}</p>
                                         {l.errorMessage ? (
                                             <p className="text-[11px] text-rose-700 truncate" title={l.errorMessage}>{l.errorMessage}</p>
                                         ) : l.messagePreview ? (
-                                            <p className="text-[11px] text-slate-500 truncate">{l.messagePreview}</p>
+                                            <p className="text-[11px] text-[#666666] truncate">{l.messagePreview}</p>
                                         ) : null}
                                     </td>
                                     <td className="px-4 py-3"><StatusBadge status={l.status} /></td>
                                     <td className="px-4 py-3 text-right">
                                         {(l.status === "FAILED" || l.status === "SKIPPED") && (
-                                            <button type="button" disabled={retryingId === l.id} onClick={() => handleRetry(l.id)} className="inline-flex items-center gap-1 px-2.5 py-1 rounded-lg border border-teal-200 text-teal-700 hover:bg-teal-50 font-semibold cursor-pointer disabled:opacity-50">
+                                            <button type="button" disabled={retryingId === l.id} onClick={() => handleRetry(l.id)} className="inline-flex items-center gap-1 px-2.5 py-1 rounded-lg border border-[#EADBC1] text-[#8A5E00] hover:bg-[#FFFDF2] font-semibold cursor-pointer disabled:opacity-50">
                                                 <ReplayOutlined sx={{ fontSize: 14 }} /> {retryingId === l.id ? "..." : "Retry"}
                                             </button>
                                         )}

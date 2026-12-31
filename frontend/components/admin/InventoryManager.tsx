@@ -155,7 +155,7 @@ export default function InventoryManager({ initialItems }: { initialItems: Inven
             <div className="glass-card rounded-xl p-4 flex flex-wrap items-center justify-between gap-3">
                 <div className="flex gap-4">
                     <div>
-                        <p className="text-xs text-slate-400 uppercase font-semibold">Total Items</p>
+                        <p className="text-xs text-[#737373] uppercase font-semibold">Total Items</p>
                         <p className="text-xl font-bold text-white">{items.length}</p>
                     </div>
                     {lowStockCount > 0 && (
@@ -167,15 +167,15 @@ export default function InventoryManager({ initialItems }: { initialItems: Inven
                 </div>
                 <div className="flex gap-2 items-center">
                     <div className="relative">
-                        <SearchOutlinedIcon className="absolute left-3 top-1/2 -translate-y-1/2 size-4 text-slate-400" />
+                        <SearchOutlinedIcon className="absolute left-3 top-1/2 -translate-y-1/2 size-4 text-[#737373]" />
                         <Input
                             placeholder="Search items..."
                             value={search}
                             onChange={(e) => setSearch(e.target.value)}
-                            className="pl-10 w-56 bg-white/[0.04] border-white/10 text-white placeholder:text-slate-500 focus:border-teal-500/50 focus:ring-teal-500/20"
+                            className="pl-10 w-56 bg-white/[0.04] border-white/10 text-white placeholder:text-[#666666] focus:border-[#CA8A04]/50 focus:ring-[#CA8A04]/20"
                         />
                     </div>
-                    <Button onClick={openAdd} className="btn-brand border-0 gap-1.5 shadow-lg shadow-teal-500/20">
+                    <Button onClick={openAdd} className="btn-brand border-0 gap-1.5 shadow-lg shadow-black/15">
                         <AddOutlinedIcon className="size-4" />
                         Add Item
                     </Button>
@@ -188,11 +188,11 @@ export default function InventoryManager({ initialItems }: { initialItems: Inven
                     <table className="w-full text-sm">
                         <thead className="bg-white/[0.03] border-b border-white/[0.06]">
                             <tr>
-                                <th className="text-left px-4 py-3 text-xs font-semibold text-slate-400 uppercase">Item Name</th>
-                                <th className="text-center px-4 py-3 text-xs font-semibold text-slate-400 uppercase">Quantity</th>
-                                <th className="text-center px-4 py-3 text-xs font-semibold text-slate-400 uppercase">Min Threshold</th>
-                                <th className="text-center px-4 py-3 text-xs font-semibold text-slate-400 uppercase">Status</th>
-                                <th className="text-right px-4 py-3 text-xs font-semibold text-slate-400 uppercase">Actions</th>
+                                <th className="text-left px-4 py-3 text-xs font-semibold text-[#737373] uppercase">Item Name</th>
+                                <th className="text-center px-4 py-3 text-xs font-semibold text-[#737373] uppercase">Quantity</th>
+                                <th className="text-center px-4 py-3 text-xs font-semibold text-[#737373] uppercase">Min Threshold</th>
+                                <th className="text-center px-4 py-3 text-xs font-semibold text-[#737373] uppercase">Status</th>
+                                <th className="text-right px-4 py-3 text-xs font-semibold text-[#737373] uppercase">Actions</th>
                             </tr>
                         </thead>
                         <tbody className="divide-y divide-white/[0.04]">
@@ -208,7 +208,7 @@ export default function InventoryManager({ initialItems }: { initialItems: Inven
                                     >
                                         <td className="px-4 py-3">
                                             <div className="flex items-center gap-2">
-                                                <Inventory2OutlinedIcon className={`size-4 ${isLow ? "text-amber-400" : "text-slate-400"}`} />
+                                                <Inventory2OutlinedIcon className={`size-4 ${isLow ? "text-amber-400" : "text-[#737373]"}`} />
                                                 <span className="font-medium text-white">{item.itemName}</span>
                                             </div>
                                         </td>
@@ -217,7 +217,7 @@ export default function InventoryManager({ initialItems }: { initialItems: Inven
                                                 {item.quantity}
                                             </span>
                                         </td>
-                                        <td className="px-4 py-3 text-center text-slate-400">{item.minThreshold}</td>
+                                        <td className="px-4 py-3 text-center text-[#737373]">{item.minThreshold}</td>
                                         <td className="px-4 py-3 text-center">
                                             {isLow ? (
                                                 <span className="inline-flex items-center gap-1 px-2 py-1 rounded-full text-xs font-semibold bg-amber-500/15 text-amber-400 border border-amber-500/30">
@@ -234,14 +234,14 @@ export default function InventoryManager({ initialItems }: { initialItems: Inven
                                             <div className="flex justify-end gap-1">
                                                 <button
                                                     onClick={() => openEdit(item)}
-                                                    className="p-1.5 rounded-lg hover:bg-white/[0.06] text-slate-400 hover:text-white cursor-pointer transition-premium"
+                                                    className="p-1.5 rounded-lg hover:bg-white/[0.06] text-[#737373] hover:text-white cursor-pointer transition-premium"
                                                     title="Edit"
                                                 >
                                                     <EditOutlinedIcon className="size-4" />
                                                 </button>
                                                 <button
                                                     onClick={() => setDeleteId(item.id)}
-                                                    className="p-1.5 rounded-lg hover:bg-red-500/10 text-slate-400 hover:text-red-400 cursor-pointer transition-premium"
+                                                    className="p-1.5 rounded-lg hover:bg-red-500/10 text-[#737373] hover:text-red-400 cursor-pointer transition-premium"
                                                     title="Delete"
                                                 >
                                                     <DeleteOutlineOutlinedIcon className="size-4" />
@@ -272,7 +272,7 @@ export default function InventoryManager({ initialItems }: { initialItems: Inven
                 <DialogContent className="sm:max-w-md bg-slate-900 border-white/[0.06] text-white">
                     <DialogHeader>
                         <DialogTitle className="flex items-center gap-2">
-                            <Inventory2OutlinedIcon className="size-5 text-teal-400" />
+                            <Inventory2OutlinedIcon className="size-5 text-[#CA8A04]" />
                             {editItem ? "Edit Item" : "Add New Item"}
                         </DialogTitle>
                     </DialogHeader>
@@ -283,7 +283,7 @@ export default function InventoryManager({ initialItems }: { initialItems: Inven
                                 value={formName}
                                 onChange={(e) => setFormName(e.target.value)}
                                 placeholder="e.g. Disposable Gloves, Composite Resin..."
-                                className="bg-white/[0.04] border-white/10 text-white placeholder:text-slate-500 focus:border-teal-500/50"
+                                className="bg-white/[0.04] border-white/10 text-white placeholder:text-[#666666] focus:border-[#CA8A04]/50"
                                 autoFocus
                             />
                         </div>
@@ -294,7 +294,7 @@ export default function InventoryManager({ initialItems }: { initialItems: Inven
                                     type="number"
                                     value={formQty}
                                     onChange={(e) => setFormQty(e.target.value)}
-                                    className="bg-white/[0.04] border-white/10 text-white focus:border-teal-500/50"
+                                    className="bg-white/[0.04] border-white/10 text-white focus:border-[#CA8A04]/50"
                                     min={0}
                                 />
                             </div>
@@ -304,10 +304,10 @@ export default function InventoryManager({ initialItems }: { initialItems: Inven
                                     type="number"
                                     value={formThreshold}
                                     onChange={(e) => setFormThreshold(e.target.value)}
-                                    className="bg-white/[0.04] border-white/10 text-white focus:border-teal-500/50"
+                                    className="bg-white/[0.04] border-white/10 text-white focus:border-[#CA8A04]/50"
                                     min={0}
                                 />
-                                <p className="text-[10px] text-slate-500 italic">Alert when stock falls to or below this level</p>
+                                <p className="text-[10px] text-[#666666] italic">Alert when stock falls to or below this level</p>
                             </div>
                         </div>
                     </div>

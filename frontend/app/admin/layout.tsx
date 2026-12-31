@@ -1,24 +1,71 @@
 "use client";
 
-import { useState } from "react";
-import Sidebar from "@/components/admin/Sidebar";
-import Header from "@/components/admin/Header";
+import PortalShell, { PortalNavSection } from "@/components/shared/PortalShell";
+import {
+  DashboardOutlined,
+  PersonAddAlt1Outlined,
+  CalendarMonthOutlined,
+  MedicalServicesOutlined,
+  PeopleAltOutlined,
+  AttachMoneyOutlined,
+  SettingsOutlined,
+  BadgeOutlined,
+  ReceiptLongOutlined,
+  PointOfSaleOutlined,
+  MarkEmailReadOutlined,
+  BiotechOutlined,
+  HourglassTopOutlined,
+  StarOutlineOutlined,
+  LocalHospitalOutlined,
+  HistoryOutlined,
+  Inventory2Outlined,
+} from "@mui/icons-material";
+
+const adminNavSections: PortalNavSection[] = [
+  {
+    title: "Clinical Desk",
+    items: [
+      { label: "Dashboard", href: "/admin", icon: DashboardOutlined },
+      { label: "Walk-In Booking", href: "/admin/walk-in", icon: PersonAddAlt1Outlined },
+      { label: "Appointments", href: "/admin/appointments", icon: CalendarMonthOutlined },
+      { label: "Waitlist", href: "/admin/waitlist", icon: HourglassTopOutlined },
+      { label: "Lab Orders", href: "/admin/lab-orders", icon: BiotechOutlined },
+      { label: "Patients Directory", href: "/admin/patients", icon: PeopleAltOutlined },
+    ],
+  },
+  {
+    title: "Practice & Revenue",
+    items: [
+      { label: "Services & Pricing", href: "/admin/services", icon: MedicalServicesOutlined },
+      { label: "Reports & Profit", href: "/admin/revenue", icon: AttachMoneyOutlined },
+      { label: "Expenses", href: "/admin/expenses", icon: ReceiptLongOutlined },
+      { label: "Inventory", href: "/admin/inventory", icon: Inventory2Outlined },
+      { label: "Daily Closing", href: "/admin/closing", icon: PointOfSaleOutlined },
+    ],
+  },
+  {
+    title: "Governance",
+    items: [
+      { label: "Notification Log", href: "/admin/notifications", icon: MarkEmailReadOutlined },
+      { label: "Patient Feedback", href: "/admin/feedback", icon: StarOutlineOutlined },
+      { label: "Doctors", href: "/admin/doctors", icon: LocalHospitalOutlined },
+      { label: "Staff Accounts", href: "/admin/staff", icon: BadgeOutlined },
+      { label: "Audit Logs", href: "/admin/audit-logs", icon: HistoryOutlined },
+      { label: "Clinic Settings", href: "/admin/settings", icon: SettingsOutlined },
+    ],
+  },
+];
 
 export default function AdminLayout({ children }: { children: React.ReactNode }) {
-    const [sidebarOpen, setSidebarOpen] = useState(false);
-
-    return (
-        <div className="min-h-screen bg-slate-50/80 overflow-x-clip">
-            <Sidebar
-                open={sidebarOpen}
-                onClose={() => setSidebarOpen(false)}
-            />
-            <div className="lg:pl-64 flex flex-col min-h-screen min-w-0">
-                <Header onMenuClick={() => setSidebarOpen(true)} />
-                <main className="flex-1 p-4 sm:p-6 lg:p-8 w-full max-w-[1600px] mx-auto min-w-0">
-                    {children}
-                </main>
-            </div>
-        </div>
-    );
+  return (
+    <PortalShell
+      navSections={adminNavSections}
+      portalLabel="Clinical Suite"
+      headerLabel="Admin"
+      homeHref="/admin"
+      maxWidthClass="max-w-[1600px] mx-auto"
+    >
+      {children}
+    </PortalShell>
+  );
 }

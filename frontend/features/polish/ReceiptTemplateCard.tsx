@@ -141,18 +141,18 @@ export default function ReceiptTemplateCard({
     return (
         <section
             id="receipt-template"
-            className="bg-white rounded-3xl p-6 sm:p-7 border border-slate-200/90 shadow-2xs space-y-6"
+            className="bg-white rounded-3xl p-6 sm:p-7 border border-[#E7E2D8] shadow-2xs space-y-6"
         >
-            <div className="flex flex-wrap items-start justify-between gap-4 pb-4 border-b border-slate-100">
+            <div className="flex flex-wrap items-start justify-between gap-4 pb-4 border-b border-[#F0ECE3]">
                 <div className="flex items-start gap-3.5">
-                    <div className="size-11 rounded-2xl bg-teal-50 border border-teal-200/80 flex items-center justify-center text-teal-700 shrink-0">
+                    <div className="size-11 rounded-2xl bg-[#FFFDF2] border border-[#EADBC1] flex items-center justify-center text-[#8A5E00] shrink-0">
                         <ReceiptLongOutlined sx={{ fontSize: 22 }} />
                     </div>
                     <div>
-                        <h2 className="text-base sm:text-lg font-black text-slate-900 tracking-tight">
+                        <h2 className="text-base sm:text-lg font-black text-[#111111] tracking-tight">
                             Bill &amp; Payment Receipt Template
                         </h2>
-                        <p className="text-xs text-slate-500 font-medium mt-0.5">
+                        <p className="text-xs text-[#666666] font-medium mt-0.5">
                             Customize receipt layout, paper size, header/footer text, and visible fields for both Admin &amp; Receptionist printing.
                         </p>
                     </div>
@@ -161,7 +161,7 @@ export default function ReceiptTemplateCard({
                     <button
                         type="button"
                         onClick={() => setTpl({ ...DEFAULT_RECEIPT_TEMPLATE })}
-                        className="inline-flex items-center gap-1.5 px-3 py-2 rounded-xl border border-slate-200 bg-white hover:bg-slate-50 text-xs font-bold text-slate-700 cursor-pointer"
+                        className="inline-flex items-center gap-1.5 px-3 py-2 rounded-xl border border-[#E7E2D8] bg-white hover:bg-[#FAFAF9] text-xs font-bold text-[#404040] cursor-pointer"
                     >
                         <RestartAltOutlined sx={{ fontSize: 15 }} />
                         <span>Reset</span>
@@ -169,7 +169,7 @@ export default function ReceiptTemplateCard({
                     <button
                         type="button"
                         onClick={handleTestPrint}
-                        className="inline-flex items-center gap-1.5 px-3 py-2 rounded-xl border border-teal-200 bg-teal-50 hover:bg-teal-100 text-xs font-bold text-teal-800 cursor-pointer"
+                        className="inline-flex items-center gap-1.5 px-3 py-2 rounded-xl border border-[#EADBC1] bg-[#FFFDF2] hover:bg-[#FEF3C7] text-xs font-bold text-[#8A5E00] cursor-pointer"
                     >
                         <PrintOutlined sx={{ fontSize: 15 }} />
                         <span>Test Print</span>
@@ -178,7 +178,7 @@ export default function ReceiptTemplateCard({
                         type="button"
                         disabled={saving}
                         onClick={handleSave}
-                        className="inline-flex items-center gap-1.5 px-4 py-2 rounded-xl bg-teal-600 hover:bg-teal-700 text-white text-xs font-extrabold shadow-xs cursor-pointer disabled:opacity-50"
+                        className="inline-flex items-center gap-1.5 px-4 py-2 rounded-xl bg-[#0A0A0A] hover:bg-[#111111] text-[#FFD700] text-xs font-extrabold shadow-xs cursor-pointer disabled:opacity-50"
                     >
                         <SaveOutlined sx={{ fontSize: 15 }} />
                         <span>{saving ? "Saving..." : "Save Template"}</span>
@@ -191,7 +191,7 @@ export default function ReceiptTemplateCard({
                 <div className="xl:col-span-6 space-y-5 text-xs">
                     {/* Preset Selector */}
                     <div className="space-y-2">
-                        <label className="block font-extrabold text-slate-700">Receipt Style Preset</label>
+                        <label className="block font-extrabold text-[#404040]">Receipt Style Preset</label>
                         <div className="grid grid-cols-1 sm:grid-cols-3 gap-2">
                             {PRESET_OPTIONS.map((opt) => {
                                 const active = tpl.preset === opt.value;
@@ -213,14 +213,14 @@ export default function ReceiptTemplateCard({
                                         }
                                         className={`p-3 rounded-xl border text-left transition-all cursor-pointer ${
                                             active
-                                                ? "border-teal-600 bg-teal-50/80 ring-1 ring-teal-500/30"
-                                                : "border-slate-200 bg-white hover:border-slate-300"
+                                                ? "border-[#CA8A04] bg-[#FFFDF2] ring-1 ring-[#FFD700]/40"
+                                                : "border-[#E7E2D8] bg-white hover:border-[#D6D0C4]"
                                         }`}
                                     >
-                                        <p className={`font-extrabold ${active ? "text-teal-900" : "text-slate-900"}`}>
+                                        <p className={`font-extrabold ${active ? "text-[#8A5E00]" : "text-[#111111]"}`}>
                                             {opt.label}
                                         </p>
-                                        <p className="text-[10.5px] text-slate-500 mt-0.5">{opt.desc}</p>
+                                        <p className="text-[10.5px] text-[#666666] mt-0.5">{opt.desc}</p>
                                     </button>
                                 );
                             })}
@@ -229,7 +229,7 @@ export default function ReceiptTemplateCard({
 
                     {/* Paper Size */}
                     <div className="space-y-1.5">
-                        <label className="block font-extrabold text-slate-700">Printer Paper Size</label>
+                        <label className="block font-extrabold text-[#404040]">Printer Paper Size</label>
                         <div className="flex flex-wrap gap-2">
                             {PAPER_OPTIONS.map((opt) => (
                                 <button
@@ -239,7 +239,7 @@ export default function ReceiptTemplateCard({
                                     className={`px-3 py-1.5 rounded-lg border font-bold cursor-pointer ${
                                         tpl.paperSize === opt.value
                                             ? "bg-slate-900 text-white border-slate-900"
-                                            : "bg-white text-slate-700 border-slate-200 hover:bg-slate-50"
+                                            : "bg-white text-[#404040] border-[#E7E2D8] hover:bg-[#FAFAF9]"
                                     }`}
                                 >
                                     {opt.label}
@@ -251,67 +251,67 @@ export default function ReceiptTemplateCard({
                     {/* Header & Footer Text */}
                     <div className="grid grid-cols-1 sm:grid-cols-2 gap-3">
                         <div className="space-y-1">
-                            <label className="block font-bold text-slate-700">
-                                Header Title Override <span className="text-slate-400 font-normal">(optional)</span>
+                            <label className="block font-bold text-[#404040]">
+                                Header Title Override <span className="text-[#737373] font-normal">(optional)</span>
                             </label>
                             <input
                                 type="text"
                                 value={tpl.headerTitle}
                                 onChange={(e) => setTpl((p) => ({ ...p, headerTitle: e.target.value }))}
                                 placeholder={clinicMeta.clinicName}
-                                className="w-full h-9 px-3 rounded-xl border border-slate-200 text-xs font-medium focus:outline-none focus:border-teal-500"
+                                className="w-full h-9 px-3 rounded-xl border border-[#E7E2D8] text-xs font-medium focus:outline-none focus:border-[#CA8A04]"
                             />
                         </div>
                         <div className="space-y-1">
-                            <label className="block font-bold text-slate-700">Header Subtitle / Tagline</label>
+                            <label className="block font-bold text-[#404040]">Header Subtitle / Tagline</label>
                             <input
                                 type="text"
                                 value={tpl.headerSubtitle}
                                 onChange={(e) => setTpl((p) => ({ ...p, headerSubtitle: e.target.value }))}
                                 placeholder="Dental & Aesthetic Care · Clinical Receipt"
-                                className="w-full h-9 px-3 rounded-xl border border-slate-200 text-xs font-medium focus:outline-none focus:border-teal-500"
+                                className="w-full h-9 px-3 rounded-xl border border-[#E7E2D8] text-xs font-medium focus:outline-none focus:border-[#CA8A04]"
                             />
                         </div>
                     </div>
 
                     <div className="space-y-1">
-                        <label className="block font-bold text-slate-700">Signature Line Label</label>
+                        <label className="block font-bold text-[#404040]">Signature Line Label</label>
                         <input
                             type="text"
                             value={tpl.signatureLabel}
                             onChange={(e) => setTpl((p) => ({ ...p, signatureLabel: e.target.value }))}
                             placeholder="Authorized Signature / Stamp"
-                            className="w-full h-9 px-3 rounded-xl border border-slate-200 text-xs font-medium focus:outline-none focus:border-teal-500"
+                            className="w-full h-9 px-3 rounded-xl border border-[#E7E2D8] text-xs font-medium focus:outline-none focus:border-[#CA8A04]"
                         />
                     </div>
 
                     <div className="space-y-1">
-                        <label className="block font-bold text-slate-700">Footer Thank-You Note</label>
+                        <label className="block font-bold text-[#404040]">Footer Thank-You Note</label>
                         <textarea
                             rows={2}
                             value={tpl.footerNote}
                             onChange={(e) => setTpl((p) => ({ ...p, footerNote: e.target.value }))}
                             placeholder="Thank you for trusting Elite Dental Centre..."
-                            className="w-full p-2.5 rounded-xl border border-slate-200 text-xs font-medium focus:outline-none focus:border-teal-500 resize-none"
+                            className="w-full p-2.5 rounded-xl border border-[#E7E2D8] text-xs font-medium focus:outline-none focus:border-[#CA8A04] resize-none"
                         />
                     </div>
 
                     <div className="space-y-1">
-                        <label className="block font-bold text-slate-700">
-                            Terms / Policy Line <span className="text-slate-400 font-normal">(optional)</span>
+                        <label className="block font-bold text-[#404040]">
+                            Terms / Policy Line <span className="text-[#737373] font-normal">(optional)</span>
                         </label>
                         <input
                             type="text"
                             value={tpl.termsLine}
                             onChange={(e) => setTpl((p) => ({ ...p, termsLine: e.target.value }))}
                             placeholder="e.g. Fees once paid are non-refundable after procedure initiation."
-                            className="w-full h-9 px-3 rounded-xl border border-slate-200 text-xs font-medium focus:outline-none focus:border-teal-500"
+                            className="w-full h-9 px-3 rounded-xl border border-[#E7E2D8] text-xs font-medium focus:outline-none focus:border-[#CA8A04]"
                         />
                     </div>
 
                     {/* Toggleable Sections */}
                     <div className="space-y-2">
-                        <label className="block font-extrabold text-slate-700">Visible Sections &amp; Columns</label>
+                        <label className="block font-extrabold text-[#404040]">Visible Sections &amp; Columns</label>
                         <div className="grid grid-cols-2 sm:grid-cols-3 gap-2">
                             {TOGGLE_ITEMS.map(({ key, label }) => {
                                 const checked = Boolean(tpl[key]);
@@ -320,8 +320,8 @@ export default function ReceiptTemplateCard({
                                         key={key}
                                         className={`flex items-center gap-2 px-2.5 py-2 rounded-xl border cursor-pointer transition-colors ${
                                             checked
-                                                ? "bg-teal-50/70 border-teal-200 text-teal-950 font-bold"
-                                                : "bg-slate-50/70 border-slate-200 text-slate-500 font-medium"
+                                                ? "bg-[#FFFDF2] border-[#EADBC1] text-[#111111] font-bold"
+                                                : "bg-[#FAFAF9]/70 border-[#E7E2D8] text-[#666666] font-medium"
                                         }`}
                                     >
                                         <input
@@ -330,7 +330,7 @@ export default function ReceiptTemplateCard({
                                             onChange={(e) =>
                                                 setTpl((prev) => ({ ...prev, [key]: e.target.checked }))
                                             }
-                                            className="accent-teal-600 cursor-pointer"
+                                            className="accent-[#CA8A04] cursor-pointer"
                                         />
                                         <span className="text-[11px] leading-tight">{label}</span>
                                     </label>
@@ -341,8 +341,8 @@ export default function ReceiptTemplateCard({
                 </div>
 
                 {/* Right: Live Preview */}
-                <div className="xl:col-span-6 rounded-2xl bg-slate-100/80 border border-slate-200 p-4 sm:p-5 space-y-2.5">
-                    <div className="flex items-center justify-between text-[11px] font-bold text-slate-500 uppercase tracking-wider">
+                <div className="xl:col-span-6 rounded-2xl bg-[#F5F3EE] border border-[#E7E2D8] p-4 sm:p-5 space-y-2.5">
+                    <div className="flex items-center justify-between text-[11px] font-bold text-[#666666] uppercase tracking-wider">
                         <span>Live Receipt Preview</span>
                         <span>Paper: {tpl.paperSize.replace("_", " ")}</span>
                     </div>

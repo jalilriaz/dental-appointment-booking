@@ -59,14 +59,14 @@ export default function CurrentPatientsCard({
     const paged = filtered.slice((page - 1) * pageSize, page * pageSize);
 
     return (
-        <div className="bg-white rounded-2xl border border-slate-200/80 overflow-hidden">
-            <div className="p-4 sm:p-5 border-b border-slate-100 space-y-3">
+        <div className="bg-white rounded-2xl border border-[#E7E2D8] overflow-hidden">
+            <div className="p-4 sm:p-5 border-b border-[#F0ECE3] space-y-3">
                 <div className="flex flex-col sm:flex-row sm:items-center justify-between gap-3">
                     <div>
-                        <h2 className="text-base font-bold text-slate-900">
+                        <h2 className="text-base font-bold text-[#111111]">
                             {isToday ? "Today's patients" : "Current patients"}
                         </h2>
-                        <p className="text-xs text-slate-500">
+                        <p className="text-xs text-[#666666]">
                             {filtered.length} appointment{filtered.length === 1 ? "" : "s"} shown
                         </p>
                     </div>
@@ -81,7 +81,7 @@ export default function CurrentPatientsCard({
                             <button
                                 type="button"
                                 onClick={onAddPatientClick}
-                                className="inline-flex items-center gap-1.5 px-3 py-1.5 rounded-xl bg-teal-600 hover:bg-teal-700 text-white text-xs font-semibold cursor-pointer"
+                                className="inline-flex items-center gap-1.5 px-3 py-1.5 rounded-xl bg-[#0A0A0A] hover:bg-[#111111] text-[#FFD700] text-xs font-semibold cursor-pointer"
                             >
                                 <PersonAddAlt1Outlined sx={{ fontSize: 15 }} />
                                 <span>Add patient</span>
@@ -89,7 +89,7 @@ export default function CurrentPatientsCard({
                         ) : (
                             <Link
                                 href={`/${role === "ADMIN" ? "admin" : "staff"}/walk-in`}
-                                className="inline-flex items-center gap-1.5 px-3 py-1.5 rounded-xl bg-teal-600 hover:bg-teal-700 text-white text-xs font-semibold"
+                                className="inline-flex items-center gap-1.5 px-3 py-1.5 rounded-xl bg-[#0A0A0A] hover:bg-[#111111] text-[#FFD700] text-xs font-semibold"
                             >
                                 <PersonAddAlt1Outlined sx={{ fontSize: 15 }} />
                                 <span>Add patient</span>
@@ -104,7 +104,7 @@ export default function CurrentPatientsCard({
                             value={statusFilter}
                             onValueChange={(v) => { setStatusFilter(v); setPage(1); }}
                         >
-                            <SelectTrigger size="sm" className="w-full h-9 bg-slate-50/80 border-slate-200 text-xs font-semibold">
+                            <SelectTrigger size="sm" className="w-full h-9 bg-[#FAFAF9] border-[#E7E2D8] text-xs font-semibold">
                                 <SelectValue placeholder="All statuses" />
                             </SelectTrigger>
                             <SelectContent position="popper" side="bottom" align="start" className="max-h-72 min-w-[var(--radix-select-trigger-width)]">

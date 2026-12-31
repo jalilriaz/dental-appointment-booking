@@ -21,7 +21,7 @@ interface ServicesToolbarProps {
 
 export default function ServicesToolbar(p: ServicesToolbarProps) {
     return (
-        <div className="bg-white rounded-2xl border border-slate-200/80 p-4 space-y-3">
+        <div className="bg-white rounded-2xl border border-[#E7E2D8] p-4 space-y-3">
             <div className="flex flex-col sm:flex-row sm:items-center justify-between gap-3">
                 <SearchInput value={p.search} onChange={p.onSearchChange} placeholder="Search service or category..." className="sm:w-72" />
                 <div className="flex flex-wrap items-center gap-2">
@@ -47,9 +47,9 @@ export default function ServicesToolbar(p: ServicesToolbarProps) {
                             <SelectItem value="bookings" className="text-xs">Most booked</SelectItem>
                         </SelectContent>
                     </Select>
-                    <div className="inline-flex rounded-xl border border-slate-200 p-0.5 bg-slate-50">
-                        <button type="button" onClick={() => p.onViewModeChange("table")} aria-label="Table view" className={`p-1.5 rounded-lg cursor-pointer ${p.viewMode === "table" ? "bg-white text-slate-900 shadow-sm" : "text-slate-500"}`}><TableRowsOutlined sx={{ fontSize: 16 }} /></button>
-                        <button type="button" onClick={() => p.onViewModeChange("grid")} aria-label="Grid view" className={`p-1.5 rounded-lg cursor-pointer ${p.viewMode === "grid" ? "bg-white text-slate-900 shadow-sm" : "text-slate-500"}`}><GridViewOutlined sx={{ fontSize: 16 }} /></button>
+                    <div className="inline-flex rounded-xl border border-[#E7E2D8] p-0.5 bg-[#FAFAF9]">
+                        <button type="button" onClick={() => p.onViewModeChange("table")} aria-label="Table view" className={`p-1.5 rounded-lg cursor-pointer ${p.viewMode === "table" ? "bg-white text-[#111111] shadow-sm" : "text-[#666666]"}`}><TableRowsOutlined sx={{ fontSize: 16 }} /></button>
+                        <button type="button" onClick={() => p.onViewModeChange("grid")} aria-label="Grid view" className={`p-1.5 rounded-lg cursor-pointer ${p.viewMode === "grid" ? "bg-white text-[#111111] shadow-sm" : "text-[#666666]"}`}><GridViewOutlined sx={{ fontSize: 16 }} /></button>
                     </div>
                 </div>
             </div>

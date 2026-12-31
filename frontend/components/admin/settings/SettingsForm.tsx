@@ -561,16 +561,16 @@ export default function SettingsForm({
                 {/* ─────────────────────────────────────────────────────────────
                     CARD 1: CLINIC PROFILE & OFFICIAL RECEIPT INFORMATION
                     ───────────────────────────────────────────────────────────── */}
-                <div className="bg-white rounded-3xl p-6 sm:p-7 border border-slate-200/90 shadow-2xs space-y-5">
-                    <div className="flex items-start gap-4 pb-2 border-b border-slate-100">
-                        <div className="size-11 rounded-2xl bg-teal-50 border border-teal-200/80 flex items-center justify-center text-teal-700 shadow-2xs shrink-0">
+                <div className="bg-white rounded-3xl p-6 sm:p-7 border border-[#E7E2D8] shadow-2xs space-y-5">
+                    <div className="flex items-start gap-4 pb-2 border-b border-[#F0ECE3]">
+                        <div className="size-11 rounded-2xl bg-[#FFFDF2] border border-[#EADBC1] flex items-center justify-center text-[#8A5E00] shadow-2xs shrink-0">
                             <BusinessOutlined sx={{ fontSize: 22 }} />
                         </div>
                         <div>
-                            <h2 className="text-base sm:text-lg font-black text-slate-900 tracking-tight">
+                            <h2 className="text-base sm:text-lg font-black text-[#111111] tracking-tight">
                                 Clinic Profile &amp; Receipt Identity
                             </h2>
-                            <p className="text-xs text-slate-500 font-medium">
+                            <p className="text-xs text-[#666666] font-medium">
                                 Official clinic details displayed on public headers, footers, and patient invoices.
                             </p>
                         </div>
@@ -579,8 +579,8 @@ export default function SettingsForm({
                     <div className="space-y-4">
                         {/* Clinic Name */}
                         <div className="space-y-1.5">
-                            <Label className="text-xs font-bold text-slate-700 flex items-center gap-1.5">
-                                <BusinessOutlined sx={{ fontSize: 15, color: "#0d9488" }} />
+                            <Label className="text-xs font-bold text-[#404040] flex items-center gap-1.5">
+                                <BusinessOutlined sx={{ fontSize: 15, color: "#9A6B00" }} />
                                 <span>Official Clinic Name</span>
                             </Label>
                             <Input
@@ -588,14 +588,14 @@ export default function SettingsForm({
                                 value={formData.clinicName}
                                 onChange={handleChange}
                                 required
-                                className="rounded-xl border-slate-200 text-xs h-10 font-bold"
+                                className="rounded-xl border-[#E7E2D8] text-xs h-10 font-bold"
                             />
                         </div>
 
                         {/* Physical Address */}
                         <div className="space-y-1.5">
-                            <Label className="text-xs font-bold text-slate-700 flex items-center gap-1.5">
-                                <LocationOnOutlined sx={{ fontSize: 15, color: "#0d9488" }} />
+                            <Label className="text-xs font-bold text-[#404040] flex items-center gap-1.5">
+                                <LocationOnOutlined sx={{ fontSize: 15, color: "#9A6B00" }} />
                                 <span>Physical Location &amp; Plaza Address</span>
                             </Label>
                             <Input
@@ -603,15 +603,15 @@ export default function SettingsForm({
                                 value={formData.clinicAddress}
                                 onChange={handleChange}
                                 required
-                                className="rounded-xl border-slate-200 text-xs h-10"
+                                className="rounded-xl border-[#E7E2D8] text-xs h-10"
                             />
                         </div>
 
                         {/* Phones */}
                         <div className="grid grid-cols-1 sm:grid-cols-2 gap-3">
                             <div className="space-y-1.5">
-                                <Label className="text-xs font-bold text-slate-700 flex items-center gap-1.5">
-                                    <PhoneOutlined sx={{ fontSize: 15, color: "#0d9488" }} />
+                                <Label className="text-xs font-bold text-[#404040] flex items-center gap-1.5">
+                                    <PhoneOutlined sx={{ fontSize: 15, color: "#9A6B00" }} />
                                     <span>Landline Phone</span>
                                 </Label>
                                 <Input
@@ -619,13 +619,13 @@ export default function SettingsForm({
                                     value={formData.landlinePhone}
                                     onChange={handleChange}
                                     placeholder="051-2340093"
-                                    className="rounded-xl border-slate-200 text-xs h-10"
+                                    className="rounded-xl border-[#E7E2D8] text-xs h-10"
                                 />
                             </div>
 
                             <div className="space-y-1.5">
-                                <Label className="text-xs font-bold text-slate-700 flex items-center gap-1.5">
-                                    <PhoneOutlined sx={{ fontSize: 15, color: "#0d9488" }} />
+                                <Label className="text-xs font-bold text-[#404040] flex items-center gap-1.5">
+                                    <PhoneOutlined sx={{ fontSize: 15, color: "#9A6B00" }} />
                                     <span>Clinic Mobile</span>
                                 </Label>
                                 <Input
@@ -633,7 +633,7 @@ export default function SettingsForm({
                                     value={formData.mobilePhone}
                                     onChange={handleChange}
                                     placeholder="0303-5080011"
-                                    className="rounded-xl border-slate-200 text-xs h-10"
+                                    className="rounded-xl border-[#E7E2D8] text-xs h-10"
                                 />
                             </div>
                         </div>
@@ -641,7 +641,7 @@ export default function SettingsForm({
                         {/* WhatsApp & Email */}
                         <div className="grid grid-cols-1 sm:grid-cols-2 gap-3">
                             <div className="space-y-1.5">
-                                <Label className="text-xs font-bold text-slate-700 flex items-center gap-1.5">
+                                <Label className="text-xs font-bold text-[#404040] flex items-center gap-1.5">
                                     <WhatsApp sx={{ fontSize: 15, color: "#16a34a" }} />
                                     <span>WhatsApp Support No.</span>
                                 </Label>
@@ -650,13 +650,13 @@ export default function SettingsForm({
                                     value={formData.whatsappNumber}
                                     onChange={handleChange}
                                     placeholder="+92 314 5475528"
-                                    className="rounded-xl border-slate-200 text-xs h-10"
+                                    className="rounded-xl border-[#E7E2D8] text-xs h-10"
                                 />
                             </div>
 
                             <div className="space-y-1.5">
-                                <Label className="text-xs font-bold text-slate-700 flex items-center gap-1.5">
-                                    <EmailOutlined sx={{ fontSize: 15, color: "#0d9488" }} />
+                                <Label className="text-xs font-bold text-[#404040] flex items-center gap-1.5">
+                                    <EmailOutlined sx={{ fontSize: 15, color: "#9A6B00" }} />
                                     <span>Official Contact Email</span>
                                 </Label>
                                 <Input
@@ -665,15 +665,15 @@ export default function SettingsForm({
                                     value={formData.clinicEmail}
                                     onChange={handleChange}
                                     placeholder="info@elitedental.com"
-                                    className="rounded-xl border-slate-200 text-xs h-10"
+                                    className="rounded-xl border-[#E7E2D8] text-xs h-10"
                                 />
                             </div>
                         </div>
 
                         {/* PMDC Registration */}
                         <div className="space-y-1.5">
-                            <Label className="text-xs font-bold text-slate-700 flex items-center gap-1.5">
-                                <BadgeOutlined sx={{ fontSize: 15, color: "#0d9488" }} />
+                            <Label className="text-xs font-bold text-[#404040] flex items-center gap-1.5">
+                                <BadgeOutlined sx={{ fontSize: 15, color: "#9A6B00" }} />
                                 <span>PMDC / Regulatory Registration No.</span>
                             </Label>
                             <Input
@@ -681,14 +681,14 @@ export default function SettingsForm({
                                 value={formData.pmdcRegNumber}
                                 onChange={handleChange}
                                 placeholder="PMDC Registration #"
-                                className="rounded-xl border-slate-200 text-xs h-10"
+                                className="rounded-xl border-[#E7E2D8] text-xs h-10"
                             />
                         </div>
 
                         {/* Receipt Footer Disclaimer */}
                         <div className="space-y-1.5">
-                            <Label className="text-xs font-bold text-slate-700 flex items-center gap-1.5">
-                                <ReceiptLongOutlined sx={{ fontSize: 15, color: "#0d9488" }} />
+                            <Label className="text-xs font-bold text-[#404040] flex items-center gap-1.5">
+                                <ReceiptLongOutlined sx={{ fontSize: 15, color: "#9A6B00" }} />
                                 <span>Official Invoice &amp; Receipt Footer Note</span>
                             </Label>
                             <textarea
@@ -696,7 +696,7 @@ export default function SettingsForm({
                                 value={formData.receiptFooter}
                                 onChange={handleChange}
                                 rows={2}
-                                className="w-full px-3 py-2 rounded-xl border border-slate-200 text-xs font-medium text-slate-800 focus:bg-white focus:border-teal-500 focus:ring-2 focus:ring-teal-500/10 outline-none transition-all resize-none"
+                                className="w-full px-3 py-2 rounded-xl border border-[#E7E2D8] text-xs font-medium text-[#262626] focus:bg-white focus:border-[#CA8A04] focus:ring-2 focus:ring-[#CA8A04]/20/10 outline-none transition-all resize-none"
                             />
                         </div>
                     </div>
@@ -705,9 +705,9 @@ export default function SettingsForm({
                 {/* ─────────────────────────────────────────────────────────────
                     CARD 2: ATTENDING DENTAL SURGEON & CLINICAL CREDENTIALS
                     ───────────────────────────────────────────────────────────── */}
-                <div id="doctor-profile" className="bg-white rounded-3xl p-6 sm:p-7 border border-slate-200/90 shadow-2xs space-y-5 flex flex-col justify-between">
+                <div id="doctor-profile" className="bg-white rounded-3xl p-6 sm:p-7 border border-[#E7E2D8] shadow-2xs space-y-5 flex flex-col justify-between">
                     <div>
-                        <div className="flex items-start justify-between gap-4 pb-3 border-b border-slate-100 flex-wrap">
+                        <div className="flex items-start justify-between gap-4 pb-3 border-b border-[#F0ECE3] flex-wrap">
                             <div className="flex items-center gap-4">
                                 {/* Interactive Avatar with Upload Trigger */}
                                 <div
@@ -715,7 +715,7 @@ export default function SettingsForm({
                                     onClick={() => fileInputRef.current?.click()}
                                     title="Click to upload / change doctor profile photo"
                                 >
-                                    <div className="relative size-16 sm:size-20 rounded-2xl overflow-hidden ring-2 ring-teal-500/40 bg-slate-100 shadow-sm transition-all group-hover:ring-teal-600 group-hover:shadow-md">
+                                    <div className="relative size-16 sm:size-20 rounded-2xl overflow-hidden ring-2 ring-[#CA8A04]/40 bg-[#F5F3EE] shadow-sm transition-all group-hover:ring-[#CA8A04] group-hover:shadow-md">
                                         {doctorData.image ? (
                                             <Image
                                                 src={doctorData.image}
@@ -724,7 +724,7 @@ export default function SettingsForm({
                                                 className="object-cover object-top transition-transform duration-300 group-hover:scale-105"
                                             />
                                         ) : (
-                                            <div className="size-full bg-teal-600 text-white font-bold text-lg flex items-center justify-center">
+                                            <div className="size-full bg-[#0A0A0A] text-[#FFD700] font-bold text-lg flex items-center justify-center">
                                                 {doctorData.name.charAt(0).toUpperCase()}
                                             </div>
                                         )}
@@ -736,26 +736,26 @@ export default function SettingsForm({
                                         {/* Uploading Spinner */}
                                         {uploadingImage && (
                                             <div className="absolute inset-0 bg-slate-900/80 flex flex-col items-center justify-center text-white gap-1">
-                                                <AutorenewOutlined sx={{ fontSize: 20 }} className="animate-spin text-teal-400" />
-                                                <span className="text-[8px] font-black uppercase tracking-widest text-teal-300">Uploading</span>
+                                                <AutorenewOutlined sx={{ fontSize: 20 }} className="animate-spin text-[#CA8A04]" />
+                                                <span className="text-[8px] font-black uppercase tracking-widest text-[#CA8A04]">Uploading</span>
                                             </div>
                                         )}
                                     </div>
-                                    <div className="absolute -bottom-1 -right-1 size-6 rounded-full bg-teal-600 text-white flex items-center justify-center shadow-md border-2 border-white group-hover:bg-teal-700 transition-colors">
+                                    <div className="absolute -bottom-1 -right-1 size-6 rounded-full bg-[#0A0A0A] text-[#FFD700] flex items-center justify-center shadow-md border-2 border-white group-hover:bg-black transition-colors">
                                         <CameraAltOutlined sx={{ fontSize: 13 }} />
                                     </div>
                                 </div>
 
                                 <div>
                                     <div className="flex items-center gap-2 flex-wrap">
-                                        <h2 className="text-base sm:text-lg font-black text-slate-900 tracking-tight">
+                                        <h2 className="text-base sm:text-lg font-black text-[#111111] tracking-tight">
                                             Lead Dental Surgeon Profile
                                         </h2>
-                                        <span className="px-2 py-0.5 rounded-full text-[10px] font-black bg-teal-50 text-teal-800 border border-teal-200/80">
+                                        <span className="px-2 py-0.5 rounded-full text-[10px] font-black bg-[#FFFDF2] text-[#8A5E00] border border-[#EADBC1]">
                                             Sole Practitioner
                                         </span>
                                     </div>
-                                    <p className="text-xs text-slate-500 font-medium mt-0.5">
+                                    <p className="text-xs text-[#666666] font-medium mt-0.5">
                                         Manage practitioner credentials, qualifications, fees, and duty status.
                                     </p>
                                     <div className="flex items-center gap-2 mt-1.5">
@@ -763,13 +763,13 @@ export default function SettingsForm({
                                             type="button"
                                             onClick={() => fileInputRef.current?.click()}
                                             disabled={uploadingImage}
-                                            className="inline-flex items-center gap-1 text-[11px] font-bold text-teal-700 hover:text-teal-900 hover:underline cursor-pointer"
+                                            className="inline-flex items-center gap-1 text-[11px] font-bold text-[#8A5E00] hover:text-[#8A5E00] hover:underline cursor-pointer"
                                         >
                                             <CameraAltOutlined sx={{ fontSize: 13 }} />
                                             <span>{uploadingImage ? "Uploading Photo..." : "Change Profile Photo"}</span>
                                         </button>
                                         <span className="text-slate-300 text-xs">·</span>
-                                        <span className="text-[10px] text-slate-400 font-medium">PNG, JPG or WEBP (Max 5MB)</span>
+                                        <span className="text-[10px] text-[#737373] font-medium">PNG, JPG or WEBP (Max 5MB)</span>
                                     </div>
                                 </div>
                             </div>
@@ -779,7 +779,7 @@ export default function SettingsForm({
                                 size="sm"
                                 disabled={doctorSaving || uploadingImage}
                                 onClick={handleSaveDoctor}
-                                className="bg-teal-600 hover:bg-teal-700 text-white font-bold text-xs h-9 px-3.5 rounded-xl shadow-2xs transition-all active:scale-[0.98] flex items-center gap-1.5 cursor-pointer shrink-0"
+                                className="bg-[#0A0A0A] hover:bg-[#111111] text-[#FFD700] font-bold text-xs h-9 px-3.5 rounded-xl shadow-2xs transition-all active:scale-[0.98] flex items-center gap-1.5 cursor-pointer shrink-0"
                             >
                                 <SaveOutlined sx={{ fontSize: 14 }} />
                                 <span>{doctorSaving ? "Saving..." : "Save Doctor"}</span>
@@ -798,15 +798,15 @@ export default function SettingsForm({
                         <div className="mt-4 space-y-4">
                             {/* Doctor Photo URL (Editable text field as secondary option) */}
                             <div className="space-y-1.5">
-                                <Label className="text-xs font-bold text-slate-700 flex items-center justify-between">
+                                <Label className="text-xs font-bold text-[#404040] flex items-center justify-between">
                                     <span className="flex items-center gap-1.5">
-                                        <CameraAltOutlined sx={{ fontSize: 15, color: "#0d9488" }} />
+                                        <CameraAltOutlined sx={{ fontSize: 15, color: "#9A6B00" }} />
                                         <span>Profile Photo Path / URL</span>
                                     </span>
                                     <button
                                         type="button"
                                         onClick={() => fileInputRef.current?.click()}
-                                        className="text-[11px] font-bold text-teal-700 hover:text-teal-900 hover:underline cursor-pointer"
+                                        className="text-[11px] font-bold text-[#8A5E00] hover:text-[#8A5E00] hover:underline cursor-pointer"
                                     >
                                         Browse Device
                                     </button>
@@ -816,15 +816,15 @@ export default function SettingsForm({
                                     value={doctorData.image || ""}
                                     onChange={handleDoctorChange}
                                     placeholder="/uploads/profile-photo.webp"
-                                    className="rounded-xl border-slate-200 text-xs h-10 font-mono"
+                                    className="rounded-xl border-[#E7E2D8] text-xs h-10 font-mono"
                                 />
                             </div>
 
                             {/* Doctor Name & Clinical Role */}
                             <div className="grid grid-cols-1 sm:grid-cols-2 gap-3">
                                 <div className="space-y-1.5">
-                                    <Label className="text-xs font-bold text-slate-700 flex items-center gap-1.5">
-                                        <LocalHospitalOutlined sx={{ fontSize: 15, color: "#0d9488" }} />
+                                    <Label className="text-xs font-bold text-[#404040] flex items-center gap-1.5">
+                                        <LocalHospitalOutlined sx={{ fontSize: 15, color: "#9A6B00" }} />
                                         <span>Doctor Full Name *</span>
                                     </Label>
                                     <Input
@@ -833,13 +833,13 @@ export default function SettingsForm({
                                         onChange={handleDoctorChange}
                                         required
                                         placeholder="Enter practitioner full name"
-                                        className="rounded-xl border-slate-200 text-xs h-10 font-bold"
+                                        className="rounded-xl border-[#E7E2D8] text-xs h-10 font-bold"
                                     />
                                 </div>
 
                                 <div className="space-y-1.5">
-                                    <Label className="text-xs font-bold text-slate-700 flex items-center gap-1.5">
-                                        <VerifiedOutlined sx={{ fontSize: 15, color: "#0d9488" }} />
+                                    <Label className="text-xs font-bold text-[#404040] flex items-center gap-1.5">
+                                        <VerifiedOutlined sx={{ fontSize: 15, color: "#9A6B00" }} />
                                         <span>Clinical Role &amp; Title *</span>
                                     </Label>
                                     <Input
@@ -848,7 +848,7 @@ export default function SettingsForm({
                                         onChange={handleDoctorChange}
                                         required
                                         placeholder="Chief Dental Surgeon & Head of Implantology"
-                                        className="rounded-xl border-slate-200 text-xs h-10"
+                                        className="rounded-xl border-[#E7E2D8] text-xs h-10"
                                     />
                                 </div>
                             </div>
@@ -856,8 +856,8 @@ export default function SettingsForm({
                             {/* Clinical Experience */}
                             <div className="grid grid-cols-1 gap-3">
                                 <div className="space-y-1.5">
-                                    <Label className="text-xs font-bold text-slate-700 flex items-center gap-1.5">
-                                        <AccessTimeOutlined sx={{ fontSize: 15, color: "#0d9488" }} />
+                                    <Label className="text-xs font-bold text-[#404040] flex items-center gap-1.5">
+                                        <AccessTimeOutlined sx={{ fontSize: 15, color: "#9A6B00" }} />
                                         <span>Clinical Experience</span>
                                     </Label>
                                     <Input
@@ -865,15 +865,15 @@ export default function SettingsForm({
                                         value={doctorData.experience}
                                         onChange={handleDoctorChange}
                                         placeholder="12+ Years"
-                                        className="rounded-xl border-slate-200 text-xs h-10"
+                                        className="rounded-xl border-[#E7E2D8] text-xs h-10"
                                     />
                                 </div>
                             </div>
 
                             {/* Qualifications */}
                             <div className="space-y-1.5">
-                                <Label className="text-xs font-bold text-slate-700 flex items-center gap-1.5">
-                                    <MedicalServicesOutlined sx={{ fontSize: 15, color: "#0d9488" }} />
+                                <Label className="text-xs font-bold text-[#404040] flex items-center gap-1.5">
+                                    <MedicalServicesOutlined sx={{ fontSize: 15, color: "#9A6B00" }} />
                                     <span>Academic Degrees &amp; Qualifications</span>
                                 </Label>
                                 <Input
@@ -881,14 +881,14 @@ export default function SettingsForm({
                                     value={doctorData.qualifications}
                                     onChange={handleDoctorChange}
                                     placeholder="BDS, RDS, FCPS (Oral & Maxillofacial Surgery)"
-                                    className="rounded-xl border-slate-200 text-xs h-10"
+                                    className="rounded-xl border-[#E7E2D8] text-xs h-10"
                                 />
                             </div>
 
                             {/* Key Specialty Focus */}
                             <div className="space-y-1.5">
-                                <Label className="text-xs font-bold text-slate-700 flex items-center gap-1.5">
-                                    <MedicalServicesOutlined sx={{ fontSize: 15, color: "#0d9488" }} />
+                                <Label className="text-xs font-bold text-[#404040] flex items-center gap-1.5">
+                                    <MedicalServicesOutlined sx={{ fontSize: 15, color: "#9A6B00" }} />
                                     <span>Key Specialty Focus</span>
                                 </Label>
                                 <Input
@@ -896,15 +896,15 @@ export default function SettingsForm({
                                     value={doctorData.specialty}
                                     onChange={handleDoctorChange}
                                     placeholder="Implantology, Surgical Extractions, Cosmetic Dentistry"
-                                    className="rounded-xl border-slate-200 text-xs h-10"
+                                    className="rounded-xl border-[#E7E2D8] text-xs h-10"
                                 />
                             </div>
 
                             {/* Operatory Chair & Consultation Fee */}
                             <div className="grid grid-cols-1 sm:grid-cols-2 gap-3">
                                 <div className="space-y-1.5">
-                                    <Label className="text-xs font-bold text-slate-700 flex items-center gap-1.5">
-                                        <ChairOutlined sx={{ fontSize: 15, color: "#0d9488" }} />
+                                    <Label className="text-xs font-bold text-[#404040] flex items-center gap-1.5">
+                                        <ChairOutlined sx={{ fontSize: 15, color: "#9A6B00" }} />
                                         <span>Operatory Chair</span>
                                     </Label>
                                     <Input
@@ -912,13 +912,13 @@ export default function SettingsForm({
                                         value={doctorData.operatory}
                                         onChange={handleDoctorChange}
                                         placeholder="Main Operatory · Suite A"
-                                        className="rounded-xl border-slate-200 text-xs h-10"
+                                        className="rounded-xl border-[#E7E2D8] text-xs h-10"
                                     />
                                 </div>
 
                                 <div className="space-y-1.5">
-                                    <Label className="text-xs font-bold text-slate-700 flex items-center gap-1.5">
-                                        <AttachMoneyOutlined sx={{ fontSize: 15, color: "#0d9488" }} />
+                                    <Label className="text-xs font-bold text-[#404040] flex items-center gap-1.5">
+                                        <AttachMoneyOutlined sx={{ fontSize: 15, color: "#9A6B00" }} />
                                         <span>Consultation Fee (PKR)</span>
                                     </Label>
                                     <Input
@@ -927,15 +927,15 @@ export default function SettingsForm({
                                         value={doctorData.consultationFee}
                                         onChange={handleDoctorChange}
                                         placeholder="2000"
-                                        className="rounded-xl border-slate-200 text-xs h-10 font-bold"
+                                        className="rounded-xl border-[#E7E2D8] text-xs h-10 font-bold"
                                     />
                                 </div>
                             </div>
 
                             {/* Consultation Hours & Days */}
                             <div className="space-y-1.5">
-                                <Label className="text-xs font-bold text-slate-700 flex items-center gap-1.5">
-                                    <AccessTimeOutlined sx={{ fontSize: 15, color: "#0d9488" }} />
+                                <Label className="text-xs font-bold text-[#404040] flex items-center gap-1.5">
+                                    <AccessTimeOutlined sx={{ fontSize: 15, color: "#9A6B00" }} />
                                     <span>Consultation Hours &amp; Days</span>
                                 </Label>
                                 <Input
@@ -943,15 +943,15 @@ export default function SettingsForm({
                                     value={doctorData.schedule}
                                     onChange={handleDoctorChange}
                                     placeholder="Mon – Sat: 12:00 PM – 8:00 PM"
-                                    className="rounded-xl border-slate-200 text-xs h-10"
+                                    className="rounded-xl border-[#E7E2D8] text-xs h-10"
                                 />
                             </div>
 
                             {/* Active Doctor on Duty Toggle */}
-                            <div className="p-3.5 rounded-2xl bg-teal-50/60 border border-teal-200/80 flex items-center justify-between gap-3">
+                            <div className="p-3.5 rounded-2xl bg-[#FFFDF2] border border-[#EADBC1] flex items-center justify-between gap-3">
                                 <div>
-                                    <p className="text-xs font-bold text-slate-900">Active Doctor on Duty</p>
-                                    <p className="text-[11px] text-slate-500 mt-0.5">
+                                    <p className="text-xs font-bold text-[#111111]">Active Doctor on Duty</p>
+                                    <p className="text-[11px] text-[#666666] mt-0.5">
                                         Doctor appears on public website and is open for appointments.
                                     </p>
                                 </div>
@@ -969,17 +969,17 @@ export default function SettingsForm({
                 {/* ─────────────────────────────────────────────────────────────
                     CARD 3: WORKING HOURS & CLINICAL SHIFT CAPACITY
                     ───────────────────────────────────────────────────────────── */}
-                <div className="bg-white rounded-3xl p-6 sm:p-7 border border-slate-200/90 shadow-2xs space-y-5 flex flex-col justify-between">
+                <div className="bg-white rounded-3xl p-6 sm:p-7 border border-[#E7E2D8] shadow-2xs space-y-5 flex flex-col justify-between">
                     <div>
-                        <div className="flex items-start gap-4 pb-2 border-b border-slate-100">
-                            <div className="size-11 rounded-2xl bg-teal-50 border border-teal-200/80 flex items-center justify-center text-teal-700 shadow-2xs shrink-0">
+                        <div className="flex items-start gap-4 pb-2 border-b border-[#F0ECE3]">
+                            <div className="size-11 rounded-2xl bg-[#FFFDF2] border border-[#EADBC1] flex items-center justify-center text-[#8A5E00] shadow-2xs shrink-0">
                                 <AccessTimeOutlined sx={{ fontSize: 22 }} />
                             </div>
                             <div>
-                                <h2 className="text-base sm:text-lg font-black text-slate-900 tracking-tight">
+                                <h2 className="text-base sm:text-lg font-black text-[#111111] tracking-tight">
                                     Operational Hours &amp; Schedule
                                 </h2>
-                                <p className="text-xs text-slate-500 font-medium">
+                                <p className="text-xs text-[#666666] font-medium">
                                     Controls bookable appointment windows across Website, Walk-In Desk, and WhatsApp.
                                 </p>
                             </div>
@@ -989,7 +989,7 @@ export default function SettingsForm({
                             {/* Opening & Closing Times */}
                             <div className="grid grid-cols-1 sm:grid-cols-2 gap-3">
                                 <div className="space-y-1.5">
-                                    <Label className="text-xs font-bold text-slate-700 flex items-center gap-1.5">
+                                    <Label className="text-xs font-bold text-[#404040] flex items-center gap-1.5">
                                         <WbSunnyOutlined sx={{ fontSize: 15, color: "#f59e0b" }} />
                                         <span>Opening Time</span>
                                     </Label>
@@ -999,13 +999,13 @@ export default function SettingsForm({
                                         value={formData.workingHoursStart}
                                         onChange={handleChange}
                                         required
-                                        className="rounded-xl border-slate-200 text-xs h-10 font-bold"
+                                        className="rounded-xl border-[#E7E2D8] text-xs h-10 font-bold"
                                     />
                                 </div>
 
                                 <div className="space-y-1.5">
-                                    <Label className="text-xs font-bold text-slate-700 flex items-center gap-1.5">
-                                        <NightsStayOutlined sx={{ fontSize: 15, color: "#0d9488" }} />
+                                    <Label className="text-xs font-bold text-[#404040] flex items-center gap-1.5">
+                                        <NightsStayOutlined sx={{ fontSize: 15, color: "#9A6B00" }} />
                                         <span>Closing Time</span>
                                     </Label>
                                     <Input
@@ -1014,14 +1014,14 @@ export default function SettingsForm({
                                         value={formData.workingHoursEnd}
                                         onChange={handleChange}
                                         required
-                                        className="rounded-xl border-slate-200 text-xs h-10 font-bold"
+                                        className="rounded-xl border-[#E7E2D8] text-xs h-10 font-bold"
                                     />
                                 </div>
                             </div>
 
                             {/* Slot Duration */}
                             <div className="space-y-2">
-                                <Label className="text-xs font-bold text-slate-700">
+                                <Label className="text-xs font-bold text-[#404040]">
                                     Default Appointment Slot Duration
                                 </Label>
                                 <div className="flex flex-col sm:flex-row gap-2">
@@ -1064,22 +1064,22 @@ export default function SettingsForm({
                                                         slotDurationMin: Number(e.target.value) || 10,
                                                     }))
                                                 }
-                                                className="h-10 rounded-xl border-slate-200 text-xs font-bold"
+                                                className="h-10 rounded-xl border-[#E7E2D8] text-xs font-bold"
                                                 placeholder="e.g. 25"
                                                 required
                                             />
-                                            <span className="text-xs font-bold text-slate-500 shrink-0">min</span>
+                                            <span className="text-xs font-bold text-[#666666] shrink-0">min</span>
                                         </div>
                                     )}
                                 </div>
-                                <p className="text-[11px] text-slate-500 font-medium">
+                                <p className="text-[11px] text-[#666666] font-medium">
                                     Controls the default slot length &amp; grid interval (5–180 min). Staff &amp; Admin can still override duration or time per booking.
                                 </p>
                             </div>
 
                             {/* Weekly Working Days */}
                             <div className="space-y-2 pt-1">
-                                <Label className="text-xs font-bold text-slate-700 block">
+                                <Label className="text-xs font-bold text-[#404040] block">
                                     Weekly Working Days
                                 </Label>
                                 <div className="flex flex-wrap items-center gap-2">
@@ -1092,8 +1092,8 @@ export default function SettingsForm({
                                                 onClick={() => toggleWorkingDay(day.key)}
                                                 className={`px-3 py-1.5 rounded-xl text-xs font-extrabold transition-all cursor-pointer border ${
                                                     isSelected
-                                                        ? "bg-teal-600 text-white border-teal-600 shadow-2xs"
-                                                        : "bg-slate-50 text-slate-400 border-slate-200 hover:bg-slate-100 hover:text-slate-700"
+                                                        ? "bg-[#0A0A0A] text-[#FFD700] border-[#FFD700]/50 shadow-2xs"
+                                                        : "bg-[#FAFAF9] text-[#737373] border-[#E7E2D8] hover:bg-[#F5F3EE] hover:text-[#404040]"
                                                 }`}
                                             >
                                                 {day.label}
@@ -1101,47 +1101,47 @@ export default function SettingsForm({
                                         );
                                     })}
                                 </div>
-                                <p className="text-[11px] text-slate-500 font-medium">
+                                <p className="text-[11px] text-[#666666] font-medium">
                                     Click any day to enable or disable it. Days unselected are automatically closed on the booking calendar.
                                 </p>
                             </div>
 
                             {/* Shift Summary Cards */}
-                            <div className="rounded-2xl bg-slate-50/80 border border-slate-200/80 p-4 space-y-3">
+                            <div className="rounded-2xl bg-[#FAFAF9] border border-[#E7E2D8] p-4 space-y-3">
                                 <div className="grid grid-cols-3 gap-2">
-                                    <div className="p-3 rounded-xl bg-white border border-slate-200/90 text-center shadow-2xs">
-                                        <p className="text-sm sm:text-base font-black text-teal-700">
+                                    <div className="p-3 rounded-xl bg-white border border-[#E7E2D8] text-center shadow-2xs">
+                                        <p className="text-sm sm:text-base font-black text-[#8A5E00]">
                                             {formatTime(formData.workingHoursStart)}
                                         </p>
-                                        <p className="text-[10px] font-extrabold uppercase tracking-wider text-slate-400 mt-0.5">
+                                        <p className="text-[10px] font-extrabold uppercase tracking-wider text-[#737373] mt-0.5">
                                             Opens
                                         </p>
                                     </div>
 
-                                    <div className="p-3 rounded-xl bg-white border border-slate-200/90 text-center shadow-2xs">
-                                        <p className="text-sm sm:text-base font-black text-slate-800">
+                                    <div className="p-3 rounded-xl bg-white border border-[#E7E2D8] text-center shadow-2xs">
+                                        <p className="text-sm sm:text-base font-black text-[#262626]">
                                             {formatTime(formData.workingHoursEnd)}
                                         </p>
-                                        <p className="text-[10px] font-extrabold uppercase tracking-wider text-slate-400 mt-0.5">
+                                        <p className="text-[10px] font-extrabold uppercase tracking-wider text-[#737373] mt-0.5">
                                             Closes
                                         </p>
                                     </div>
 
-                                    <div className="p-3 rounded-xl bg-white border border-slate-200/90 text-center shadow-2xs">
-                                        <p className="text-sm sm:text-base font-black text-slate-900">
+                                    <div className="p-3 rounded-xl bg-white border border-[#E7E2D8] text-center shadow-2xs">
+                                        <p className="text-sm sm:text-base font-black text-[#111111]">
                                             {calcHours()}
                                         </p>
-                                        <p className="text-[10px] font-extrabold uppercase tracking-wider text-slate-400 mt-0.5">
+                                        <p className="text-[10px] font-extrabold uppercase tracking-wider text-[#737373] mt-0.5">
                                             Shift
                                         </p>
                                     </div>
                                 </div>
 
-                                <div className="flex items-center gap-2 text-xs font-medium text-slate-600 pt-1">
-                                    <InfoOutlined sx={{ fontSize: 16, color: "#0d9488" }} className="shrink-0" />
+                                <div className="flex items-center gap-2 text-xs font-medium text-[#525252] pt-1">
+                                    <InfoOutlined sx={{ fontSize: 16, color: "#9A6B00" }} className="shrink-0" />
                                     <span>
                                         Daily Capacity: Generates up to{" "}
-                                        <strong className="font-extrabold text-slate-900">
+                                        <strong className="font-extrabold text-[#111111]">
                                             {calcSlots()} appointment slots
                                         </strong>{" "}
                                         per active working day.
@@ -1155,23 +1155,23 @@ export default function SettingsForm({
                 {/* ─────────────────────────────────────────────────────────────
                     CARD 4: HOLIDAYS & SPECIAL CLINIC CLOSURES
                     ───────────────────────────────────────────────────────────── */}
-                <div className="bg-white rounded-3xl p-6 sm:p-7 border border-slate-200/90 shadow-2xs space-y-4 flex flex-col justify-between">
+                <div className="bg-white rounded-3xl p-6 sm:p-7 border border-[#E7E2D8] shadow-2xs space-y-4 flex flex-col justify-between">
                     <div className="space-y-4">
-                        <div className="flex items-start justify-between gap-3 pb-3 border-b border-slate-100 flex-wrap sm:flex-nowrap">
+                        <div className="flex items-start justify-between gap-3 pb-3 border-b border-[#F0ECE3] flex-wrap sm:flex-nowrap">
                             <div className="flex items-start gap-3">
                                 <div className="size-10 rounded-2xl bg-amber-50 border border-amber-200/80 flex items-center justify-center text-amber-700 shadow-2xs shrink-0">
                                     <EventBusyOutlined sx={{ fontSize: 20 }} />
                                 </div>
                                 <div>
                                     <div className="flex items-center gap-1.5 flex-wrap">
-                                        <h2 className="text-base sm:text-lg font-black text-slate-900 tracking-tight">
+                                        <h2 className="text-base sm:text-lg font-black text-[#111111] tracking-tight">
                                             Holidays &amp; Closures
                                         </h2>
                                         <span className="px-2 py-0.5 rounded-full text-[10px] font-extrabold bg-amber-100 text-amber-800">
                                             {holidays.filter((h) => h.isActive).length} Active
                                         </span>
                                     </div>
-                                    <p className="text-xs text-slate-500 font-medium mt-0.5">
+                                    <p className="text-xs text-[#666666] font-medium mt-0.5">
                                         Blocks booking slots &amp; alerts patients on public website.
                                     </p>
                                 </div>
@@ -1190,10 +1190,10 @@ export default function SettingsForm({
                         {/* Holidays List */}
                         <div className="space-y-2.5 max-h-[350px] overflow-y-auto pr-1 custom-scrollbar">
                             {holidays.length === 0 ? (
-                                <div className="p-6 rounded-2xl bg-slate-50/70 border border-dashed border-slate-200 text-center">
+                                <div className="p-6 rounded-2xl bg-[#FAFAF9]/70 border border-dashed border-[#E7E2D8] text-center">
                                     <EventBusyOutlined sx={{ fontSize: 28, color: "#94a3b8" }} className="mb-1" />
-                                    <p className="text-xs font-bold text-slate-700">No Clinic Holidays Scheduled</p>
-                                    <p className="text-[11px] text-slate-400 mt-0.5">
+                                    <p className="text-xs font-bold text-[#404040]">No Clinic Holidays Scheduled</p>
+                                    <p className="text-[11px] text-[#737373] mt-0.5">
                                         Add Eid or clinic renovation off-periods to block booking slots.
                                     </p>
                                 </div>
@@ -1209,16 +1209,16 @@ export default function SettingsForm({
                                             key={h.id}
                                             className={`p-3.5 rounded-2xl border transition-all ${
                                                 !h.isActive
-                                                    ? "bg-slate-50/50 border-slate-200 opacity-60"
+                                                    ? "bg-[#FAFAF9] border-[#E7E2D8] opacity-60"
                                                     : isOngoing
                                                     ? "bg-amber-50/40 border-amber-300 shadow-2xs"
-                                                    : "bg-white border-slate-200/90 hover:border-slate-300 shadow-2xs"
+                                                    : "bg-white border-[#E7E2D8] hover:border-[#D6D0C4] shadow-2xs"
                                             }`}
                                         >
                                             <div className="flex items-start justify-between gap-3">
                                                 <div className="min-w-0 flex-1">
                                                     <div className="flex items-center flex-wrap gap-1.5 mb-1">
-                                                        <h4 className="text-xs sm:text-sm font-black text-slate-900 truncate">
+                                                        <h4 className="text-xs sm:text-sm font-black text-[#111111] truncate">
                                                             {h.title}
                                                         </h4>
                                                         {isOngoing && h.isActive && (
@@ -1227,29 +1227,29 @@ export default function SettingsForm({
                                                             </span>
                                                         )}
                                                         {isUpcoming && h.isActive && (
-                                                            <span className="px-2 py-0.5 rounded-full text-[9px] font-black bg-teal-600 text-white uppercase tracking-wider">
+                                                            <span className="px-2 py-0.5 rounded-full text-[9px] font-black bg-[#0A0A0A] text-[#FFD700] uppercase tracking-wider">
                                                                 Upcoming
                                                             </span>
                                                         )}
                                                         {isPast && (
-                                                            <span className="px-2 py-0.5 rounded-full text-[9px] font-bold bg-slate-100 text-slate-500">
+                                                            <span className="px-2 py-0.5 rounded-full text-[9px] font-bold bg-[#F5F3EE] text-[#666666]">
                                                                 Concluded
                                                             </span>
                                                         )}
                                                     </div>
 
-                                                    <p className="text-xs font-bold text-slate-700 flex items-center gap-1.5">
+                                                    <p className="text-xs font-bold text-[#404040] flex items-center gap-1.5">
                                                         <CalendarTodayOutlined sx={{ fontSize: 13, color: "#f59e0b" }} />
                                                         <span>{h.startDate} → {h.endDate}</span>
                                                     </p>
                                                     {h.reason && (
-                                                        <p className="text-[11px] text-slate-500 mt-1 line-clamp-1">
+                                                        <p className="text-[11px] text-[#666666] mt-1 line-clamp-1">
                                                             {h.reason}
                                                         </p>
                                                     )}
 
                                                     {h.showOnWeb && h.isActive && (
-                                                        <div className="inline-flex items-center gap-1 mt-1.5 px-2 py-0.5 rounded-md bg-teal-50 border border-teal-200 text-teal-800 text-[10px] font-bold">
+                                                        <div className="inline-flex items-center gap-1 mt-1.5 px-2 py-0.5 rounded-md bg-[#FFFDF2] border border-[#EADBC1] text-[#8A5E00] text-[10px] font-bold">
                                                             <CampaignOutlined sx={{ fontSize: 13 }} />
                                                             <span>Website Alert Active</span>
                                                         </div>
@@ -1259,7 +1259,7 @@ export default function SettingsForm({
                                                 {/* Actions */}
                                                 <div className="flex items-center gap-2 shrink-0">
                                                     <div className="flex flex-col items-end">
-                                                        <span className="text-[10px] font-bold text-slate-400 mb-0.5">
+                                                        <span className="text-[10px] font-bold text-[#737373] mb-0.5">
                                                             {h.isActive ? "Active" : "Off"}
                                                         </span>
                                                         <Switch
@@ -1272,7 +1272,7 @@ export default function SettingsForm({
                                                         variant="ghost"
                                                         size="icon"
                                                         onClick={() => setHolidayToDelete(h)}
-                                                        className="text-slate-400 hover:text-rose-600 hover:bg-rose-50 rounded-xl size-8"
+                                                        className="text-[#737373] hover:text-rose-600 hover:bg-rose-50 rounded-xl size-8"
                                                     >
                                                         <DeleteOutlineOutlined sx={{ fontSize: 16 }} />
                                                     </Button>
@@ -1289,7 +1289,7 @@ export default function SettingsForm({
                     <div className="rounded-2xl bg-amber-50/60 border border-amber-200/80 p-3 flex items-center gap-2 text-xs font-medium text-amber-900 mt-2">
                         <InfoOutlined sx={{ fontSize: 16, color: "#d97706" }} className="shrink-0" />
                         <span>
-                            Active dates are blocked across Website, Walk-In Booking &amp; WhatsApp Bot.
+                            Active dates are blocked across Walk-In &amp; Reception Booking.
                         </span>
                     </div>
                 </div>
@@ -1297,34 +1297,34 @@ export default function SettingsForm({
                 {/* ─────────────────────────────────────────────────────────────
                     CARD 4: GOOGLE CALENDAR CLOUD SYNC
                     ───────────────────────────────────────────────────────────── */}
-                <div className="bg-white rounded-3xl p-6 sm:p-7 border border-slate-200/90 shadow-2xs space-y-5 lg:col-span-2">
-                    <div className="flex items-start gap-4 pb-2 border-b border-slate-100">
+                <div className="bg-white rounded-3xl p-6 sm:p-7 border border-[#E7E2D8] shadow-2xs space-y-5 lg:col-span-2">
+                    <div className="flex items-start gap-4 pb-2 border-b border-[#F0ECE3]">
                         <div className="size-11 rounded-2xl bg-emerald-50 border border-emerald-200/80 flex items-center justify-center text-emerald-700 shadow-2xs shrink-0">
                             <CalendarTodayOutlined sx={{ fontSize: 22 }} />
                         </div>
                         <div>
-                            <h2 className="text-base sm:text-lg font-black text-slate-900 tracking-tight">
+                            <h2 className="text-base sm:text-lg font-black text-[#111111] tracking-tight">
                                 Google Calendar Cloud Integration
                             </h2>
-                            <p className="text-xs text-slate-500 font-medium">
+                            <p className="text-xs text-[#666666] font-medium">
                                 Two-way synchronization for the clinic schedule. Appointments sync directly to Google Calendar in real time.
                             </p>
                         </div>
                     </div>
 
-                    <div className="flex flex-col sm:flex-row sm:items-center justify-between gap-4 p-4 rounded-2xl bg-slate-50 border border-slate-200/90">
+                    <div className="flex flex-col sm:flex-row sm:items-center justify-between gap-4 p-4 rounded-2xl bg-[#FAFAF9] border border-[#E7E2D8]">
                         <div className="flex items-center gap-3">
                             <div className="size-10 rounded-xl bg-emerald-500 text-white flex items-center justify-center shadow-2xs shrink-0">
                                 <CloudDoneOutlined sx={{ fontSize: 20 }} />
                             </div>
                             <div>
                                 <div className="flex items-center gap-2">
-                                    <span className="text-xs font-black text-slate-900">
+                                    <span className="text-xs font-black text-[#111111]">
                                         Active &amp; Syncing
                                     </span>
                                     <span className="size-2 rounded-full bg-emerald-500 animate-ping" />
                                 </div>
-                                <p className="text-[11px] font-medium text-slate-500">
+                                <p className="text-[11px] font-medium text-[#666666]">
                                     Target Account: <strong>jalilriaz990@gmail.com</strong> · Timezone: Asia/Karachi
                                 </p>
                             </div>
@@ -1336,7 +1336,7 @@ export default function SettingsForm({
                                 variant="outline"
                                 disabled={syncing}
                                 onClick={handleSyncAppointments}
-                                className="rounded-xl h-9 text-xs font-bold gap-1.5 border-slate-200 bg-white"
+                                className="rounded-xl h-9 text-xs font-bold gap-1.5 border-[#E7E2D8] bg-white"
                             >
                                 <SyncOutlined sx={{ fontSize: 14 }} className={syncing ? "animate-spin" : ""} />
                                 <span>{syncing ? "Syncing..." : "Sync Bookings"}</span>
@@ -1345,7 +1345,7 @@ export default function SettingsForm({
                                 type="button"
                                 variant="outline"
                                 onClick={() => router.push("/api/auth/google")}
-                                className="rounded-xl h-9 text-xs font-bold text-slate-700 border-slate-200 bg-white"
+                                className="rounded-xl h-9 text-xs font-bold text-[#404040] border-[#E7E2D8] bg-white"
                             >
                                 Reconnect
                             </Button>
@@ -1357,11 +1357,11 @@ export default function SettingsForm({
             {/* ─────────────────────────────────────────────────────────────
                 SAVE BUTTON FIXED BAR
                 ───────────────────────────────────────────────────────────── */}
-            <div className="flex items-center justify-end gap-3 pt-4 border-t border-slate-200">
+            <div className="flex items-center justify-end gap-3 pt-4 border-t border-[#E7E2D8]">
                 <Button
                     type="submit"
                     disabled={loading}
-                    className="bg-teal-600 hover:bg-teal-700 text-white font-extrabold rounded-2xl h-12 px-7 text-xs shadow-sm cursor-pointer inline-flex items-center gap-2 transition-all active:scale-[0.98]"
+                    className="bg-[#0A0A0A] hover:bg-[#111111] text-[#FFD700] font-extrabold rounded-2xl h-12 px-7 text-xs shadow-sm cursor-pointer inline-flex items-center gap-2 transition-all active:scale-[0.98]"
                 >
                     <SaveOutlined sx={{ fontSize: 18 }} />
                     <span>{loading ? "Saving Settings..." : "Save Clinic Settings"}</span>
@@ -1372,9 +1372,9 @@ export default function SettingsForm({
                 ADD HOLIDAY DIALOG
                 ───────────────────────────────────────────────────────────── */}
             <Dialog open={isAddHolidayOpen} onOpenChange={setIsAddHolidayOpen}>
-                <DialogContent className="max-w-md rounded-3xl p-6 bg-white border border-slate-200 shadow-2xl">
-                    <DialogHeader className="pb-3 border-b border-slate-100">
-                        <DialogTitle className="text-base font-black text-slate-900 flex items-center gap-2">
+                <DialogContent className="max-w-md rounded-3xl p-6 bg-white border border-[#E7E2D8] shadow-2xl">
+                    <DialogHeader className="pb-3 border-b border-[#F0ECE3]">
+                        <DialogTitle className="text-base font-black text-[#111111] flex items-center gap-2">
                             <EventBusyOutlined sx={{ color: "#d97706", fontSize: 20 }} />
                             <span>Add Clinic Holiday / Closure</span>
                         </DialogTitle>
@@ -1382,7 +1382,7 @@ export default function SettingsForm({
 
                     <form onSubmit={handleAddHolidaySubmit} className="space-y-4 pt-2">
                         <div className="space-y-1.5">
-                            <Label className="text-xs font-bold text-slate-700">
+                            <Label className="text-xs font-bold text-[#404040]">
                                 Holiday Title <span className="text-rose-500">*</span>
                             </Label>
                             <Input
@@ -1392,13 +1392,13 @@ export default function SettingsForm({
                                     setHolidayFormData({ ...holidayFormData, title: e.target.value })
                                 }
                                 required
-                                className="rounded-xl border-slate-200 text-xs h-10 font-bold"
+                                className="rounded-xl border-[#E7E2D8] text-xs h-10 font-bold"
                             />
                         </div>
 
                         <div className="grid grid-cols-1 sm:grid-cols-2 gap-3">
                             <div className="space-y-1.5">
-                                <Label className="text-xs font-bold text-slate-700">
+                                <Label className="text-xs font-bold text-[#404040]">
                                     Start Date <span className="text-rose-500">*</span>
                                 </Label>
                                 <DatePicker
@@ -1412,7 +1412,7 @@ export default function SettingsForm({
                             </div>
 
                             <div className="space-y-1.5">
-                                <Label className="text-xs font-bold text-slate-700">
+                                <Label className="text-xs font-bold text-[#404040]">
                                     End Date <span className="text-rose-500">*</span>
                                 </Label>
                                 <DatePicker
@@ -1428,7 +1428,7 @@ export default function SettingsForm({
                         </div>
 
                         <div className="space-y-1.5">
-                            <Label className="text-xs font-bold text-slate-700">
+                            <Label className="text-xs font-bold text-[#404040]">
                                 Closure Details / Note (Optional)
                             </Label>
                             <textarea
@@ -1438,17 +1438,17 @@ export default function SettingsForm({
                                     setHolidayFormData({ ...holidayFormData, reason: e.target.value })
                                 }
                                 rows={2}
-                                className="w-full px-3 py-2 rounded-xl border border-slate-200 text-xs font-medium text-slate-800 focus:bg-white focus:border-teal-500 focus:ring-2 focus:ring-teal-500/10 outline-none resize-none"
+                                className="w-full px-3 py-2 rounded-xl border border-[#E7E2D8] text-xs font-medium text-[#262626] focus:bg-white focus:border-[#CA8A04] focus:ring-2 focus:ring-[#CA8A04]/20/10 outline-none resize-none"
                             />
                         </div>
 
                         {/* Show on website banner switch */}
-                        <div className="flex items-center justify-between p-3.5 rounded-2xl bg-teal-50/50 border border-teal-200/60">
+                        <div className="flex items-center justify-between p-3.5 rounded-2xl bg-[#FFFDF2] border border-[#EADBC1]/60">
                             <div>
-                                <Label className="text-xs font-bold text-slate-800 block">
+                                <Label className="text-xs font-bold text-[#262626] block">
                                     Display Notice on Website
                                 </Label>
-                                <span className="text-[11px] text-slate-500 font-medium">
+                                <span className="text-[11px] text-[#666666] font-medium">
                                     Shows prominent alert banner on homepage &amp; booking portal
                                 </span>
                             </div>
@@ -1460,7 +1460,7 @@ export default function SettingsForm({
                             />
                         </div>
 
-                        <DialogFooter className="pt-3 border-t border-slate-100 flex items-center justify-end gap-2">
+                        <DialogFooter className="pt-3 border-t border-[#F0ECE3] flex items-center justify-end gap-2">
                             <Button
                                 type="button"
                                 variant="outline"
@@ -1486,16 +1486,16 @@ export default function SettingsForm({
                 DELETE HOLIDAY CONFIRMATION DIALOG
                 ───────────────────────────────────────────────────────────── */}
             <Dialog open={!!holidayToDelete} onOpenChange={(open) => !open && setHolidayToDelete(null)}>
-                <DialogContent className="max-w-md rounded-3xl p-6 bg-white border border-slate-200 shadow-2xl">
-                    <DialogHeader className="pb-3 border-b border-slate-100">
-                        <DialogTitle className="text-base font-black text-slate-900 flex items-center gap-2">
+                <DialogContent className="max-w-md rounded-3xl p-6 bg-white border border-[#E7E2D8] shadow-2xl">
+                    <DialogHeader className="pb-3 border-b border-[#F0ECE3]">
+                        <DialogTitle className="text-base font-black text-[#111111] flex items-center gap-2">
                             <WarningAmberOutlined sx={{ color: "#e11d48", fontSize: 22 }} />
                             <span>Delete Clinic Holiday</span>
                         </DialogTitle>
                     </DialogHeader>
 
                     <div className="py-3 space-y-2">
-                        <p className="text-xs text-slate-600 font-medium">
+                        <p className="text-xs text-[#525252] font-medium">
                             Are you sure you want to delete the holiday closure:
                         </p>
                         <div className="p-3 rounded-2xl bg-rose-50 border border-rose-200 text-rose-900">
@@ -1504,12 +1504,12 @@ export default function SettingsForm({
                                 {holidayToDelete?.startDate} → {holidayToDelete?.endDate}
                             </p>
                         </div>
-                        <p className="text-[11px] text-slate-500">
+                        <p className="text-[11px] text-[#666666]">
                             Removing this holiday will immediately unblock these dates for patient appointments.
                         </p>
                     </div>
 
-                    <DialogFooter className="pt-3 border-t border-slate-100 flex items-center justify-end gap-2">
+                    <DialogFooter className="pt-3 border-t border-[#F0ECE3] flex items-center justify-end gap-2">
                         <Button
                             type="button"
                             variant="outline"

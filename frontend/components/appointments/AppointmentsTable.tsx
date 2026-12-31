@@ -403,8 +403,8 @@ export default function AppointmentsTable({
 
     return (
         <div className="space-y-5 font-sans">
-            {/* Top 4 KPI Summary Cards Styled to Reception Dashboard Theme */}
-            <div className="grid grid-cols-2 lg:grid-cols-4 gap-3 sm:gap-4">
+            {/* Top 4 KPI Summary Cards Styled to Elite Dental Theme */}
+            <div className="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-4 gap-3 sm:gap-4">
                 {/* Today's Appointments */}
                 <div
                     onClick={() => {
@@ -413,20 +413,20 @@ export default function AppointmentsTable({
                         setPage(1);
                     }}
                     className={`p-5 rounded-3xl border transition-all cursor-pointer ${timelineFilter === "today" && statusFilter.length === 0
-                        ? "bg-teal-50/60 border-teal-500 ring-2 ring-teal-500/20 shadow-xs"
-                        : "bg-white border-slate-200/80 hover:border-teal-300 shadow-2xs hover:shadow-xs"
+                        ? "bg-[#FFFDF2] border-[#CA8A04] ring-2 ring-[#FFD700]/30 shadow-xs"
+                        : "bg-white border-[#E7E2D8] hover:border-[#EADBC1] shadow-2xs hover:shadow-xs"
                         }`}
                 >
                     <div className="flex items-center justify-between">
                         <div>
-                            <p className="text-xs font-bold text-slate-500 uppercase tracking-wider">Today&apos;s Appointments</p>
-                            <p className="text-3xl font-black text-slate-900 tracking-tight mt-1">{kpiStats.today}</p>
+                            <p className="text-xs font-bold text-[#666666] uppercase tracking-wider">Today&apos;s Appointments</p>
+                            <p className="text-3xl font-black text-[#111111] tracking-tight mt-1">{kpiStats.today}</p>
                         </div>
-                        <div className="size-12 rounded-2xl bg-teal-50 border border-teal-200/80 text-teal-700 flex items-center justify-center shadow-2xs">
+                        <div className="size-12 rounded-2xl bg-[#FFFDF2] border border-[#EADBC1] text-[#8A5E00] flex items-center justify-center shadow-2xs">
                             <CalendarTodayOutlinedIcon sx={{ fontSize: 20 }} />
                         </div>
                     </div>
-                    <p className="text-[11px] font-semibold text-teal-700 mt-2 flex items-center gap-1.5">
+                    <p className="text-[11px] font-semibold text-[#8A5E00] mt-2 flex items-center gap-1.5">
                         <span className="size-1.5 rounded-full bg-emerald-500 animate-pulse" />
                         <span>Live on-site schedule</span>
                     </p>
@@ -440,20 +440,20 @@ export default function AppointmentsTable({
                         setPage(1);
                     }}
                     className={`p-5 rounded-3xl border transition-all cursor-pointer ${timelineFilter === "upcoming" && statusFilter.length === 0
-                        ? "bg-teal-50/60 border-teal-500 ring-2 ring-teal-500/20 shadow-xs"
-                        : "bg-white border-slate-200/80 hover:border-teal-300 shadow-2xs hover:shadow-xs"
+                        ? "bg-[#FFFDF2] border-[#CA8A04] ring-2 ring-[#FFD700]/30 shadow-xs"
+                        : "bg-white border-[#E7E2D8] hover:border-[#EADBC1] shadow-2xs hover:shadow-xs"
                         }`}
                 >
                     <div className="flex items-center justify-between">
                         <div>
-                            <p className="text-xs font-bold text-slate-500 uppercase tracking-wider">Upcoming Appointments</p>
-                            <p className="text-3xl font-black text-slate-900 tracking-tight mt-1">{kpiStats.upcoming}</p>
+                            <p className="text-xs font-bold text-[#666666] uppercase tracking-wider">Upcoming Appointments</p>
+                            <p className="text-3xl font-black text-[#111111] tracking-tight mt-1">{kpiStats.upcoming}</p>
                         </div>
-                        <div className="size-12 rounded-2xl bg-teal-50/70 border border-teal-200/60 text-teal-700 flex items-center justify-center shadow-2xs">
+                        <div className="size-12 rounded-2xl bg-[#FFFDF2] border border-[#EADBC1]/60 text-[#8A5E00] flex items-center justify-center shadow-2xs">
                             <AccessTimeOutlinedIcon sx={{ fontSize: 20 }} />
                         </div>
                     </div>
-                    <p className="text-[11px] font-semibold text-slate-500 mt-2">
+                    <p className="text-[11px] font-semibold text-[#666666] mt-2">
                         Next 40 days booked
                     </p>
                 </div>
@@ -467,13 +467,13 @@ export default function AppointmentsTable({
                     }}
                     className={`p-5 rounded-3xl border transition-all cursor-pointer ${statusFilter.includes("COMPLETED")
                         ? "bg-emerald-50/60 border-emerald-500 ring-2 ring-emerald-500/20 shadow-xs"
-                        : "bg-white border-slate-200/80 hover:border-emerald-300 shadow-2xs hover:shadow-xs"
+                        : "bg-white border-[#E7E2D8] hover:border-emerald-300 shadow-2xs hover:shadow-xs"
                         }`}
                 >
                     <div className="flex items-center justify-between">
                         <div>
-                            <p className="text-xs font-bold text-slate-500 uppercase tracking-wider">Completed Appointments</p>
-                            <p className="text-3xl font-black text-slate-900 tracking-tight mt-1">{kpiStats.completed}</p>
+                            <p className="text-xs font-bold text-[#666666] uppercase tracking-wider">Completed Appointments</p>
+                            <p className="text-3xl font-black text-[#111111] tracking-tight mt-1">{kpiStats.completed}</p>
                         </div>
                         <div className="size-12 rounded-2xl bg-emerald-50 border border-emerald-200/80 text-emerald-700 flex items-center justify-center shadow-2xs">
                             <CheckCircleOutlineOutlinedIcon sx={{ fontSize: 20 }} />
@@ -493,13 +493,13 @@ export default function AppointmentsTable({
                     }}
                     className={`p-5 rounded-3xl border transition-all cursor-pointer ${statusFilter.includes("CANCELLED") || statusFilter.includes("Not_Visited")
                         ? "bg-rose-50/60 border-rose-500 ring-2 ring-rose-500/20 shadow-xs"
-                        : "bg-white border-slate-200/80 hover:border-rose-300 shadow-2xs hover:shadow-xs"
+                        : "bg-white border-[#E7E2D8] hover:border-rose-300 shadow-2xs hover:shadow-xs"
                         }`}
                 >
                     <div className="flex items-center justify-between">
                         <div>
-                            <p className="text-xs font-bold text-slate-500 uppercase tracking-wider">Cancelled / Missed</p>
-                            <p className="text-3xl font-black text-slate-900 tracking-tight mt-1">{kpiStats.cancelled}</p>
+                            <p className="text-xs font-bold text-[#666666] uppercase tracking-wider">Cancelled / Missed</p>
+                            <p className="text-3xl font-black text-[#111111] tracking-tight mt-1">{kpiStats.cancelled}</p>
                         </div>
                         <div className="size-12 rounded-2xl bg-rose-50 border border-rose-200/80 text-rose-600 flex items-center justify-center shadow-2xs">
                             <PersonOffOutlinedIcon sx={{ fontSize: 20 }} />
@@ -512,17 +512,17 @@ export default function AppointmentsTable({
             </div>
 
             {/* Quick Timeline Selector */}
-            <div className="flex flex-wrap items-center gap-1.5 p-1.5 bg-slate-100/90 border border-slate-200/80 rounded-2xl shadow-xs w-full sm:w-fit">
+            <div className="flex flex-wrap items-center gap-1.5 p-1.5 bg-[#F5F3EE]/90 border border-[#E7E2D8] rounded-2xl shadow-xs w-full sm:w-fit">
                 <button
                     onClick={() => { setTimelineFilter("all_active"); setPage(1); }}
                     className={`px-3 py-1.5 text-xs rounded-xl transition-all flex items-center gap-2 cursor-pointer whitespace-nowrap ${timelineFilter === "all_active"
-                        ? "bg-white text-teal-900 font-bold shadow-xs border border-slate-200/90"
-                        : "text-slate-600 hover:text-slate-900 hover:bg-white/50 font-medium"
+                        ? "bg-white text-[#8A5E00] font-bold shadow-xs border border-[#E7E2D8]"
+                        : "text-[#525252] hover:text-[#111111] hover:bg-white/50 font-medium"
                         }`}
                 >
-                    <AutoAwesomeOutlinedIcon sx={{ fontSize: 14 }} className="text-teal-600" />
+                    <AutoAwesomeOutlinedIcon sx={{ fontSize: 14 }} className="text-[#8A5E00]" />
                     <span>Active Schedule</span>
-                    <span className={`px-1.5 py-0.5 rounded-full text-[10px] font-bold ${timelineFilter === "all_active" ? "bg-teal-50 text-teal-800 border border-teal-200" : "bg-slate-200/70 text-slate-600"
+                    <span className={`px-1.5 py-0.5 rounded-full text-[10px] font-bold ${timelineFilter === "all_active" ? "bg-[#FFFDF2] text-[#8A5E00] border border-[#EADBC1]" : "bg-[#E7E2D8] text-[#525252]"
                         }`}>
                         {timelineCounts.active}
                     </span>
@@ -531,8 +531,8 @@ export default function AppointmentsTable({
                 <button
                     onClick={() => { setTimelineFilter("today"); setPage(1); }}
                     className={`px-3 py-1.5 text-xs rounded-xl transition-all flex items-center gap-2 cursor-pointer whitespace-nowrap ${timelineFilter === "today"
-                        ? "bg-white text-teal-900 font-bold shadow-xs border border-slate-200/90"
-                        : "text-slate-600 hover:text-slate-900 hover:bg-white/50 font-medium"
+                        ? "bg-white text-[#8A5E00] font-bold shadow-xs border border-[#E7E2D8]"
+                        : "text-[#525252] hover:text-[#111111] hover:bg-white/50 font-medium"
                         }`}
                 >
                     <span className="relative flex h-2 w-2">
@@ -540,7 +540,7 @@ export default function AppointmentsTable({
                         <span className="relative inline-flex rounded-full h-2 w-2 bg-emerald-500"></span>
                     </span>
                     <span>Today</span>
-                    <span className={`px-1.5 py-0.5 rounded-full text-[10px] font-bold ${timelineFilter === "today" ? "bg-emerald-50 text-emerald-800 border border-emerald-200" : "bg-slate-200/70 text-slate-600"
+                    <span className={`px-1.5 py-0.5 rounded-full text-[10px] font-bold ${timelineFilter === "today" ? "bg-emerald-50 text-emerald-800 border border-emerald-200" : "bg-[#E7E2D8] text-[#525252]"
                         }`}>
                         {timelineCounts.today}
                     </span>
@@ -549,13 +549,13 @@ export default function AppointmentsTable({
                 <button
                     onClick={() => { setTimelineFilter("upcoming"); setPage(1); }}
                     className={`px-3 py-1.5 text-xs rounded-xl transition-all flex items-center gap-2 cursor-pointer whitespace-nowrap ${timelineFilter === "upcoming"
-                        ? "bg-white text-teal-900 font-bold shadow-xs border border-slate-200/90"
-                        : "text-slate-600 hover:text-slate-900 hover:bg-white/50 font-medium"
+                        ? "bg-white text-[#8A5E00] font-bold shadow-xs border border-[#E7E2D8]"
+                        : "text-[#525252] hover:text-[#111111] hover:bg-white/50 font-medium"
                         }`}
                 >
-                    <AccessTimeOutlinedIcon sx={{ fontSize: 14 }} className="text-slate-500" />
+                    <AccessTimeOutlinedIcon sx={{ fontSize: 14 }} className="text-[#666666]" />
                     <span>Upcoming</span>
-                    <span className={`px-1.5 py-0.5 rounded-full text-[10px] font-bold ${timelineFilter === "upcoming" ? "bg-teal-50 text-teal-800 border border-teal-200" : "bg-slate-200/70 text-slate-600"
+                    <span className={`px-1.5 py-0.5 rounded-full text-[10px] font-bold ${timelineFilter === "upcoming" ? "bg-[#FFFDF2] text-[#8A5E00] border border-[#EADBC1]" : "bg-[#E7E2D8] text-[#525252]"
                         }`}>
                         {timelineCounts.upcoming}
                     </span>
@@ -564,13 +564,13 @@ export default function AppointmentsTable({
                 <button
                     onClick={() => { setTimelineFilter("past"); setPage(1); }}
                     className={`px-3 py-1.5 text-xs rounded-xl transition-all flex items-center gap-2 cursor-pointer whitespace-nowrap ${timelineFilter === "past"
-                        ? "bg-white text-slate-900 font-bold shadow-xs border border-slate-200/90"
-                        : "text-slate-600 hover:text-slate-900 hover:bg-white/50 font-medium"
+                        ? "bg-white text-[#111111] font-bold shadow-xs border border-[#E7E2D8]"
+                        : "text-[#525252] hover:text-[#111111] hover:bg-white/50 font-medium"
                         }`}
                 >
-                    <HistoryOutlinedIcon sx={{ fontSize: 14 }} className="text-slate-500" />
+                    <HistoryOutlinedIcon sx={{ fontSize: 14 }} className="text-[#666666]" />
                     <span>Past &amp; History</span>
-                    <span className={`px-1.5 py-0.5 rounded-full text-[10px] font-bold ${timelineFilter === "past" ? "bg-slate-100 text-slate-800 border border-slate-300" : "bg-slate-200/70 text-slate-600"
+                    <span className={`px-1.5 py-0.5 rounded-full text-[10px] font-bold ${timelineFilter === "past" ? "bg-[#F5F3EE] text-[#262626] border border-[#D6D0C4]" : "bg-[#E7E2D8] text-[#525252]"
                         }`}>
                         {timelineCounts.past}
                     </span>
@@ -580,11 +580,11 @@ export default function AppointmentsTable({
                     onClick={() => { setTimelineFilter("pending_payment"); setPage(1); }}
                     className={`px-3 py-1.5 text-xs rounded-xl transition-all flex items-center gap-2 cursor-pointer whitespace-nowrap ${timelineFilter === "pending_payment"
                         ? "bg-white text-amber-900 font-bold shadow-xs border border-amber-300"
-                        : "text-slate-600 hover:text-slate-900 hover:bg-white/50 font-medium"
+                        : "text-[#525252] hover:text-[#111111] hover:bg-white/50 font-medium"
                         }`}
                 >
                     <span>Pending Payment</span>
-                    <span className={`px-1.5 py-0.5 rounded-full text-[10px] font-bold ${timelineFilter === "pending_payment" ? "bg-amber-50 text-amber-800 border border-amber-200" : timelineCounts.pendingPayment > 0 ? "bg-amber-100 text-amber-800" : "bg-slate-200/70 text-slate-600"
+                    <span className={`px-1.5 py-0.5 rounded-full text-[10px] font-bold ${timelineFilter === "pending_payment" ? "bg-amber-50 text-amber-800 border border-amber-200" : timelineCounts.pendingPayment > 0 ? "bg-amber-100 text-amber-800" : "bg-[#E7E2D8] text-[#525252]"
                         }`}>
                         {timelineCounts.pendingPayment}
                     </span>
@@ -593,8 +593,8 @@ export default function AppointmentsTable({
                 <button
                     onClick={() => { setTimelineFilter("all"); setPage(1); }}
                     className={`px-3 py-1.5 text-xs rounded-xl transition-all cursor-pointer whitespace-nowrap ${timelineFilter === "all"
-                        ? "bg-white text-slate-900 font-bold shadow-xs border border-slate-200/90"
-                        : "text-slate-600 hover:text-slate-900 hover:bg-white/50 font-medium"
+                        ? "bg-white text-[#111111] font-bold shadow-xs border border-[#E7E2D8]"
+                        : "text-[#525252] hover:text-[#111111] hover:bg-white/50 font-medium"
                         }`}
                 >
                     All ({timelineCounts.total})
@@ -602,30 +602,30 @@ export default function AppointmentsTable({
             </div>
 
             {/* Screen 1: Filter Command Center */}
-            <div className="bg-white border border-slate-200/80 rounded-3xl p-4 sm:p-5 space-y-3.5 shadow-xs">
-                <div className="flex flex-col sm:flex-row sm:items-center justify-between gap-3 pb-3 border-b border-slate-100">
+            <div className="bg-white border border-[#E7E2D8] rounded-3xl p-4 sm:p-5 space-y-3.5 shadow-xs">
+                <div className="flex flex-col sm:flex-row sm:items-center justify-between gap-3 pb-3 border-b border-[#F0ECE3]">
                     <div className="flex items-center gap-2">
-                        <span className="text-base font-black text-slate-900 tracking-tight">Appointments List</span>
-                        <span className="px-2 py-0.5 rounded-full text-[11px] font-extrabold bg-teal-50 text-teal-800 border border-teal-200">
+                        <span className="text-base font-black text-[#111111] tracking-tight">Appointments List</span>
+                        <span className="px-2 py-0.5 rounded-full text-[11px] font-extrabold bg-[#FFFDF2] text-[#8A5E00] border border-[#EADBC1]">
                             {filtered.length} Results
                         </span>
                     </div>
 
-                    <div className="flex items-center gap-2 text-xs text-slate-500 font-medium">
+                    <div className="flex items-center gap-2 text-xs text-[#666666] font-medium">
                         <span>Active Filter Mode:</span>
-                        <strong className="text-slate-800 uppercase font-bold">{timelineFilter.replace("_", " ")}</strong>
+                        <strong className="text-[#262626] uppercase font-bold">{timelineFilter.replace("_", " ")}</strong>
                     </div>
                 </div>
 
                 <div className="flex flex-col lg:flex-row lg:items-center gap-3">
                     {/* Search */}
                     <div className="relative w-full lg:flex-1 min-w-0">
-                        <SearchOutlinedIcon sx={{ fontSize: 16 }} className="absolute left-3.5 top-1/2 -translate-y-1/2 text-slate-400" />
+                        <SearchOutlinedIcon sx={{ fontSize: 16 }} className="absolute left-3.5 top-1/2 -translate-y-1/2 text-[#737373]" />
                         <Input
                             placeholder="Search patient name, procedure, phone number..."
                             value={search}
                             onChange={(e) => { setSearch(e.target.value); setPage(1); }}
-                            className="pl-10 h-10 w-full bg-slate-50/80 border-slate-200 text-slate-900 placeholder:text-slate-400 focus:bg-white focus:border-teal-600 focus:ring-teal-500/20 rounded-xl text-xs sm:text-sm font-medium"
+                            className="pl-10 h-10 w-full bg-[#FAFAF9] border-[#E7E2D8] text-[#111111] placeholder:text-[#737373] focus:bg-white focus:border-[#CA8A04] focus:ring-[#CA8A04]/20 rounded-xl text-xs sm:text-sm font-medium"
                         />
                     </div>
 
@@ -671,15 +671,15 @@ export default function AppointmentsTable({
                 <div className="flex flex-wrap items-center justify-between gap-3 pt-1">
                     {/* Status Pill Filters */}
                     <div className="flex flex-wrap gap-2 items-center">
-                        <span className="text-[11px] text-slate-500 uppercase tracking-wider font-extrabold flex items-center gap-1">
-                            <FilterListOutlinedIcon sx={{ fontSize: 13 }} className="text-teal-600" /> Status:
+                        <span className="text-[11px] text-[#666666] uppercase tracking-wider font-extrabold flex items-center gap-1">
+                            <FilterListOutlinedIcon sx={{ fontSize: 13 }} className="text-[#8A5E00]" /> Status:
                         </span>
                         {["SCHEDULED", "CONFIRMED", "RESCHEDULED", "COMPLETED", "CANCELLED", "Not_Visited"].map((s) => {
                             const isSelected = statusFilter.includes(s);
-                            let activeBadge = "bg-teal-50 text-teal-800 border-teal-300 font-bold";
-                            if (s === "SCHEDULED") activeBadge = "bg-sky-50 text-sky-800 border-sky-300 font-bold";
-                            if (s === "CONFIRMED") activeBadge = "bg-teal-50 text-teal-800 border-teal-300 font-bold";
-                            if (s === "RESCHEDULED") activeBadge = "bg-teal-50 text-teal-800 border-teal-300 font-bold";
+                            let activeBadge = "bg-[#FFFDF2] text-[#8A5E00] border-[#EADBC1] font-bold";
+                            if (s === "SCHEDULED") activeBadge = "bg-[#FFFDF2] text-[#8A5E00] border-[#EADBC1] font-bold";
+                            if (s === "CONFIRMED") activeBadge = "bg-[#FFFDF2] text-[#8A5E00] border-[#EADBC1] font-bold";
+                            if (s === "RESCHEDULED") activeBadge = "bg-[#FFFDF2] text-[#8A5E00] border-[#EADBC1] font-bold";
                             if (s === "COMPLETED") activeBadge = "bg-emerald-50 text-emerald-800 border-emerald-300 font-bold";
                             if (s === "CANCELLED") activeBadge = "bg-rose-50 text-rose-800 border-rose-300 font-bold";
                             if (s === "Not_Visited") activeBadge = "bg-amber-50 text-amber-800 border-amber-300 font-bold";
@@ -690,7 +690,7 @@ export default function AppointmentsTable({
                                     onClick={() => toggleStatus(s)}
                                     className={`px-3 py-1 rounded-full text-xs transition-premium cursor-pointer border ${isSelected
                                         ? `${activeBadge} shadow-2xs`
-                                        : "bg-slate-100/80 text-slate-600 hover:bg-slate-200/80 border-slate-200/60 font-medium"
+                                        : "bg-[#F5F3EE] text-[#525252] hover:bg-[#E7E2D8]/80 border-[#E7E2D8]/60 font-medium"
                                         }`}
                                 >
                                     {s === "Not_Visited" ? "Missed" : s.replace("_", " ")}
@@ -701,8 +701,8 @@ export default function AppointmentsTable({
 
                     {/* Date Range Picker */}
                     <div className="flex flex-wrap items-center gap-2">
-                        <span className="text-[11px] text-slate-500 uppercase tracking-wider font-extrabold flex items-center gap-1">
-                            <CalendarTodayOutlinedIcon sx={{ fontSize: 12 }} className="text-teal-600" /> Date:
+                        <span className="text-[11px] text-[#666666] uppercase tracking-wider font-extrabold flex items-center gap-1">
+                            <CalendarTodayOutlinedIcon sx={{ fontSize: 12 }} className="text-[#8A5E00]" /> Date:
                         </span>
                         <DatePicker
                             value={dateFrom}
@@ -710,7 +710,7 @@ export default function AppointmentsTable({
                             placeholder="From"
                             compact
                         />
-                        <span className="text-slate-400">→</span>
+                        <span className="text-[#737373]">→</span>
                         <DatePicker
                             value={dateTo}
                             onChange={(val) => { setDateTo(val); setPage(1); }}
@@ -720,7 +720,7 @@ export default function AppointmentsTable({
                         {hasActiveFilters && (
                             <button
                                 onClick={clearAllFilters}
-                                className="text-xs text-slate-500 hover:text-red-600 flex items-center gap-1 transition-colors font-bold ml-1 cursor-pointer"
+                                className="text-xs text-[#666666] hover:text-red-600 flex items-center gap-1 transition-colors font-bold ml-1 cursor-pointer"
                             >
                                 <CloseOutlinedIcon sx={{ fontSize: 12 }} /> Reset Filters
                             </button>
@@ -729,9 +729,9 @@ export default function AppointmentsTable({
                 </div>
             </div>
 
-            <div className="bg-white border border-slate-200/90 rounded-3xl overflow-hidden shadow-xs">
+            <div className="bg-white border border-[#E7E2D8] rounded-3xl overflow-hidden shadow-xs">
                     {/* 1. Mobile Cards View (Visible on mobile screens < md) */}
-                    <div className="block md:hidden divide-y divide-slate-100">
+                    <div className="block md:hidden divide-y divide-[#F0ECE3]">
                         {paged.length === 0 ? (
                             <EmptyState
                                 icon={EventBusyOutlinedIcon}
@@ -752,10 +752,10 @@ export default function AppointmentsTable({
                                 return (
                                     <Fragment key={`mob-${apt.id}`}>
                                         {isNewDayGroup && (
-                                            <div className="bg-slate-50/95 px-4 py-2.5 border-y border-slate-200/90 flex items-center justify-between">
+                                            <div className="bg-[#FAFAF9]/95 px-4 py-2.5 border-y border-[#E7E2D8] flex items-center justify-between">
                                                 <div className="flex items-center gap-2">
                                                     {bucket === "today" ? (
-                                                        <span className="inline-flex items-center gap-1.5 px-2.5 py-0.5 rounded-full text-[10px] font-black bg-teal-50 text-teal-800 border border-teal-300">
+                                                        <span className="inline-flex items-center gap-1.5 px-2.5 py-0.5 rounded-full text-[10px] font-black bg-[#FFFDF2] text-[#8A5E00] border border-[#EADBC1]">
                                                             <span className="relative flex h-2 w-2">
                                                                 <span className="animate-ping absolute inline-flex h-full w-full rounded-full bg-emerald-400 opacity-75"></span>
                                                                 <span className="relative inline-flex rounded-full h-2 w-2 bg-emerald-600"></span>
@@ -763,22 +763,22 @@ export default function AppointmentsTable({
                                                             TODAY
                                                         </span>
                                                     ) : bucket === "tomorrow" ? (
-                                                        <span className="inline-flex items-center gap-1.5 px-2.5 py-0.5 rounded-full text-[10px] font-black bg-teal-50 text-teal-800 border border-teal-300">
-                                                            <CalendarMonthOutlinedIcon sx={{ fontSize: 13 }} className="text-teal-700" />
+                                                        <span className="inline-flex items-center gap-1.5 px-2.5 py-0.5 rounded-full text-[10px] font-black bg-[#FFFDF2] text-[#8A5E00] border border-[#EADBC1]">
+                                                            <CalendarMonthOutlinedIcon sx={{ fontSize: 13 }} className="text-[#8A5E00]" />
                                                             TOMORROW
                                                         </span>
                                                     ) : bucket === "upcoming" ? (
-                                                        <span className="inline-flex items-center gap-1.5 px-2.5 py-0.5 rounded-full text-[10px] font-black bg-sky-50 text-sky-800 border border-sky-300">
-                                                            <AccessTimeOutlinedIcon sx={{ fontSize: 13 }} className="text-sky-700" />
+                                                        <span className="inline-flex items-center gap-1.5 px-2.5 py-0.5 rounded-full text-[10px] font-black bg-[#FFFDF2] text-[#8A5E00] border border-[#EADBC1]">
+                                                            <AccessTimeOutlinedIcon sx={{ fontSize: 13 }} className="text-[#8A5E00]" />
                                                             UPCOMING
                                                         </span>
                                                     ) : (
-                                                        <span className="inline-flex items-center gap-1.5 px-2.5 py-0.5 rounded-full text-[10px] font-bold bg-slate-100 text-slate-700 border border-slate-300">
-                                                            <HistoryOutlinedIcon sx={{ fontSize: 13 }} className="text-slate-600" />
+                                                        <span className="inline-flex items-center gap-1.5 px-2.5 py-0.5 rounded-full text-[10px] font-bold bg-[#F5F3EE] text-[#404040] border border-[#D6D0C4]">
+                                                            <HistoryOutlinedIcon sx={{ fontSize: 13 }} className="text-[#525252]" />
                                                             PAST
                                                         </span>
                                                     )}
-                                                    <span className="text-xs font-black text-slate-900">
+                                                    <span className="text-xs font-black text-[#111111]">
                                                         {format(start, "EEEE, d MMM yyyy")}
                                                     </span>
                                                 </div>
@@ -787,13 +787,13 @@ export default function AppointmentsTable({
 
                                         <div
                                             onClick={() => setDetailId(apt.id)}
-                                            className="p-4 space-y-3 bg-white hover:bg-teal-50/40 transition-colors cursor-pointer"
+                                            className="p-4 space-y-3 bg-white hover:bg-[#FFFDF2]/40 transition-colors cursor-pointer"
                                         >
                                             {/* Patient & Status */}
                                             <div className="flex items-start justify-between gap-2">
                                                 <div className="min-w-0 flex-1">
                                                     <div className="flex items-center gap-2 flex-wrap">
-                                                        <span className="font-extrabold text-slate-900 text-sm">
+                                                        <span className="font-extrabold text-[#111111] text-sm">
                                                             {apt.guestName || apt.patient?.name || "Unknown Patient"}
                                                         </span>
                                                         {(apt.patient?.noShowCount ?? 0) > 0 && (
@@ -803,10 +803,10 @@ export default function AppointmentsTable({
                                                             </span>
                                                         )}
                                                     </div>
-                                                    <div className="flex items-center gap-2 text-xs text-slate-500 font-medium mt-0.5">
+                                                    <div className="flex items-center gap-2 text-xs text-[#666666] font-medium mt-0.5">
                                                         <span>{apt.guestPhone || apt.patient?.phone || "No Phone"}</span>
                                                         {apt.bookedBy && (
-                                                            <span className="text-[10px] text-slate-400">· via {apt.bookedBy.replace("_", " ").toLowerCase()}</span>
+                                                            <span className="text-[10px] text-[#737373]">· via {apt.bookedBy.replace("_", " ").toLowerCase()}</span>
                                                         )}
                                                     </div>
                                                     {apt.patient?.medicalAlerts && (
@@ -820,18 +820,18 @@ export default function AppointmentsTable({
 
                                             {/* Details Grid */}
                                             <div className="text-xs">
-                                                <div className="flex items-center gap-1.5 bg-slate-50/90 px-3 py-2 rounded-xl border border-slate-200/70">
-                                                    <MedicalServicesOutlinedIcon sx={{ fontSize: 14 }} className="text-teal-600 shrink-0" />
+                                                <div className="flex items-center gap-1.5 bg-[#FAFAF9]/90 px-3 py-2 rounded-xl border border-[#E7E2D8]/70">
+                                                    <MedicalServicesOutlinedIcon sx={{ fontSize: 14 }} className="text-[#8A5E00] shrink-0" />
                                                     <div className="min-w-0 flex-1 flex items-center justify-between gap-1">
                                                         <div className="min-w-0">
-                                                            <span className="font-bold text-slate-900 truncate block">{apt.treatment.name}</span>
+                                                            <span className="font-bold text-[#111111] truncate block">{apt.treatment.name}</span>
                                                             {apt.doctor?.name && (
-                                                                <span className="text-[11px] font-semibold text-teal-700 truncate block">
+                                                                <span className="text-[11px] font-semibold text-[#8A5E00] truncate block">
                                                                     {apt.doctor.name}
                                                                 </span>
                                                             )}
                                                         </div>
-                                                        <span className="text-[10px] font-extrabold text-teal-800 bg-teal-50 px-1.5 py-0.2 rounded border border-teal-200 shrink-0">
+                                                        <span className="text-[10px] font-extrabold text-[#8A5E00] bg-[#FFFDF2] px-1.5 py-0.2 rounded border border-[#EADBC1] shrink-0">
                                                             {formatPKR(apt.price || apt.treatment.price)}
                                                         </span>
                                                     </div>
@@ -840,21 +840,21 @@ export default function AppointmentsTable({
 
                                             {/* Date, Time & Slot */}
                                             <div className="flex items-center justify-between text-xs pt-0.5 px-0.5">
-                                                <div className="flex items-center gap-1.5 text-slate-700 font-semibold">
-                                                    <CalendarTodayOutlinedIcon sx={{ fontSize: 13 }} className="text-slate-400" />
+                                                <div className="flex items-center gap-1.5 text-[#404040] font-semibold">
+                                                    <CalendarTodayOutlinedIcon sx={{ fontSize: 13 }} className="text-[#737373]" />
                                                     <span>{formatDate(start)}</span>
                                                 </div>
-                                                <div className="flex items-center gap-1.5 font-black text-teal-950 bg-teal-50/90 border border-teal-200/90 px-2.5 py-1 rounded-xl shadow-2xs">
-                                                    <AccessTimeOutlinedIcon sx={{ fontSize: 13 }} className="text-teal-700" />
+                                                <div className="flex items-center gap-1.5 font-black text-[#111111] bg-[#FFFDF2] border border-[#EADBC1]/90 px-2.5 py-1 rounded-xl shadow-2xs">
+                                                    <AccessTimeOutlinedIcon sx={{ fontSize: 13 }} className="text-[#8A5E00]" />
                                                     <span>{formatTime(start)}</span>
-                                                    <span className="text-[10px] font-bold text-slate-500 ml-0.5">({apt.endTime ? Math.max(5, Math.round((new Date(apt.endTime).getTime() - new Date(apt.startTime).getTime()) / 60000)) : apt.treatment.durationMin}m)</span>
+                                                    <span className="text-[10px] font-bold text-[#666666] ml-0.5">({apt.endTime ? Math.max(5, Math.round((new Date(apt.endTime).getTime() - new Date(apt.startTime).getTime()) / 60000)) : apt.treatment.durationMin}m)</span>
                                                 </div>
                                             </div>
 
                                             {/* Action Bar */}
                                             <div
                                                 onClick={(e) => e.stopPropagation()}
-                                                className="flex items-center justify-between gap-2 pt-2 border-t border-slate-100 flex-wrap"
+                                                className="flex items-center justify-between gap-2 pt-2 border-t border-[#F0ECE3] flex-wrap"
                                             >
                                                 <div className="flex items-center gap-1.5">
 
@@ -871,7 +871,7 @@ export default function AppointmentsTable({
                                                                             setDiscountPercent("0");
                                                                         }
                                                                     }}
-                                                                    className="inline-flex items-center gap-1 px-3 py-1.5 rounded-xl bg-teal-600 hover:bg-teal-700 text-white text-xs font-bold shadow-xs transition-all active:scale-95 cursor-pointer disabled:opacity-50"
+                                                                    className="inline-flex items-center gap-1 px-3 py-1.5 rounded-xl bg-[#0A0A0A] hover:bg-[#111111] text-[#FFD700] text-xs font-bold shadow-xs transition-all active:scale-95 cursor-pointer disabled:opacity-50"
                                                                     disabled={checkingOutId === apt.id}
                                                                 >
                                                                     {checkingOutId === apt.id ? <AutorenewOutlinedIcon sx={{ fontSize: 13 }} className="animate-spin" /> : <CheckCircleOutlineOutlinedIcon sx={{ fontSize: 13 }} />}
@@ -907,7 +907,7 @@ export default function AppointmentsTable({
                                                             </button>
                                                             <button
                                                                 onClick={() => setReceiptApt(apt)}
-                                                                className="p-1.5 rounded-xl hover:bg-teal-50 text-teal-700 border border-teal-200 transition-colors cursor-pointer"
+                                                                className="p-1.5 rounded-xl hover:bg-[#FFFDF2] text-[#8A5E00] border border-[#EADBC1] transition-colors cursor-pointer"
                                                                 title="Download Receipt"
                                                             >
                                                                 <ReceiptLongOutlinedIcon sx={{ fontSize: 15 }} />
@@ -955,18 +955,18 @@ export default function AppointmentsTable({
                     {/* 2. Desktop & Tablet Table View (Hidden on mobile < md) */}
                     <div className="hidden md:block overflow-x-auto scrollbar-thin">
                         <table className="w-full text-sm border-collapse">
-                            <thead className="bg-slate-50/95 border-b border-slate-200/90">
+                            <thead className="bg-[#FAFAF9]/95 border-b border-[#E7E2D8]">
                                 <tr>
-                                    <th className="text-left pl-4 pr-2.5 py-3 text-[11px] font-extrabold text-slate-500 uppercase tracking-wider whitespace-nowrap w-[170px]">Patient &amp; Contact</th>
-                                    <th className="text-left px-2.5 py-3 text-[11px] font-extrabold text-slate-500 uppercase tracking-wider whitespace-nowrap w-[150px]">Medical History</th>
-                                    <th className="text-left px-2.5 py-3 text-[11px] font-extrabold text-slate-500 uppercase tracking-wider whitespace-nowrap">Department / Treatment</th>
-                                    <th className="text-left px-2.5 py-3 text-[11px] font-extrabold text-slate-500 uppercase tracking-wider whitespace-nowrap">Appt Date</th>
-                                    <th className="text-left px-2.5 py-3 text-[11px] font-extrabold text-slate-500 uppercase tracking-wider whitespace-nowrap">Appt Time</th>
-                                    <th className="text-left px-2.5 py-3 text-[11px] font-extrabold text-slate-500 uppercase tracking-wider whitespace-nowrap">Status</th>
-                                    <th className="text-right pl-2.5 pr-4 py-3 text-[11px] font-extrabold text-slate-500 uppercase tracking-wider whitespace-nowrap">Action</th>
+                                    <th className="text-left pl-4 pr-2.5 py-3 text-[11px] font-extrabold text-[#666666] uppercase tracking-wider whitespace-nowrap w-[170px]">Patient &amp; Contact</th>
+                                    <th className="text-left px-2.5 py-3 text-[11px] font-extrabold text-[#666666] uppercase tracking-wider whitespace-nowrap w-[150px]">Medical History</th>
+                                    <th className="text-left px-2.5 py-3 text-[11px] font-extrabold text-[#666666] uppercase tracking-wider whitespace-nowrap">Department / Treatment</th>
+                                    <th className="text-left px-2.5 py-3 text-[11px] font-extrabold text-[#666666] uppercase tracking-wider whitespace-nowrap">Appt Date</th>
+                                    <th className="text-left px-2.5 py-3 text-[11px] font-extrabold text-[#666666] uppercase tracking-wider whitespace-nowrap">Appt Time</th>
+                                    <th className="text-left px-2.5 py-3 text-[11px] font-extrabold text-[#666666] uppercase tracking-wider whitespace-nowrap">Status</th>
+                                    <th className="text-right pl-2.5 pr-4 py-3 text-[11px] font-extrabold text-[#666666] uppercase tracking-wider whitespace-nowrap">Action</th>
                                 </tr>
                             </thead>
-                            <tbody className="divide-y divide-slate-100/90">
+                            <tbody className="divide-y divide-[#F0ECE3]/90">
                                 {paged.map((apt, index) => {
                                     const start = new Date(apt.startTime);
                                     const isPastDate = new Date(apt.startTime).setHours(0, 0, 0, 0) < new Date().setHours(0, 0, 0, 0);
@@ -982,12 +982,12 @@ export default function AppointmentsTable({
                                     return (
                                         <Fragment key={apt.id}>
                                             {isNewDayGroup && (
-                                                <tr key={`header-${currentDateKey}`} className="bg-slate-50/90 border-y border-slate-200/90">
+                                                <tr key={`header-${currentDateKey}`} className="bg-[#FAFAF9]/90 border-y border-[#E7E2D8]">
                                                     <td colSpan={7} className="px-5 py-3">
                                                         <div className="flex items-center justify-between flex-wrap gap-2">
                                                             <div className="flex items-center gap-2.5">
                                                                 {bucket === "today" ? (
-                                                                    <span className="inline-flex items-center gap-1.5 px-3 py-1 rounded-full text-xs font-black bg-teal-50 text-teal-800 border border-teal-300 shadow-2xs">
+                                                                    <span className="inline-flex items-center gap-1.5 px-3 py-1 rounded-full text-xs font-black bg-[#FFFDF2] text-[#8A5E00] border border-[#EADBC1] shadow-2xs">
                                                                         <span className="relative flex h-2 w-2">
                                                                             <span className="animate-ping absolute inline-flex h-full w-full rounded-full bg-emerald-400 opacity-75"></span>
                                                                             <span className="relative inline-flex rounded-full h-2 w-2 bg-emerald-600"></span>
@@ -995,26 +995,26 @@ export default function AppointmentsTable({
                                                                         TODAY
                                                                     </span>
                                                                 ) : bucket === "tomorrow" ? (
-                                                                    <span className="inline-flex items-center gap-1.5 px-3 py-1 rounded-full text-xs font-black bg-teal-50 text-teal-800 border border-teal-300 shadow-2xs">
-                                                                        <CalendarMonthOutlinedIcon sx={{ fontSize: 14 }} className="text-teal-700" />
+                                                                    <span className="inline-flex items-center gap-1.5 px-3 py-1 rounded-full text-xs font-black bg-[#FFFDF2] text-[#8A5E00] border border-[#EADBC1] shadow-2xs">
+                                                                        <CalendarMonthOutlinedIcon sx={{ fontSize: 14 }} className="text-[#8A5E00]" />
                                                                         TOMORROW
                                                                     </span>
                                                                 ) : bucket === "upcoming" ? (
-                                                                    <span className="inline-flex items-center gap-1.5 px-3 py-1 rounded-full text-xs font-black bg-sky-50 text-sky-800 border border-sky-300">
-                                                                        <AccessTimeOutlinedIcon sx={{ fontSize: 14 }} className="text-sky-700" />
+                                                                    <span className="inline-flex items-center gap-1.5 px-3 py-1 rounded-full text-xs font-black bg-[#FFFDF2] text-[#8A5E00] border border-[#EADBC1]">
+                                                                        <AccessTimeOutlinedIcon sx={{ fontSize: 14 }} className="text-[#8A5E00]" />
                                                                         UPCOMING
                                                                     </span>
                                                                 ) : (
-                                                                    <span className="inline-flex items-center gap-1.5 px-2.5 py-1 rounded-full text-[11px] font-bold bg-slate-100 text-slate-700 border border-slate-300">
-                                                                        <HistoryOutlinedIcon sx={{ fontSize: 13 }} className="text-slate-600" />
+                                                                    <span className="inline-flex items-center gap-1.5 px-2.5 py-1 rounded-full text-[11px] font-bold bg-[#F5F3EE] text-[#404040] border border-[#D6D0C4]">
+                                                                        <HistoryOutlinedIcon sx={{ fontSize: 13 }} className="text-[#525252]" />
                                                                         PAST RECORD
                                                                     </span>
                                                                 )}
-                                                                <span className="text-sm font-black text-slate-900 tracking-tight">
+                                                                <span className="text-sm font-black text-[#111111] tracking-tight">
                                                                     {format(start, "EEEE, d MMMM yyyy")}
                                                                 </span>
                                                             </div>
-                                                            <span className="text-xs text-slate-500 font-bold uppercase tracking-wider">
+                                                            <span className="text-xs text-[#666666] font-bold uppercase tracking-wider">
                                                                 Sequential Time Order
                                                             </span>
                                                         </div>
@@ -1023,14 +1023,14 @@ export default function AppointmentsTable({
                                             )}
                                             <tr
                                                 onClick={() => setDetailId(apt.id)}
-                                                className={`hover:bg-teal-50/40 transition-premium cursor-pointer ${isDiabeticAlert(apt.patient?.medicalAlerts) ? "border-l-4 border-l-red-600 bg-red-50/20" : ""}`}
+                                                className={`hover:bg-[#FFFDF2]/40 transition-premium cursor-pointer ${isDiabeticAlert(apt.patient?.medicalAlerts) ? "border-l-4 border-l-red-600 bg-red-50/20" : ""}`}
                                             >
                                                 {/* 1. Patient Name & Phone (Compact Left Column) */}
                                                 <td className="pl-4 pr-2.5 py-2.5 whitespace-nowrap max-w-[175px]">
                                                     <div className="flex flex-col min-w-0">
                                                         <div className="flex items-center gap-1.5 min-w-0">
                                                             <span
-                                                                className="font-bold text-slate-900 text-xs sm:text-sm truncate"
+                                                                className="font-bold text-[#111111] text-xs sm:text-sm truncate"
                                                                 title={apt.guestName || apt.patient?.name || "Unknown"}
                                                             >
                                                                 {apt.guestName || apt.patient?.name || "Unknown"}
@@ -1042,7 +1042,7 @@ export default function AppointmentsTable({
                                                                 </span>
                                                             )}
                                                         </div>
-                                                        <span className="text-[11px] text-slate-400 font-medium truncate">
+                                                        <span className="text-[11px] text-[#737373] font-medium truncate">
                                                             {apt.guestPhone || apt.patient?.phone || "No phone"}
                                                         </span>
                                                     </div>
@@ -1053,17 +1053,17 @@ export default function AppointmentsTable({
                                                     {apt.patient?.medicalAlerts ? (
                                                         <MedicalAlertBanner variant="badge" alerts={apt.patient.medicalAlerts} />
                                                     ) : (
-                                                        <span className="text-[11px] text-slate-400 font-medium">None</span>
+                                                        <span className="text-[11px] text-[#737373] font-medium">None</span>
                                                     )}
                                                 </td>
 
                                                 {/* 2. Department, Treatment & Price (Shifted Left) */}
                                                 <td className="px-2.5 py-2.5 whitespace-nowrap">
                                                     <div className="flex items-center gap-1.5">
-                                                        <span className="font-bold text-slate-900 text-xs sm:text-sm max-w-[175px] truncate" title={apt.treatment.name}>
+                                                        <span className="font-bold text-[#111111] text-xs sm:text-sm max-w-[175px] truncate" title={apt.treatment.name}>
                                                             {apt.treatment.name}
                                                         </span>
-                                                        <span className="text-[10px] text-teal-800 font-bold bg-teal-50 px-1.5 py-0.5 rounded border border-teal-200 shrink-0">
+                                                        <span className="text-[10px] text-[#8A5E00] font-bold bg-[#FFFDF2] px-1.5 py-0.5 rounded border border-[#EADBC1] shrink-0">
                                                             {formatPKR(apt.price || apt.treatment.price)}
                                                         </span>
                                                         {apt.sessionNumber ? (
@@ -1073,14 +1073,14 @@ export default function AppointmentsTable({
                                                         ) : null}
                                                     </div>
                                                     {apt.doctor?.name && (
-                                                        <div className="text-[11px] font-semibold text-teal-700 mt-0.5 truncate max-w-[220px]">
+                                                        <div className="text-[11px] font-semibold text-[#8A5E00] mt-0.5 truncate max-w-[220px]">
                                                             {apt.doctor.name}
                                                         </div>
                                                     )}
                                                 </td>
 
                                                 {/* 4. Appointment Date (Shifted Left) */}
-                                                <td className="px-2.5 py-2.5 whitespace-nowrap text-xs font-semibold text-slate-700">
+                                                <td className="px-2.5 py-2.5 whitespace-nowrap text-xs font-semibold text-[#404040]">
                                                     <div className="flex items-center gap-1">
                                                         <span>{formatDate(start)}</span>
                                                         {bucket === "today" && (
@@ -1089,7 +1089,7 @@ export default function AppointmentsTable({
                                                             </span>
                                                         )}
                                                         {bucket === "tomorrow" && (
-                                                            <span className="text-[9px] text-teal-800 font-extrabold bg-teal-50 px-1.5 py-0.2 rounded border border-teal-200">
+                                                            <span className="text-[9px] text-[#8A5E00] font-extrabold bg-[#FFFDF2] px-1.5 py-0.2 rounded border border-[#EADBC1]">
                                                                 Tomorrow
                                                             </span>
                                                         )}
@@ -1097,13 +1097,13 @@ export default function AppointmentsTable({
                                                 </td>
 
                                                 {/* 5. Appointment Time & Duration (Single Line) */}
-                                                <td className="px-2.5 py-2.5 whitespace-nowrap text-slate-700">
+                                                <td className="px-2.5 py-2.5 whitespace-nowrap text-[#404040]">
                                                     <div className="flex items-center gap-1">
-                                                        <span className="inline-flex items-center gap-1 px-2 py-0.5 rounded-lg bg-teal-50/90 border border-teal-200/90 text-teal-950 font-black text-xs shadow-2xs">
-                                                            <AccessTimeOutlinedIcon sx={{ fontSize: 12 }} className="text-teal-700" />
+                                                        <span className="inline-flex items-center gap-1 px-2 py-0.5 rounded-lg bg-[#FFFDF2] border border-[#EADBC1]/90 text-[#111111] font-black text-xs shadow-2xs">
+                                                            <AccessTimeOutlinedIcon sx={{ fontSize: 12 }} className="text-[#8A5E00]" />
                                                             {formatTime(start)}
                                                         </span>
-                                                        <span className="text-[10px] font-bold text-slate-500 bg-slate-100 px-1.5 py-0.5 rounded border border-slate-200">
+                                                        <span className="text-[10px] font-bold text-[#666666] bg-[#F5F3EE] px-1.5 py-0.5 rounded border border-[#E7E2D8]">
                                                             {apt.endTime ? Math.max(5, Math.round((new Date(apt.endTime).getTime() - new Date(apt.startTime).getTime()) / 60000)) : apt.treatment.durationMin}m
                                                         </span>
                                                     </div>
@@ -1134,7 +1134,7 @@ export default function AppointmentsTable({
                                                                                 setDiscountPercent("0");
                                                                             }
                                                                         }}
-                                                                        className="inline-flex items-center gap-1 px-2.5 py-1 rounded-xl bg-teal-600 hover:bg-teal-700 text-white text-xs font-bold shadow-xs transition-all active:scale-95 cursor-pointer disabled:opacity-50"
+                                                                        className="inline-flex items-center gap-1 px-2.5 py-1 rounded-xl bg-[#0A0A0A] hover:bg-[#111111] text-[#FFD700] text-xs font-bold shadow-xs transition-all active:scale-95 cursor-pointer disabled:opacity-50"
                                                                         title="Check Out & Bill Patient"
                                                                         disabled={checkingOutId === apt.id}
                                                                     >
@@ -1172,7 +1172,7 @@ export default function AppointmentsTable({
                                                                 </button>
                                                                 <button
                                                                     onClick={() => setReceiptApt(apt)}
-                                                                    className="p-1 rounded-lg hover:bg-teal-50 text-teal-700 transition-colors cursor-pointer"
+                                                                    className="p-1 rounded-lg hover:bg-[#FFFDF2] text-[#8A5E00] transition-colors cursor-pointer"
                                                                     title="Download Receipt"
                                                                 >
                                                                     <ReceiptLongOutlinedIcon sx={{ fontSize: 15 }} />
@@ -1220,18 +1220,18 @@ export default function AppointmentsTable({
                     </div>
 
                     {/* Pagination */}
-                    <div className="flex flex-col sm:flex-row items-center justify-between px-4 sm:px-5 py-3.5 border-t border-slate-200 bg-slate-50/50 gap-3">
+                    <div className="flex flex-col sm:flex-row items-center justify-between px-4 sm:px-5 py-3.5 border-t border-[#E7E2D8] bg-[#FAFAF9] gap-3">
                         <div className="flex flex-wrap items-center justify-center sm:justify-start gap-3">
-                            <p className="text-xs sm:text-sm text-slate-600">
-                                Showing <strong className="text-slate-900">{sorted.length > 0 ? (page - 1) * perPage + 1 : 0}</strong>–<strong className="text-slate-900">{Math.min(page * perPage, sorted.length)}</strong> of <strong className="text-slate-900">{sorted.length}</strong>
+                            <p className="text-xs sm:text-sm text-[#525252]">
+                                Showing <strong className="text-[#111111]">{sorted.length > 0 ? (page - 1) * perPage + 1 : 0}</strong>–<strong className="text-[#111111]">{Math.min(page * perPage, sorted.length)}</strong> of <strong className="text-[#111111]">{sorted.length}</strong>
                             </p>
-                            <div className="flex items-center gap-1 text-xs text-slate-500">
+                            <div className="flex items-center gap-1 text-xs text-[#666666]">
                                 <span>Per page:</span>
                                 {[10, 25, 50, 100].map((size) => (
                                     <button
                                         key={size}
                                         onClick={() => { setPerPage(size); setPage(1); }}
-                                        className={`px-2 py-0.5 rounded text-xs transition-colors cursor-pointer ${perPage === size ? "bg-teal-50 text-teal-700 font-bold border border-teal-200" : "text-slate-500 hover:text-slate-900"}`}
+                                        className={`px-2 py-0.5 rounded text-xs transition-colors cursor-pointer ${perPage === size ? "bg-[#FFFDF2] text-[#8A5E00] font-bold border border-[#EADBC1]" : "text-[#666666] hover:text-[#111111]"}`}
                                     >
                                         {size}
                                     </button>
@@ -1240,15 +1240,15 @@ export default function AppointmentsTable({
                         </div>
                         {totalPages > 1 && (
                             <div className="flex items-center gap-1">
-                                <Button variant="outline" size="sm" disabled={page <= 1} onClick={() => setPage(page - 1)} className="border-slate-200 text-slate-700 hover:bg-slate-100 cursor-pointer">
+                                <Button variant="outline" size="sm" disabled={page <= 1} onClick={() => setPage(page - 1)} className="border-[#E7E2D8] text-[#404040] hover:bg-[#F5F3EE] cursor-pointer">
                                     <ChevronLeftOutlinedIcon className="size-4" />
                                 </Button>
                                 {Array.from({ length: Math.min(totalPages, 5) }).map((_, i) => (
-                                    <Button key={i} variant={page === i + 1 ? "default" : "outline"} size="sm" onClick={() => setPage(i + 1)} className={`cursor-pointer ${page === i + 1 ? "bg-teal-600 hover:bg-teal-700 text-white font-semibold border-0" : "border-slate-200 text-slate-700 hover:bg-slate-100"}`}>
+                                    <Button key={i} variant={page === i + 1 ? "default" : "outline"} size="sm" onClick={() => setPage(i + 1)} className={`cursor-pointer ${page === i + 1 ? "bg-[#0A0A0A] hover:bg-[#111111] text-[#FFD700] font-semibold border-0" : "border-[#E7E2D8] text-[#404040] hover:bg-[#F5F3EE]"}`}>
                                         {i + 1}
                                     </Button>
                                 ))}
-                                <Button variant="outline" size="sm" disabled={page >= totalPages} onClick={() => setPage(page + 1)} className="border-slate-200 text-slate-700 hover:bg-slate-100 cursor-pointer">
+                                <Button variant="outline" size="sm" disabled={page >= totalPages} onClick={() => setPage(page + 1)} className="border-[#E7E2D8] text-[#404040] hover:bg-[#F5F3EE] cursor-pointer">
                                     <ChevronRightOutlinedIcon className="size-4" />
                                 </Button>
                             </div>
@@ -1258,18 +1258,18 @@ export default function AppointmentsTable({
 
             {/* Screen 2: Encounter Dossier Dialog */}
             <Dialog open={!!detailId} onOpenChange={() => setDetailId(null)}>
-                <DialogContent className="sm:max-w-4xl max-h-[92vh] overflow-y-auto bg-white border border-slate-200/90 text-slate-900 shadow-2xl rounded-3xl p-5 sm:p-7">
-                    <DialogHeader className="border-b border-slate-100 pb-4 pr-10">
+                <DialogContent className="sm:max-w-4xl max-h-[92vh] overflow-y-auto bg-white border border-[#E7E2D8] text-[#111111] shadow-2xl rounded-3xl p-5 sm:p-7">
+                    <DialogHeader className="border-b border-[#F0ECE3] pb-4 pr-10">
                         <div className="flex flex-col sm:flex-row sm:items-center justify-between gap-3">
                             <div>
-                                <div className="flex items-center gap-2 text-xs font-bold text-slate-500 mb-1">
+                                <div className="flex items-center gap-2 text-xs font-bold text-[#666666] mb-1">
                                     <span>Appointments List</span>
                                     <span>&gt;</span>
-                                    <span className="text-teal-700">Encounter Dossier</span>
+                                    <span className="text-[#8A5E00]">Encounter Dossier</span>
                                 </div>
-                                <DialogTitle className="text-xl sm:text-2xl font-black text-slate-900 tracking-tight flex items-center gap-2">
+                                <DialogTitle className="text-xl sm:text-2xl font-black text-[#111111] tracking-tight flex items-center gap-2">
                                     <span>Appointment Details</span>
-                                    <span className="text-xs font-bold px-2 py-0.5 rounded-full bg-slate-100 text-slate-600 border border-slate-200">
+                                    <span className="text-xs font-bold px-2 py-0.5 rounded-full bg-[#F5F3EE] text-[#525252] border border-[#E7E2D8]">
                                         #{selectedApt?.id.slice(-6).toUpperCase()}
                                     </span>
                                 </DialogTitle>
@@ -1277,7 +1277,7 @@ export default function AppointmentsTable({
 
                             {selectedApt && (
                                 <div className="flex items-center gap-2">
-                                    <span className="text-xs font-bold text-slate-500">Status:</span>
+                                    <span className="text-xs font-bold text-[#666666]">Status:</span>
                                     <StatusBadge status={selectedApt.status} />
                                 </div>
                             )}
@@ -1287,27 +1287,27 @@ export default function AppointmentsTable({
                     {selectedApt && (
                         <div className="space-y-4">
                             <MedicalAlertBanner alerts={selectedApt.patient?.medicalAlerts} />
-                            <div className="grid grid-cols-2 gap-4 text-sm bg-slate-50 p-4 rounded-xl border border-slate-200">
-                                <div><p className="text-slate-500 text-xs font-semibold uppercase">Patient</p><p className="font-semibold text-slate-900">{selectedApt.guestName || selectedApt.patient?.name || "Unknown"}</p></div>
-                                <div><p className="text-slate-500 text-xs font-semibold uppercase">Phone</p><p className="font-semibold text-slate-900">{selectedApt.guestPhone || selectedApt.patient?.phone || "—"}</p></div>
-                                <div><p className="text-slate-500 text-xs font-semibold uppercase">Treatment</p><p className="font-semibold text-slate-900">{selectedApt.treatment.name}</p></div>
-                                <div><p className="text-slate-500 text-xs font-semibold uppercase">Duration</p><p className="font-semibold text-slate-900">{selectedApt.endTime ? Math.max(5, Math.round((new Date(selectedApt.endTime).getTime() - new Date(selectedApt.startTime).getTime()) / 60000)) : selectedApt.treatment.durationMin} minutes</p></div>
+                            <div className="grid grid-cols-1 sm:grid-cols-2 gap-4 text-sm bg-[#FAFAF9] p-4 rounded-xl border border-[#EADBC1]">
+                                <div><p className="text-[#666666] text-xs font-semibold uppercase">Patient</p><p className="font-semibold text-[#111111]">{selectedApt.guestName || selectedApt.patient?.name || "Unknown"}</p></div>
+                                <div><p className="text-[#666666] text-xs font-semibold uppercase">Phone</p><p className="font-semibold text-[#111111]">{selectedApt.guestPhone || selectedApt.patient?.phone || "—"}</p></div>
+                                <div><p className="text-[#666666] text-xs font-semibold uppercase">Treatment</p><p className="font-semibold text-[#111111]">{selectedApt.treatment.name}</p></div>
+                                <div><p className="text-[#666666] text-xs font-semibold uppercase">Duration</p><p className="font-semibold text-[#111111]">{selectedApt.endTime ? Math.max(5, Math.round((new Date(selectedApt.endTime).getTime() - new Date(selectedApt.startTime).getTime()) / 60000)) : selectedApt.treatment.durationMin} minutes</p></div>
                                 <div>
-                                    <p className="text-slate-500 text-xs font-semibold uppercase">Date & Time</p>
-                                    <p className="font-semibold text-slate-900">
+                                    <p className="text-[#666666] text-xs font-semibold uppercase">Date & Time</p>
+                                    <p className="font-semibold text-[#111111]">
                                         {formatDate(selectedApt.startTime, "long")}<br />
                                         {formatTime(selectedApt.startTime)} –{" "}
                                         {formatTime(selectedApt.endTime)}
                                     </p>
                                 </div>
                                 <div>
-                                    <p className="text-slate-500 text-xs font-semibold uppercase">Price</p>
-                                    <p className="font-bold text-teal-700">
+                                    <p className="text-[#666666] text-xs font-semibold uppercase">Price</p>
+                                    <p className="font-bold text-[#8A5E00]">
                                         {formatPKR(selectedApt.treatment.price)}
                                     </p>
                                 </div>
-                                <div><p className="text-slate-500 text-xs font-semibold uppercase">Status</p><StatusBadge status={selectedApt.status} /></div>
-                                <div><p className="text-slate-500 text-xs font-semibold uppercase">Booked By</p><p className="font-semibold text-slate-900">{selectedApt.bookedBy?.replace("_", " ") || "WEBSITE"}</p></div>
+                                <div><p className="text-[#666666] text-xs font-semibold uppercase">Status</p><StatusBadge status={selectedApt.status} /></div>
+                                <div><p className="text-[#666666] text-xs font-semibold uppercase">Booked By</p><p className="font-semibold text-[#111111]">{selectedApt.bookedBy?.replace("_", " ") || "WEBSITE"}</p></div>
                             </div>
                             {selectedApt.patient?.id && selectedApt.status !== "CANCELLED" && (
                                 <div className="flex justify-end gap-2 pt-1">
@@ -1319,7 +1319,7 @@ export default function AppointmentsTable({
                                             setDetailId(null);
                                             setInvoiceApt(apt);
                                         }}
-                                        className="border-teal-300 bg-teal-50/70 hover:bg-teal-100 text-teal-900 font-bold text-xs h-9 cursor-pointer"
+                                        className="border-[#EADBC1] bg-[#FFFDF2] hover:bg-[#FEF3C7] text-[#8A5E00] font-bold text-xs h-9 cursor-pointer"
                                     >
                                         Create Multi-Item Invoice
                                     </Button>
@@ -1342,18 +1342,18 @@ export default function AppointmentsTable({
 
             {/* Cancel Confirmation Dialog */}
             <AlertDialog open={!!confirmCancelId} onOpenChange={(open) => { if (!open) setConfirmCancelId(null); }}>
-                <AlertDialogContent className="bg-white border-slate-200 text-slate-900 shadow-2xl">
+                <AlertDialogContent className="bg-white border-[#E7E2D8] text-[#111111] shadow-2xl">
                     <AlertDialogHeader>
                         <div className="mx-auto size-12 rounded-full bg-red-50 border border-red-200 flex items-center justify-center mb-2">
                             <WarningAmberOutlinedIcon className="size-6 text-red-600" />
                         </div>
-                        <AlertDialogTitle className="text-center text-slate-900">Cancel Appointment</AlertDialogTitle>
-                        <AlertDialogDescription className="text-center text-slate-600">
+                        <AlertDialogTitle className="text-center text-[#111111]">Cancel Appointment</AlertDialogTitle>
+                        <AlertDialogDescription className="text-center text-[#525252]">
                             Are you sure you want to cancel this appointment? This action cannot be undone and the patient will need to rebook.
                         </AlertDialogDescription>
                     </AlertDialogHeader>
                     <AlertDialogFooter className="sm:justify-center gap-3">
-                        <AlertDialogCancel className="border-slate-300 text-slate-700 hover:bg-slate-100">Keep Appointment</AlertDialogCancel>
+                        <AlertDialogCancel className="border-[#D6D0C4] text-[#404040] hover:bg-[#F5F3EE]">Keep Appointment</AlertDialogCancel>
                         <AlertDialogAction
                             onClick={() => confirmCancelId && handleCancelConfirmed(confirmCancelId)}
                             className="bg-red-600 hover:bg-red-700 text-white border-0 font-semibold"
@@ -1366,19 +1366,19 @@ export default function AppointmentsTable({
 
             {/* Admin Override Checkout Confirmation */}
             <AlertDialog open={!!adminConfirmPastApt} onOpenChange={(open) => { if (!open) setAdminConfirmPastApt(null); }}>
-                <AlertDialogContent className="bg-white border-slate-200 text-slate-900 shadow-2xl">
+                <AlertDialogContent className="bg-white border-[#E7E2D8] text-[#111111] shadow-2xl">
                     <AlertDialogHeader>
                         <div className="mx-auto size-12 rounded-full bg-amber-50 border border-amber-200 flex items-center justify-center mb-2">
                             <WarningAmberOutlinedIcon className="size-6 text-amber-600" />
                         </div>
-                        <AlertDialogTitle className="text-center text-slate-900">Retroactive Check Out Warning</AlertDialogTitle>
-                        <AlertDialogDescription className="text-center text-slate-600">
-                            This appointment was scheduled for a past date (<strong className="text-slate-900">{adminConfirmPastApt && formatDate(adminConfirmPastApt.startTime)}</strong>).
+                        <AlertDialogTitle className="text-center text-[#111111]">Retroactive Check Out Warning</AlertDialogTitle>
+                        <AlertDialogDescription className="text-center text-[#525252]">
+                            This appointment was scheduled for a past date (<strong className="text-[#111111]">{adminConfirmPastApt && formatDate(adminConfirmPastApt.startTime)}</strong>).
                             Are you absolutely sure this patient visited on that date but was not checked out in the system? Unattended appointments should be marked as "Missed" instead.
                         </AlertDialogDescription>
                     </AlertDialogHeader>
                     <AlertDialogFooter className="sm:justify-center gap-3">
-                        <AlertDialogCancel className="border-slate-300 text-slate-700 hover:bg-slate-100">Go Back</AlertDialogCancel>
+                        <AlertDialogCancel className="border-[#D6D0C4] text-[#404040] hover:bg-[#F5F3EE]">Go Back</AlertDialogCancel>
                         <AlertDialogAction
                             onClick={() => {
                                 if (adminConfirmPastApt) {
@@ -1388,7 +1388,7 @@ export default function AppointmentsTable({
                                     setAdminConfirmPastApt(null);
                                 }
                             }}
-                            className="bg-teal-600 hover:bg-teal-700 text-white border-0 font-semibold"
+                            className="bg-[#0A0A0A] hover:bg-[#111111] text-[#FFD700] border-0 font-semibold"
                         >
                             Yes, Verify & Check Out
                         </AlertDialogAction>

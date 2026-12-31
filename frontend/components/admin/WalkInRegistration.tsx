@@ -46,14 +46,14 @@ export default function WalkInRegistration({
             )}
 
             {/* Segmented Mode Switcher (Tactile Clinical Pill Bar) */}
-            <div className="bg-white p-1.5 rounded-2xl border border-slate-200/90 shadow-2xs inline-flex w-full sm:w-auto">
+            <div className="bg-white p-1.5 rounded-2xl border border-[#E7E2D8] shadow-2xs inline-flex w-full sm:w-auto">
                 <div className="grid grid-cols-2 gap-1.5 w-full sm:w-auto">
                     <button
                         type="button"
                         onClick={() => setActiveTab("registered")}
                         className={`flex items-center justify-center gap-2 py-2.5 px-5 rounded-xl text-xs sm:text-sm font-black transition-all cursor-pointer ${activeTab === "registered"
-                            ? "bg-teal-600 text-white shadow-xs"
-                            : "text-slate-600 hover:text-slate-900 hover:bg-slate-50"
+                            ? "bg-[#0A0A0A] text-[#FFD700] shadow-xs"
+                            : "text-[#525252] hover:text-[#111111] hover:bg-[#FAFAF9]"
                             }`}
                     >
                         <SearchOutlinedIcon sx={{ fontSize: 18 }} />
@@ -63,8 +63,8 @@ export default function WalkInRegistration({
                         type="button"
                         onClick={() => setActiveTab("new")}
                         className={`flex items-center justify-center gap-2 py-2.5 px-5 rounded-xl text-xs sm:text-sm font-black transition-all cursor-pointer ${activeTab === "new"
-                            ? "bg-teal-600 text-white shadow-xs"
-                            : "text-slate-600 hover:text-slate-900 hover:bg-slate-50"
+                            ? "bg-[#0A0A0A] text-[#FFD700] shadow-xs"
+                            : "text-[#525252] hover:text-[#111111] hover:bg-[#FAFAF9]"
                             }`}
                     >
                         <PersonAddOutlinedIcon sx={{ fontSize: 18 }} />

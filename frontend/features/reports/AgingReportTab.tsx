@@ -42,10 +42,10 @@ export default function AgingReportTab({ data }: { data: AgingReportData }) {
                 <StatCard label="90+ days" value={formatPKR(summary.bucket90Plus)} subtext="High priority" icon={<AccessTimeOutlined sx={{ fontSize: 18 }} />} iconTone="amber" />
             </div>
 
-            <div className="bg-white rounded-2xl border border-slate-200/80 overflow-hidden">
+            <div className="bg-white rounded-2xl border border-[#E7E2D8] overflow-hidden">
                 <div className="overflow-x-auto">
                     <table className="w-full text-xs text-left">
-                        <thead className="bg-slate-50 border-b border-slate-200 text-slate-500 font-semibold">
+                        <thead className="bg-[#FAFAF9] border-b border-[#E7E2D8] text-[#666666] font-semibold">
                             <tr>
                                 <th className="px-4 py-3">Patient</th>
                                 <th className="px-4 py-3">Type</th>
@@ -57,18 +57,18 @@ export default function AgingReportTab({ data }: { data: AgingReportData }) {
                                 <th className="px-4 py-3 text-right">Balance</th>
                             </tr>
                         </thead>
-                        <tbody className="divide-y divide-slate-100">
+                        <tbody className="divide-y divide-[#F0ECE3]">
                             {rowsPage.items.length === 0 ? (
-                                <tr><td colSpan={8} className="py-10 text-center text-slate-500">All patient balances are settled.</td></tr>
+                                <tr><td colSpan={8} className="py-10 text-center text-[#666666]">All patient balances are settled.</td></tr>
                             ) : rowsPage.items.map((r) => (
-                                <tr key={`${r.kind}-${r.id}`} className="hover:bg-slate-50/60">
+                                <tr key={`${r.kind}-${r.id}`} className="hover:bg-[#FAFAF9]">
                                     <td className="px-4 py-3">
-                                        <Link href={`/admin/patients/${r.patientId}`} className="font-semibold text-teal-800 hover:underline">{r.patientName}</Link>
-                                        {r.patientPhone && <p className="text-[11px] text-slate-500">{r.patientPhone}</p>}
+                                        <Link href={`/admin/patients/${r.patientId}`} className="font-semibold text-[#8A5E00] hover:underline">{r.patientName}</Link>
+                                        {r.patientPhone && <p className="text-[11px] text-[#666666]">{r.patientPhone}</p>}
                                     </td>
-                                    <td className="px-4 py-3 text-slate-600">{r.kind}</td>
-                                    <td className="px-4 py-3 font-medium text-slate-800">{r.treatmentName}</td>
-                                    <td className="px-4 py-3 text-slate-600 whitespace-nowrap">{formatKarachiDate(r.referenceDate, "medium")}</td>
+                                    <td className="px-4 py-3 text-[#525252]">{r.kind}</td>
+                                    <td className="px-4 py-3 font-medium text-[#262626]">{r.treatmentName}</td>
+                                    <td className="px-4 py-3 text-[#525252] whitespace-nowrap">{formatKarachiDate(r.referenceDate, "medium")}</td>
                                     <td className="px-4 py-3 text-right font-semibold">{r.ageDays}d</td>
                                     <td className="px-4 py-3 text-right">{formatPKR(r.totalCost)}</td>
                                     <td className="px-4 py-3 text-right text-emerald-700">{formatPKR(r.paid)}</td>

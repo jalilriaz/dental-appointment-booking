@@ -69,7 +69,7 @@ export default function DoctorCalendarClient({ items }: { items: DoctorCalendarI
                 subtitle="Your personal appointment schedule (last 7 days & upcoming)."
             />
 
-            <div className="bg-white rounded-2xl border border-slate-200 p-3 flex flex-wrap items-center justify-between gap-3">
+            <div className="bg-white rounded-2xl border border-[#E7E2D8] p-3 flex flex-wrap items-center justify-between gap-3">
                 <div className="flex flex-wrap gap-1.5 text-xs">
                     {(
                         [
@@ -89,8 +89,8 @@ export default function DoctorCalendarClient({ items }: { items: DoctorCalendarI
                             }}
                             className={`px-3 py-1.5 rounded-xl font-semibold cursor-pointer transition-colors ${
                                 statusTab === t.key
-                                    ? "bg-teal-50 text-teal-800 border border-teal-200"
-                                    : "text-slate-600 hover:bg-slate-50 border border-transparent"
+                                    ? "bg-[#FFFDF2] text-[#8A5E00] border border-[#EADBC1]"
+                                    : "text-[#525252] hover:bg-[#FAFAF9] border border-transparent"
                             }`}
                         >
                             {t.label}
@@ -99,7 +99,7 @@ export default function DoctorCalendarClient({ items }: { items: DoctorCalendarI
                 </div>
 
                 <div className="relative">
-                    <SearchOutlined sx={{ fontSize: 15 }} className="absolute left-2.5 top-1/2 -translate-y-1/2 text-slate-400" />
+                    <SearchOutlined sx={{ fontSize: 15 }} className="absolute left-2.5 top-1/2 -translate-y-1/2 text-[#737373]" />
                     <input
                         type="text"
                         value={search}
@@ -108,20 +108,20 @@ export default function DoctorCalendarClient({ items }: { items: DoctorCalendarI
                             setPage(1);
                         }}
                         placeholder="Search patient, #MRN, treatment..."
-                        className="h-8 w-56 rounded-xl border border-slate-200 pl-8 pr-3 text-xs focus:outline-none focus:ring-2 focus:ring-teal-500/30"
+                        className="h-8 w-56 rounded-xl border border-[#E7E2D8] pl-8 pr-3 text-xs focus:outline-none focus:ring-2 focus:ring-[#CA8A04]/20/30"
                     />
                 </div>
             </div>
 
             {grouped.length === 0 ? (
-                <div className="bg-white rounded-2xl border border-slate-200 p-8 text-center text-xs text-slate-500">
+                <div className="bg-white rounded-2xl border border-[#E7E2D8] p-8 text-center text-xs text-[#666666]">
                     No appointments match this filter.
                 </div>
             ) : (
                 <div className="space-y-4">
                     {grouped.map(([dateKey, dayItems]) => (
-                        <div key={dateKey} className="bg-white rounded-2xl border border-slate-200 overflow-hidden">
-                            <div className="px-5 py-3 bg-slate-50 border-b border-slate-200 flex items-center justify-between text-xs font-extrabold text-slate-800">
+                        <div key={dateKey} className="bg-white rounded-2xl border border-[#E7E2D8] overflow-hidden">
+                            <div className="px-5 py-3 bg-[#FAFAF9] border-b border-[#E7E2D8] flex items-center justify-between text-xs font-extrabold text-[#262626]">
                                 <span>
                                     {new Date(`${dateKey}T12:00:00+05:00`).toLocaleDateString("en-US", {
                                         weekday: "long",
@@ -130,25 +130,25 @@ export default function DoctorCalendarClient({ items }: { items: DoctorCalendarI
                                         year: "numeric",
                                     })}
                                 </span>
-                                <span className="text-[11px] font-semibold text-slate-500">
+                                <span className="text-[11px] font-semibold text-[#666666]">
                                     {dayItems.length} {dayItems.length === 1 ? "visit" : "visits"}
                                 </span>
                             </div>
-                            <div className="divide-y divide-slate-100">
+                            <div className="divide-y divide-[#F0ECE3]">
                                 {dayItems.map((apt) => (
                                     <div key={apt.id} className="px-5 py-3 flex flex-wrap items-center justify-between gap-3 text-xs">
                                         <div className="flex flex-wrap items-center gap-2">
-                                            <span className="font-bold text-slate-900">
+                                            <span className="font-bold text-[#111111]">
                                                 {formatKarachiTime(apt.startTime)}
                                             </span>
                                             <span className="text-slate-300">|</span>
-                                            <span className="font-bold text-teal-800">{apt.patientName}</span>
+                                            <span className="font-bold text-[#8A5E00]">{apt.patientName}</span>
                                             {apt.patientCode && (
-                                                <span className="px-1.5 py-0.5 rounded bg-slate-100 text-slate-600 font-mono text-[10px] font-bold">
+                                                <span className="px-1.5 py-0.5 rounded bg-[#F5F3EE] text-[#525252] font-mono text-[10px] font-bold">
                                                     #{apt.patientCode}
                                                 </span>
                                             )}
-                                            <span className="text-slate-500">
+                                            <span className="text-[#666666]">
                                                 {apt.treatmentName} ({apt.durationMin}m)
                                             </span>
                                         </div>
@@ -156,7 +156,7 @@ export default function DoctorCalendarClient({ items }: { items: DoctorCalendarI
                                             <StatusBadge status={apt.status} />
                                             <Link
                                                 href={`/doctor/patients/${apt.patientId}`}
-                                                className="px-2.5 py-1 rounded-lg bg-teal-50 text-teal-800 border border-teal-200 hover:bg-teal-100 font-bold"
+                                                className="px-2.5 py-1 rounded-lg bg-[#FFFDF2] text-[#8A5E00] border border-[#EADBC1] hover:bg-[#FEF3C7] font-bold"
                                             >
                                                 Open Chart
                                             </Link>
@@ -166,7 +166,7 @@ export default function DoctorCalendarClient({ items }: { items: DoctorCalendarI
                             </div>
                         </div>
                     ))}
-                    <div className="bg-white rounded-2xl border border-slate-200 overflow-hidden">
+                    <div className="bg-white rounded-2xl border border-[#E7E2D8] overflow-hidden">
                         <ServerPaginationBar
                             page={safePage}
                             pageSize={pageSize}

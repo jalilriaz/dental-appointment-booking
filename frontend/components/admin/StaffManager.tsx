@@ -215,21 +215,21 @@ export default function StaffManager({ initialStaff }: { initialStaff: any[] }) 
           ────────────────────────────────────────────────────────────────── */}
       <div className="flex flex-col sm:flex-row sm:items-center justify-between gap-4">
         <div>
-          <div className="inline-flex items-center gap-1.5 px-3 py-1 rounded-full bg-teal-50 border border-teal-200/80 text-teal-800 text-xs font-bold mb-2">
-            <SecurityOutlined sx={{ fontSize: 14, color: "#0d9488" }} />
+          <div className="inline-flex items-center gap-1.5 px-3 py-1 rounded-full bg-[#FFFDF2] border border-[#EADBC1] text-[#8A5E00] text-xs font-bold mb-2">
+            <SecurityOutlined sx={{ fontSize: 14, color: "#9A6B00" }} />
             <span>Access & Identity Governance</span>
           </div>
-          <h1 className="text-2xl sm:text-3xl font-black text-slate-900 tracking-tight">
+          <h1 className="text-2xl sm:text-3xl font-black text-[#111111] tracking-tight">
             Staff & Administrative Accounts
           </h1>
-          <p className="text-xs sm:text-sm text-slate-500 font-medium mt-1">
+          <p className="text-xs sm:text-sm text-[#666666] font-medium mt-1">
             Manage front-desk receptionists, clinical administrators, and internal credentials.
           </p>
         </div>
 
         <Button
           onClick={() => handleOpenDialog()}
-          className="bg-teal-600 hover:bg-teal-700 text-white font-bold rounded-2xl h-11 px-5 shadow-xs transition-all active:scale-[0.98] cursor-pointer shrink-0"
+          className="bg-[#0A0A0A] hover:bg-[#111111] text-[#FFD700] font-bold rounded-2xl h-11 px-5 shadow-xs transition-all active:scale-[0.98] cursor-pointer shrink-0"
         >
           <AddOutlined sx={{ fontSize: 18, mr: 1 }} />
           <span>Add Staff Account</span>
@@ -241,16 +241,16 @@ export default function StaffManager({ initialStaff }: { initialStaff: any[] }) 
           ────────────────────────────────────────────────────────────────── */}
       <div className="grid grid-cols-2 lg:grid-cols-4 gap-4">
         {/* Total Accounts */}
-        <div className="bg-white rounded-3xl p-5 border border-slate-200/90 shadow-2xs">
+        <div className="bg-white rounded-3xl p-5 border border-[#E7E2D8] shadow-2xs">
           <div className="flex items-center justify-between">
-            <span className="text-xs font-bold text-slate-500 uppercase tracking-wider">
+            <span className="text-xs font-bold text-[#666666] uppercase tracking-wider">
               Total Accounts
             </span>
-            <div className="size-8 rounded-xl bg-teal-50 text-teal-700 flex items-center justify-center">
+            <div className="size-8 rounded-xl bg-[#FFFDF2] text-[#8A5E00] flex items-center justify-center">
               <BadgeOutlined sx={{ fontSize: 18 }} />
             </div>
           </div>
-          <p className="text-2xl font-black text-slate-900 mt-2">
+          <p className="text-2xl font-black text-[#111111] mt-2">
             {totalStaff} {totalStaff === 1 ? "User" : "Users"}
           </p>
           <span className="text-[11px] font-semibold text-emerald-700 mt-0.5 block">
@@ -259,16 +259,16 @@ export default function StaffManager({ initialStaff }: { initialStaff: any[] }) 
         </div>
 
         {/* Receptionists */}
-        <div className="bg-white rounded-3xl p-5 border border-slate-200/90 shadow-2xs">
+        <div className="bg-white rounded-3xl p-5 border border-[#E7E2D8] shadow-2xs">
           <div className="flex items-center justify-between">
-            <span className="text-xs font-bold text-slate-500 uppercase tracking-wider">
+            <span className="text-xs font-bold text-[#666666] uppercase tracking-wider">
               Reception Staff
             </span>
             <div className="size-8 rounded-xl bg-emerald-50 text-emerald-700 flex items-center justify-center">
               <SupportAgentOutlined sx={{ fontSize: 18 }} />
             </div>
           </div>
-          <p className="text-2xl font-black text-slate-900 mt-2">
+          <p className="text-2xl font-black text-[#111111] mt-2">
             {receptionists} {receptionists === 1 ? "Receptionist" : "Receptionists"}
           </p>
           <span className="text-[11px] font-semibold text-emerald-700 mt-0.5 block">
@@ -277,16 +277,16 @@ export default function StaffManager({ initialStaff }: { initialStaff: any[] }) 
         </div>
 
         {/* Administrators */}
-        <div className="bg-white rounded-3xl p-5 border border-slate-200/90 shadow-2xs">
+        <div className="bg-white rounded-3xl p-5 border border-[#E7E2D8] shadow-2xs">
           <div className="flex items-center justify-between">
-            <span className="text-xs font-bold text-slate-500 uppercase tracking-wider">
+            <span className="text-xs font-bold text-[#666666] uppercase tracking-wider">
               Administrators
             </span>
             <div className="size-8 rounded-xl bg-blue-50 text-blue-700 flex items-center justify-center">
               <AdminPanelSettingsOutlined sx={{ fontSize: 18 }} />
             </div>
           </div>
-          <p className="text-2xl font-black text-slate-900 mt-2">
+          <p className="text-2xl font-black text-[#111111] mt-2">
             {admins} {admins === 1 ? "Admin" : "Admins"}
           </p>
           <span className="text-[11px] font-semibold text-blue-700 mt-0.5 block">
@@ -295,17 +295,17 @@ export default function StaffManager({ initialStaff }: { initialStaff: any[] }) 
         </div>
 
         {/* Security Standard */}
-        <div className="bg-white rounded-3xl p-5 border border-slate-200/90 shadow-2xs">
+        <div className="bg-white rounded-3xl p-5 border border-[#E7E2D8] shadow-2xs">
           <div className="flex items-center justify-between">
-            <span className="text-xs font-bold text-slate-500 uppercase tracking-wider">
+            <span className="text-xs font-bold text-[#666666] uppercase tracking-wider">
               Auth Security
             </span>
-            <div className="size-8 rounded-xl bg-teal-50 text-teal-700 flex items-center justify-center">
+            <div className="size-8 rounded-xl bg-[#FFFDF2] text-[#8A5E00] flex items-center justify-center">
               <CheckCircleOutlineOutlined sx={{ fontSize: 18 }} />
             </div>
           </div>
-          <p className="text-2xl font-black text-teal-700 mt-2">Bcrypt + JWT</p>
-          <span className="text-[11px] font-semibold text-slate-500 mt-0.5 block">
+          <p className="text-2xl font-black text-[#8A5E00] mt-2">Bcrypt + JWT</p>
+          <span className="text-[11px] font-semibold text-[#666666] mt-0.5 block">
             Private Admin Provisioned
           </span>
         </div>
@@ -314,28 +314,28 @@ export default function StaffManager({ initialStaff }: { initialStaff: any[] }) 
       {/* ──────────────────────────────────────────────────────────────────
           3. STAFF ACCOUNTS DIRECTORY
           ────────────────────────────────────────────────────────────────── */}
-      <div className="bg-white rounded-3xl border border-slate-200/90 shadow-sm overflow-hidden">
-        <div className="px-6 py-4 sm:px-8 sm:py-5 border-b border-slate-100 bg-slate-50/50 flex items-center justify-between">
+      <div className="bg-white rounded-3xl border border-[#E7E2D8] shadow-sm overflow-hidden">
+        <div className="px-6 py-4 sm:px-8 sm:py-5 border-b border-[#F0ECE3] bg-[#FAFAF9] flex items-center justify-between">
           <div>
-            <h2 className="text-base font-extrabold text-slate-900 tracking-tight">
+            <h2 className="text-base font-extrabold text-[#111111] tracking-tight">
               Authorized Team Directory
             </h2>
-            <p className="text-xs text-slate-500 font-medium mt-0.5">
+            <p className="text-xs text-[#666666] font-medium mt-0.5">
               Physical clinic staff with credentials to access the clinic operating system.
             </p>
           </div>
-          <span className="px-3 py-1 rounded-full text-xs font-black bg-teal-50 text-teal-800 border border-teal-200">
+          <span className="px-3 py-1 rounded-full text-xs font-black bg-[#FFFDF2] text-[#8A5E00] border border-[#EADBC1]">
             {totalStaff} Active Accounts
           </span>
         </div>
 
-        <div className="divide-y divide-slate-100">
+        <div className="divide-y divide-[#F0ECE3]">
           {staffList.map((member) => {
             const isAdmin = member.role === "ADMIN";
             return (
               <div
                 key={member.id}
-                className="p-6 sm:p-7 flex flex-col md:flex-row md:items-center justify-between gap-5 hover:bg-slate-50/70 transition-colors"
+                className="p-6 sm:p-7 flex flex-col md:flex-row md:items-center justify-between gap-5 hover:bg-[#FAFAF9]/70 transition-colors"
               >
                 {/* Profile Details */}
                 <div className="flex items-start gap-4 min-w-0">
@@ -343,7 +343,7 @@ export default function StaffManager({ initialStaff }: { initialStaff: any[] }) 
                     className={`size-12 rounded-2xl flex items-center justify-center font-black text-lg shrink-0 border ${
                       isAdmin
                         ? "bg-blue-50 text-blue-700 border-blue-200"
-                        : "bg-teal-50 text-teal-700 border-teal-200"
+                        : "bg-[#FFFDF2] text-[#8A5E00] border-[#EADBC1]"
                     }`}
                   >
                     {(member.name || "U").charAt(0).toUpperCase()}
@@ -351,7 +351,7 @@ export default function StaffManager({ initialStaff }: { initialStaff: any[] }) 
 
                   <div className="min-w-0">
                     <div className="flex items-center flex-wrap gap-2">
-                      <h3 className="text-base font-extrabold text-slate-900 truncate">
+                      <h3 className="text-base font-extrabold text-[#111111] truncate">
                         {member.name || "Unnamed Staff"}
                       </h3>
                       {isAdmin ? (
@@ -360,21 +360,21 @@ export default function StaffManager({ initialStaff }: { initialStaff: any[] }) 
                           <span>Admin (Full Access)</span>
                         </span>
                       ) : (
-                        <span className="inline-flex items-center gap-1 px-2.5 py-0.5 rounded-full text-[10px] font-extrabold bg-teal-50 text-teal-800 border border-teal-200 uppercase tracking-wider">
+                        <span className="inline-flex items-center gap-1 px-2.5 py-0.5 rounded-full text-[10px] font-extrabold bg-[#FFFDF2] text-[#8A5E00] border border-[#EADBC1] uppercase tracking-wider">
                           <SupportAgentOutlined sx={{ fontSize: 13 }} />
                           <span>Staff (Receptionist)</span>
                         </span>
                       )}
                     </div>
 
-                    <div className="flex items-center flex-wrap gap-x-4 gap-y-1 mt-1.5 text-xs text-slate-500 font-medium">
+                    <div className="flex items-center flex-wrap gap-x-4 gap-y-1 mt-1.5 text-xs text-[#666666] font-medium">
                       <span className="flex items-center gap-1">
-                        <MailOutlined sx={{ fontSize: 14, color: "#0d9488" }} />
-                        <span className="text-slate-700 font-semibold">{member.email || "No Email"}</span>
+                        <MailOutlined sx={{ fontSize: 14, color: "#9A6B00" }} />
+                        <span className="text-[#404040] font-semibold">{member.email || "No Email"}</span>
                       </span>
                       {member.phone && (
                         <span className="flex items-center gap-1">
-                          <PhoneOutlined sx={{ fontSize: 14, color: "#0d9488" }} />
+                          <PhoneOutlined sx={{ fontSize: 14, color: "#9A6B00" }} />
                           <span>{member.phone}</span>
                         </span>
                       )}
@@ -383,12 +383,12 @@ export default function StaffManager({ initialStaff }: { initialStaff: any[] }) 
                 </div>
 
                 {/* Actions */}
-                <div className="flex items-center gap-2 pt-3 md:pt-0 border-t md:border-t-0 border-slate-100 shrink-0">
+                <div className="flex items-center gap-2 pt-3 md:pt-0 border-t md:border-t-0 border-[#F0ECE3] shrink-0">
                   <Button
                     type="button"
                     variant="outline"
                     onClick={() => handleOpenDialog(member)}
-                    className="border-slate-200 text-slate-700 hover:bg-slate-50 h-9 px-3.5 rounded-2xl text-xs font-bold cursor-pointer"
+                    className="border-[#E7E2D8] text-[#404040] hover:bg-[#FAFAF9] h-9 px-3.5 rounded-2xl text-xs font-bold cursor-pointer"
                   >
                     <EditOutlined sx={{ fontSize: 15, mr: 1 }} />
                     <span>Edit</span>
@@ -417,10 +417,10 @@ export default function StaffManager({ initialStaff }: { initialStaff: any[] }) 
       <Dialog open={isDialogOpen} onOpenChange={setIsDialogOpen}>
         <DialogContent className="sm:max-w-lg rounded-3xl bg-white p-6 sm:p-8">
           <DialogHeader>
-            <DialogTitle className="text-xl font-black text-slate-900 tracking-tight">
+            <DialogTitle className="text-xl font-black text-[#111111] tracking-tight">
               {editingStaff ? "Edit Staff Account" : "Add New Staff Account"}
             </DialogTitle>
-            <DialogDescription className="text-xs text-slate-500 font-medium">
+            <DialogDescription className="text-xs text-[#666666] font-medium">
               {editingStaff
                 ? "Update staff contact details, role, or reset password."
                 : "Provision a new internal account for reception or administrative staff."}
@@ -429,7 +429,7 @@ export default function StaffManager({ initialStaff }: { initialStaff: any[] }) 
 
           <form onSubmit={handleSubmit} className="space-y-4 pt-2">
             <div className="space-y-1.5">
-              <Label className="text-xs font-bold text-slate-700">
+              <Label className="text-xs font-bold text-[#404040]">
                 Full Name <span className="text-rose-500">*</span>
               </Label>
               <Input
@@ -437,13 +437,13 @@ export default function StaffManager({ initialStaff }: { initialStaff: any[] }) 
                 placeholder="e.g. Receptionist Sarah"
                 value={formData.name}
                 onChange={(e) => setFormData({ ...formData, name: e.target.value })}
-                className="rounded-xl border-slate-200 text-xs h-10"
+                className="rounded-xl border-[#E7E2D8] text-xs h-10"
               />
             </div>
 
             <div className="grid grid-cols-1 sm:grid-cols-2 gap-4">
               <div className="space-y-1.5">
-                <Label className="text-xs font-bold text-slate-700">
+                <Label className="text-xs font-bold text-[#404040]">
                   Email Address <span className="text-rose-500">*</span>
                 </Label>
                 <Input
@@ -452,23 +452,23 @@ export default function StaffManager({ initialStaff }: { initialStaff: any[] }) 
                   placeholder="e.g. sarah@elitedental.com"
                   value={formData.email}
                   onChange={(e) => setFormData({ ...formData, email: e.target.value })}
-                  className="rounded-xl border-slate-200 text-xs h-10"
+                  className="rounded-xl border-[#E7E2D8] text-xs h-10"
                 />
               </div>
 
               <div className="space-y-1.5">
-                <Label className="text-xs font-bold text-slate-700">Phone Number</Label>
+                <Label className="text-xs font-bold text-[#404040]">Phone Number</Label>
                 <Input
                   placeholder="e.g. +92 300 1234567"
                   value={formData.phone}
                   onChange={(e) => setFormData({ ...formData, phone: e.target.value })}
-                  className="rounded-xl border-slate-200 text-xs h-10"
+                  className="rounded-xl border-[#E7E2D8] text-xs h-10"
                 />
               </div>
             </div>
 
             <div className="space-y-1.5">
-              <Label className="text-xs font-bold text-slate-700">
+              <Label className="text-xs font-bold text-[#404040]">
                 Permission Role <span className="text-rose-500">*</span>
               </Label>
               <Select
@@ -477,10 +477,10 @@ export default function StaffManager({ initialStaff }: { initialStaff: any[] }) 
                   setFormData({ ...formData, role: val })
                 }
               >
-                <SelectTrigger className="rounded-xl border-slate-200 text-xs h-10 bg-white">
+                <SelectTrigger className="rounded-xl border-[#E7E2D8] text-xs h-10 bg-white">
                   <SelectValue placeholder="Select role" />
                 </SelectTrigger>
-                <SelectContent className="bg-white border-slate-200 rounded-xl">
+                <SelectContent className="bg-white border-[#E7E2D8] rounded-xl">
                   <SelectItem value="STAFF" className="text-xs cursor-pointer">
                     Staff (Receptionist) — Appointments & Walk-In Desk
                   </SelectItem>
@@ -492,7 +492,7 @@ export default function StaffManager({ initialStaff }: { initialStaff: any[] }) 
             </div>
 
             <div className="space-y-1.5">
-              <Label className="text-xs font-bold text-slate-700">
+              <Label className="text-xs font-bold text-[#404040]">
                 {editingStaff ? "New Password (Leave blank to keep unchanged)" : "Initial Password *"}
               </Label>
               <Input
@@ -501,16 +501,16 @@ export default function StaffManager({ initialStaff }: { initialStaff: any[] }) 
                 required={!editingStaff}
                 value={formData.password}
                 onChange={(e) => setFormData({ ...formData, password: e.target.value })}
-                className="rounded-xl border-slate-200 text-xs h-10"
+                className="rounded-xl border-[#E7E2D8] text-xs h-10"
               />
-              <span className="text-[11px] text-slate-400 block">
+              <span className="text-[11px] text-[#737373] block">
                 {editingStaff
                   ? "Enter a new password only if resetting."
                   : "Must be at least 8 characters. The staff member will use this to sign in."}
               </span>
             </div>
 
-            <DialogFooter className="pt-4 border-t border-slate-100 flex items-center justify-end gap-2">
+            <DialogFooter className="pt-4 border-t border-[#F0ECE3] flex items-center justify-end gap-2">
               <Button
                 type="button"
                 variant="outline"
@@ -523,7 +523,7 @@ export default function StaffManager({ initialStaff }: { initialStaff: any[] }) 
               <Button
                 type="submit"
                 disabled={isLoading}
-                className="bg-teal-600 hover:bg-teal-700 text-white rounded-2xl h-10 px-5 text-xs font-bold cursor-pointer"
+                className="bg-[#0A0A0A] hover:bg-[#111111] text-[#FFD700] rounded-2xl h-10 px-5 text-xs font-bold cursor-pointer"
               >
                 {isLoading ? "Saving..." : editingStaff ? "Update Account" : "Create Account"}
               </Button>
@@ -544,17 +544,17 @@ export default function StaffManager({ initialStaff }: { initialStaff: any[] }) 
             <div className="size-12 rounded-2xl bg-rose-50 text-rose-600 flex items-center justify-center mb-2">
               <WarningAmberOutlined sx={{ fontSize: 26 }} />
             </div>
-            <DialogTitle className="text-lg font-black text-slate-900 tracking-tight">
+            <DialogTitle className="text-lg font-black text-[#111111] tracking-tight">
               Delete Staff Account?
             </DialogTitle>
-            <DialogDescription className="text-xs text-slate-500 font-medium leading-relaxed mt-1">
+            <DialogDescription className="text-xs text-[#666666] font-medium leading-relaxed mt-1">
               Are you sure you want to delete the account for{" "}
-              <strong className="text-slate-900 font-bold">{deleteCandidate?.name}</strong> (
+              <strong className="text-[#111111] font-bold">{deleteCandidate?.name}</strong> (
               {deleteCandidate?.email})? They will immediately lose access to the reception and admin portals.
             </DialogDescription>
           </DialogHeader>
 
-          <DialogFooter className="pt-4 border-t border-slate-100 flex items-center justify-end gap-2">
+          <DialogFooter className="pt-4 border-t border-[#F0ECE3] flex items-center justify-end gap-2">
             <Button
               type="button"
               variant="outline"

@@ -124,11 +124,11 @@ export default function StaffFormDialog({ open, editing, onOpenChange, onSaved }
                     </div>
 
                     {!editing && (
-                        <div className="rounded-xl bg-teal-50/70 border border-teal-200/80 p-3 flex items-start gap-2.5 text-teal-900">
-                            <MarkEmailReadOutlined sx={{ fontSize: 18 }} className="text-teal-700 shrink-0 mt-0.5" />
+                        <div className="rounded-xl bg-[#FFFDF2] border border-[#EADBC1] p-3 flex items-start gap-2.5 text-[#8A5E00]">
+                            <MarkEmailReadOutlined sx={{ fontSize: 18 }} className="text-[#8A5E00] shrink-0 mt-0.5" />
                             <div className="space-y-0.5">
                                 <p className="font-bold">24-hour secure invite link</p>
-                                <p className="text-[11px] text-teal-800 leading-relaxed">
+                                <p className="text-[11px] text-[#8A5E00] leading-relaxed">
                                     Account will be created as <strong>Staff / Receptionist</strong>. A single-use 24-hour password setup link will be emailed to the address above (and shown for copying if needed).
                                 </p>
                             </div>
@@ -139,14 +139,14 @@ export default function StaffFormDialog({ open, editing, onOpenChange, onSaved }
                         <button
                             type="button"
                             onClick={() => onOpenChange(false)}
-                            className="px-3 py-1.5 rounded-lg border border-slate-200 text-slate-600 font-semibold cursor-pointer"
+                            className="px-3 py-1.5 rounded-lg border border-[#E7E2D8] text-[#525252] font-semibold cursor-pointer"
                         >
                             Cancel
                         </button>
                         <button
                             type="submit"
                             disabled={saving}
-                            className="px-4 py-1.5 rounded-lg bg-teal-600 hover:bg-teal-700 text-white font-semibold cursor-pointer disabled:opacity-50"
+                            className="px-4 py-1.5 rounded-lg bg-[#0A0A0A] hover:bg-[#111111] text-[#FFD700] font-semibold cursor-pointer disabled:opacity-50"
                         >
                             {saving ? "Sending..." : editing ? "Save changes" : "Create & send invite"}
                         </button>

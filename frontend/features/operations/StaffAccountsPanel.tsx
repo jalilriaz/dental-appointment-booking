@@ -80,7 +80,7 @@ export default function StaffAccountsPanel({ initialStaff }: { initialStaff: Sta
                     <button
                         type="button"
                         onClick={() => { setEditing(null); setFormOpen(true); }}
-                        className="inline-flex items-center gap-1.5 px-4 py-2 rounded-xl bg-teal-600 hover:bg-teal-700 text-white text-xs font-semibold cursor-pointer"
+                        className="inline-flex items-center gap-1.5 px-4 py-2 rounded-xl bg-[#0A0A0A] hover:bg-[#111111] text-[#FFD700] text-xs font-semibold cursor-pointer"
                     >
                         <AddOutlined sx={{ fontSize: 16 }} /> Add staff account
                     </button>
@@ -93,9 +93,9 @@ export default function StaffAccountsPanel({ initialStaff }: { initialStaff: Sta
                 <StatCard label="Deactivated accounts" value={list.length - activeCount} icon={<PersonOffOutlined sx={{ fontSize: 18 }} />} iconTone="amber" />
             </div>
 
-            <div className="rounded-2xl border border-slate-200 bg-white shadow-xs overflow-x-auto">
+            <div className="rounded-2xl border border-[#E7E2D8] bg-white shadow-xs overflow-x-auto">
                 <table className="w-full text-left border-collapse text-xs">
-                    <thead className="bg-slate-50 border-b border-slate-200 text-slate-600 font-semibold">
+                    <thead className="bg-[#FAFAF9] border-b border-[#E7E2D8] text-[#525252] font-semibold">
                         <tr>
                             <th className="px-4 py-3">Staff member</th>
                             <th className="px-4 py-3">Role</th>
@@ -104,12 +104,12 @@ export default function StaffAccountsPanel({ initialStaff }: { initialStaff: Sta
                             <th className="px-4 py-3 text-right">Actions</th>
                         </tr>
                     </thead>
-                    <tbody className="divide-y divide-slate-100">
+                    <tbody className="divide-y divide-[#F0ECE3]">
                         {list.map((s) => (
-                            <tr key={s.id} className={!s.isActive ? "bg-slate-50/70 text-slate-500" : "hover:bg-slate-50/60"}>
+                            <tr key={s.id} className={!s.isActive ? "bg-[#FAFAF9]/70 text-[#666666]" : "hover:bg-[#FAFAF9]"}>
                                 <td className="px-4 py-3">
-                                    <p className="font-semibold text-slate-900">{s.name}</p>
-                                    <p className="text-[11px] text-slate-500">{s.email}{s.phone ? ` · ${s.phone}` : ""}</p>
+                                    <p className="font-semibold text-[#111111]">{s.name}</p>
+                                    <p className="text-[11px] text-[#666666]">{s.email}{s.phone ? ` · ${s.phone}` : ""}</p>
                                     {s.mustChangePassword && (
                                         <span className="text-[10px] font-semibold text-amber-700">
                                             Password change required on next login
@@ -122,19 +122,19 @@ export default function StaffAccountsPanel({ initialStaff }: { initialStaff: Sta
                                 <td className="px-4 py-3">
                                     <StatusBadge status={s.isActive ? "ACTIVE" : "DEACTIVATED"} />
                                 </td>
-                                <td className="px-4 py-3 text-slate-500">{formatKarachiDate(s.createdAt, "short")}</td>
+                                <td className="px-4 py-3 text-[#666666]">{formatKarachiDate(s.createdAt, "short")}</td>
                                 <td className="px-4 py-3 text-right whitespace-nowrap space-x-1.5">
                                     <button
                                         type="button"
                                         onClick={() => { setEditing(s); setFormOpen(true); }}
-                                        className="inline-flex items-center gap-1 px-2.5 py-1 rounded-lg border border-slate-200 hover:bg-slate-100 font-semibold cursor-pointer"
+                                        className="inline-flex items-center gap-1 px-2.5 py-1 rounded-lg border border-[#E7E2D8] hover:bg-[#F5F3EE] font-semibold cursor-pointer"
                                     >
                                         <EditOutlined sx={{ fontSize: 14 }} /> Edit
                                     </button>
                                     <button
                                         type="button"
                                         onClick={() => setResetTarget(s)}
-                                        className="inline-flex items-center gap-1 px-2.5 py-1 rounded-lg border border-slate-200 hover:bg-slate-100 font-semibold cursor-pointer"
+                                        className="inline-flex items-center gap-1 px-2.5 py-1 rounded-lg border border-[#E7E2D8] hover:bg-[#F5F3EE] font-semibold cursor-pointer"
                                     >
                                         <LockResetOutlined sx={{ fontSize: 14 }} /> Send reset link
                                     </button>
@@ -145,7 +145,7 @@ export default function StaffAccountsPanel({ initialStaff }: { initialStaff: Sta
                                             className={`inline-flex items-center gap-1 px-2.5 py-1 rounded-lg border font-semibold cursor-pointer ${
                                                 s.isActive
                                                     ? "border-rose-200 text-rose-700 hover:bg-rose-50"
-                                                    : "border-teal-200 text-teal-700 hover:bg-teal-50"
+                                                    : "border-[#EADBC1] text-[#8A5E00] hover:bg-[#FFFDF2]"
                                             }`}
                                         >
                                             {s.isActive ? "Deactivate" : "Reactivate"}

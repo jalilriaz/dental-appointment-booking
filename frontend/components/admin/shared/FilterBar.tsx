@@ -35,10 +35,10 @@ export default function FilterBar({
                             type="button"
                             onClick={() => onChange(opt.value)}
                             className={cn(
-                                "px-2.5 py-1 rounded-lg text-xs font-semibold border transition-colors cursor-pointer focus-visible:ring-2 focus-visible:ring-teal-500",
+                                "px-2.5 py-1 rounded-lg text-xs font-semibold border transition-colors cursor-pointer focus-visible:ring-2 focus-visible:ring-[#CA8A04]",
                                 active
-                                    ? "bg-teal-50 text-teal-800 border-teal-300"
-                                    : "bg-white text-slate-600 border-slate-200 hover:bg-slate-50"
+                                    ? "bg-[#FFFDF2] text-[#8A5E00] border-[#EADBC1]"
+                                    : "bg-white text-[#525252] border-[#E7E2D8] hover:bg-[#FAFAF9]"
                             )}
                         >
                             <span>{opt.label}</span>

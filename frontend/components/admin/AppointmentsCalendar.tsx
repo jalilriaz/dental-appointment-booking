@@ -61,7 +61,7 @@ export default function AppointmentsCalendar({ appointments, onEventClick }: App
     });
 
     return (
-        <div className="bg-white border border-slate-200/90 rounded-2xl p-3 sm:p-5 calendar-container overflow-hidden shadow-xs">
+        <div className="bg-white border border-[#E7E2D8] rounded-2xl p-3 sm:p-5 calendar-container overflow-hidden shadow-xs">
             <style jsx global>{`
                 .calendar-container .fc {
                     --fc-page-bg-color: #ffffff;
@@ -73,8 +73,8 @@ export default function AppointmentsCalendar({ appointments, onEventClick }: App
                     --fc-button-border-color: #e2e8f0;
                     --fc-button-hover-bg-color: #f0fdfa;
                     --fc-button-hover-border-color: #99f6e4;
-                    --fc-button-active-bg-color: #0d9488;
-                    --fc-button-active-border-color: #0d9488;
+                    --fc-button-active-bg-color: #9A6B00;
+                    --fc-button-active-border-color: #9A6B00;
                     --fc-button-active-text-color: #ffffff;
                     --fc-event-bg-color: #f8fafc;
                     --fc-event-border-color: #cbd5e1;

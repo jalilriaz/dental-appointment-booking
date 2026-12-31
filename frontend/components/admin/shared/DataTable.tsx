@@ -67,8 +67,8 @@ export default function DataTable<T>({
     if (rows.length === 0) {
         return (
             <div className="py-10 px-4 text-center">
-                <p className="text-sm font-semibold text-slate-800">{emptyTitle}</p>
-                <p className="text-xs text-slate-500 mt-1">{emptyDescription}</p>
+                <p className="text-sm font-semibold text-[#262626]">{emptyTitle}</p>
+                <p className="text-xs text-[#666666] mt-1">{emptyDescription}</p>
                 {emptyAction && <div className="mt-3">{emptyAction}</div>}
             </div>
         );
@@ -77,7 +77,7 @@ export default function DataTable<T>({
     return (
         <div className={cn("overflow-x-auto", className)}>
             <table className="w-full text-left text-xs">
-                <thead className="bg-slate-50/90 border-b border-slate-200/80 text-slate-500 font-semibold">
+                <thead className="bg-[#FAFAF9]/90 border-b border-[#E7E2D8] text-[#666666] font-semibold">
                     <tr>
                         {columns.map((col) => (
                             <th
@@ -93,9 +93,9 @@ export default function DataTable<T>({
                         ))}
                     </tr>
                 </thead>
-                <tbody className="divide-y divide-slate-100 bg-white">
+                <tbody className="divide-y divide-[#F0ECE3] bg-white">
                     {rows.map((row) => (
-                        <tr key={rowKey(row)} className="hover:bg-slate-50/70 transition-colors">
+                        <tr key={rowKey(row)} className="hover:bg-[#FAFAF9]/70 transition-colors">
                             {columns.map((col) => (
                                 <td
                                     key={col.key}

@@ -349,20 +349,20 @@ export default function CreateInvoiceModal({
 
     return (
         <Dialog open={open} onOpenChange={onOpenChange}>
-            <DialogContent className="sm:max-w-4xl max-h-[90vh] flex flex-col overflow-hidden bg-white border-slate-200 text-slate-900 shadow-2xl p-0 gap-0">
+            <DialogContent className="sm:max-w-4xl max-h-[90vh] flex flex-col overflow-hidden bg-white border-[#E7E2D8] text-[#111111] shadow-2xl p-0 gap-0">
                 {/* Sticky Header */}
-                <DialogHeader className="shrink-0 px-6 py-4 bg-slate-50 border-b border-slate-200 pr-14">
-                    <DialogTitle className="flex items-center gap-2 text-lg font-black text-slate-900">
-                        <ReceiptLongOutlinedIcon className="size-5 text-teal-600" />
+                <DialogHeader className="shrink-0 px-6 py-4 bg-[#FAFAF9] border-b border-[#E7E2D8] pr-14">
+                    <DialogTitle className="flex items-center gap-2 text-lg font-black text-[#111111]">
+                        <ReceiptLongOutlinedIcon className="size-5 text-[#8A5E00]" />
                         <span>Create Invoice</span>
                         {patient.patientCode && (
-                            <span className="text-xs font-mono font-bold bg-teal-50 text-teal-800 border border-teal-200 px-2 py-0.5 rounded-full">
+                            <span className="text-xs font-mono font-bold bg-[#FFFDF2] text-[#8A5E00] border border-[#EADBC1] px-2 py-0.5 rounded-full">
                                 MR #{patient.patientCode}
                             </span>
                         )}
                     </DialogTitle>
-                    <DialogDescription className="text-xs text-slate-600 font-medium">
-                        Patient: <strong className="text-slate-900">{patient.name}</strong>
+                    <DialogDescription className="text-xs text-[#525252] font-medium">
+                        Patient: <strong className="text-[#111111]">{patient.name}</strong>
                         {patient.phone ? ` · ${patient.phone}` : ""}
                         {appointmentContext ? " · Linked to visit (will mark Completed)" : ""}
                     </DialogDescription>
@@ -376,13 +376,13 @@ export default function CreateInvoiceModal({
                     {/* 1. Multi-Item Procedures Table */}
                     <div className="space-y-2.5">
                         <div className="flex items-center justify-between gap-2">
-                            <h3 className="text-xs font-extrabold uppercase tracking-wider text-slate-700">
+                            <h3 className="text-xs font-extrabold uppercase tracking-wider text-[#404040]">
                                 Procedures &amp; Line Items ({items.length})
                             </h3>
                             <button
                                 type="button"
                                 onClick={addItemRow}
-                                className="inline-flex items-center gap-1 px-3 py-1.5 rounded-lg bg-teal-50 hover:bg-teal-100 border border-teal-200 text-teal-800 font-bold cursor-pointer"
+                                className="inline-flex items-center gap-1 px-3 py-1.5 rounded-lg bg-[#FFFDF2] hover:bg-[#FEF3C7] border border-[#EADBC1] text-[#8A5E00] font-bold cursor-pointer"
                             >
                                 <AddOutlinedIcon sx={{ fontSize: 15 }} />
                                 <span>Add Treatment</span>
@@ -395,12 +395,12 @@ export default function CreateInvoiceModal({
                                 return (
                                     <div
                                         key={item.key}
-                                        className="rounded-xl border border-slate-200 bg-slate-50/60 p-3 space-y-2.5"
+                                        className="rounded-xl border border-[#E7E2D8] bg-[#FAFAF9] p-3 space-y-2.5"
                                     >
                                         <div className="grid grid-cols-1 sm:grid-cols-12 gap-2.5 items-end">
                                             {/* Procedure dropdown */}
                                             <div className="sm:col-span-4 space-y-1">
-                                                <label className="text-[10.5px] font-bold text-slate-600">
+                                                <label className="text-[10.5px] font-bold text-[#525252]">
                                                     Procedure #{index + 1}
                                                 </label>
                                                 <Select
@@ -427,7 +427,7 @@ export default function CreateInvoiceModal({
 
                                             {/* Description */}
                                             <div className="sm:col-span-4 space-y-1">
-                                                <label className="text-[10.5px] font-bold text-slate-600">
+                                                <label className="text-[10.5px] font-bold text-[#525252]">
                                                     Description *
                                                 </label>
                                                 <input
@@ -435,13 +435,13 @@ export default function CreateInvoiceModal({
                                                     value={item.description}
                                                     onChange={(e) => updateItem(item.key, { description: e.target.value })}
                                                     placeholder="e.g. Zirconia Crown"
-                                                    className="w-full h-9 px-2.5 rounded-lg border border-slate-300 bg-white text-xs font-semibold text-slate-900 focus:outline-none focus:border-teal-500"
+                                                    className="w-full h-9 px-2.5 rounded-lg border border-[#D6D0C4] bg-white text-xs font-semibold text-[#111111] focus:outline-none focus:border-[#CA8A04]"
                                                 />
                                             </div>
 
                                             {/* Performed By Doctor */}
                                             <div className="sm:col-span-4 space-y-1">
-                                                <label className="text-[10.5px] font-bold text-slate-600">
+                                                <label className="text-[10.5px] font-bold text-[#525252]">
                                                     Performed By Doctor
                                                 </label>
                                                 <Select
@@ -472,7 +472,7 @@ export default function CreateInvoiceModal({
                                         <div className="grid grid-cols-2 sm:grid-cols-12 gap-2.5 items-end">
                                             {/* Optional tooth/clinical detail */}
                                             <div className="col-span-2 sm:col-span-4 space-y-1">
-                                                <label className="text-[10.5px] font-bold text-slate-500">
+                                                <label className="text-[10.5px] font-bold text-[#666666]">
                                                     Teeth / Clinical Detail (Optional)
                                                 </label>
                                                 <input
@@ -480,39 +480,39 @@ export default function CreateInvoiceModal({
                                                     value={item.detail}
                                                     onChange={(e) => updateItem(item.key, { detail: e.target.value })}
                                                     placeholder="e.g. Upper teeth #11–15"
-                                                    className="w-full h-9 px-2.5 rounded-lg border border-slate-200 bg-white text-xs text-slate-800 focus:outline-none focus:border-teal-500"
+                                                    className="w-full h-9 px-2.5 rounded-lg border border-[#E7E2D8] bg-white text-xs text-[#262626] focus:outline-none focus:border-[#CA8A04]"
                                                 />
                                             </div>
 
                                             {/* Rate */}
                                             <div className="sm:col-span-2 space-y-1">
-                                                <label className="text-[10.5px] font-bold text-slate-600">Rate (Rs.)</label>
+                                                <label className="text-[10.5px] font-bold text-[#525252]">Rate (Rs.)</label>
                                                 <input
                                                     type="number"
                                                     min={0}
                                                     value={item.rate}
                                                     onChange={(e) => updateItem(item.key, { rate: e.target.value })}
                                                     placeholder="0"
-                                                    className="w-full h-9 px-2.5 rounded-lg border border-slate-300 bg-white text-xs font-bold text-slate-900 focus:outline-none focus:border-teal-500"
+                                                    className="w-full h-9 px-2.5 rounded-lg border border-[#D6D0C4] bg-white text-xs font-bold text-[#111111] focus:outline-none focus:border-[#CA8A04]"
                                                 />
                                             </div>
 
                                             {/* Quantity */}
                                             <div className="sm:col-span-1 space-y-1">
-                                                <label className="text-[10.5px] font-bold text-slate-600">Qty</label>
+                                                <label className="text-[10.5px] font-bold text-[#525252]">Qty</label>
                                                 <input
                                                     type="number"
                                                     min={1}
                                                     max={100}
                                                     value={item.quantity}
                                                     onChange={(e) => updateItem(item.key, { quantity: e.target.value })}
-                                                    className="w-full h-9 px-2 rounded-lg border border-slate-300 bg-white text-xs font-bold text-center text-slate-900 focus:outline-none focus:border-teal-500"
+                                                    className="w-full h-9 px-2 rounded-lg border border-[#D6D0C4] bg-white text-xs font-bold text-center text-[#111111] focus:outline-none focus:border-[#CA8A04]"
                                                 />
                                             </div>
 
                                             {/* Per-item discount */}
                                             <div className="col-span-2 sm:col-span-3 space-y-1">
-                                                <label className="text-[10.5px] font-bold text-slate-600">Item Discount</label>
+                                                <label className="text-[10.5px] font-bold text-[#525252]">Item Discount</label>
                                                 <div className="flex gap-1">
                                                     <input
                                                         type="number"
@@ -521,7 +521,7 @@ export default function CreateInvoiceModal({
                                                         onChange={(e) =>
                                                             updateItem(item.key, { discountValue: e.target.value })
                                                         }
-                                                        className="w-full h-9 px-2 rounded-lg border border-slate-300 bg-white text-xs font-bold text-slate-900 focus:outline-none focus:border-teal-500"
+                                                        className="w-full h-9 px-2 rounded-lg border border-[#D6D0C4] bg-white text-xs font-bold text-[#111111] focus:outline-none focus:border-[#CA8A04]"
                                                     />
                                                     <Select
                                                         value={item.discountType}
@@ -545,8 +545,8 @@ export default function CreateInvoiceModal({
                                             {/* Line Net Amount + Delete */}
                                             <div className="col-span-2 sm:col-span-2 flex items-center justify-between sm:justify-end gap-2 h-9">
                                                 <div className="text-right">
-                                                    <span className="text-[10px] text-slate-400 block leading-none">Line Total</span>
-                                                    <span className="font-black text-slate-900 text-xs">
+                                                    <span className="text-[10px] text-[#737373] block leading-none">Line Total</span>
+                                                    <span className="font-black text-[#111111] text-xs">
                                                         {formatPKR(computed?.amount || 0)}
                                                     </span>
                                                 </div>
@@ -554,7 +554,7 @@ export default function CreateInvoiceModal({
                                                     <button
                                                         type="button"
                                                         onClick={() => removeItemRow(item.key)}
-                                                        className="p-1.5 rounded-lg text-slate-400 hover:text-rose-600 hover:bg-rose-50 cursor-pointer"
+                                                        className="p-1.5 rounded-lg text-[#737373] hover:text-rose-600 hover:bg-rose-50 cursor-pointer"
                                                         title="Remove item"
                                                     >
                                                         <DeleteOutlineOutlinedIcon sx={{ fontSize: 16 }} />
@@ -571,7 +571,7 @@ export default function CreateInvoiceModal({
                             <button
                                 type="button"
                                 onClick={addItemRow}
-                                className="inline-flex items-center gap-1 px-3 py-1.5 rounded-lg border border-dashed border-teal-300 bg-teal-50/40 hover:bg-teal-50 text-teal-800 font-bold text-[11px] cursor-pointer"
+                                className="inline-flex items-center gap-1 px-3 py-1.5 rounded-lg border border-dashed border-[#EADBC1] bg-[#FFFDF2] hover:bg-[#FFFDF2] text-[#8A5E00] font-bold text-[11px] cursor-pointer"
                             >
                                 <AddOutlinedIcon sx={{ fontSize: 14 }} />
                                 <span>Add another treatment to this receipt</span>
@@ -580,26 +580,26 @@ export default function CreateInvoiceModal({
                     </div>
 
                     {/* 2. Split Payments + Invoice Totals */}
-                    <div className="grid grid-cols-1 lg:grid-cols-12 gap-5 pt-3 border-t border-slate-200">
+                    <div className="grid grid-cols-1 lg:grid-cols-12 gap-5 pt-3 border-t border-[#E7E2D8]">
                         {/* Left: Split Payments & Note */}
                         <div className="lg:col-span-7 space-y-3">
                             <div className="flex flex-wrap items-center justify-between gap-2">
-                                <h3 className="text-xs font-extrabold uppercase tracking-wider text-slate-700 flex items-center gap-1.5">
-                                    <PaymentsOutlinedIcon sx={{ fontSize: 15 }} className="text-teal-600" />
+                                <h3 className="text-xs font-extrabold uppercase tracking-wider text-[#404040] flex items-center gap-1.5">
+                                    <PaymentsOutlinedIcon sx={{ fontSize: 15 }} className="text-[#8A5E00]" />
                                     <span>Payments Received (Split Supported)</span>
                                 </h3>
                                 <div className="flex items-center gap-1.5">
                                     <button
                                         type="button"
                                         onClick={fillFullBalance}
-                                        className="px-2.5 py-1 rounded-lg border border-slate-200 bg-slate-50 hover:bg-slate-100 text-[11px] font-bold text-slate-700 cursor-pointer"
+                                        className="px-2.5 py-1 rounded-lg border border-[#E7E2D8] bg-[#FAFAF9] hover:bg-[#F5F3EE] text-[11px] font-bold text-[#404040] cursor-pointer"
                                     >
                                         Pay Full ({formatPKR(totals.grandTotal)})
                                     </button>
                                     <button
                                         type="button"
                                         onClick={addPaymentRow}
-                                        className="inline-flex items-center gap-1 px-2.5 py-1 rounded-lg bg-teal-50 hover:bg-teal-100 border border-teal-200 text-teal-800 text-[11px] font-bold cursor-pointer"
+                                        className="inline-flex items-center gap-1 px-2.5 py-1 rounded-lg bg-[#FFFDF2] hover:bg-[#FEF3C7] border border-[#EADBC1] text-[#8A5E00] text-[11px] font-bold cursor-pointer"
                                     >
                                         <AddOutlinedIcon sx={{ fontSize: 14 }} />
                                         <span>Add Split Payment</span>
@@ -608,7 +608,7 @@ export default function CreateInvoiceModal({
                             </div>
 
                             {payments.length === 0 ? (
-                                <p className="text-[11px] text-slate-500 p-3 rounded-xl border border-dashed border-slate-300 bg-slate-50">
+                                <p className="text-[11px] text-[#666666] p-3 rounded-xl border border-dashed border-[#D6D0C4] bg-[#FAFAF9]">
                                     No payment added — invoice will be saved as <strong>Unpaid (Due)</strong>.
                                 </p>
                             ) : (
@@ -616,7 +616,7 @@ export default function CreateInvoiceModal({
                                     {payments.map((p) => (
                                         <div
                                             key={p.key}
-                                            className="grid grid-cols-12 gap-2 items-center bg-slate-50 border border-slate-200 rounded-xl p-2"
+                                            className="grid grid-cols-12 gap-2 items-center bg-[#FAFAF9] border border-[#E7E2D8] rounded-xl p-2"
                                         >
                                             <div className="col-span-4">
                                                 <Select
@@ -645,19 +645,19 @@ export default function CreateInvoiceModal({
                                                 value={p.amount}
                                                 onChange={(e) => updatePayment(p.key, { amount: e.target.value })}
                                                 placeholder="Amount (Rs.)"
-                                                className="col-span-4 h-8 px-2.5 rounded-lg border border-slate-300 bg-white text-xs font-bold text-slate-900"
+                                                className="col-span-4 h-8 px-2.5 rounded-lg border border-[#D6D0C4] bg-white text-xs font-bold text-[#111111]"
                                             />
                                             <input
                                                 type="text"
                                                 value={p.notes}
                                                 onChange={(e) => updatePayment(p.key, { notes: e.target.value })}
                                                 placeholder="Ref / note"
-                                                className="col-span-3 h-8 px-2 rounded-lg border border-slate-200 bg-white text-[11px] text-slate-700"
+                                                className="col-span-3 h-8 px-2 rounded-lg border border-[#E7E2D8] bg-white text-[11px] text-[#404040]"
                                             />
                                             <button
                                                 type="button"
                                                 onClick={() => removePaymentRow(p.key)}
-                                                className="col-span-1 flex items-center justify-center p-1 text-slate-400 hover:text-rose-600 cursor-pointer"
+                                                className="col-span-1 flex items-center justify-center p-1 text-[#737373] hover:text-rose-600 cursor-pointer"
                                                 title="Remove payment"
                                             >
                                                 <DeleteOutlineOutlinedIcon sx={{ fontSize: 16 }} />
@@ -668,21 +668,21 @@ export default function CreateInvoiceModal({
                             )}
 
                             <div className="space-y-1 pt-1">
-                                <label className="text-[11px] font-bold text-slate-700">Invoice Note (Optional)</label>
+                                <label className="text-[11px] font-bold text-[#404040]">Invoice Note (Optional)</label>
                                 <textarea
                                     rows={2}
                                     value={notes}
                                     onChange={(e) => setNotes(e.target.value)}
                                     placeholder="e.g. Lab shade A2, balance due on crown cementation visit..."
-                                    className="w-full p-2.5 rounded-xl border border-slate-200 text-xs text-slate-800 focus:outline-none focus:border-teal-500 resize-none"
+                                    className="w-full p-2.5 rounded-xl border border-[#E7E2D8] text-xs text-[#262626] focus:outline-none focus:border-[#CA8A04] resize-none"
                                 />
                             </div>
                         </div>
 
                         {/* Right: Extra Discount & Totals Card */}
-                        <div className="lg:col-span-5 rounded-2xl border border-slate-200 bg-slate-50/80 p-4 space-y-2.5">
-                            <div className="space-y-1 pb-2 border-b border-slate-200">
-                                <label className="text-[11px] font-bold text-slate-700">
+                        <div className="lg:col-span-5 rounded-2xl border border-[#E7E2D8] bg-[#FAFAF9] p-4 space-y-2.5">
+                            <div className="space-y-1 pb-2 border-b border-[#E7E2D8]">
+                                <label className="text-[11px] font-bold text-[#404040]">
                                     Additional Invoice Discount
                                 </label>
                                 <div className="flex gap-1.5">
@@ -691,7 +691,7 @@ export default function CreateInvoiceModal({
                                         min={0}
                                         value={extraDiscountValue}
                                         onChange={(e) => setExtraDiscountValue(e.target.value)}
-                                        className="flex-1 h-9 px-3 rounded-lg border border-slate-300 bg-white text-xs font-bold text-slate-900"
+                                        className="flex-1 h-9 px-3 rounded-lg border border-[#D6D0C4] bg-white text-xs font-bold text-[#111111]"
                                     />
                                     <Select
                                         value={extraDiscountType}
@@ -709,9 +709,9 @@ export default function CreateInvoiceModal({
                             </div>
 
                             <div className="space-y-1.5 text-xs">
-                                <div className="flex justify-between text-slate-600">
+                                <div className="flex justify-between text-[#525252]">
                                     <span>Sub-Total ({namedItemsCount || items.length} item{(namedItemsCount || items.length) > 1 ? "s" : ""})</span>
-                                    <span className="font-bold text-slate-900">{formatPKR(totals.subTotal)}</span>
+                                    <span className="font-bold text-[#111111]">{formatPKR(totals.subTotal)}</span>
                                 </div>
                                 {totals.totalDiscount > 0 && (
                                     <div className="flex justify-between text-rose-700">
@@ -719,11 +719,11 @@ export default function CreateInvoiceModal({
                                         <span className="font-bold">− {formatPKR(totals.totalDiscount)}</span>
                                     </div>
                                 )}
-                                <div className="flex justify-between pt-2 border-t border-slate-300 text-sm font-black text-slate-950">
+                                <div className="flex justify-between pt-2 border-t border-[#D6D0C4] text-sm font-black text-[#0A0A0A]">
                                     <span>Grand Total</span>
                                     <span>{formatPKR(totals.grandTotal)}</span>
                                 </div>
-                                <div className="flex justify-between font-bold text-teal-700">
+                                <div className="flex justify-between font-bold text-[#8A5E00]">
                                     <span>Total Paid Now</span>
                                     <span>{formatPKR(totals.paidAmount)}</span>
                                 </div>
@@ -743,14 +743,14 @@ export default function CreateInvoiceModal({
                 </div>
 
                 {/* Sticky Footer (Always Visible) */}
-                <DialogFooter className="shrink-0 px-6 py-3.5 bg-slate-50 border-t border-slate-200 flex-col sm:flex-row sm:items-center sm:justify-between gap-2">
-                    <div className="text-xs font-bold text-slate-700 flex items-center gap-3 flex-wrap">
+                <DialogFooter className="shrink-0 px-6 py-3.5 bg-[#FAFAF9] border-t border-[#E7E2D8] flex-col sm:flex-row sm:items-center sm:justify-between gap-2">
+                    <div className="text-xs font-bold text-[#404040] flex items-center gap-3 flex-wrap">
                         <span>
                             Grand Total:{" "}
-                            <strong className="text-slate-950">{formatPKR(totals.grandTotal)}</strong>
+                            <strong className="text-[#0A0A0A]">{formatPKR(totals.grandTotal)}</strong>
                         </span>
                         <span className="text-slate-300">|</span>
-                        <span className="text-teal-700">
+                        <span className="text-[#8A5E00]">
                             Paid: <strong>{formatPKR(totals.paidAmount)}</strong>
                         </span>
                         {totals.dueAmount > 0 && (
@@ -768,7 +768,7 @@ export default function CreateInvoiceModal({
                             variant="outline"
                             disabled={submitting}
                             onClick={() => onOpenChange(false)}
-                            className="border-slate-300 text-slate-700 hover:bg-slate-100 text-xs h-9 cursor-pointer"
+                            className="border-[#D6D0C4] text-[#404040] hover:bg-[#F5F3EE] text-xs h-9 cursor-pointer"
                         >
                             Cancel
                         </Button>
@@ -777,7 +777,7 @@ export default function CreateInvoiceModal({
                             variant="outline"
                             disabled={submitting}
                             onClick={() => handleSubmit(false)}
-                            className="border-teal-300 text-teal-800 bg-teal-50/70 hover:bg-teal-100 text-xs font-bold h-9 px-4 cursor-pointer"
+                            className="border-[#EADBC1] text-[#8A5E00] bg-[#FFFDF2] hover:bg-[#FEF3C7] text-xs font-bold h-9 px-4 cursor-pointer"
                         >
                             {submitting ? "Saving..." : "Save Invoice"}
                         </Button>
@@ -785,7 +785,7 @@ export default function CreateInvoiceModal({
                             type="button"
                             disabled={submitting}
                             onClick={() => handleSubmit(true)}
-                            className="bg-teal-600 hover:bg-teal-700 text-white text-xs font-extrabold h-9 px-5 gap-1.5 cursor-pointer"
+                            className="bg-[#0A0A0A] hover:bg-[#111111] text-[#FFD700] text-xs font-extrabold h-9 px-5 gap-1.5 cursor-pointer"
                         >
                             <PrintOutlinedIcon sx={{ fontSize: 16 }} />
                             <span>{submitting ? "Saving..." : "Save & Print Payment Receipt"}</span>

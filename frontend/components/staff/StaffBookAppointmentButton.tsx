@@ -11,7 +11,7 @@ interface StaffBookAppointmentButtonProps {
 
 export default function StaffBookAppointmentButton({
   label = "Book for Patient",
-  className = "inline-flex items-center gap-2 px-5 py-2.5 bg-teal-600 hover:bg-teal-700 text-white text-xs sm:text-sm font-bold rounded-2xl shadow-xs transition-premium active:scale-95 cursor-pointer",
+  className = "inline-flex items-center gap-2 px-5 py-2.5 bg-[#0A0A0A] hover:bg-[#111111] text-[#FFD700] text-xs sm:text-sm font-bold rounded-2xl shadow-xs transition-premium active:scale-95 cursor-pointer",
 }: StaffBookAppointmentButtonProps) {
   const [open, setOpen] = useState(false);
 

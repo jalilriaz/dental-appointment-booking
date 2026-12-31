@@ -14,7 +14,8 @@ body {
 @theme inline {
   --color-background: var(--background);
   --color-foreground: var(--foreground);
-  --font-sans: var(--font-geist-sans);
+  --font-sans: var(--font-poppins), var(--font-geist-sans), sans-serif;
+  --font-display: var(--font-cinzel), Georgia, serif;
   --font-mono: var(--font-geist-mono);
   --color-sidebar-ring: var(--sidebar-ring);
   --color-sidebar-border: var(--sidebar-border);
@@ -54,77 +55,69 @@ body {
   --radius-4xl: calc(var(--radius) + 16px);
 }
 
-/* ─── Clinical Excellence – Global Light Medical Theme ────── */
+/* ─── Elite Dental Centre – Obsidian, Gold & Warm Ivory Theme ── */
 :root {
   --radius: 0.625rem;
 
-  /* Warm Off-White SaaS Canvas */
-  --background: hsl(40 16% 97%);
-  --foreground: hsl(222 47% 11%);
+  /* Warm Ivory Canvas */
+  --background: #FAFAF9;
+  --foreground: #111111;
 
-  /* Cards: crisp white panels with hairline border */
-  --card: hsl(0 0% 100%);
-  --card-foreground: hsl(222 47% 11%);
+  /* Cards: crisp white panels with warm hairline border */
+  --card: #FFFFFF;
+  --card-foreground: #111111;
 
-  /* Champagne / Gold subtle accent */
-  --accent-gold: #b68a47;
-  --accent-gold-soft: #fbf7ef;
-  --accent-gold-border: #eadbc1;
+  /* Signature Gold Tokens */
+  --accent-gold: #FFD700;
+  --accent-gold-accessible: #9A6B00;
+  --accent-gold-soft: #FFFDF2;
+  --accent-gold-border: #EADBC1;
 
   /* Popovers & Modals */
-  --popover: hsl(0 0% 100%);
-  --popover-foreground: hsl(222 47% 11%);
+  --popover: #FFFFFF;
+  --popover-foreground: #111111;
 
-  /* Primary: Medical Dental Teal (single brand anchor) */
-  --primary: hsl(173 80% 36%);
-  /* #0D9488 - Teal-600 */
-  --primary-foreground: hsl(0 0% 100%);
+  /* Primary: Obsidian Ink with Gold Text */
+  --primary: #111111;
+  --primary-foreground: #FFD700;
 
   /* Secondary */
-  --secondary: hsl(210 40% 96%);
-  /* #F1F5F9 - Slate-100 */
-  --secondary-foreground: hsl(215 25% 27%);
-  /* #334155 - Slate-700 */
+  --secondary: #F5F3EE;
+  --secondary-foreground: #262626;
 
   /* Muted */
-  --muted: hsl(210 40% 96%);
-  /* #F1F5F9 */
-  --muted-foreground: hsl(215 16% 47%);
-  /* #64748B - Slate-500 */
+  --muted: #F5F3EE;
+  --muted-foreground: #525252;
 
-  /* Accent (Soft clinical wash) */
-  --accent: hsl(174 80% 96%);
-  /* #F0FDFA - Teal-50 */
-  --accent-foreground: hsl(173 80% 30%);
-  /* #0F766E - Teal-700 */
+  /* Accent (Soft Ivory-Gold Wash) */
+  --accent: #FFFDF2;
+  --accent-foreground: #8A5E00;
 
   /* Destructive */
-  --destructive: hsl(0 84% 60%);
-  /* #EF4444 */
-  --destructive-foreground: hsl(0 0% 100%);
+  --destructive: #EF4444;
+  --destructive-foreground: #FFFFFF;
 
   /* Borders & Inputs */
-  --border: hsl(214 32% 91%);
-  /* #E2E8F0 - Slate-200 */
-  --input: hsl(214 32% 91%);
-  --ring: hsl(173 80% 36%);
+  --border: #E7E2D8;
+  --input: #D6D0C4;
+  --ring: #CA8A04;
 
   /* Charts */
-  --chart-1: hsl(173 80% 36%);
-  --chart-2: hsl(199 89% 48%);
-  --chart-3: hsl(158 64% 42%);
-  --chart-4: hsl(38 92% 50%);
-  --chart-5: hsl(0 84% 60%);
+  --chart-1: #CA8A04;
+  --chart-2: #111111;
+  --chart-3: #15803D;
+  --chart-4: #B68A47;
+  --chart-5: #EF4444;
 
-  /* Sidebar */
-  --sidebar: hsl(0 0% 100%);
-  --sidebar-foreground: hsl(215 25% 27%);
-  --sidebar-primary: hsl(173 80% 36%);
-  --sidebar-primary-foreground: hsl(0 0% 100%);
-  --sidebar-accent: hsl(174 80% 96%);
-  --sidebar-accent-foreground: hsl(173 80% 30%);
-  --sidebar-border: hsl(214 32% 91%);
-  --sidebar-ring: hsl(173 80% 36%);
+  /* Sidebar: Obsidian & Gold */
+  --sidebar: #0A0A0A;
+  --sidebar-foreground: #E5E5E5;
+  --sidebar-primary: #FFD700;
+  --sidebar-primary-foreground: #0A0A0A;
+  --sidebar-accent: #1A1A1A;
+  --sidebar-accent-foreground: #FFD700;
+  --sidebar-border: #262626;
+  --sidebar-ring: #FFD700;
 }
 
 @layer base {
@@ -186,15 +179,15 @@ input[type="datetime-local"] {
 input[type="date"]:hover,
 input[type="time"]:hover,
 input[type="datetime-local"]:hover {
-  border-color: #0d9488;
-  background: #f8fafc;
+  border-color: #ca8a04;
+  background: #fffdf2;
 }
 
 input[type="date"]:focus,
 input[type="time"]:focus,
 input[type="datetime-local"]:focus {
-  border-color: #0d9488;
-  box-shadow: 0 0 0 3px rgba(13, 148, 136, 0.15);
+  border-color: #ca8a04;
+  box-shadow: 0 0 0 3px rgba(202, 138, 4, 0.16);
   outline: none;
   background: #ffffff;
 }
@@ -254,8 +247,8 @@ input[type="date"]::-webkit-datetime-edit-year-field:focus,
 input[type="time"]::-webkit-datetime-edit-hour-field:focus,
 input[type="time"]::-webkit-datetime-edit-minute-field:focus,
 input[type="time"]::-webkit-datetime-edit-ampm-field:focus {
-  background: #ccfbf1;
-  color: #0f766e;
+  background: #fef3c7;
+  color: #8a5e00;
   outline: none;
 }
 
@@ -282,24 +275,26 @@ input[type="time"]::-webkit-datetime-edit-ampm-field:focus {
 
 /* ─── Brand Gradient & Buttons ───────────────────────────── */
 .gradient-primary {
-  background: linear-gradient(135deg, #0d9488 0%, #059669 100%);
+  background: linear-gradient(135deg, #111111 0%, #262626 100%);
 }
 
 .gradient-primary-h {
-  background: linear-gradient(90deg, #0d9488 0%, #059669 100%);
+  background: linear-gradient(90deg, #111111 0%, #262626 100%);
 }
 
 .btn-brand {
-  background: linear-gradient(90deg, #0d9488 0%, #059669 100%);
-  color: #ffffff;
+  background: linear-gradient(90deg, #111111 0%, #1f1f1f 100%);
+  color: #ffd700;
+  border: 1px solid rgba(255, 215, 0, 0.45);
   font-weight: 600;
-  box-shadow: 0 2px 8px rgba(13, 148, 136, 0.25);
+  box-shadow: 0 2px 8px rgba(0, 0, 0, 0.16);
   transition: all 0.2s ease;
 }
 
 .btn-brand:hover {
-  background: linear-gradient(90deg, #0f766e 0%, #047857 100%);
-  box-shadow: 0 4px 12px rgba(13, 148, 136, 0.35);
+  background: #000000;
+  border-color: #ffd700;
+  box-shadow: 0 4px 12px rgba(202, 138, 4, 0.22);
   transform: translateY(-1px);
 }
 
@@ -324,31 +319,31 @@ input[type="time"]::-webkit-datetime-edit-ampm-field:focus {
 
 /* ─── Glow Effects ───────────────────────────────────────── */
 .glow-teal {
-  box-shadow: 0 0 20px rgba(13, 148, 136, 0.15);
+  box-shadow: 0 0 20px rgba(202, 138, 4, 0.15);
 }
 
 .glow-border-teal {
-  border-color: rgba(13, 148, 136, 0.5);
-  box-shadow: 0 0 0 3px rgba(13, 148, 136, 0.1);
+  border-color: rgba(202, 138, 4, 0.55);
+  box-shadow: 0 0 0 3px rgba(202, 138, 4, 0.12);
 }
 
 /* ─── Input Light Utility ────────────────────────────────── */
 .input-dark,
 .input-light {
   background: #ffffff;
-  border: 1px solid #cbd5e1;
-  color: #0f172a;
+  border: 1px solid #d6d0c4;
+  color: #111111;
 }
 
 .input-dark::placeholder,
 .input-light::placeholder {
-  color: #94a3b8;
+  color: #737373;
 }
 
 .input-dark:focus,
 .input-light:focus {
-  border-color: #0d9488;
-  box-shadow: 0 0 0 3px rgba(13, 148, 136, 0.15);
+  border-color: #ca8a04;
+  box-shadow: 0 0 0 3px rgba(202, 138, 4, 0.16);
   outline: none;
 }
 

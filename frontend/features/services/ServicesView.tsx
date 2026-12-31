@@ -90,7 +90,7 @@ export default function ServicesView({ initialServices }: { initialServices: Ser
                     <button
                         type="button"
                         onClick={() => { setEditing(null); setDialogOpen(true); }}
-                        className="inline-flex items-center gap-1.5 px-3.5 py-2 rounded-xl bg-teal-600 hover:bg-teal-700 text-white text-xs font-semibold cursor-pointer"
+                        className="inline-flex items-center gap-1.5 px-3.5 py-2 rounded-xl bg-[#0A0A0A] hover:bg-[#111111] text-[#FFD700] text-xs font-semibold cursor-pointer"
                     >
                         <AddOutlined sx={{ fontSize: 16 }} />
                         <span>Add service</span>

@@ -105,16 +105,16 @@ export default async function AdminAppointmentsPage({
       <LiveAppointmentsSync />
       <div className="flex flex-col sm:flex-row items-start sm:items-center justify-between gap-3 sm:gap-0">
         <div>
-          <h1 className="text-2xl font-extrabold text-slate-900 tracking-tight">
+          <h1 className="text-2xl font-extrabold text-[#111111] tracking-tight">
             Appointments
           </h1>
-          <p className="text-sm text-slate-600 font-medium">
+          <p className="text-sm text-[#525252] font-medium">
             Manage and track all appointments.
           </p>
         </div>
         <Link
           href="/admin/walk-in"
-          className="flex items-center gap-2 px-4 py-2.5 rounded-xl bg-teal-600 hover:bg-teal-700 text-white text-sm font-semibold transition-all shadow-xs cursor-pointer mt-3 sm:mt-0 self-start sm:self-auto"
+          className="flex items-center gap-2 px-4 py-2.5 rounded-xl bg-[#0A0A0A] hover:bg-[#111111] text-[#FFD700] text-sm font-semibold transition-all shadow-xs cursor-pointer mt-3 sm:mt-0 self-start sm:self-auto"
         >
           <EventAvailableOutlinedIcon className="size-4" />
           Book Appointment

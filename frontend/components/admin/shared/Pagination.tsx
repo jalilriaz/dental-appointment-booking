@@ -24,8 +24,8 @@ export default function Pagination({
     const end = Math.min(page * pageSize, totalItems);
 
     return (
-        <div className="flex items-center justify-between gap-3 px-4 sm:px-5 py-3 border-t border-slate-100 bg-slate-50/50 text-xs">
-            <span className="text-slate-500 font-medium">
+        <div className="flex items-center justify-between gap-3 px-4 sm:px-5 py-3 border-t border-[#F0ECE3] bg-[#FAFAF9] text-xs">
+            <span className="text-[#666666] font-medium">
                 Showing {start}–{end} of {totalItems}
             </span>
             <div className="flex items-center gap-1.5">
@@ -34,11 +34,11 @@ export default function Pagination({
                     onClick={() => onPageChange(Math.max(1, page - 1))}
                     disabled={page <= 1}
                     aria-label="Previous page"
-                    className="p-1.5 rounded-lg border border-slate-200 bg-white text-slate-600 hover:bg-slate-50 disabled:opacity-40 disabled:cursor-not-allowed cursor-pointer focus-visible:ring-2 focus-visible:ring-teal-500"
+                    className="p-1.5 rounded-lg border border-[#E7E2D8] bg-white text-[#525252] hover:bg-[#FAFAF9] disabled:opacity-40 disabled:cursor-not-allowed cursor-pointer focus-visible:ring-2 focus-visible:ring-[#CA8A04]"
                 >
                     <ChevronLeftOutlined sx={{ fontSize: 16 }} />
                 </button>
-                <span className="px-2 font-semibold text-slate-700">
+                <span className="px-2 font-semibold text-[#404040]">
                     {page} / {Math.max(1, totalPages)}
                 </span>
                 <button
@@ -46,7 +46,7 @@ export default function Pagination({
                     onClick={() => onPageChange(Math.min(totalPages, page + 1))}
                     disabled={page >= totalPages}
                     aria-label="Next page"
-                    className="p-1.5 rounded-lg border border-slate-200 bg-white text-slate-600 hover:bg-slate-50 disabled:opacity-40 disabled:cursor-not-allowed cursor-pointer focus-visible:ring-2 focus-visible:ring-teal-500"
+                    className="p-1.5 rounded-lg border border-[#E7E2D8] bg-white text-[#525252] hover:bg-[#FAFAF9] disabled:opacity-40 disabled:cursor-not-allowed cursor-pointer focus-visible:ring-2 focus-visible:ring-[#CA8A04]"
                 >
                     <ChevronRightOutlined sx={{ fontSize: 16 }} />
                 </button>

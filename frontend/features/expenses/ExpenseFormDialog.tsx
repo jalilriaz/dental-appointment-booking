@@ -117,11 +117,11 @@ export default function ExpenseFormDialog({ open, editing, onOpenChange, onSaved
                     </div>
                     <div>
                         <Label>Note (optional)</Label>
-                        <textarea rows={2} value={notes} onChange={(e) => setNotes(e.target.value)} className="w-full p-2 rounded-md border border-slate-200 text-xs" />
+                        <textarea rows={2} value={notes} onChange={(e) => setNotes(e.target.value)} className="w-full p-2 rounded-md border border-[#E7E2D8] text-xs" />
                     </div>
                     <DialogFooter>
-                        <button type="button" onClick={() => onOpenChange(false)} className="px-3 py-1.5 rounded-lg border border-slate-200 text-slate-600 font-semibold cursor-pointer">Cancel</button>
-                        <button type="submit" disabled={saving} className="px-4 py-1.5 rounded-lg bg-teal-600 hover:bg-teal-700 text-white font-semibold cursor-pointer disabled:opacity-50">{saving ? "Saving..." : editing ? "Save changes" : "Record expense"}</button>
+                        <button type="button" onClick={() => onOpenChange(false)} className="px-3 py-1.5 rounded-lg border border-[#E7E2D8] text-[#525252] font-semibold cursor-pointer">Cancel</button>
+                        <button type="submit" disabled={saving} className="px-4 py-1.5 rounded-lg bg-[#0A0A0A] hover:bg-[#111111] text-[#FFD700] font-semibold cursor-pointer disabled:opacity-50">{saving ? "Saving..." : editing ? "Save changes" : "Record expense"}</button>
                     </DialogFooter>
                 </form>
             </DialogContent>

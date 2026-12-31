@@ -51,7 +51,7 @@ export function Charts({ revenueData, servicePopularityData }: ChartsProps) {
                                 itemStyle={{ color: '#94a3b8' }}
                                 labelStyle={{ color: '#e2e8f0' }}
                             />
-                            <Bar dataKey="total" fill="currentColor" radius={[4, 4, 0, 0]} className="fill-teal-500" />
+                            <Bar dataKey="total" fill="currentColor" radius={[4, 4, 0, 0]} className="fill-[#CA8A04]" />
                         </BarChart>
                     </ResponsiveContainer>
                 </CardContent>

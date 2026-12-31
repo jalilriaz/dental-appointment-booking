@@ -167,22 +167,22 @@ export default function PatientsTable({
     return (
         <div className="space-y-6 font-sans">
             {/* ─── Header Section ─── */}
-            <div className="flex flex-col sm:flex-row sm:items-center justify-between gap-4 border-b border-slate-200/80 pb-5">
+            <div className="flex flex-col sm:flex-row sm:items-center justify-between gap-4 border-b border-[#E7E2D8] pb-5">
                 <div>
                     <div className="flex items-center gap-2 mb-1.5 flex-wrap">
-                        <span className="text-[11px] font-extrabold uppercase tracking-wider text-teal-800 bg-teal-50 px-2.5 py-0.5 rounded-full border border-teal-200/90 inline-flex items-center gap-1.5 shadow-2xs">
-                            <MedicalServicesOutlined sx={{ fontSize: 13 }} className="text-teal-600" />
+                        <span className="text-[11px] font-extrabold uppercase tracking-wider text-[#8A5E00] bg-[#FFFDF2] px-2.5 py-0.5 rounded-full border border-[#EADBC1]/90 inline-flex items-center gap-1.5 shadow-2xs">
+                            <MedicalServicesOutlined sx={{ fontSize: 13 }} className="text-[#8A5E00]" />
                             Clinical Patient Registry
                         </span>
                         <span className="text-slate-300">·</span>
-                        <span className="text-xs font-bold text-slate-500">
+                        <span className="text-xs font-bold text-[#666666]">
                             {kpiMetrics.total} Verified Health Records
                         </span>
                     </div>
-                    <h1 className="text-2xl sm:text-3xl font-black text-[#0B1528] tracking-tight">
+                    <h1 className="text-2xl sm:text-3xl font-black text-[#111111] tracking-tight">
                         Patient Directory
                     </h1>
-                    <p className="text-xs sm:text-sm font-medium text-slate-600 mt-0.5">
+                    <p className="text-xs sm:text-sm font-medium text-[#525252] mt-0.5">
                         Centralized electronic patient records, active multi-session treatment plans, and medical history dossiers.
                     </p>
                 </div>
@@ -191,7 +191,7 @@ export default function PatientsTable({
                     <Button
                         type="button"
                         onClick={() => setIsRegisterOpen(true)}
-                        className="w-full sm:w-auto bg-teal-600 hover:bg-teal-700 text-white font-bold text-xs rounded-xl shadow-xs gap-1.5 cursor-pointer px-4 h-9"
+                        className="w-full sm:w-auto bg-[#0A0A0A] hover:bg-[#111111] text-[#FFD700] font-bold text-xs rounded-xl shadow-xs gap-1.5 cursor-pointer px-4 h-9"
                     >
                         <AddOutlined sx={{ fontSize: 16 }} />
                         <span>Register New Patient</span>
@@ -207,23 +207,23 @@ export default function PatientsTable({
                     onClick={() => handleFilterModeChange("ALL")}
                     className={`p-3.5 sm:p-4 rounded-2xl sm:rounded-3xl border transition-all text-left cursor-pointer group ${
                         filterMode === "ALL"
-                            ? "bg-teal-50/70 border-teal-400 ring-2 ring-teal-500/20 shadow-xs"
-                            : "bg-white border-slate-200/80 hover:border-slate-300 shadow-2xs hover:shadow-xs"
+                            ? "bg-[#FFFDF2] border-[#CA8A04] ring-2 ring-[#FFD700]/30 shadow-xs"
+                            : "bg-white border-[#E7E2D8] hover:border-[#D6D0C4] shadow-2xs hover:shadow-xs"
                     }`}
                 >
                     <div className="flex items-center justify-between">
-                        <span className="text-[10.5px] sm:text-[11px] font-bold uppercase tracking-wider text-slate-500 group-hover:text-slate-800 transition-colors">
+                        <span className="text-[10.5px] sm:text-[11px] font-bold uppercase tracking-wider text-[#666666] group-hover:text-[#262626] transition-colors">
                             Total Patients
                         </span>
-                        <div className="size-7 sm:size-8 rounded-xl bg-teal-50 text-teal-700 border border-teal-200/80 flex items-center justify-center">
+                        <div className="size-7 sm:size-8 rounded-xl bg-[#FFFDF2] text-[#8A5E00] border border-[#EADBC1] flex items-center justify-center">
                             <PeopleAltOutlined sx={{ fontSize: 16 }} />
                         </div>
                     </div>
-                    <p className="text-2xl sm:text-3xl font-black text-[#0B1528] tracking-tight mt-1.5 sm:mt-2">
+                    <p className="text-2xl sm:text-3xl font-black text-[#111111] tracking-tight mt-1.5 sm:mt-2">
                         {kpiMetrics.total}
                     </p>
-                    <p className="text-[10.5px] sm:text-[11px] font-medium text-slate-500 mt-1 flex items-center gap-1.5">
-                        <span className="size-1.5 rounded-full bg-teal-500" />
+                    <p className="text-[10.5px] sm:text-[11px] font-medium text-[#666666] mt-1 flex items-center gap-1.5">
+                        <span className="size-1.5 rounded-full bg-[#CA8A04]" />
                         <span>All registered records</span>
                     </p>
                 </button>
@@ -234,23 +234,23 @@ export default function PatientsTable({
                     onClick={() => handleFilterModeChange("ACTIVE_PLANS")}
                     className={`p-3.5 sm:p-4 rounded-2xl sm:rounded-3xl border transition-all text-left cursor-pointer group ${
                         filterMode === "ACTIVE_PLANS"
-                            ? "bg-teal-50/70 border-teal-400 ring-2 ring-teal-500/20 shadow-xs"
-                            : "bg-white border-slate-200/80 hover:border-slate-300 shadow-2xs hover:shadow-xs"
+                            ? "bg-[#FFFDF2] border-[#CA8A04] ring-2 ring-[#FFD700]/30 shadow-xs"
+                            : "bg-white border-[#E7E2D8] hover:border-[#D6D0C4] shadow-2xs hover:shadow-xs"
                     }`}
                 >
                     <div className="flex items-center justify-between">
-                        <span className="text-[10.5px] sm:text-[11px] font-bold uppercase tracking-wider text-teal-700 group-hover:text-teal-900 transition-colors">
+                        <span className="text-[10.5px] sm:text-[11px] font-bold uppercase tracking-wider text-[#8A5E00] group-hover:text-[#111111] transition-colors">
                             Active Plans
                         </span>
-                        <div className="size-7 sm:size-8 rounded-xl bg-teal-50 text-teal-700 border border-teal-200/80 flex items-center justify-center">
+                        <div className="size-7 sm:size-8 rounded-xl bg-[#FFFDF2] text-[#8A5E00] border border-[#EADBC1] flex items-center justify-center">
                             <AutoAwesomeOutlined sx={{ fontSize: 16 }} />
                         </div>
                     </div>
-                    <p className="text-2xl sm:text-3xl font-black text-[#0B1528] tracking-tight mt-1.5 sm:mt-2">
+                    <p className="text-2xl sm:text-3xl font-black text-[#111111] tracking-tight mt-1.5 sm:mt-2">
                         {kpiMetrics.activePlans}
                     </p>
-                    <p className="text-[10.5px] sm:text-[11px] font-medium text-teal-700 mt-1 flex items-center gap-1.5">
-                        <span className="size-1.5 rounded-full bg-teal-600 animate-pulse" />
+                    <p className="text-[10.5px] sm:text-[11px] font-medium text-[#8A5E00] mt-1 flex items-center gap-1.5">
+                        <span className="size-1.5 rounded-full bg-[#0A0A0A] animate-pulse" />
                         <span>Multi-session treatments</span>
                     </p>
                 </button>
@@ -261,22 +261,22 @@ export default function PatientsTable({
                     onClick={() => handleFilterModeChange("WITH_VISITS")}
                     className={`p-3.5 sm:p-4 rounded-2xl sm:rounded-3xl border transition-all text-left cursor-pointer group ${
                         filterMode === "WITH_VISITS"
-                            ? "bg-teal-50/70 border-teal-400 ring-2 ring-teal-500/20 shadow-xs"
-                            : "bg-white border-slate-200/80 hover:border-slate-300 shadow-2xs hover:shadow-xs"
+                            ? "bg-[#FFFDF2] border-[#CA8A04] ring-2 ring-[#FFD700]/30 shadow-xs"
+                            : "bg-white border-[#E7E2D8] hover:border-[#D6D0C4] shadow-2xs hover:shadow-xs"
                     }`}
                 >
                     <div className="flex items-center justify-between">
-                        <span className="text-[10.5px] sm:text-[11px] font-bold uppercase tracking-wider text-slate-500 group-hover:text-slate-800 transition-colors">
+                        <span className="text-[10.5px] sm:text-[11px] font-bold uppercase tracking-wider text-[#666666] group-hover:text-[#262626] transition-colors">
                             Visit History
                         </span>
-                        <div className="size-7 sm:size-8 rounded-xl bg-slate-50 text-slate-700 border border-slate-200/80 flex items-center justify-center">
+                        <div className="size-7 sm:size-8 rounded-xl bg-[#FAFAF9] text-[#404040] border border-[#E7E2D8] flex items-center justify-center">
                             <CalendarMonthOutlined sx={{ fontSize: 16 }} />
                         </div>
                     </div>
-                    <p className="text-2xl sm:text-3xl font-black text-[#0B1528] tracking-tight mt-1.5 sm:mt-2">
+                    <p className="text-2xl sm:text-3xl font-black text-[#111111] tracking-tight mt-1.5 sm:mt-2">
                         {kpiMetrics.withVisits}
                     </p>
-                    <p className="text-[10.5px] sm:text-[11px] font-medium text-slate-500 mt-1 flex items-center gap-1.5">
+                    <p className="text-[10.5px] sm:text-[11px] font-medium text-[#666666] mt-1 flex items-center gap-1.5">
                         <span className="size-1.5 rounded-full bg-emerald-500" />
                         <span>Completed appointments</span>
                     </p>
@@ -284,20 +284,20 @@ export default function PatientsTable({
             </div>
 
             {/* ─── Search & Filter Command Center ─── */}
-            <div className="bg-white rounded-2xl sm:rounded-3xl border border-slate-200/90 shadow-2xs p-3.5 sm:p-5 space-y-3.5">
+            <div className="bg-white rounded-2xl sm:rounded-3xl border border-[#E7E2D8] shadow-2xs p-3.5 sm:p-5 space-y-3.5">
                 <div className="flex flex-col sm:flex-row items-start sm:items-center justify-between gap-2.5 sm:gap-3">
                     <div className="flex items-center gap-2">
-                        <h2 className="text-sm font-black text-slate-900 tracking-tight">Patient Directory</h2>
-                        <span className="text-xs font-bold px-2 py-0.5 rounded-full bg-teal-50 text-teal-800 border border-teal-200">
+                        <h2 className="text-sm font-black text-[#111111] tracking-tight">Patient Directory</h2>
+                        <span className="text-xs font-bold px-2 py-0.5 rounded-full bg-[#FFFDF2] text-[#8A5E00] border border-[#EADBC1]">
                             {filteredPatients.length} Results
                         </span>
                     </div>
 
                     <div className="flex items-center gap-2">
-                        <span className="text-[11px] font-bold text-slate-500 uppercase tracking-wider">
+                        <span className="text-[11px] font-bold text-[#666666] uppercase tracking-wider">
                             Filter Mode:
                         </span>
-                        <span className="text-xs font-extrabold text-teal-800 bg-slate-100 px-2.5 py-0.5 rounded-md border border-slate-200">
+                        <span className="text-xs font-extrabold text-[#8A5E00] bg-[#F5F3EE] px-2.5 py-0.5 rounded-md border border-[#E7E2D8]">
                             {filterMode.replace("_", " ")}
                         </span>
                     </div>
@@ -306,19 +306,19 @@ export default function PatientsTable({
                 <div className="grid grid-cols-1 sm:grid-cols-12 gap-2.5 sm:gap-3">
                     {/* Live Omnisearch Input */}
                     <div className="sm:col-span-8 relative">
-                        <SearchOutlined className="size-4 text-slate-400 absolute left-3.5 top-1/2 -translate-y-1/2 pointer-events-none" />
+                        <SearchOutlined className="size-4 text-[#737373] absolute left-3.5 top-1/2 -translate-y-1/2 pointer-events-none" />
                         <Input
                             type="text"
                             value={searchQuery}
                             onChange={(e) => handleSearchChange(e.target.value)}
                             placeholder="Search by patient name, phone (+92...), email, or patient code (#1001)..."
-                            className="w-full pl-10 pr-9 h-10 text-xs sm:text-sm bg-slate-50/70 border-slate-200/90 rounded-2xl text-slate-900 placeholder:text-slate-400 focus:bg-white focus:border-teal-600 focus:ring-2 focus:ring-teal-500/10 transition-all font-medium"
+                            className="w-full pl-10 pr-9 h-10 text-xs sm:text-sm bg-[#FAFAF9]/70 border-[#E7E2D8] rounded-2xl text-[#111111] placeholder:text-[#737373] focus:bg-white focus:border-[#CA8A04] focus:ring-2 focus:ring-[#CA8A04]/20/10 transition-all font-medium"
                         />
                         {searchQuery && (
                             <button
                                 type="button"
                                 onClick={() => handleSearchChange("")}
-                                className="absolute right-3 top-1/2 -translate-y-1/2 text-slate-400 hover:text-slate-600 cursor-pointer p-0.5 rounded-full hover:bg-slate-200/60"
+                                className="absolute right-3 top-1/2 -translate-y-1/2 text-[#737373] hover:text-[#525252] cursor-pointer p-0.5 rounded-full hover:bg-[#E7E2D8]/60"
                                 title="Clear search"
                             >
                                 <ClearOutlined sx={{ fontSize: 16 }} />
@@ -347,8 +347,8 @@ export default function PatientsTable({
                 </div>
 
                 {/* Filter Pills */}
-                <div className="flex flex-wrap items-center gap-1.5 pt-2 border-t border-slate-100 text-xs">
-                    <span className="text-[11px] font-bold text-slate-400 uppercase tracking-wider mr-1 w-full sm:w-auto">
+                <div className="flex flex-wrap items-center gap-1.5 pt-2 border-t border-[#F0ECE3] text-xs">
+                    <span className="text-[11px] font-bold text-[#737373] uppercase tracking-wider mr-1 w-full sm:w-auto">
                         Quick Views:
                     </span>
                     <button
@@ -356,8 +356,8 @@ export default function PatientsTable({
                         onClick={() => handleFilterModeChange("ALL")}
                         className={`px-3 py-1 rounded-xl text-xs font-bold transition-all cursor-pointer ${
                             filterMode === "ALL"
-                                ? "bg-teal-600 text-white shadow-2xs"
-                                : "bg-slate-100 hover:bg-slate-200 text-slate-700"
+                                ? "bg-[#0A0A0A] text-[#FFD700] shadow-2xs"
+                                : "bg-[#F5F3EE] hover:bg-[#E7E2D8] text-[#404040]"
                         }`}
                     >
                         All ({kpiMetrics.total})
@@ -367,8 +367,8 @@ export default function PatientsTable({
                         onClick={() => handleFilterModeChange("ACTIVE_PLANS")}
                         className={`px-3 py-1 rounded-xl text-xs font-bold transition-all cursor-pointer flex items-center gap-1 ${
                             filterMode === "ACTIVE_PLANS"
-                                ? "bg-teal-600 text-white shadow-2xs"
-                                : "bg-slate-100 hover:bg-slate-200 text-slate-700"
+                                ? "bg-[#0A0A0A] text-[#FFD700] shadow-2xs"
+                                : "bg-[#F5F3EE] hover:bg-[#E7E2D8] text-[#404040]"
                         }`}
                     >
                         <AutoAwesomeOutlined sx={{ fontSize: 13 }} />
@@ -379,8 +379,8 @@ export default function PatientsTable({
                         onClick={() => handleFilterModeChange("WITH_VISITS")}
                         className={`px-3 py-1 rounded-xl text-xs font-bold transition-all cursor-pointer ${
                             filterMode === "WITH_VISITS"
-                                ? "bg-teal-600 text-white shadow-2xs"
-                                : "bg-slate-100 hover:bg-slate-200 text-slate-700"
+                                ? "bg-[#0A0A0A] text-[#FFD700] shadow-2xs"
+                                : "bg-[#F5F3EE] hover:bg-[#E7E2D8] text-[#404040]"
                         }`}
                     >
                         Visit History ({kpiMetrics.withVisits})
@@ -389,16 +389,16 @@ export default function PatientsTable({
             </div>
 
             {/* ─── Patient Directory Container ─── */}
-            <div className="bg-white rounded-2xl sm:rounded-3xl border border-slate-200/90 shadow-2xs overflow-hidden">
+            <div className="bg-white rounded-2xl sm:rounded-3xl border border-[#E7E2D8] shadow-2xs overflow-hidden">
                 {/* 1. Mobile Cards View (Hidden on md and up) */}
-                <div className="block md:hidden divide-y divide-slate-100">
+                <div className="block md:hidden divide-y divide-[#F0ECE3]">
                     {pagedPatients.length === 0 ? (
-                        <div className="py-12 px-4 text-center text-slate-500">
-                            <div className="size-12 rounded-full bg-slate-50 border border-slate-200 flex items-center justify-center mx-auto mb-2.5">
+                        <div className="py-12 px-4 text-center text-[#666666]">
+                            <div className="size-12 rounded-full bg-[#FAFAF9] border border-[#E7E2D8] flex items-center justify-center mx-auto mb-2.5">
                                 <PersonOutlineOutlined sx={{ fontSize: 24, color: "#94a3b8" }} />
                             </div>
-                            <p className="font-extrabold text-slate-800 text-sm">No matching patient records</p>
-                            <p className="text-xs text-slate-400 mt-1">
+                            <p className="font-extrabold text-[#262626] text-sm">No matching patient records</p>
+                            <p className="text-xs text-[#737373] mt-1">
                                 Try adjusting your search keywords or active quick-view filter.
                             </p>
                             <Button
@@ -408,7 +408,7 @@ export default function PatientsTable({
                                     setSearchQuery("");
                                     setFilterMode("ALL");
                                 }}
-                                className="mt-3 rounded-xl border-slate-300 text-xs font-bold cursor-pointer"
+                                className="mt-3 rounded-xl border-[#D6D0C4] text-xs font-bold cursor-pointer"
                             >
                                 Reset Filters
                             </Button>
@@ -421,27 +421,27 @@ export default function PatientsTable({
                             return (
                                 <div
                                     key={p.id}
-                                    className="p-4 space-y-3 hover:bg-slate-50/60 transition-colors cursor-pointer"
+                                    className="p-4 space-y-3 hover:bg-[#FAFAF9] transition-colors cursor-pointer"
                                     onClick={() => setDossierPatientId(p.id)}
                                 >
                                     {/* Mobile Card Header */}
                                     <div className="flex items-start justify-between gap-2.5">
                                         <div className="min-w-0 flex-1">
                                             <div className="flex items-center gap-1.5 flex-wrap">
-                                                <span className="font-mono bg-teal-50 text-teal-800 border border-teal-200/80 px-1.5 py-0.5 rounded text-[10px] font-bold">
+                                                <span className="font-mono bg-[#FFFDF2] text-[#8A5E00] border border-[#EADBC1] px-1.5 py-0.5 rounded text-[10px] font-bold">
                                                     #{p.patientCode || p.id.slice(-4).toUpperCase()}
                                                 </span>
-                                                <span className="font-black text-slate-900 text-[15px] sm:text-base truncate">
+                                                <span className="font-black text-[#111111] text-[15px] sm:text-base truncate">
                                                     {p.name || "Anonymous Patient"}
                                                 </span>
                                                 {(p.gender || age) && (
-                                                    <span className="text-[10px] font-bold text-slate-500 bg-slate-100 px-1.5 py-0.5 rounded border border-slate-200 shrink-0">
+                                                    <span className="text-[10px] font-bold text-[#666666] bg-[#F5F3EE] px-1.5 py-0.5 rounded border border-[#E7E2D8] shrink-0">
                                                         {[p.gender, age ? `${age}y` : null].filter(Boolean).join(" · ")}
                                                     </span>
                                                 )}
                                             </div>
                                             {p.email && (
-                                                <p className="text-[11px] text-slate-500 font-medium truncate mt-0.5">
+                                                <p className="text-[11px] text-[#666666] font-medium truncate mt-0.5">
                                                     {p.email}
                                                 </p>
                                             )}
@@ -453,7 +453,7 @@ export default function PatientsTable({
                                                 variant="outline"
                                                 size="sm"
                                                 onClick={() => setDossierPatientId(p.id)}
-                                                className="size-8 p-0 rounded-xl border-slate-200 bg-white hover:bg-teal-50 hover:text-teal-800 text-slate-600 hover:border-teal-300 transition-all cursor-pointer shadow-2xs"
+                                                className="size-8 p-0 rounded-xl border-[#E7E2D8] bg-white hover:bg-[#FFFDF2] hover:text-[#111111] text-[#525252] hover:border-[#EADBC1] transition-all cursor-pointer shadow-2xs"
                                                 title="Quick Dossier Modal"
                                                 aria-label="Quick Dossier Modal"
                                             >
@@ -464,7 +464,7 @@ export default function PatientsTable({
                                                 <Button
                                                     variant="outline"
                                                     size="sm"
-                                                    className="size-8 p-0 rounded-xl border-slate-200 bg-white hover:bg-teal-50 hover:text-teal-800 text-slate-600 hover:border-teal-300 transition-all cursor-pointer shadow-2xs"
+                                                    className="size-8 p-0 rounded-xl border-[#E7E2D8] bg-white hover:bg-[#FFFDF2] hover:text-[#111111] text-[#525252] hover:border-[#EADBC1] transition-all cursor-pointer shadow-2xs"
                                                     title="Full Health Record & Dossier"
                                                     aria-label="Full Health Record & Dossier"
                                                 >
@@ -477,11 +477,11 @@ export default function PatientsTable({
                                     {/* Contact & WhatsApp */}
                                     {p.phone && (
                                         <div
-                                            className="flex items-center justify-between gap-2 text-xs pt-2 border-t border-slate-100"
+                                            className="flex items-center justify-between gap-2 text-xs pt-2 border-t border-[#F0ECE3]"
                                             onClick={(e) => e.stopPropagation()}
                                         >
-                                            <div className="flex items-center gap-1.5 font-bold text-slate-800">
-                                                <PhoneOutlined sx={{ fontSize: 13 }} className="text-teal-600 shrink-0" />
+                                            <div className="flex items-center gap-1.5 font-bold text-[#262626]">
+                                                <PhoneOutlined sx={{ fontSize: 13 }} className="text-[#8A5E00] shrink-0" />
                                                 <span>{p.phone}</span>
                                             </div>
                                             <a
@@ -498,34 +498,34 @@ export default function PatientsTable({
 
                                     {/* Medical History */}
                                     {p.medicalAlerts && (
-                                        <div className="pt-2 border-t border-slate-100">
+                                        <div className="pt-2 border-t border-[#F0ECE3]">
                                             <MedicalAlertBanner variant="badge" alerts={p.medicalAlerts} />
                                         </div>
                                     )}
 
                                     {/* Active Plan & Visits */}
-                                    <div className="flex items-center justify-between gap-2 pt-2 border-t border-slate-100 text-xs">
+                                    <div className="flex items-center justify-between gap-2 pt-2 border-t border-[#F0ECE3] text-xs">
                                         <div className="min-w-0 flex-1">
                                             {p.activePlan ? (
-                                                <div className="inline-flex items-center gap-1 px-2 py-0.5 rounded-md bg-teal-50 text-teal-900 font-bold text-[10.5px] border border-teal-200/80 truncate max-w-full">
-                                                    <AutoAwesomeOutlined sx={{ fontSize: 12 }} className="text-teal-600 shrink-0" />
+                                                <div className="inline-flex items-center gap-1 px-2 py-0.5 rounded-md bg-[#FFFDF2] text-[#8A5E00] font-bold text-[10.5px] border border-[#EADBC1] truncate max-w-full">
+                                                    <AutoAwesomeOutlined sx={{ fontSize: 12 }} className="text-[#8A5E00] shrink-0" />
                                                     <span className="truncate">{p.activePlan.treatmentName}</span>
                                                 </div>
                                             ) : (
-                                                <span className="text-[11px] text-slate-400 font-medium">Routine General Care</span>
+                                                <span className="text-[11px] text-[#737373] font-medium">Routine General Care</span>
                                             )}
                                         </div>
 
                                         <div className="flex items-center gap-1.5 shrink-0 text-right">
-                                            <span className="inline-flex items-center px-1.5 py-0.5 rounded text-[10px] font-black bg-slate-100 text-slate-700 border border-slate-200">
+                                            <span className="inline-flex items-center px-1.5 py-0.5 rounded text-[10px] font-black bg-[#F5F3EE] text-[#404040] border border-[#E7E2D8]">
                                                 {p.appointmentCount} {p.appointmentCount === 1 ? "Visit" : "Visits"}
                                             </span>
                                             {p.lastAppointment ? (
-                                                <span className="text-[10.5px] text-slate-500 font-semibold">
+                                                <span className="text-[10.5px] text-[#666666] font-semibold">
                                                     {formatDate(p.lastAppointment.startTime)}
                                                 </span>
                                             ) : (
-                                                <span className="text-[10px] text-slate-400">First-time</span>
+                                                <span className="text-[10px] text-[#737373]">First-time</span>
                                             )}
                                         </div>
                                     </div>
@@ -539,7 +539,7 @@ export default function PatientsTable({
                 <div className="hidden md:block overflow-x-auto custom-scrollbar">
                     <table className="w-full text-left border-collapse table-fixed min-w-[920px]">
                         <thead>
-                            <tr className="bg-slate-50/80 border-b border-slate-200/80 text-[10.5px] font-black uppercase tracking-wider text-slate-500 font-sans">
+                            <tr className="bg-[#FAFAF9] border-b border-[#E7E2D8] text-[10.5px] font-black uppercase tracking-wider text-[#666666] font-sans">
                                 <th className="py-3 px-3 w-[7%] min-w-[65px] text-center"># / ID</th>
                                 <th className="py-3 px-3.5 w-[20%] min-w-[175px]">Patient Name</th>
                                 <th className="py-3 px-3.5 w-[17%] min-w-[140px]">Contact &amp; Reach</th>
@@ -549,15 +549,15 @@ export default function PatientsTable({
                                 <th className="py-3 px-3 w-[9%] min-w-[85px] text-center">Actions</th>
                             </tr>
                         </thead>
-                        <tbody className="divide-y divide-slate-100 text-xs">
+                        <tbody className="divide-y divide-[#F0ECE3] text-xs">
                             {pagedPatients.length === 0 ? (
                                 <tr>
-                                    <td colSpan={7} className="py-16 text-center text-slate-500">
-                                        <div className="size-14 rounded-full bg-slate-50 border border-slate-200 flex items-center justify-center mx-auto mb-3">
+                                    <td colSpan={7} className="py-16 text-center text-[#666666]">
+                                        <div className="size-14 rounded-full bg-[#FAFAF9] border border-[#E7E2D8] flex items-center justify-center mx-auto mb-3">
                                             <PersonOutlineOutlined sx={{ fontSize: 28, color: "#94a3b8" }} />
                                         </div>
-                                        <p className="font-extrabold text-slate-800 text-sm">No matching patient records</p>
-                                        <p className="text-xs text-slate-400 mt-1">
+                                        <p className="font-extrabold text-[#262626] text-sm">No matching patient records</p>
+                                        <p className="text-xs text-[#737373] mt-1">
                                             Try adjusting your search keywords or active quick-view filter.
                                         </p>
                                         <Button
@@ -567,7 +567,7 @@ export default function PatientsTable({
                                                 setSearchQuery("");
                                                 setFilterMode("ALL");
                                             }}
-                                            className="mt-3.5 rounded-xl border-slate-300 text-xs font-bold cursor-pointer"
+                                            className="mt-3.5 rounded-xl border-[#D6D0C4] text-xs font-bold cursor-pointer"
                                         >
                                             Reset Filters
                                         </Button>
@@ -582,15 +582,15 @@ export default function PatientsTable({
                                     return (
                                         <tr
                                             key={p.id}
-                                            className={`hover:bg-slate-50/70 transition-colors group cursor-pointer ${isDiabeticAlert(p.medicalAlerts) ? "border-l-4 border-l-red-600 bg-red-50/20" : ""}`}
+                                            className={`hover:bg-[#FAFAF9]/70 transition-colors group cursor-pointer ${isDiabeticAlert(p.medicalAlerts) ? "border-l-4 border-l-red-600 bg-red-50/20" : ""}`}
                                             onClick={() => setDossierPatientId(p.id)}
                                         >
                                             {/* 0. Sequence & Patient ID */}
                                             <td className="py-3.5 px-3 text-center whitespace-nowrap">
-                                                <span className="font-mono text-xs font-black text-slate-400 block leading-none">
+                                                <span className="font-mono text-xs font-black text-[#737373] block leading-none">
                                                     #{seq < 10 ? `0${seq}` : seq}
                                                 </span>
-                                                <span className="font-mono bg-teal-50 text-teal-800 border border-teal-200/80 px-1.5 py-0.5 rounded text-[10px] font-bold inline-block mt-1 shadow-2xs">
+                                                <span className="font-mono bg-[#FFFDF2] text-[#8A5E00] border border-[#EADBC1] px-1.5 py-0.5 rounded text-[10px] font-bold inline-block mt-1 shadow-2xs">
                                                     #{p.patientCode || p.id.slice(-4).toUpperCase()}
                                                 </span>
                                             </td>
@@ -598,17 +598,17 @@ export default function PatientsTable({
                                             {/* 1. Patient Profile & Demographics (Single-line focus) */}
                                             <td className="py-3.5 px-3.5">
                                                 <div className="min-w-0 pr-2">
-                                                    <span className="font-black text-slate-900 text-[14.5px] group-hover:text-teal-700 transition-colors block leading-snug tracking-tight truncate">
+                                                    <span className="font-black text-[#111111] text-[14.5px] group-hover:text-[#111111] transition-colors block leading-snug tracking-tight truncate">
                                                         {p.name || "Anonymous Patient"}
                                                     </span>
                                                     <div className="flex items-center gap-1.5 flex-wrap mt-1">
                                                         {(p.gender || age) && (
-                                                            <span className="text-[10.5px] font-bold text-slate-600 bg-slate-100 px-1.5 py-0.5 rounded border border-slate-200 shrink-0">
+                                                            <span className="text-[10.5px] font-bold text-[#525252] bg-[#F5F3EE] px-1.5 py-0.5 rounded border border-[#E7E2D8] shrink-0">
                                                                 {[p.gender, age ? `${age}y` : null].filter(Boolean).join(" · ")}
                                                             </span>
                                                         )}
                                                         {p.email && (
-                                                            <span className="text-[11px] text-slate-400 font-medium truncate max-w-[150px]" title={p.email}>
+                                                            <span className="text-[11px] text-[#737373] font-medium truncate max-w-[150px]" title={p.email}>
                                                                 {p.email}
                                                             </span>
                                                         )}
@@ -620,8 +620,8 @@ export default function PatientsTable({
                                             <td className="py-3.5 px-3.5" onClick={(e) => e.stopPropagation()}>
                                                 {p.phone ? (
                                                     <div className="space-y-1">
-                                                        <div className="flex items-center gap-1.5 text-xs font-bold text-slate-800">
-                                                            <PhoneOutlined sx={{ fontSize: 13 }} className="text-teal-600 shrink-0" />
+                                                        <div className="flex items-center gap-1.5 text-xs font-bold text-[#262626]">
+                                                            <PhoneOutlined sx={{ fontSize: 13 }} className="text-[#8A5E00] shrink-0" />
                                                             <span className="truncate">{p.phone}</span>
                                                         </div>
                                                         <a
@@ -635,7 +635,7 @@ export default function PatientsTable({
                                                         </a>
                                                     </div>
                                                 ) : (
-                                                    <span className="text-slate-400 font-mono text-xs">—</span>
+                                                    <span className="text-[#737373] font-mono text-xs">—</span>
                                                 )}
                                             </td>
 
@@ -644,26 +644,26 @@ export default function PatientsTable({
                                                 {p.medicalAlerts ? (
                                                     <MedicalAlertBanner variant="badge" alerts={p.medicalAlerts} />
                                                 ) : (
-                                                    <span className="text-[11px] text-slate-400 font-medium">None</span>
+                                                    <span className="text-[11px] text-[#737373] font-medium">None</span>
                                                 )}
                                             </td>
 
                                             {/* 3. Active Clinical Plan */}
                                             <td className="py-3.5 px-3.5">
                                                 {p.activePlan ? (
-                                                    <div className="p-2 rounded-xl bg-teal-50/70 border border-teal-200/80 space-y-0.5">
-                                                        <div className="flex items-center gap-1 text-teal-900 font-extrabold text-xs">
-                                                            <AutoAwesomeOutlined sx={{ fontSize: 13 }} className="text-teal-600 shrink-0" />
+                                                    <div className="p-2 rounded-xl bg-[#FFFDF2] border border-[#EADBC1] space-y-0.5">
+                                                        <div className="flex items-center gap-1 text-[#8A5E00] font-extrabold text-xs">
+                                                            <AutoAwesomeOutlined sx={{ fontSize: 13 }} className="text-[#8A5E00] shrink-0" />
                                                             <span className="truncate">{p.activePlan.treatmentName}</span>
                                                         </div>
-                                                        <p className="text-[10px] text-teal-700 font-semibold truncate">
+                                                        <p className="text-[10px] text-[#8A5E00] font-semibold truncate">
                                                             Multi-Session Plan ({p.activePlan.totalSessions} Sessions)
                                                         </p>
                                                     </div>
                                                 ) : (
-                                                    <div className="text-slate-500 font-medium text-xs">
-                                                        <span className="text-slate-700 font-bold block">Routine General Care</span>
-                                                        <span className="text-[10px] text-slate-400">No multi-session plan active</span>
+                                                    <div className="text-[#666666] font-medium text-xs">
+                                                        <span className="text-[#404040] font-bold block">Routine General Care</span>
+                                                        <span className="text-[10px] text-[#737373]">No multi-session plan active</span>
                                                     </div>
                                                 )}
                                             </td>
@@ -671,16 +671,16 @@ export default function PatientsTable({
                                             {/* 4. Visit Timeline & History */}
                                             <td className="py-3.5 px-3.5">
                                                 <div className="space-y-1">
-                                                    <span className="inline-flex items-center px-2 py-0.5 rounded-full text-[10.5px] font-black bg-slate-100 text-slate-800 border border-slate-200 whitespace-nowrap">
+                                                    <span className="inline-flex items-center px-2 py-0.5 rounded-full text-[10.5px] font-black bg-[#F5F3EE] text-[#262626] border border-[#E7E2D8] whitespace-nowrap">
                                                         {p.appointmentCount} {p.appointmentCount === 1 ? "Encounter" : "Encounters"}
                                                     </span>
                                                     {p.lastAppointment ? (
-                                                        <p className="text-[11px] text-slate-600 font-semibold flex items-center gap-1 whitespace-nowrap">
-                                                            <CalendarMonthOutlined sx={{ fontSize: 12 }} className="text-slate-400 shrink-0" />
+                                                        <p className="text-[11px] text-[#525252] font-semibold flex items-center gap-1 whitespace-nowrap">
+                                                            <CalendarMonthOutlined sx={{ fontSize: 12 }} className="text-[#737373] shrink-0" />
                                                             <span>{formatDate(p.lastAppointment.startTime)}</span>
                                                         </p>
                                                     ) : (
-                                                        <p className="text-[10px] text-slate-400 whitespace-nowrap">First-time registered</p>
+                                                        <p className="text-[10px] text-[#737373] whitespace-nowrap">First-time registered</p>
                                                     )}
                                                 </div>
                                             </td>
@@ -692,7 +692,7 @@ export default function PatientsTable({
                                                         variant="outline"
                                                         size="sm"
                                                         onClick={() => setDossierPatientId(p.id)}
-                                                        className="size-8 p-0 rounded-xl border-slate-200 bg-white hover:bg-teal-50 hover:text-teal-800 text-slate-600 hover:border-teal-300 transition-all cursor-pointer shadow-2xs shrink-0"
+                                                        className="size-8 p-0 rounded-xl border-[#E7E2D8] bg-white hover:bg-[#FFFDF2] hover:text-[#111111] text-[#525252] hover:border-[#EADBC1] transition-all cursor-pointer shadow-2xs shrink-0"
                                                         title="Quick Dossier Modal"
                                                         aria-label="Quick Dossier Modal"
                                                     >
@@ -703,7 +703,7 @@ export default function PatientsTable({
                                                         <Button
                                                             variant="outline"
                                                             size="sm"
-                                                            className="size-8 p-0 rounded-xl border-slate-200 bg-white hover:bg-teal-50 hover:text-teal-800 text-slate-600 hover:border-teal-300 transition-all cursor-pointer shadow-2xs shrink-0"
+                                                            className="size-8 p-0 rounded-xl border-[#E7E2D8] bg-white hover:bg-[#FFFDF2] hover:text-[#111111] text-[#525252] hover:border-[#EADBC1] transition-all cursor-pointer shadow-2xs shrink-0"
                                                             title="Full Health Record & Dossier"
                                                             aria-label="Full Health Record & Dossier"
                                                         >
@@ -722,8 +722,8 @@ export default function PatientsTable({
 
                 {/* ─── Pagination Footer ─── */}
                 {totalPages > 1 && (
-                    <div className="flex flex-col sm:flex-row items-center justify-between px-4 sm:px-6 py-4 border-t border-slate-200 bg-slate-50/70 gap-3">
-                        <p className="text-xs font-semibold text-slate-500 text-center sm:text-left">
+                    <div className="flex flex-col sm:flex-row items-center justify-between px-4 sm:px-6 py-4 border-t border-[#E7E2D8] bg-[#FAFAF9]/70 gap-3">
+                        <p className="text-xs font-semibold text-[#666666] text-center sm:text-left">
                             Showing {(page - 1) * perPage + 1}–{Math.min(page * perPage, filteredPatients.length)} of {filteredPatients.length} patients
                         </p>
                         <div className="flex items-center gap-1.5 flex-wrap justify-center">
@@ -732,7 +732,7 @@ export default function PatientsTable({
                                 size="sm"
                                 disabled={page <= 1}
                                 onClick={() => setPage(page - 1)}
-                                className="size-8 p-0 rounded-xl border border-slate-200 bg-white text-slate-700 hover:bg-slate-50 cursor-pointer disabled:opacity-40"
+                                className="size-8 p-0 rounded-xl border border-[#E7E2D8] bg-white text-[#404040] hover:bg-[#FAFAF9] cursor-pointer disabled:opacity-40"
                                 aria-label="Previous page"
                             >
                                 <ChevronLeftOutlined sx={{ fontSize: 16 }} />
@@ -744,20 +744,20 @@ export default function PatientsTable({
                                     onClick={() => setPage(i + 1)}
                                     className={`size-8 p-0 rounded-xl text-xs font-black transition-all cursor-pointer ${
                                         page === i + 1
-                                            ? "bg-[#0B1528] text-white shadow-xs"
-                                            : "border border-slate-200 bg-white text-slate-700 hover:bg-slate-50"
+                                            ? "bg-[#0A0A0A] text-white shadow-xs"
+                                            : "border border-[#E7E2D8] bg-white text-[#404040] hover:bg-[#FAFAF9]"
                                     }`}
                                 >
                                     {i + 1}
                                 </Button>
                             ))}
-                            {totalPages > 6 && <span className="text-slate-400 text-xs px-1">…</span>}
+                            {totalPages > 6 && <span className="text-[#737373] text-xs px-1">…</span>}
                             <Button
                                 variant="outline"
                                 size="sm"
                                 disabled={page >= totalPages}
                                 onClick={() => setPage(page + 1)}
-                                className="size-8 p-0 rounded-xl border border-slate-200 bg-white text-slate-700 hover:bg-slate-50 cursor-pointer disabled:opacity-40"
+                                className="size-8 p-0 rounded-xl border border-[#E7E2D8] bg-white text-[#404040] hover:bg-[#FAFAF9] cursor-pointer disabled:opacity-40"
                                 aria-label="Next page"
                             >
                                 <ChevronRightOutlined sx={{ fontSize: 16 }} />

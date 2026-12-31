@@ -125,13 +125,13 @@ export default function ClosingView({
 
             <DailyClosingForm role={role} preview={preview} onUpdated={refreshAll} />
 
-            <div className="bg-white rounded-2xl border border-slate-200/80 overflow-hidden">
-                <div className="px-5 py-3.5 border-b border-slate-100 flex flex-wrap items-center justify-between gap-3">
+            <div className="bg-white rounded-2xl border border-[#E7E2D8] overflow-hidden">
+                <div className="px-5 py-3.5 border-b border-[#F0ECE3] flex flex-wrap items-center justify-between gap-3">
                     <div>
-                        <h3 className="text-sm font-bold text-slate-900">
+                        <h3 className="text-sm font-bold text-[#111111]">
                             Cash drawer transactions ({preview.cashTransactions.length})
                         </h3>
-                        <p className="text-[11px] text-slate-500">
+                        <p className="text-[11px] text-[#666666]">
                             Itemized CASH payments, refunds, and expenses included in {preview.dateKey} expected cash
                         </p>
                     </div>
@@ -139,7 +139,7 @@ export default function ClosingView({
                         <button
                             type="button"
                             onClick={() => setPettyOpen(true)}
-                            className="inline-flex items-center gap-1 px-3 py-1.5 rounded-xl bg-teal-50 hover:bg-teal-100 text-teal-800 border border-teal-200 text-xs font-semibold cursor-pointer"
+                            className="inline-flex items-center gap-1 px-3 py-1.5 rounded-xl bg-[#FFFDF2] hover:bg-[#FEF3C7] text-[#8A5E00] border border-[#EADBC1] text-xs font-semibold cursor-pointer"
                         >
                             <AddOutlined sx={{ fontSize: 15 }} />
                             <span>Record Petty Cash Outlay</span>
@@ -147,13 +147,13 @@ export default function ClosingView({
                     )}
                 </div>
                 {preview.cashTransactions.length === 0 ? (
-                    <p className="py-8 text-center text-xs text-slate-500">
+                    <p className="py-8 text-center text-xs text-[#666666]">
                         No cash drawer transactions recorded for {preview.dateKey}.
                     </p>
                 ) : (
                     <div className="overflow-x-auto">
                         <table className="w-full text-xs text-left">
-                            <thead className="bg-slate-50 border-b border-slate-200 text-slate-500 font-semibold">
+                            <thead className="bg-[#FAFAF9] border-b border-[#E7E2D8] text-[#666666] font-semibold">
                                 <tr>
                                     <th className="px-4 py-2.5">Time</th>
                                     <th className="px-4 py-2.5">Type</th>
@@ -161,10 +161,10 @@ export default function ClosingView({
                                     <th className="px-4 py-2.5 text-right">Amount</th>
                                 </tr>
                             </thead>
-                            <tbody className="divide-y divide-slate-100">
+                            <tbody className="divide-y divide-[#F0ECE3]">
                                 {preview.cashTransactions.map((tx) => (
-                                    <tr key={tx.id} className="hover:bg-slate-50/60">
-                                        <td className="px-4 py-2.5 whitespace-nowrap text-slate-600">
+                                    <tr key={tx.id} className="hover:bg-[#FAFAF9]">
+                                        <td className="px-4 py-2.5 whitespace-nowrap text-[#525252]">
                                             {formatKarachiTime(tx.date)}
                                         </td>
                                         <td className="px-4 py-2.5 whitespace-nowrap">
@@ -181,9 +181,9 @@ export default function ClosingView({
                                             </span>
                                         </td>
                                         <td className="px-4 py-2.5">
-                                            <span className="font-semibold text-slate-900">{tx.label}</span>
+                                            <span className="font-semibold text-[#111111]">{tx.label}</span>
                                             {tx.sublabel && (
-                                                <span className="block text-[11px] text-slate-500">{tx.sublabel}</span>
+                                                <span className="block text-[11px] text-[#666666]">{tx.sublabel}</span>
                                             )}
                                         </td>
                                         <td
@@ -216,28 +216,28 @@ export default function ClosingView({
             <Dialog open={pettyOpen} onOpenChange={setPettyOpen}>
                 <DialogContent className="sm:max-w-md bg-white">
                     <DialogHeader>
-                        <DialogTitle className="text-base font-bold text-slate-900">
+                        <DialogTitle className="text-base font-bold text-[#111111]">
                             Record Front-Desk Petty Cash Outlay
                         </DialogTitle>
                     </DialogHeader>
                     <form onSubmit={handlePettySubmit} className="space-y-3 text-xs">
                         <div>
-                            <label className="font-bold text-slate-700 block mb-1">Description *</label>
+                            <label className="font-bold text-[#404040] block mb-1">Description *</label>
                             <input
                                 required
                                 value={pettyTitle}
                                 onChange={(e) => setPettyTitle(e.target.value)}
                                 placeholder="e.g. Lab courier rider / Clinic water bottles"
-                                className="w-full px-3 py-2 rounded-xl border border-slate-200"
+                                className="w-full px-3 py-2 rounded-xl border border-[#E7E2D8]"
                             />
                         </div>
                         <div className="grid grid-cols-2 gap-3">
                             <div>
-                                <label className="font-bold text-slate-700 block mb-1">Category</label>
+                                <label className="font-bold text-[#404040] block mb-1">Category</label>
                                 <select
                                     value={pettyCategory}
                                     onChange={(e) => setPettyCategory(e.target.value as typeof pettyCategory)}
-                                    className="w-full px-3 py-2 rounded-xl border border-slate-200 bg-white"
+                                    className="w-full px-3 py-2 rounded-xl border border-[#E7E2D8] bg-white"
                                 >
                                     <option value="SUPPLIES">Supplies</option>
                                     <option value="MAINTENANCE">Maintenance</option>
@@ -246,7 +246,7 @@ export default function ClosingView({
                                 </select>
                             </div>
                             <div>
-                                <label className="font-bold text-slate-700 block mb-1">Cash Amount (PKR) *</label>
+                                <label className="font-bold text-[#404040] block mb-1">Cash Amount (PKR) *</label>
                                 <input
                                     required
                                     type="number"
@@ -255,40 +255,40 @@ export default function ClosingView({
                                     value={pettyAmount}
                                     onChange={(e) => setPettyAmount(e.target.value)}
                                     placeholder="e.g. 500"
-                                    className="w-full px-3 py-2 rounded-xl border border-slate-200"
+                                    className="w-full px-3 py-2 rounded-xl border border-[#E7E2D8]"
                                 />
                             </div>
                         </div>
                         <div>
-                            <label className="font-bold text-slate-700 block mb-1">Vendor / Payee (optional)</label>
+                            <label className="font-bold text-[#404040] block mb-1">Vendor / Payee (optional)</label>
                             <input
                                 value={pettyVendor}
                                 onChange={(e) => setPettyVendor(e.target.value)}
                                 placeholder="Supplier or rider name"
-                                className="w-full px-3 py-2 rounded-xl border border-slate-200"
+                                className="w-full px-3 py-2 rounded-xl border border-[#E7E2D8]"
                             />
                         </div>
                         <div>
-                            <label className="font-bold text-slate-700 block mb-1">Note (optional)</label>
+                            <label className="font-bold text-[#404040] block mb-1">Note (optional)</label>
                             <textarea
                                 rows={2}
                                 value={pettyNotes}
                                 onChange={(e) => setPettyNotes(e.target.value)}
-                                className="w-full p-2.5 rounded-xl border border-slate-200"
+                                className="w-full p-2.5 rounded-xl border border-[#E7E2D8]"
                             />
                         </div>
                         <DialogFooter>
                             <button
                                 type="button"
                                 onClick={() => setPettyOpen(false)}
-                                className="px-3 py-1.5 rounded-lg border border-slate-200 text-slate-600 font-semibold cursor-pointer"
+                                className="px-3 py-1.5 rounded-lg border border-[#E7E2D8] text-[#525252] font-semibold cursor-pointer"
                             >
                                 Cancel
                             </button>
                             <button
                                 type="submit"
                                 disabled={pettySaving}
-                                className="px-4 py-1.5 rounded-lg bg-teal-600 hover:bg-teal-700 text-white font-semibold cursor-pointer disabled:opacity-50"
+                                className="px-4 py-1.5 rounded-lg bg-[#0A0A0A] hover:bg-[#111111] text-[#FFD700] font-semibold cursor-pointer disabled:opacity-50"
                             >
                                 {pettySaving ? "Saving..." : "Record Cash Outlay"}
                             </button>

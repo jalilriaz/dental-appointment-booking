@@ -70,7 +70,7 @@ function DialogContent({
         {showCloseButton && (
           <DialogPrimitive.Close
             data-slot="dialog-close"
-            className="absolute top-4 right-4 size-8 rounded-full bg-slate-100/80 hover:bg-slate-200/90 text-slate-500 hover:text-slate-800 flex items-center justify-center cursor-pointer transition-colors focus:ring-2 focus:ring-teal-500/20 focus:outline-hidden disabled:pointer-events-none"
+            className="absolute top-4 right-4 size-8 rounded-full bg-[#F5F3EE] hover:bg-[#E7E2D8]/90 text-[#666666] hover:text-[#262626] flex items-center justify-center cursor-pointer transition-colors focus:ring-2 focus:ring-[#CA8A04]/20 focus:outline-hidden disabled:pointer-events-none"
           >
             <CloseOutlinedIcon sx={{ fontSize: 16 }} />
             <span className="sr-only">Close</span>

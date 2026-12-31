@@ -56,7 +56,7 @@ export default function DoctorPatientsClient({
                 subtitle="Patients assigned to you or with appointments under your care."
             />
 
-            <div className="bg-white rounded-2xl border border-slate-200 p-4">
+            <div className="bg-white rounded-2xl border border-[#E7E2D8] p-4">
                 <input
                     value={query}
                     onChange={(e) => {
@@ -64,14 +64,14 @@ export default function DoctorPatientsClient({
                         setPage(1);
                     }}
                     placeholder="Search by patient name, phone, medical condition, or patient code..."
-                    className="w-full px-3.5 py-2 rounded-xl border border-slate-200 text-xs"
+                    className="w-full px-3.5 py-2 rounded-xl border border-[#E7E2D8] text-xs"
                 />
             </div>
 
-            <div className="bg-white rounded-2xl border border-slate-200 overflow-hidden">
+            <div className="bg-white rounded-2xl border border-[#E7E2D8] overflow-hidden">
                 <div className="overflow-x-auto">
                 <table className="w-full text-xs text-left">
-                    <thead className="bg-slate-50 border-b border-slate-200 text-[10px] uppercase text-slate-500">
+                    <thead className="bg-[#FAFAF9] border-b border-[#E7E2D8] text-[10px] uppercase text-[#666666]">
                         <tr>
                             <th className="px-4 py-3">Patient</th>
                             <th className="px-4 py-3">Phone</th>
@@ -81,10 +81,10 @@ export default function DoctorPatientsClient({
                             <th className="px-4 py-3 text-right">Chart</th>
                         </tr>
                     </thead>
-                    <tbody className="divide-y divide-slate-100">
+                    <tbody className="divide-y divide-[#F0ECE3]">
                         {paged.length === 0 ? (
                             <tr>
-                                <td colSpan={6} className="px-4 py-8 text-center text-slate-400">
+                                <td colSpan={6} className="px-4 py-8 text-center text-[#737373]">
                                     No patients found.
                                 </td>
                             </tr>
@@ -92,22 +92,22 @@ export default function DoctorPatientsClient({
                             paged.map((p) => (
                                 <tr
                                     key={p.id}
-                                    className={`hover:bg-slate-50/70 ${isDiabeticAlert(p.medicalAlerts) ? "border-l-4 border-l-red-600 bg-red-50/20" : ""}`}
+                                    className={`hover:bg-[#FAFAF9]/70 ${isDiabeticAlert(p.medicalAlerts) ? "border-l-4 border-l-red-600 bg-red-50/20" : ""}`}
                                 >
                                     <td className="px-4 py-3">
-                                        <div className="font-bold text-slate-900">{p.name}</div>
-                                        {p.patientCode && <div className="text-[10px] text-slate-400">#{p.patientCode}</div>}
+                                        <div className="font-bold text-[#111111]">{p.name}</div>
+                                        {p.patientCode && <div className="text-[10px] text-[#737373]">#{p.patientCode}</div>}
                                     </td>
-                                    <td className="px-4 py-3 text-slate-600">{p.phone || "—"}</td>
+                                    <td className="px-4 py-3 text-[#525252]">{p.phone || "—"}</td>
                                     <td className="px-4 py-3">
                                         {p.medicalAlerts ? (
                                             <MedicalAlertBanner variant="badge" alerts={p.medicalAlerts} />
                                         ) : (
-                                            <span className="text-slate-400">None</span>
+                                            <span className="text-[#737373]">None</span>
                                         )}
                                     </td>
-                                    <td className="px-4 py-3 font-semibold text-slate-700">{p.appointmentCount}</td>
-                                    <td className="px-4 py-3 text-slate-500">
+                                    <td className="px-4 py-3 font-semibold text-[#404040]">{p.appointmentCount}</td>
+                                    <td className="px-4 py-3 text-[#666666]">
                                         {p.lastVisit ? new Date(p.lastVisit).toLocaleDateString() : "—"}
                                     </td>
                                     <td className="px-4 py-3 text-right">
@@ -115,13 +115,13 @@ export default function DoctorPatientsClient({
                                             <button
                                                 type="button"
                                                 onClick={() => setSchedulePatient(p)}
-                                                className="px-2.5 py-1.5 rounded-lg border border-teal-200 bg-teal-50 hover:bg-teal-100 text-teal-800 font-bold cursor-pointer"
+                                                className="px-2.5 py-1.5 rounded-lg border border-[#EADBC1] bg-[#FFFDF2] hover:bg-[#FEF3C7] text-[#8A5E00] font-bold cursor-pointer"
                                             >
                                                 + Schedule
                                             </button>
                                             <Link
                                                 href={`/doctor/patients/${p.id}`}
-                                                className="px-3 py-1.5 rounded-lg bg-teal-600 hover:bg-teal-700 text-white font-bold"
+                                                className="px-3 py-1.5 rounded-lg bg-[#0A0A0A] hover:bg-[#111111] text-[#FFD700] font-bold"
                                             >
                                                 Open Chart
                                             </Link>

@@ -75,14 +75,14 @@ export default async function AdminSettingsPage() {
             {/* Header with Clinical Pill */}
             <div className="flex flex-col sm:flex-row sm:items-center sm:justify-between gap-4 pb-1">
                 <div className="space-y-1.5">
-                    <div className="inline-flex items-center gap-1.5 px-3 py-1 rounded-full bg-teal-50 border border-teal-200/80 text-teal-800 text-[11px] font-extrabold uppercase tracking-wider">
+                    <div className="inline-flex items-center gap-1.5 px-3 py-1 rounded-full bg-[#FFFDF2] border border-[#EADBC1] text-[#8A5E00] text-[11px] font-extrabold uppercase tracking-wider">
                         <TuneOutlinedIcon sx={{ fontSize: 14 }} />
                         <span>Practice Governance · Single-Doctor Setup</span>
                     </div>
-                    <h1 className="text-2xl sm:text-3xl font-black text-slate-900 tracking-tight font-sans">
+                    <h1 className="text-2xl sm:text-3xl font-black text-[#111111] tracking-tight font-sans">
                         Clinic &amp; Doctor Settings
                     </h1>
-                    <p className="text-xs sm:text-sm text-slate-500 font-medium">
+                    <p className="text-xs sm:text-sm text-[#666666] font-medium">
                         Configure practice identity, doctor credentials, operating hours, holidays, and calendar sync.
                     </p>
                 </div>

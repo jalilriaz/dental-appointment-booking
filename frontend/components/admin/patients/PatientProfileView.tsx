@@ -751,36 +751,36 @@ export default function PatientProfileView({
     return (
         <div className="space-y-6 font-sans">
             {/* ─── Breadcrumb & Top Navigation Bar ─── */}
-            <div className="flex flex-col sm:flex-row sm:items-center justify-between gap-4 border-b border-slate-200/80 pb-5">
+            <div className="flex flex-col sm:flex-row sm:items-center justify-between gap-4 border-b border-[#E7E2D8] pb-5">
                 <div className="flex items-center gap-3.5">
                     <Link
                         href={isDoctorView ? "/doctor" : `${baseRoute}/patients`}
-                        className="size-10 rounded-2xl border border-slate-200/90 bg-white text-slate-700 hover:text-[#0B1528] hover:bg-slate-50 transition-all flex items-center justify-center shadow-2xs hover:shadow-xs cursor-pointer shrink-0"
+                        className="size-10 rounded-2xl border border-[#E7E2D8] bg-white text-[#404040] hover:text-[#111111] hover:bg-[#FAFAF9] transition-all flex items-center justify-center shadow-2xs hover:shadow-xs cursor-pointer shrink-0"
                         title={isDoctorView ? "Back to Doctor Dashboard" : "Return to Patient Directory"}
                     >
                         <ArrowBackOutlined sx={{ fontSize: 18 }} />
                     </Link>
                     <div>
                         <div className="flex items-center gap-2 mb-1">
-                            <span className="text-[10px] font-extrabold uppercase tracking-wider text-teal-800 bg-teal-50 px-2.5 py-0.5 rounded-full border border-teal-200/90 inline-flex items-center gap-1.5 shadow-2xs">
-                                <MedicalServicesOutlined sx={{ fontSize: 12 }} className="text-teal-600" />
+                            <span className="text-[10px] font-extrabold uppercase tracking-wider text-[#8A5E00] bg-[#FFFDF2] px-2.5 py-0.5 rounded-full border border-[#EADBC1]/90 inline-flex items-center gap-1.5 shadow-2xs">
+                                <MedicalServicesOutlined sx={{ fontSize: 12 }} className="text-[#8A5E00]" />
                                 Clinical EHR Dossier
                             </span>
                             <span className="text-slate-300">·</span>
                             {isDoctorView ? (
                                 <Link
                                     href="/doctor"
-                                    className="text-xs font-semibold text-teal-700 hover:underline"
+                                    className="text-xs font-semibold text-[#8A5E00] hover:underline"
                                 >
                                     Back to Today&apos;s Queue
                                 </Link>
                             ) : (
-                                <span className="text-xs font-semibold text-slate-500">
+                                <span className="text-xs font-semibold text-[#666666]">
                                     Verified Health Records
                                 </span>
                             )}
                         </div>
-                        <h1 className="text-2xl sm:text-3xl font-black text-[#0B1528] tracking-tight">
+                        <h1 className="text-2xl sm:text-3xl font-black text-[#111111] tracking-tight">
                             Patient Health Record
                         </h1>
                     </div>
@@ -794,7 +794,7 @@ export default function PatientProfileView({
                             setSelectedPlanForBooking(null);
                             setScheduleOpen(true);
                         }}
-                        className="inline-flex items-center gap-1.5 h-9 px-3.5 rounded-xl bg-teal-600 hover:bg-teal-700 text-white font-bold text-xs shadow-2xs transition-all active:scale-[0.98] cursor-pointer"
+                        className="inline-flex items-center gap-1.5 h-9 px-3.5 rounded-xl bg-[#0A0A0A] hover:bg-[#111111] text-[#FFD700] font-bold text-xs shadow-2xs transition-all active:scale-[0.98] cursor-pointer"
                     >
                         <CalendarMonthOutlined sx={{ fontSize: 15 }} />
                         <span>{isDoctorView ? "Book Follow-Up" : "Book Visit / Session"}</span>
@@ -804,7 +804,7 @@ export default function PatientProfileView({
                             type="button"
                             variant="outline"
                             onClick={() => setLabDialogOpen(true)}
-                            className="inline-flex items-center gap-1.5 h-9 px-3.5 rounded-xl border-teal-300 bg-teal-50/70 hover:bg-teal-100 text-teal-900 font-bold text-xs shadow-2xs transition-all cursor-pointer"
+                            className="inline-flex items-center gap-1.5 h-9 px-3.5 rounded-xl border-[#EADBC1] bg-[#FFFDF2] hover:bg-[#FEF3C7] text-[#8A5E00] font-bold text-xs shadow-2xs transition-all cursor-pointer"
                         >
                             <BiotechOutlined sx={{ fontSize: 15 }} />
                             <span>Lab Request</span>
@@ -815,7 +815,7 @@ export default function PatientProfileView({
                             type="button"
                             variant="outline"
                             onClick={() => setInvoiceModalOpen(true)}
-                            className="inline-flex items-center gap-1.5 h-9 px-3.5 rounded-xl border-teal-300 bg-teal-50/70 hover:bg-teal-100 text-teal-900 font-bold text-xs shadow-2xs transition-all cursor-pointer"
+                            className="inline-flex items-center gap-1.5 h-9 px-3.5 rounded-xl border-[#EADBC1] bg-[#FFFDF2] hover:bg-[#FEF3C7] text-[#8A5E00] font-bold text-xs shadow-2xs transition-all cursor-pointer"
                         >
                             <ReceiptLongOutlined sx={{ fontSize: 15 }} />
                             <span>Create Invoice</span>
@@ -835,16 +835,16 @@ export default function PatientProfileView({
                     {!isDoctorView && patient.phone && (
                         <a
                             href={`tel:${patient.phone}`}
-                            className="inline-flex items-center gap-1.5 h-9 px-3.5 rounded-xl border border-slate-200 bg-white text-slate-700 hover:bg-slate-50 font-bold text-xs shadow-2xs transition-all cursor-pointer"
+                            className="inline-flex items-center gap-1.5 h-9 px-3.5 rounded-xl border border-[#E7E2D8] bg-white text-[#404040] hover:bg-[#FAFAF9] font-bold text-xs shadow-2xs transition-all cursor-pointer"
                         >
-                            <PhoneOutlined sx={{ fontSize: 14 }} className="text-slate-500" />
+                            <PhoneOutlined sx={{ fontSize: 14 }} className="text-[#666666]" />
                             <span>Call</span>
                         </a>
                     )}
                     <button
                         type="button"
                         onClick={() => setEditSafetyOpen(true)}
-                        className="inline-flex items-center gap-1.5 h-9 px-3.5 rounded-xl border border-slate-200 bg-white text-slate-700 hover:bg-slate-50 font-bold text-xs shadow-2xs transition-all cursor-pointer"
+                        className="inline-flex items-center gap-1.5 h-9 px-3.5 rounded-xl border border-[#E7E2D8] bg-white text-[#404040] hover:bg-[#FAFAF9] font-bold text-xs shadow-2xs transition-all cursor-pointer"
                     >
                         <span>Edit &amp; safety</span>
                     </button>
@@ -858,39 +858,39 @@ export default function PatientProfileView({
             </div>
 
             {/* ─── Hero Patient Identity Card ─── */}
-            <div className={`bg-white rounded-3xl border border-slate-200/90 shadow-2xs relative overflow-hidden ${isDoctorView ? "p-4 sm:p-5" : "p-6 sm:p-7"}`}>
+            <div className={`bg-white rounded-3xl border border-[#E7E2D8] shadow-2xs relative overflow-hidden ${isDoctorView ? "p-4 sm:p-5" : "p-6 sm:p-7"}`}>
                 <div className="flex flex-col lg:flex-row items-start lg:items-center justify-between gap-4">
                     {/* Left: Avatar & Identity Details */}
                     <div className="flex items-start gap-3.5 sm:gap-4 min-w-0">
-                        <div className={`${isDoctorView ? "size-12 sm:size-14 rounded-2xl text-xl sm:text-2xl" : "size-16 sm:size-20 rounded-3xl text-2xl sm:text-3xl"} bg-teal-50 text-teal-800 border-2 border-teal-200/90 flex items-center justify-center font-black shadow-xs shrink-0 select-none`}>
+                        <div className={`${isDoctorView ? "size-12 sm:size-14 rounded-2xl text-xl sm:text-2xl" : "size-16 sm:size-20 rounded-3xl text-2xl sm:text-3xl"} bg-[#FFFDF2] text-[#8A5E00] border-2 border-[#EADBC1]/90 flex items-center justify-center font-black shadow-xs shrink-0 select-none`}>
                             {(patient.name || "P").charAt(0).toUpperCase()}
                         </div>
                         <div className="space-y-1 min-w-0">
                             <div className="flex items-center gap-2.5 flex-wrap">
-                                <h2 className={`${isDoctorView ? "text-xl sm:text-2xl" : "text-2xl sm:text-3xl"} font-black text-[#0B1528] tracking-tight`}>
+                                <h2 className={`${isDoctorView ? "text-xl sm:text-2xl" : "text-2xl sm:text-3xl"} font-black text-[#111111] tracking-tight`}>
                                     {patient.name || "Unnamed Patient"}
                                 </h2>
                                 {patient.patientCode && (
-                                    <span className="text-xs font-mono font-black text-teal-800 bg-teal-50 px-2.5 py-0.5 rounded-full border border-teal-200/90 inline-flex items-center gap-1 shadow-2xs">
+                                    <span className="text-xs font-mono font-black text-[#8A5E00] bg-[#FFFDF2] px-2.5 py-0.5 rounded-full border border-[#EADBC1]/90 inline-flex items-center gap-1 shadow-2xs">
                                         <BadgeOutlined sx={{ fontSize: 13 }} />
                                         <span>#{patient.patientCode}</span>
                                     </span>
                                 )}
                                 {!isDoctorView && patient.gender && (
-                                    <span className="text-xs font-bold text-slate-600 bg-slate-100 px-2.5 py-0.5 rounded-full border border-slate-200">
+                                    <span className="text-xs font-bold text-[#525252] bg-[#F5F3EE] px-2.5 py-0.5 rounded-full border border-[#E7E2D8]">
                                         {patient.gender}
                                         {patientAge !== null ? ` · ${patientAge}y` : ""}
                                     </span>
                                 )}
                             </div>
 
-                            <p className="text-xs font-medium text-slate-500 flex items-center gap-2 flex-wrap">
+                            <p className="text-xs font-medium text-[#666666] flex items-center gap-2 flex-wrap">
                                 <span>Registered with Elite Dental since {formatDate(patient.createdAt, "month-year")}</span>
                                 {patient.address && (
                                     <>
                                         <span className="text-slate-300">·</span>
-                                        <span className="flex items-center gap-1 text-slate-600">
-                                            <HomeOutlined sx={{ fontSize: 14 }} className="text-slate-400" />
+                                        <span className="flex items-center gap-1 text-[#525252]">
+                                            <HomeOutlined sx={{ fontSize: 14 }} className="text-[#737373]" />
                                             <span>{patient.address}</span>
                                         </span>
                                     </>
@@ -901,22 +901,22 @@ export default function PatientProfileView({
                 </div>
 
                 {/* 4 Demographics & Contact Pillars */}
-                <div className={`grid grid-cols-2 md:grid-cols-4 gap-2.5 sm:gap-3 border-t border-slate-100 ${isDoctorView ? "mt-3.5 pt-3.5" : "mt-5 pt-5"}`}>
-                    <div className="p-2.5 sm:p-3 rounded-2xl bg-slate-50/80 border border-slate-200/70">
-                        <span className="text-[10px] font-bold uppercase tracking-wider text-slate-400 block mb-0.5">
+                <div className={`grid grid-cols-2 md:grid-cols-4 gap-2.5 sm:gap-3 border-t border-[#F0ECE3] ${isDoctorView ? "mt-3.5 pt-3.5" : "mt-5 pt-5"}`}>
+                    <div className="p-2.5 sm:p-3 rounded-2xl bg-[#FAFAF9] border border-[#E7E2D8]/70">
+                        <span className="text-[10px] font-bold uppercase tracking-wider text-[#737373] block mb-0.5">
                             Contact Phone
                         </span>
-                        <p className="text-xs sm:text-sm font-bold text-[#0B1528] truncate">
+                        <p className="text-xs sm:text-sm font-bold text-[#111111] truncate">
                             {patient.phone || "—"}
                         </p>
                     </div>
 
                     {isDoctorView ? (
-                        <div className="p-2.5 sm:p-3 rounded-2xl bg-slate-50/80 border border-slate-200/70">
-                            <span className="text-[10px] font-bold uppercase tracking-wider text-slate-400 block mb-0.5">
+                        <div className="p-2.5 sm:p-3 rounded-2xl bg-[#FAFAF9] border border-[#E7E2D8]/70">
+                            <span className="text-[10px] font-bold uppercase tracking-wider text-[#737373] block mb-0.5">
                                 Age &amp; Gender
                             </span>
-                            <p className="text-xs sm:text-sm font-bold text-[#0B1528] truncate">
+                            <p className="text-xs sm:text-sm font-bold text-[#111111] truncate">
                                 {patientAge !== null || patient.gender
                                     ? [patientAge !== null ? `${patientAge} yrs` : null, patient.gender || null]
                                           .filter(Boolean)
@@ -925,30 +925,30 @@ export default function PatientProfileView({
                             </p>
                         </div>
                     ) : (
-                        <div className="p-2.5 sm:p-3 rounded-2xl bg-slate-50/80 border border-slate-200/70">
-                            <span className="text-[10px] font-bold uppercase tracking-wider text-slate-400 block mb-0.5">
+                        <div className="p-2.5 sm:p-3 rounded-2xl bg-[#FAFAF9] border border-[#E7E2D8]/70">
+                            <span className="text-[10px] font-bold uppercase tracking-wider text-[#737373] block mb-0.5">
                                 Email Address
                             </span>
-                            <p className="text-xs sm:text-sm font-bold text-[#0B1528] truncate">
+                            <p className="text-xs sm:text-sm font-bold text-[#111111] truncate">
                                 {patient.email || "No email on record"}
                             </p>
                         </div>
                     )}
 
-                    <div className="p-2.5 sm:p-3 rounded-2xl bg-slate-50/80 border border-slate-200/70">
-                        <span className="text-[10px] font-bold uppercase tracking-wider text-slate-400 block mb-0.5">
+                    <div className="p-2.5 sm:p-3 rounded-2xl bg-[#FAFAF9] border border-[#E7E2D8]/70">
+                        <span className="text-[10px] font-bold uppercase tracking-wider text-[#737373] block mb-0.5">
                             Last Visit
                         </span>
-                        <p className="text-xs sm:text-sm font-bold text-[#0B1528] truncate">
+                        <p className="text-xs sm:text-sm font-bold text-[#111111] truncate">
                             {lastVisit ? formatDate(lastVisit.startTime) : "None yet"}
                         </p>
                     </div>
 
-                    <div className="p-2.5 sm:p-3 rounded-2xl bg-slate-50/80 border border-slate-200/70">
-                        <span className="text-[10px] font-bold uppercase tracking-wider text-slate-400 block mb-0.5">
+                    <div className="p-2.5 sm:p-3 rounded-2xl bg-[#FAFAF9] border border-[#E7E2D8]/70">
+                        <span className="text-[10px] font-bold uppercase tracking-wider text-[#737373] block mb-0.5">
                             Next Session
                         </span>
-                        <p className="text-xs sm:text-sm font-bold text-teal-800 truncate">
+                        <p className="text-xs sm:text-sm font-bold text-[#8A5E00] truncate">
                             {upcomingAppointment
                                 ? formatDate(upcomingAppointment.startTime, "short")
                                 : "None scheduled"}
@@ -973,8 +973,8 @@ export default function PatientProfileView({
                     }
                 />
             ) : baseRoute === "/admin" ? (
-                <div className="rounded-2xl border border-slate-200/80 bg-white px-4 py-2.5 flex items-center justify-between gap-3">
-                    <span className="text-xs text-slate-500 font-medium">
+                <div className="rounded-2xl border border-[#E7E2D8] bg-white px-4 py-2.5 flex items-center justify-between gap-3">
+                    <span className="text-xs text-[#666666] font-medium">
                         No allergies or medical alerts recorded for this patient.
                     </span>
                     <MedicalAlertEditor patientId={patient.id} initialAlerts={null} />
@@ -983,20 +983,20 @@ export default function PatientProfileView({
 
             {/* ─── Today's Active Visit Quick-Strip (Doctor View) ─── */}
             {isDoctorView && todayActiveDoctorApt && (
-                <div className="rounded-2xl border border-teal-200 bg-gradient-to-r from-teal-50/90 via-cyan-50/40 to-white px-4 py-3.5 flex flex-wrap items-center justify-between gap-3 shadow-2xs">
+                <div className="rounded-2xl border border-[#EADBC1] bg-gradient-to-r from-[#FFFDF2] via-[#FAF6EA] to-white px-4 py-3.5 flex flex-wrap items-center justify-between gap-3 shadow-2xs">
                     <div className="space-y-0.5">
                         <div className="flex flex-wrap items-center gap-2">
-                            <span className="px-2 py-0.5 rounded-md bg-teal-600 text-white text-[10px] font-extrabold uppercase tracking-wider">
+                            <span className="px-2 py-0.5 rounded-md bg-[#0A0A0A] text-[#FFD700] text-[10px] font-extrabold uppercase tracking-wider">
                                 Today&apos;s Active Visit
                             </span>
-                            <span className="text-xs font-bold text-slate-700">
+                            <span className="text-xs font-bold text-[#404040]">
                                 {formatTime(todayActiveDoctorApt.startTime)}
                             </span>
-                            <span className="text-[11px] font-bold px-2 py-0.5 rounded-full bg-white border border-teal-200 text-teal-800">
+                            <span className="text-[11px] font-bold px-2 py-0.5 rounded-full bg-white border border-[#EADBC1] text-[#8A5E00]">
                                 {todayActiveDoctorApt.status.replace("_", " ")}
                             </span>
                         </div>
-                        <p className="text-sm font-black text-slate-900">
+                        <p className="text-sm font-black text-[#111111]">
                             {todayActiveDoctorApt.treatment.name}
                         </p>
                     </div>
@@ -1006,7 +1006,7 @@ export default function PatientProfileView({
                                 type="button"
                                 disabled={busyStatusAptId === todayActiveDoctorApt.id}
                                 onClick={() => handleDoctorVisitStatus(todayActiveDoctorApt.id, "IN_PROGRESS")}
-                                className="inline-flex items-center gap-1 text-xs font-bold text-teal-800 bg-white hover:bg-teal-50 border border-teal-300 px-3 py-1.5 rounded-xl transition-colors cursor-pointer disabled:opacity-50"
+                                className="inline-flex items-center gap-1 text-xs font-bold text-[#8A5E00] bg-white hover:bg-[#FFFDF2] border border-[#EADBC1] px-3 py-1.5 rounded-xl transition-colors cursor-pointer disabled:opacity-50"
                             >
                                 <PlayArrowOutlined sx={{ fontSize: 15 }} />
                                 <span>Start Visit</span>
@@ -1016,7 +1016,7 @@ export default function PatientProfileView({
                             type="button"
                             disabled={busyStatusAptId === todayActiveDoctorApt.id}
                             onClick={() => handleDoctorVisitStatus(todayActiveDoctorApt.id, "COMPLETED", "ONGOING")}
-                            className="inline-flex items-center gap-1 text-xs font-bold text-white bg-teal-600 hover:bg-teal-700 px-3 py-1.5 rounded-xl transition-colors cursor-pointer disabled:opacity-50"
+                            className="inline-flex items-center gap-1 text-xs font-bold text-white bg-[#0A0A0A] hover:bg-black px-3 py-1.5 rounded-xl transition-colors cursor-pointer disabled:opacity-50"
                         >
                             <CheckOutlined sx={{ fontSize: 15 }} />
                             <span>Complete Visit</span>
@@ -1068,19 +1068,19 @@ export default function PatientProfileView({
             {/* ─── Top 4 KPI Metrics Strip ─── */}
             <div className="grid grid-cols-2 lg:grid-cols-4 gap-3 sm:gap-4">
                 {/* 1. Encounters */}
-                <div className="p-4 rounded-3xl border border-slate-200/90 bg-white shadow-2xs">
+                <div className="p-4 rounded-3xl border border-[#E7E2D8] bg-white shadow-2xs">
                     <div className="flex items-center justify-between">
-                        <span className="text-[11px] font-bold uppercase tracking-wider text-slate-500">
+                        <span className="text-[11px] font-bold uppercase tracking-wider text-[#666666]">
                             Total Visits
                         </span>
-                        <div className="size-8 rounded-xl bg-teal-50 text-teal-700 border border-teal-200 flex items-center justify-center">
+                        <div className="size-8 rounded-xl bg-[#FFFDF2] text-[#8A5E00] border border-[#EADBC1] flex items-center justify-center">
                             <CalendarMonthOutlined sx={{ fontSize: 16 }} />
                         </div>
                     </div>
-                    <p className="text-2xl font-black text-[#0B1528] tracking-tight mt-2">
+                    <p className="text-2xl font-black text-[#111111] tracking-tight mt-2">
                         {patient.appointments.length}
                     </p>
-                    <p className="text-[11px] font-medium text-slate-500 mt-1">
+                    <p className="text-[11px] font-medium text-[#666666] mt-1">
                         {lastVisit ? `Last on ${formatDate(lastVisit.startTime, "short")}` : "No past encounters"}
                     </p>
                 </div>
@@ -1088,55 +1088,55 @@ export default function PatientProfileView({
                 {isDoctorView ? (
                     <>
                         {/* 2. Clinical Notes (Doctor View) */}
-                        <div className="p-4 rounded-3xl border border-slate-200/90 bg-white shadow-2xs">
+                        <div className="p-4 rounded-3xl border border-[#E7E2D8] bg-white shadow-2xs">
                             <div className="flex items-center justify-between">
-                                <span className="text-[11px] font-bold uppercase tracking-wider text-teal-700">
+                                <span className="text-[11px] font-bold uppercase tracking-wider text-[#8A5E00]">
                                     Clinical Notes
                                 </span>
-                                <div className="size-8 rounded-xl bg-teal-50 text-teal-700 border border-teal-200 flex items-center justify-center">
+                                <div className="size-8 rounded-xl bg-[#FFFDF2] text-[#8A5E00] border border-[#EADBC1] flex items-center justify-center">
                                     <AssignmentOutlined sx={{ fontSize: 16 }} />
                                 </div>
                             </div>
-                            <p className="text-2xl font-black text-[#0B1528] tracking-tight mt-2">
+                            <p className="text-2xl font-black text-[#111111] tracking-tight mt-2">
                                 {totalClinicalNotes}
                             </p>
-                            <p className="text-[11px] font-medium text-teal-700 mt-1">
+                            <p className="text-[11px] font-medium text-[#8A5E00] mt-1">
                                 Charted diagnoses &amp; notes
                             </p>
                         </div>
 
                         {/* 3. Prescriptions (Doctor View) */}
-                        <div className="p-4 rounded-3xl border border-slate-200/90 bg-white shadow-2xs">
+                        <div className="p-4 rounded-3xl border border-[#E7E2D8] bg-white shadow-2xs">
                             <div className="flex items-center justify-between">
-                                <span className="text-[11px] font-bold uppercase tracking-wider text-slate-500">
+                                <span className="text-[11px] font-bold uppercase tracking-wider text-[#666666]">
                                     Prescriptions
                                 </span>
                                 <div className="size-8 rounded-xl bg-sky-50 text-sky-700 border border-sky-200 flex items-center justify-center">
                                     <MedicationOutlined sx={{ fontSize: 16 }} />
                                 </div>
                             </div>
-                            <p className="text-2xl font-black text-[#0B1528] tracking-tight mt-2">
+                            <p className="text-2xl font-black text-[#111111] tracking-tight mt-2">
                                 {prescriptionsCount}
                             </p>
-                            <p className="text-[11px] font-medium text-slate-500 mt-1">
+                            <p className="text-[11px] font-medium text-[#666666] mt-1">
                                 Issued medications &amp; Rx
                             </p>
                         </div>
 
                         {/* 4. Files & X-Rays (Doctor View) */}
-                        <div className="p-4 rounded-3xl border border-slate-200/90 bg-white shadow-2xs">
+                        <div className="p-4 rounded-3xl border border-[#E7E2D8] bg-white shadow-2xs">
                             <div className="flex items-center justify-between">
-                                <span className="text-[11px] font-bold uppercase tracking-wider text-slate-500">
+                                <span className="text-[11px] font-bold uppercase tracking-wider text-[#666666]">
                                     Files &amp; X-Rays
                                 </span>
                                 <div className="size-8 rounded-xl bg-emerald-50 text-emerald-700 border border-emerald-200 flex items-center justify-center">
                                     <FolderOutlined sx={{ fontSize: 16 }} />
                                 </div>
                             </div>
-                            <p className="text-2xl font-black text-[#0B1528] tracking-tight mt-2">
+                            <p className="text-2xl font-black text-[#111111] tracking-tight mt-2">
                                 {filesAndPhotosCount}
                             </p>
-                            <p className="text-[11px] font-medium text-slate-500 mt-1">
+                            <p className="text-[11px] font-medium text-[#666666] mt-1">
                                 Scans, files &amp; clinical photos
                             </p>
                         </div>
@@ -1144,34 +1144,34 @@ export default function PatientProfileView({
                 ) : (
                     <>
                         {/* 2. Active Plans */}
-                        <div className="p-4 rounded-3xl border border-slate-200/90 bg-white shadow-2xs">
+                        <div className="p-4 rounded-3xl border border-[#E7E2D8] bg-white shadow-2xs">
                             <div className="flex items-center justify-between">
-                                <span className="text-[11px] font-bold uppercase tracking-wider text-teal-700">
+                                <span className="text-[11px] font-bold uppercase tracking-wider text-[#8A5E00]">
                                     Treatment Plans
                                 </span>
-                                <div className="size-8 rounded-xl bg-teal-50 text-teal-700 border border-teal-200 flex items-center justify-center">
+                                <div className="size-8 rounded-xl bg-[#FFFDF2] text-[#8A5E00] border border-[#EADBC1] flex items-center justify-center">
                                     <AutoAwesomeOutlined sx={{ fontSize: 16 }} />
                                 </div>
                             </div>
-                            <p className="text-2xl font-black text-[#0B1528] tracking-tight mt-2">
+                            <p className="text-2xl font-black text-[#111111] tracking-tight mt-2">
                                 {patient.patientTreatments.length}
                             </p>
-                            <p className="text-[11px] font-medium text-teal-700 mt-1">
+                            <p className="text-[11px] font-medium text-[#8A5E00] mt-1">
                                 Multi-session dental packages
                             </p>
                         </div>
 
                         {/* 3. Total Billed Value */}
-                        <div className="p-4 rounded-3xl border border-slate-200/90 bg-white shadow-2xs">
+                        <div className="p-4 rounded-3xl border border-[#E7E2D8] bg-white shadow-2xs">
                             <div className="flex items-center justify-between">
-                                <span className="text-[11px] font-bold uppercase tracking-wider text-slate-500">
+                                <span className="text-[11px] font-bold uppercase tracking-wider text-[#666666]">
                                     Total Billed
                                 </span>
-                                <div className="size-8 rounded-xl bg-slate-100 text-slate-700 border border-slate-200 flex items-center justify-center">
+                                <div className="size-8 rounded-xl bg-[#F5F3EE] text-[#404040] border border-[#E7E2D8] flex items-center justify-center">
                                     <PaymentsOutlined sx={{ fontSize: 16 }} />
                                 </div>
                             </div>
-                            <p className="text-2xl font-black text-[#0B1528] tracking-tight mt-2">
+                            <p className="text-2xl font-black text-[#111111] tracking-tight mt-2">
                                 {formatPKR(financialStats.totalBilled)}
                             </p>
                             <p className="text-[11px] font-medium text-emerald-700 mt-1">
@@ -1183,12 +1183,12 @@ export default function PatientProfileView({
                         <div
                             className={`p-4 rounded-3xl border transition-all ${financialStats.outstandingBalance > 0
                                 ? "bg-amber-50/70 border-amber-300 shadow-2xs"
-                                : "bg-white border-slate-200/90 shadow-2xs"
+                                : "bg-white border-[#E7E2D8] shadow-2xs"
                                 }`}
                         >
                             <div className="flex items-center justify-between">
                                 <span
-                                    className={`text-[11px] font-bold uppercase tracking-wider ${financialStats.outstandingBalance > 0 ? "text-amber-800" : "text-slate-500"
+                                    className={`text-[11px] font-bold uppercase tracking-wider ${financialStats.outstandingBalance > 0 ? "text-amber-800" : "text-[#666666]"
                                         }`}
                                 >
                                     Balance Due
@@ -1220,20 +1220,20 @@ export default function PatientProfileView({
             </div>
 
             {/* ─── Interactive Segmented Tabs Navigation ─── */}
-            <div className="flex items-center gap-2 border-b border-slate-200 pb-2 flex-wrap">
+            <div className="flex items-center gap-2 border-b border-[#E7E2D8] pb-2 flex-wrap">
                 {!isDoctorView && (
                     <button
                         type="button"
                         onClick={() => setActiveTab("PLANS")}
                         className={`px-4 py-2 rounded-2xl text-xs font-bold transition-all cursor-pointer inline-flex items-center gap-2 ${activeTab === "PLANS"
-                            ? "bg-[#0B1528] text-white shadow-xs"
-                            : "bg-white text-slate-600 hover:bg-slate-100 border border-slate-200/80"
+                            ? "bg-[#0A0A0A] text-white shadow-xs"
+                            : "bg-white text-[#525252] hover:bg-[#F5F3EE] border border-[#E7E2D8]"
                             }`}
                     >
                         <MedicalServicesOutlined sx={{ fontSize: 15 }} />
                         <span>Treatment Plans & Packages</span>
                         <span
-                            className={`size-5 rounded-full text-[10px] font-black inline-flex items-center justify-center ${activeTab === "PLANS" ? "bg-teal-500 text-white" : "bg-slate-200 text-slate-700"
+                            className={`size-5 rounded-full text-[10px] font-black inline-flex items-center justify-center ${activeTab === "PLANS" ? "bg-[#CA8A04] text-white" : "bg-[#E7E2D8] text-[#404040]"
                                 }`}
                         >
                             {patient.patientTreatments.length}
@@ -1245,14 +1245,14 @@ export default function PatientProfileView({
                     type="button"
                     onClick={() => setActiveTab("ENCOUNTERS")}
                     className={`px-4 py-2 rounded-2xl text-xs font-bold transition-all cursor-pointer inline-flex items-center gap-2 ${activeTab === "ENCOUNTERS"
-                        ? "bg-[#0B1528] text-white shadow-xs"
-                        : "bg-white text-slate-600 hover:bg-slate-100 border border-slate-200/80"
+                        ? "bg-[#0A0A0A] text-white shadow-xs"
+                        : "bg-white text-[#525252] hover:bg-[#F5F3EE] border border-[#E7E2D8]"
                         }`}
                 >
                     <AssignmentOutlined sx={{ fontSize: 15 }} />
                     <span>Visits & Clinical Charting</span>
                     <span
-                        className={`size-5 rounded-full text-[10px] font-black inline-flex items-center justify-center ${activeTab === "ENCOUNTERS" ? "bg-teal-500 text-white" : "bg-slate-200 text-slate-700"
+                        className={`size-5 rounded-full text-[10px] font-black inline-flex items-center justify-center ${activeTab === "ENCOUNTERS" ? "bg-[#CA8A04] text-white" : "bg-[#E7E2D8] text-[#404040]"
                             }`}
                     >
                         {patient.appointments.length}
@@ -1264,14 +1264,14 @@ export default function PatientProfileView({
                         type="button"
                         onClick={() => setActiveTab("ODONTOGRAM")}
                         className={`px-4 py-2 rounded-2xl text-xs font-bold transition-all cursor-pointer inline-flex items-center gap-2 ${activeTab === "ODONTOGRAM"
-                            ? "bg-[#0B1528] text-white shadow-xs"
-                            : "bg-white text-slate-600 hover:bg-slate-100 border border-slate-200/80"
+                            ? "bg-[#0A0A0A] text-white shadow-xs"
+                            : "bg-white text-[#525252] hover:bg-[#F5F3EE] border border-[#E7E2D8]"
                             }`}
                     >
                         <GridOnOutlined sx={{ fontSize: 15 }} />
                         <span>Dental Chart (Odontogram)</span>
                         <span
-                            className={`size-5 rounded-full text-[10px] font-black inline-flex items-center justify-center ${activeTab === "ODONTOGRAM" ? "bg-teal-500 text-white" : "bg-slate-200 text-slate-700"
+                            className={`size-5 rounded-full text-[10px] font-black inline-flex items-center justify-center ${activeTab === "ODONTOGRAM" ? "bg-[#CA8A04] text-white" : "bg-[#E7E2D8] text-[#404040]"
                                 }`}
                         >
                             {markedTeethCount}
@@ -1284,14 +1284,14 @@ export default function PatientProfileView({
                         type="button"
                         onClick={() => setActiveTab("PAYMENTS")}
                         className={`px-4 py-2 rounded-2xl text-xs font-bold transition-all cursor-pointer inline-flex items-center gap-2 ${activeTab === "PAYMENTS"
-                            ? "bg-[#0B1528] text-white shadow-xs"
-                            : "bg-white text-slate-600 hover:bg-slate-100 border border-slate-200/80"
+                            ? "bg-[#0A0A0A] text-white shadow-xs"
+                            : "bg-white text-[#525252] hover:bg-[#F5F3EE] border border-[#E7E2D8]"
                             }`}
                     >
                         <ReceiptLongOutlined sx={{ fontSize: 15 }} />
                         <span>Payment Ledger & Receipts</span>
                         <span
-                            className={`size-5 rounded-full text-[10px] font-black inline-flex items-center justify-center ${activeTab === "PAYMENTS" ? "bg-teal-500 text-white" : "bg-slate-200 text-slate-700"
+                            className={`size-5 rounded-full text-[10px] font-black inline-flex items-center justify-center ${activeTab === "PAYMENTS" ? "bg-[#CA8A04] text-white" : "bg-[#E7E2D8] text-[#404040]"
                                 }`}
                         >
                             {allLedgerPayments.length}
@@ -1304,14 +1304,14 @@ export default function PatientProfileView({
                         type="button"
                         onClick={() => setActiveTab("CLINICAL")}
                         className={`px-4 py-2 rounded-2xl text-xs font-bold transition-all cursor-pointer inline-flex items-center gap-2 ${activeTab === "CLINICAL"
-                            ? "bg-[#0B1528] text-white shadow-xs"
-                            : "bg-white text-slate-600 hover:bg-slate-100 border border-slate-200/80"
+                            ? "bg-[#0A0A0A] text-white shadow-xs"
+                            : "bg-white text-[#525252] hover:bg-[#F5F3EE] border border-[#E7E2D8]"
                             }`}
                     >
                         <LocalHospitalOutlined sx={{ fontSize: 15 }} />
                         <span>Files, Consents &amp; Rx</span>
                         <span
-                            className={`size-5 rounded-full text-[10px] font-black inline-flex items-center justify-center ${activeTab === "CLINICAL" ? "bg-teal-500 text-white" : "bg-slate-200 text-slate-700"
+                            className={`size-5 rounded-full text-[10px] font-black inline-flex items-center justify-center ${activeTab === "CLINICAL" ? "bg-[#CA8A04] text-white" : "bg-[#E7E2D8] text-[#404040]"
                                 }`}
                         >
                             {clinicalBundle.files.length + clinicalBundle.consents.length + clinicalBundle.prescriptions.length}
@@ -1326,12 +1326,12 @@ export default function PatientProfileView({
             {!isDoctorView && activeTab === "PLANS" && (
                 <div className="space-y-4">
                     {patient.patientTreatments.length === 0 ? (
-                        <div className="bg-white rounded-3xl border border-slate-200/90 p-10 text-center shadow-2xs">
-                            <div className="size-14 rounded-2xl bg-teal-50 text-teal-600 border border-teal-200 flex items-center justify-center mx-auto mb-3">
+                        <div className="bg-white rounded-3xl border border-[#E7E2D8] p-10 text-center shadow-2xs">
+                            <div className="size-14 rounded-2xl bg-[#FFFDF2] text-[#8A5E00] border border-[#EADBC1] flex items-center justify-center mx-auto mb-3">
                                 <AutoAwesomeOutlined sx={{ fontSize: 26 }} />
                             </div>
-                            <h3 className="text-base font-black text-[#0B1528]">No Treatment Plans Yet</h3>
-                            <p className="text-xs text-slate-500 max-w-sm mx-auto mt-1 mb-5">
+                            <h3 className="text-base font-black text-[#111111]">No Treatment Plans Yet</h3>
+                            <p className="text-xs text-[#666666] max-w-sm mx-auto mt-1 mb-5">
                                 Set up a structured multi-session treatment plan (e.g. Braces, Root Canal, Implants) with financial installments.
                             </p>
                             <CreateTreatmentPlan
@@ -1352,22 +1352,22 @@ export default function PatientProfileView({
                             return (
                                 <div
                                     key={pt.id}
-                                    className="bg-white rounded-3xl border border-slate-200/90 shadow-2xs overflow-hidden transition-all"
+                                    className="bg-white rounded-3xl border border-[#E7E2D8] shadow-2xs overflow-hidden transition-all"
                                 >
                                     {/* Card Header & Summary */}
                                     <div className="p-5 sm:p-6">
                                         <div className="flex flex-col md:flex-row md:items-center justify-between gap-4">
                                             {/* Left: Treatment Info & Status Badges */}
                                             <div className="flex items-start gap-3.5">
-                                                <div className="size-11 rounded-2xl bg-teal-50 text-teal-700 border border-teal-200/90 flex items-center justify-center shrink-0 shadow-2xs">
+                                                <div className="size-11 rounded-2xl bg-[#FFFDF2] text-[#8A5E00] border border-[#EADBC1]/90 flex items-center justify-center shrink-0 shadow-2xs">
                                                     <AutoAwesomeOutlined sx={{ fontSize: 20 }} />
                                                 </div>
                                                 <div>
                                                     <div className="flex items-center gap-2 flex-wrap">
-                                                        <h3 className="text-lg font-black text-[#0B1528] tracking-tight">
+                                                        <h3 className="text-lg font-black text-[#111111] tracking-tight">
                                                             {pt.treatment.name}
                                                         </h3>
-                                                        <span className="text-[10px] font-extrabold uppercase px-2 py-0.5 rounded-full bg-teal-50 text-teal-800 border border-teal-200">
+                                                        <span className="text-[10px] font-extrabold uppercase px-2 py-0.5 rounded-full bg-[#FFFDF2] text-[#8A5E00] border border-[#EADBC1]">
                                                             {pt.clinicalStatus === "IN_PROGRESS" ? "In Progress" : pt.clinicalStatus}
                                                         </span>
                                                         {isFullyPaid ? (
@@ -1381,7 +1381,7 @@ export default function PatientProfileView({
                                                             </span>
                                                         )}
                                                     </div>
-                                                    <p className="text-xs font-medium text-slate-500 mt-1 flex items-center gap-2">
+                                                    <p className="text-xs font-medium text-[#666666] mt-1 flex items-center gap-2">
                                                         <span>Started {formatDate(pt.startDate)}</span>
                                                         <span className="text-slate-300">·</span>
                                                         <span>
@@ -1396,25 +1396,25 @@ export default function PatientProfileView({
                                             <div className="flex items-center gap-4 shrink-0 flex-wrap justify-between md:justify-end">
                                                 <div className="flex items-center gap-4 text-right">
                                                     <div>
-                                                        <span className="text-[10px] font-bold uppercase tracking-wider text-slate-400 block">
+                                                        <span className="text-[10px] font-bold uppercase tracking-wider text-[#737373] block">
                                                             Package Total
                                                         </span>
-                                                        <span className="text-sm font-black text-[#0B1528]">
+                                                        <span className="text-sm font-black text-[#111111]">
                                                             {formatPKR(pt.totalCost ?? 0)}
                                                         </span>
                                                     </div>
-                                                    <div className="w-px h-7 bg-slate-200" />
+                                                    <div className="w-px h-7 bg-[#E7E2D8]" />
                                                     <div>
-                                                        <span className="text-[10px] font-bold uppercase tracking-wider text-slate-400 block">
+                                                        <span className="text-[10px] font-bold uppercase tracking-wider text-[#737373] block">
                                                             Paid
                                                         </span>
                                                         <span className="text-sm font-black text-emerald-700">
                                                             {formatPKR(totalPaid)}
                                                         </span>
                                                     </div>
-                                                    <div className="w-px h-7 bg-slate-200" />
+                                                    <div className="w-px h-7 bg-[#E7E2D8]" />
                                                     <div>
-                                                        <span className="text-[10px] font-bold uppercase tracking-wider text-slate-400 block">
+                                                        <span className="text-[10px] font-bold uppercase tracking-wider text-[#737373] block">
                                                             Remaining
                                                         </span>
                                                         <span
@@ -1446,7 +1446,7 @@ export default function PatientProfileView({
                                                                     });
                                                                     setScheduleOpen(true);
                                                                 }}
-                                                                className="bg-teal-600 hover:bg-teal-700 text-white font-bold text-xs h-9 px-3 rounded-xl shadow-2xs transition-all active:scale-[0.98] flex items-center gap-1 cursor-pointer"
+                                                                className="bg-[#0A0A0A] hover:bg-[#111111] text-[#FFD700] font-bold text-xs h-9 px-3 rounded-xl shadow-2xs transition-all active:scale-[0.98] flex items-center gap-1 cursor-pointer"
                                                             >
                                                                 <CalendarMonthOutlined sx={{ fontSize: 14 }} />
                                                                 <span>+ Book Next Session</span>
@@ -1466,7 +1466,7 @@ export default function PatientProfileView({
                                                             type="button"
                                                             disabled={busyCaseId === pt.id}
                                                             onClick={() => handleCaseClinicalStatus(pt.id, "IN_PROGRESS")}
-                                                            className="inline-flex items-center gap-1 h-9 px-3 rounded-xl border border-slate-300 bg-white hover:bg-slate-50 text-slate-700 font-bold text-xs transition-colors cursor-pointer disabled:opacity-50"
+                                                            className="inline-flex items-center gap-1 h-9 px-3 rounded-xl border border-[#D6D0C4] bg-white hover:bg-[#FAFAF9] text-[#404040] font-bold text-xs transition-colors cursor-pointer disabled:opacity-50"
                                                         >
                                                             <ReplayOutlined sx={{ fontSize: 14 }} />
                                                             <span>Reopen Case</span>
@@ -1487,7 +1487,7 @@ export default function PatientProfileView({
                                                                 [pt.id]: !isExpanded,
                                                             }))
                                                         }
-                                                        className="size-9 rounded-xl border border-slate-200 text-slate-600 hover:bg-slate-50 flex items-center justify-center cursor-pointer transition-colors"
+                                                        className="size-9 rounded-xl border border-[#E7E2D8] text-[#525252] hover:bg-[#FAFAF9] flex items-center justify-center cursor-pointer transition-colors"
                                                         aria-label="Toggle details"
                                                     >
                                                         {isExpanded ? (
@@ -1503,12 +1503,12 @@ export default function PatientProfileView({
                                         {/* Financial Progress Bar */}
                                         <div className="mt-4">
                                             <div className="flex items-center justify-between text-[11px] font-bold mb-1.5">
-                                                <span className="text-slate-500">Financial Clearance</span>
-                                                <span className="text-teal-800">{percentPaid}% Settled</span>
+                                                <span className="text-[#666666]">Financial Clearance</span>
+                                                <span className="text-[#8A5E00]">{percentPaid}% Settled</span>
                                             </div>
-                                            <div className="h-2 w-full bg-slate-100 rounded-full overflow-hidden border border-slate-200/60">
+                                            <div className="h-2 w-full bg-[#F5F3EE] rounded-full overflow-hidden border border-[#E7E2D8]/60">
                                                 <div
-                                                    className={`h-full transition-all duration-500 ${isFullyPaid ? "bg-emerald-500" : "bg-teal-600"
+                                                    className={`h-full transition-all duration-500 ${isFullyPaid ? "bg-emerald-500" : "bg-[#0A0A0A]"
                                                         }`}
                                                     style={{ width: `${percentPaid}%` }}
                                                 />
@@ -1518,32 +1518,32 @@ export default function PatientProfileView({
 
                                     {/* ─── Collapsible Details: Sessions & Payment Ledger ─── */}
                                     {isExpanded && (
-                                        <div className="border-t border-slate-100 bg-slate-50/50 p-5 sm:p-6 space-y-5 animate-in slide-in-from-top-2 duration-150">
+                                        <div className="border-t border-[#F0ECE3] bg-[#FAFAF9] p-5 sm:p-6 space-y-5 animate-in slide-in-from-top-2 duration-150">
                                             {/* Linked Clinical Sessions */}
                                             {pt.appointments && pt.appointments.length > 0 && (
                                                 <div className="space-y-2.5">
-                                                    <h4 className="text-xs font-black uppercase tracking-wider text-slate-700 flex items-center gap-1.5">
-                                                        <CalendarMonthOutlined sx={{ fontSize: 14 }} className="text-teal-600" />
+                                                    <h4 className="text-xs font-black uppercase tracking-wider text-[#404040] flex items-center gap-1.5">
+                                                        <CalendarMonthOutlined sx={{ fontSize: 14 }} className="text-[#8A5E00]" />
                                                         <span>Scheduled & Completed Sessions ({pt.appointments.length})</span>
                                                     </h4>
                                                     <div className="grid sm:grid-cols-2 gap-2.5">
                                                         {pt.appointments.map((apt, idx) => (
                                                             <div
                                                                 key={apt.id}
-                                                                className="p-3 rounded-2xl bg-white border border-slate-200/80 shadow-2xs flex items-center justify-between gap-3 text-xs"
+                                                                className="p-3 rounded-2xl bg-white border border-[#E7E2D8] shadow-2xs flex items-center justify-between gap-3 text-xs"
                                                             >
                                                                 <div>
-                                                                    <p className="font-bold text-[#0B1528]">
+                                                                    <p className="font-bold text-[#111111]">
                                                                         {apt.sessionLabel || `Session ${apt.sessionNumber || idx + 1}`}
                                                                     </p>
-                                                                    <p className="text-[11px] text-slate-500 font-medium">
+                                                                    <p className="text-[11px] text-[#666666] font-medium">
                                                                         {formatDate(apt.startTime)} · {formatTime(apt.startTime)}
                                                                     </p>
                                                                 </div>
                                                                 <span
                                                                     className={`px-2 py-0.5 rounded-md font-bold text-[10px] ${apt.status === "COMPLETED"
                                                                         ? "bg-emerald-50 text-emerald-800 border border-emerald-200"
-                                                                        : "bg-teal-50 text-teal-800 border border-teal-200"
+                                                                        : "bg-[#FFFDF2] text-[#8A5E00] border border-[#EADBC1]"
                                                                         }`}
                                                                 >
                                                                     {apt.status}
@@ -1556,14 +1556,14 @@ export default function PatientProfileView({
 
                                             {/* Payment Installments Ledger */}
                                             <div className="space-y-2.5">
-                                                <h4 className="text-xs font-black uppercase tracking-wider text-slate-700 flex items-center gap-1.5">
-                                                    <ReceiptLongOutlined sx={{ fontSize: 14 }} className="text-teal-600" />
+                                                <h4 className="text-xs font-black uppercase tracking-wider text-[#404040] flex items-center gap-1.5">
+                                                    <ReceiptLongOutlined sx={{ fontSize: 14 }} className="text-[#8A5E00]" />
                                                     <span>Payment Installments Logged ({(pt.payments ?? []).length})</span>
                                                 </h4>
 
                                                 {(pt.payments ?? []).length === 0 ? (
-                                                    <div className="p-4 rounded-2xl bg-white border border-slate-200/80 text-center">
-                                                        <p className="text-xs text-slate-500 font-medium">
+                                                    <div className="p-4 rounded-2xl bg-white border border-[#E7E2D8] text-center">
+                                                        <p className="text-xs text-[#666666] font-medium">
                                                             No installment payments recorded for this package yet.
                                                         </p>
                                                         {remaining > 0 && (
@@ -1577,9 +1577,9 @@ export default function PatientProfileView({
                                                         )}
                                                     </div>
                                                 ) : (
-                                                    <div className="rounded-2xl border border-slate-200/90 bg-white overflow-hidden shadow-2xs">
+                                                    <div className="rounded-2xl border border-[#E7E2D8] bg-white overflow-hidden shadow-2xs">
                                                         <table className="w-full text-xs text-left">
-                                                            <thead className="bg-slate-50/90 border-b border-slate-200/90 text-slate-500 uppercase text-[10px] font-bold tracking-wider">
+                                                            <thead className="bg-[#FAFAF9]/90 border-b border-[#E7E2D8] text-[#666666] uppercase text-[10px] font-bold tracking-wider">
                                                                 <tr>
                                                                     <th className="px-4 py-2.5">Date</th>
                                                                     <th className="px-4 py-2.5">Method</th>
@@ -1588,16 +1588,16 @@ export default function PatientProfileView({
                                                                     <th className="px-4 py-2.5 text-right">Receipt</th>
                                                                 </tr>
                                                             </thead>
-                                                            <tbody className="divide-y divide-slate-100 font-medium">
+                                                            <tbody className="divide-y divide-[#F0ECE3] font-medium">
                                                                 {(pt.payments ?? []).map((p) => {
                                                                     const isRefund = p.type === "REFUND";
                                                                     return (
-                                                                        <tr key={p.id} className="hover:bg-slate-50/70 transition-colors">
-                                                                            <td className="px-4 py-3 font-bold text-slate-900">
+                                                                        <tr key={p.id} className="hover:bg-[#FAFAF9]/70 transition-colors">
+                                                                            <td className="px-4 py-3 font-bold text-[#111111]">
                                                                                 {formatDate(p.date)}
                                                                             </td>
                                                                             <td className="px-4 py-3">
-                                                                                <span className="px-2 py-0.5 rounded-md bg-slate-100 text-slate-700 font-bold text-[10px] border border-slate-200">
+                                                                                <span className="px-2 py-0.5 rounded-md bg-[#F5F3EE] text-[#404040] font-bold text-[10px] border border-[#E7E2D8]">
                                                                                     {getPaymentMethodLabel(p.method)}
                                                                                 </span>
                                                                                 {isRefund && (
@@ -1606,7 +1606,7 @@ export default function PatientProfileView({
                                                                                     </span>
                                                                                 )}
                                                                             </td>
-                                                                            <td className="px-4 py-3 text-slate-600 max-w-[200px] truncate">
+                                                                            <td className="px-4 py-3 text-[#525252] max-w-[200px] truncate">
                                                                                 {p.notes || "—"}
                                                                             </td>
                                                                             <td className={`px-4 py-3 text-right font-black ${isRefund ? "text-rose-700" : "text-emerald-700"}`}>
@@ -1637,7 +1637,7 @@ export default function PatientProfileView({
                                                                                             patientTreatmentId: pt.id,
                                                                                         })
                                                                                     }
-                                                                                    className="inline-flex items-center gap-1 text-[11px] font-bold text-teal-800 hover:text-teal-900 bg-teal-50 hover:bg-teal-100 px-2.5 py-1 rounded-lg border border-teal-200 transition-colors cursor-pointer"
+                                                                                    className="inline-flex items-center gap-1 text-[11px] font-bold text-[#8A5E00] hover:text-[#8A5E00] bg-[#FFFDF2] hover:bg-[#FEF3C7] px-2.5 py-1 rounded-lg border border-[#EADBC1] transition-colors cursor-pointer"
                                                                                 >
                                                                                     <PrintOutlined sx={{ fontSize: 13 }} />
                                                                                     <span>Receipt</span>
@@ -1666,34 +1666,34 @@ export default function PatientProfileView({
             {activeTab === "ENCOUNTERS" && (
                 <div className="space-y-4">
                     {/* Filter, View Mode Toggle & Search Bar */}
-                    <div className="bg-white rounded-3xl border border-slate-200/90 p-4 shadow-2xs flex flex-col lg:flex-row items-stretch lg:items-center justify-between gap-3">
+                    <div className="bg-white rounded-3xl border border-[#E7E2D8] p-4 shadow-2xs flex flex-col lg:flex-row items-stretch lg:items-center justify-between gap-3">
                         <div className="relative flex-1">
                             <SearchOutlined
                                 sx={{ fontSize: 16 }}
-                                className="absolute left-3.5 top-1/2 -translate-y-1/2 text-slate-400"
+                                className="absolute left-3.5 top-1/2 -translate-y-1/2 text-[#737373]"
                             />
                             <Input
                                 value={encounterSearch}
                                 onChange={(e) => setEncounterSearch(e.target.value)}
                                 placeholder="Search procedure, diagnosis, prescription..."
-                                className="pl-9 h-9 text-xs rounded-xl border-slate-200 focus-visible:ring-2 focus-visible:ring-teal-500/20"
+                                className="pl-9 h-9 text-xs rounded-xl border-[#E7E2D8] focus-visible:ring-2 focus-visible:ring-[#FFD700]/30"
                             />
                         </div>
 
                         <div className="flex items-center gap-1.5 flex-wrap shrink-0">
                             {/* Grouped vs Chronological View Toggle */}
-                            <div className="inline-flex items-center rounded-xl bg-slate-100 p-0.5 border border-slate-200/80 mr-1">
+                            <div className="inline-flex items-center rounded-xl bg-[#F5F3EE] p-0.5 border border-[#E7E2D8] mr-1">
                                 <button
                                     type="button"
                                     onClick={() => setEncounterViewMode("GROUPED")}
                                     className={`inline-flex items-center gap-1 px-2.5 py-1 rounded-lg text-[11px] font-bold transition-all cursor-pointer ${
                                         encounterViewMode === "GROUPED"
-                                            ? "bg-white text-[#0B1528] shadow-2xs"
-                                            : "text-slate-600 hover:text-slate-900"
+                                            ? "bg-white text-[#111111] shadow-2xs"
+                                            : "text-[#525252] hover:text-[#111111]"
                                     }`}
                                     title="Group multi-visit ongoing treatments under one treatment card"
                                 >
-                                    <AccountTreeOutlined sx={{ fontSize: 13 }} className="text-teal-600" />
+                                    <AccountTreeOutlined sx={{ fontSize: 13 }} className="text-[#8A5E00]" />
                                     <span>By Treatment</span>
                                 </button>
                                 <button
@@ -1701,8 +1701,8 @@ export default function PatientProfileView({
                                     onClick={() => setEncounterViewMode("CHRONOLOGICAL")}
                                     className={`inline-flex items-center gap-1 px-2.5 py-1 rounded-lg text-[11px] font-bold transition-all cursor-pointer ${
                                         encounterViewMode === "CHRONOLOGICAL"
-                                            ? "bg-white text-[#0B1528] shadow-2xs"
-                                            : "text-slate-600 hover:text-slate-900"
+                                            ? "bg-white text-[#111111] shadow-2xs"
+                                            : "text-[#525252] hover:text-[#111111]"
                                     }`}
                                     title="View raw date-sorted visit list"
                                 >
@@ -1717,8 +1717,8 @@ export default function PatientProfileView({
                                     type="button"
                                     onClick={() => setEncounterFilter(mode)}
                                     className={`px-3 py-1.5 rounded-xl text-xs font-bold transition-all cursor-pointer ${encounterFilter === mode
-                                        ? "bg-teal-600 text-white shadow-2xs"
-                                        : "bg-slate-100 text-slate-600 hover:bg-slate-200"
+                                        ? "bg-[#0A0A0A] text-[#FFD700] shadow-2xs"
+                                        : "bg-[#F5F3EE] text-[#525252] hover:bg-[#E7E2D8]"
                                         }`}
                                 >
                                     {mode === "ALL" ? "All Visits" : mode}
@@ -1731,7 +1731,7 @@ export default function PatientProfileView({
                                     setSelectedPlanForBooking(null);
                                     setScheduleOpen(true);
                                 }}
-                                className="bg-teal-600 hover:bg-teal-700 text-white font-bold text-xs h-8 px-3 rounded-xl shadow-2xs transition-all active:scale-[0.98] flex items-center gap-1 cursor-pointer shrink-0 ml-1"
+                                className="bg-[#0A0A0A] hover:bg-[#111111] text-[#FFD700] font-bold text-xs h-8 px-3 rounded-xl shadow-2xs transition-all active:scale-[0.98] flex items-center gap-1 cursor-pointer shrink-0 ml-1"
                             >
                                 <CalendarMonthOutlined sx={{ fontSize: 14 }} />
                                 <span>Book Visit</span>
@@ -1741,10 +1741,10 @@ export default function PatientProfileView({
 
                     {/* Encounters List */}
                     {filteredAppointments.length === 0 ? (
-                        <div className="bg-white rounded-3xl border border-slate-200/90 p-10 text-center shadow-2xs">
-                            <CalendarMonthOutlined sx={{ fontSize: 32 }} className="text-slate-400 mb-2" />
-                            <p className="text-sm font-bold text-slate-800">No visits match criteria.</p>
-                            <p className="text-xs text-slate-500 mt-0.5">Try resetting search or filter mode.</p>
+                        <div className="bg-white rounded-3xl border border-[#E7E2D8] p-10 text-center shadow-2xs">
+                            <CalendarMonthOutlined sx={{ fontSize: 32 }} className="text-[#737373] mb-2" />
+                            <p className="text-sm font-bold text-[#262626]">No visits match criteria.</p>
+                            <p className="text-xs text-[#666666] mt-0.5">Try resetting search or filter mode.</p>
                         </div>
                     ) : encounterViewMode === "GROUPED" ? (
                         <div className="space-y-4">
@@ -1784,23 +1784,23 @@ export default function PatientProfileView({
                                             key={`case-${plan.id}`}
                                             className={`bg-white rounded-3xl border shadow-2xs overflow-hidden transition-all ${
                                                 isOngoing
-                                                    ? "border-teal-300/90 ring-1 ring-teal-500/10"
-                                                    : "border-slate-200/90"
+                                                    ? "border-[#EADBC1]/90 ring-1 ring-[#CA8A04]/10"
+                                                    : "border-[#E7E2D8]"
                                             }`}
                                         >
                                             {/* ─── Unified Treatment Case Header ─── */}
                                             <div
                                                 className={`p-5 sm:p-6 border-b flex flex-col lg:flex-row lg:items-center justify-between gap-4 ${
                                                     isOngoing
-                                                        ? "bg-teal-50/40 border-teal-100"
-                                                        : "bg-slate-50/60 border-slate-100"
+                                                        ? "bg-[#FFFDF2]/40 border-[#EADBC1]"
+                                                        : "bg-[#FAFAF9] border-[#F0ECE3]"
                                                 }`}
                                             >
                                                 <div className="flex items-start gap-3.5">
                                                     <div
                                                         className={`size-11 rounded-2xl border flex items-center justify-center shrink-0 ${
                                                             isOngoing
-                                                                ? "bg-teal-600 text-white border-teal-700 shadow-xs"
+                                                                ? "bg-[#0A0A0A] text-[#FFD700] border-[#FFD700]/50 shadow-xs"
                                                                 : "bg-emerald-50 text-emerald-700 border-emerald-200"
                                                         }`}
                                                     >
@@ -1808,12 +1808,12 @@ export default function PatientProfileView({
                                                     </div>
                                                     <div className="space-y-1">
                                                         <div className="flex items-center gap-2 flex-wrap">
-                                                            <h3 className="text-base sm:text-lg font-black text-[#0B1528] tracking-tight">
+                                                            <h3 className="text-base sm:text-lg font-black text-[#111111] tracking-tight">
                                                                 {plan.treatment.name}
                                                             </h3>
                                                             {isOngoing ? (
-                                                                <span className="inline-flex items-center gap-1.5 text-[10px] font-extrabold uppercase px-2.5 py-0.5 rounded-full bg-teal-100 text-teal-900 border border-teal-300">
-                                                                    <span className="size-1.5 rounded-full bg-teal-600 animate-pulse" />
+                                                                <span className="inline-flex items-center gap-1.5 text-[10px] font-extrabold uppercase px-2.5 py-0.5 rounded-full bg-[#FEF3C7] text-[#8A5E00] border border-[#EADBC1]">
+                                                                    <span className="size-1.5 rounded-full bg-[#0A0A0A] animate-pulse" />
                                                                     <span>Ongoing Treatment</span>
                                                                 </span>
                                                             ) : (
@@ -1822,19 +1822,19 @@ export default function PatientProfileView({
                                                                     <span>Case Completed</span>
                                                                 </span>
                                                             )}
-                                                            <span className="text-[11px] font-bold px-2.5 py-0.5 rounded-full bg-white text-slate-700 border border-slate-200">
+                                                            <span className="text-[11px] font-bold px-2.5 py-0.5 rounded-full bg-white text-[#404040] border border-[#E7E2D8]">
                                                                 {activeCaseVisitsCount} Visit{activeCaseVisitsCount !== 1 ? "s" : ""}
                                                                 {completedCaseVisitsCount > 0 ? ` · ${completedCaseVisitsCount} Done` : ""}
                                                                 {scheduledCaseVisitsCount > 0 ? ` · ${scheduledCaseVisitsCount} Upcoming` : ""}
                                                             </span>
                                                         </div>
 
-                                                        <div className="flex items-center gap-2 flex-wrap text-xs text-slate-500 font-medium">
+                                                        <div className="flex items-center gap-2 flex-wrap text-xs text-[#666666] font-medium">
                                                             <span>Started {formatDate(plan.startDate)}</span>
                                                             {doctorNames.length > 0 && (
                                                                 <>
                                                                     <span className="text-slate-300">·</span>
-                                                                    <span className="text-slate-700 font-semibold">
+                                                                    <span className="text-[#404040] font-semibold">
                                                                         {doctorNames.join(", ")}
                                                                     </span>
                                                                 </>
@@ -1862,7 +1862,7 @@ export default function PatientProfileView({
                                                                 type="button"
                                                                 size="sm"
                                                                 onClick={openNextSessionForCase}
-                                                                className="bg-teal-600 hover:bg-teal-700 text-white font-bold text-xs h-9 px-3.5 rounded-xl shadow-xs transition-all active:scale-[0.98] inline-flex items-center gap-1.5 cursor-pointer"
+                                                                className="bg-[#0A0A0A] hover:bg-[#111111] text-[#FFD700] font-bold text-xs h-9 px-3.5 rounded-xl shadow-xs transition-all active:scale-[0.98] inline-flex items-center gap-1.5 cursor-pointer"
                                                             >
                                                                 <CalendarMonthOutlined sx={{ fontSize: 15 }} />
                                                                 <span>+ Book Visit #{nextVisitNumber}</span>
@@ -1885,7 +1885,7 @@ export default function PatientProfileView({
                                                                 type="button"
                                                                 disabled={busyCaseId === plan.id}
                                                                 onClick={() => handleCaseClinicalStatus(plan.id, "IN_PROGRESS")}
-                                                                className="inline-flex items-center gap-1 h-8 px-3 rounded-xl border border-slate-300 bg-white hover:bg-slate-50 text-slate-700 font-bold text-xs transition-colors cursor-pointer disabled:opacity-50"
+                                                                className="inline-flex items-center gap-1 h-8 px-3 rounded-xl border border-[#D6D0C4] bg-white hover:bg-[#FAFAF9] text-[#404040] font-bold text-xs transition-colors cursor-pointer disabled:opacity-50"
                                                                 title="Reopen case so follow-up adjustment visits attach without extra package charges"
                                                             >
                                                                 <ReplayOutlined sx={{ fontSize: 14 }} />
@@ -1898,7 +1898,7 @@ export default function PatientProfileView({
 
                                             {/* ─── Nested Chronological Visit Timeline (Visit #1 → Visit #2 → Visit #3) ─── */}
                                             <div className="p-5 sm:p-6">
-                                                <div className="relative border-l-2 border-teal-200/90 ml-2.5 pl-5 space-y-4">
+                                                <div className="relative border-l-2 border-[#EADBC1]/90 ml-2.5 pl-5 space-y-4">
                                                     {visits.map((apt, idx) => {
                                                         const isInactive =
                                                             apt.status === "CANCELLED" || apt.status === "Not_Visited";
@@ -1930,10 +1930,10 @@ export default function PatientProfileView({
                                                                 key={apt.id}
                                                                 className={`relative rounded-2xl border p-4 space-y-3 transition-colors ${
                                                                     isInactive
-                                                                        ? "bg-slate-50/70 border-slate-200/70 opacity-80"
+                                                                        ? "bg-[#FAFAF9]/70 border-[#E7E2D8]/70 opacity-80"
                                                                         : apt.status === "COMPLETED"
-                                                                          ? "bg-white border-slate-200/90"
-                                                                          : "bg-teal-50/20 border-teal-200/80"
+                                                                          ? "bg-white border-[#E7E2D8]"
+                                                                          : "bg-[#FFFDF2]/20 border-[#EADBC1]"
                                                                 }`}
                                                             >
                                                                 {/* Timeline Dot */}
@@ -1943,7 +1943,7 @@ export default function PatientProfileView({
                                                                             ? "bg-emerald-500"
                                                                             : isInactive
                                                                               ? "bg-slate-300"
-                                                                              : "bg-teal-600"
+                                                                              : "bg-[#0A0A0A]"
                                                                     }`}
                                                                 />
 
@@ -1953,23 +1953,23 @@ export default function PatientProfileView({
                                                                             <span
                                                                                 className={`text-xs font-black px-2.5 py-0.5 rounded-lg border ${
                                                                                     isInactive
-                                                                                        ? "bg-slate-100 text-slate-600 border-slate-200"
-                                                                                        : "bg-[#0B1528] text-white border-[#0B1528]"
+                                                                                        ? "bg-[#F5F3EE] text-[#525252] border-[#E7E2D8]"
+                                                                                        : "bg-[#0A0A0A] text-[#FFD700] border-[#0A0A0A]"
                                                                                 }`}
                                                                             >
                                                                                 {visitDisplayLabel}
                                                                             </span>
                                                                             <StatusBadge status={apt.status} />
                                                                             {apt.doctor?.name && (
-                                                                                <span className="text-[10px] font-bold px-2 py-0.5 rounded-full bg-slate-100 text-slate-700 border border-slate-200">
+                                                                                <span className="text-[10px] font-bold px-2 py-0.5 rounded-full bg-[#F5F3EE] text-[#404040] border border-[#E7E2D8]">
                                                                                     {apt.doctor.name}
                                                                                 </span>
                                                                             )}
                                                                         </div>
-                                                                        <p className="text-xs font-semibold text-slate-500 mt-1">
+                                                                        <p className="text-xs font-semibold text-[#666666] mt-1">
                                                                             {formatDate(apt.startTime)} · {formatTime(apt.startTime)}
                                                                             {apt.checkoutTime && (
-                                                                                <span className="text-teal-700 font-bold ml-2">
+                                                                                <span className="text-[#8A5E00] font-bold ml-2">
                                                                                     (Checked out {formatTime(apt.checkoutTime)})
                                                                                 </span>
                                                                             )}
@@ -2002,7 +2002,7 @@ export default function PatientProfileView({
                                                                                             "ONGOING"
                                                                                         )
                                                                                     }
-                                                                                    className="inline-flex items-center gap-1 text-xs font-bold text-white bg-teal-600 hover:bg-teal-700 px-2.5 py-1.5 rounded-xl transition-colors cursor-pointer disabled:opacity-50"
+                                                                                    className="inline-flex items-center gap-1 text-xs font-bold text-white bg-[#0A0A0A] hover:bg-black px-2.5 py-1.5 rounded-xl transition-colors cursor-pointer disabled:opacity-50"
                                                                                     title="Mark this visit done while keeping the overall treatment ongoing"
                                                                                 >
                                                                                     <CheckOutlined sx={{ fontSize: 15 }} />
@@ -2080,7 +2080,7 @@ export default function PatientProfileView({
                                                                                     onClick={() =>
                                                                                         handleOpenReceiptForAppointment(apt)
                                                                                     }
-                                                                                    className="inline-flex items-center gap-1 text-xs font-bold text-slate-700 hover:text-slate-900 bg-slate-100 hover:bg-slate-200 px-3 py-1.5 rounded-xl border border-slate-200 transition-colors cursor-pointer"
+                                                                                    className="inline-flex items-center gap-1 text-xs font-bold text-[#404040] hover:text-[#111111] bg-[#F5F3EE] hover:bg-[#E7E2D8] px-3 py-1.5 rounded-xl border border-[#E7E2D8] transition-colors cursor-pointer"
                                                                                 >
                                                                                     <PrintOutlined sx={{ fontSize: 15 }} />
                                                                                     <span>Invoice</span>
@@ -2096,40 +2096,40 @@ export default function PatientProfileView({
                                                                         {apt.clinicalNotes.map((note) => (
                                                                             <div
                                                                                 key={note.id}
-                                                                                className="rounded-xl bg-slate-50/90 border border-slate-200/80 p-3 space-y-1 text-xs"
+                                                                                className="rounded-xl bg-[#FAFAF9]/90 border border-[#E7E2D8] p-3 space-y-1 text-xs"
                                                                             >
                                                                                 <div className="flex flex-wrap items-center gap-x-4 gap-y-1">
                                                                                     {note.diagnosis && (
-                                                                                        <p className="text-slate-700">
-                                                                                            <span className="font-bold text-slate-500 uppercase text-[10px] mr-1.5">
+                                                                                        <p className="text-[#404040]">
+                                                                                            <span className="font-bold text-[#666666] uppercase text-[10px] mr-1.5">
                                                                                                 Diagnosis:
                                                                                             </span>
-                                                                                            <span className="font-semibold text-[#0B1528]">
+                                                                                            <span className="font-semibold text-[#111111]">
                                                                                                 {note.diagnosis}
                                                                                             </span>
                                                                                         </p>
                                                                                     )}
                                                                                     {note.treatmentDone && (
-                                                                                        <p className="text-slate-700">
-                                                                                            <span className="font-bold text-slate-500 uppercase text-[10px] mr-1.5">
+                                                                                        <p className="text-[#404040]">
+                                                                                            <span className="font-bold text-[#666666] uppercase text-[10px] mr-1.5">
                                                                                                 Procedure:
                                                                                             </span>
-                                                                                            <span className="font-semibold text-[#0B1528]">
+                                                                                            <span className="font-semibold text-[#111111]">
                                                                                                 {note.treatmentDone}
                                                                                             </span>
                                                                                         </p>
                                                                                     )}
                                                                                 </div>
                                                                                 {note.prescription && (
-                                                                                    <p className="text-slate-700">
-                                                                                        <span className="font-bold text-teal-700 uppercase text-[10px] mr-1.5">
+                                                                                    <p className="text-[#404040]">
+                                                                                        <span className="font-bold text-[#8A5E00] uppercase text-[10px] mr-1.5">
                                                                                             Rx:
                                                                                         </span>
                                                                                         <span>{note.prescription}</span>
                                                                                     </p>
                                                                                 )}
                                                                                 {note.remarks && (
-                                                                                    <p className="text-slate-500">
+                                                                                    <p className="text-[#666666]">
                                                                                         <span className="font-bold uppercase text-[10px] mr-1.5">
                                                                                             Remarks:
                                                                                         </span>
@@ -2140,7 +2140,7 @@ export default function PatientProfileView({
                                                                         ))}
                                                                     </div>
                                                                 ) : isDoctorView && !isInactive ? (
-                                                                    <p className="text-xs text-slate-400 italic">
+                                                                    <p className="text-xs text-[#737373] italic">
                                                                         No clinical note recorded for this visit yet.
                                                                     </p>
                                                                 ) : null}
@@ -2171,34 +2171,34 @@ export default function PatientProfileView({
                                 return (
                                     <div
                                         key={apt.id}
-                                        className="bg-white rounded-3xl border border-slate-200/90 shadow-2xs p-5 sm:p-6 space-y-4"
+                                        className="bg-white rounded-3xl border border-[#E7E2D8] shadow-2xs p-5 sm:p-6 space-y-4"
                                     >
-                                        <div className="flex flex-col sm:flex-row sm:items-center justify-between gap-3 pb-3 border-b border-slate-100">
+                                        <div className="flex flex-col sm:flex-row sm:items-center justify-between gap-3 pb-3 border-b border-[#F0ECE3]">
                                             <div className="flex items-start gap-3">
-                                                <div className="size-10 rounded-2xl bg-teal-50 text-teal-700 border border-teal-200 flex items-center justify-center shrink-0">
+                                                <div className="size-10 rounded-2xl bg-[#FFFDF2] text-[#8A5E00] border border-[#EADBC1] flex items-center justify-center shrink-0">
                                                     <LocalHospitalOutlined sx={{ fontSize: 18 }} />
                                                 </div>
                                                 <div>
                                                     <div className="flex items-center gap-2 flex-wrap">
-                                                        <h3 className="text-base font-black text-[#0B1528]">
+                                                        <h3 className="text-base font-black text-[#111111]">
                                                             {apt.treatment.name}
                                                         </h3>
                                                         {apt.sessionLabel && apt.sessionLabel !== "Single Visit" && (
-                                                            <span className="text-[10px] font-bold px-2 py-0.5 rounded-full bg-teal-50 text-teal-800 border border-teal-200">
+                                                            <span className="text-[10px] font-bold px-2 py-0.5 rounded-full bg-[#FFFDF2] text-[#8A5E00] border border-[#EADBC1]">
                                                                 {apt.sessionLabel}
                                                             </span>
                                                         )}
                                                         <StatusBadge status={apt.status} />
                                                         {apt.doctor?.name && (
-                                                            <span className="text-[10px] font-bold px-2 py-0.5 rounded-full bg-slate-100 text-slate-700 border border-slate-200">
+                                                            <span className="text-[10px] font-bold px-2 py-0.5 rounded-full bg-[#F5F3EE] text-[#404040] border border-[#E7E2D8]">
                                                                 {apt.doctor.name}
                                                             </span>
                                                         )}
                                                     </div>
-                                                    <p className="text-xs font-semibold text-slate-500 mt-0.5">
+                                                    <p className="text-xs font-semibold text-[#666666] mt-0.5">
                                                         {formatDate(apt.startTime)} · {formatTime(apt.startTime)}
                                                         {apt.checkoutTime && (
-                                                            <span className="text-teal-700 font-bold ml-2">
+                                                            <span className="text-[#8A5E00] font-bold ml-2">
                                                                 (Checked out {formatTime(apt.checkoutTime)})
                                                             </span>
                                                         )}
@@ -2230,7 +2230,7 @@ export default function PatientProfileView({
                                                                     apt.treatment.isMultiSession ? "ONGOING" : "COMPLETED"
                                                                 )
                                                             }
-                                                            className="inline-flex items-center gap-1 text-xs font-bold text-white bg-teal-600 hover:bg-teal-700 px-2.5 py-1.5 rounded-xl transition-colors cursor-pointer disabled:opacity-50"
+                                                            className="inline-flex items-center gap-1 text-xs font-bold text-white bg-[#0A0A0A] hover:bg-black px-2.5 py-1.5 rounded-xl transition-colors cursor-pointer disabled:opacity-50"
                                                         >
                                                             <CheckOutlined sx={{ fontSize: 15 }} />
                                                             <span>Complete</span>
@@ -2242,7 +2242,7 @@ export default function PatientProfileView({
                                                                 onClick={() =>
                                                                     handleDoctorVisitStatus(apt.id, "COMPLETED", "ONGOING")
                                                                 }
-                                                                className="inline-flex items-center gap-1 text-xs font-bold text-teal-800 bg-teal-50 hover:bg-teal-100 border border-teal-200 px-2.5 py-1.5 rounded-xl transition-colors cursor-pointer disabled:opacity-50"
+                                                                className="inline-flex items-center gap-1 text-xs font-bold text-[#8A5E00] bg-[#FFFDF2] hover:bg-[#FEF3C7] border border-[#EADBC1] px-2.5 py-1.5 rounded-xl transition-colors cursor-pointer disabled:opacity-50"
                                                                 title="Keep this treatment open as an ongoing multi-visit case"
                                                             >
                                                                 <CalendarMonthOutlined sx={{ fontSize: 14 }} />
@@ -2258,7 +2258,7 @@ export default function PatientProfileView({
                                                         onClick={() =>
                                                             handleDoctorVisitStatus(apt.id, "COMPLETED", "ONGOING")
                                                         }
-                                                        className="inline-flex items-center gap-1 text-xs font-bold text-teal-800 bg-teal-50 hover:bg-teal-100 border border-teal-200 px-2.5 py-1.5 rounded-xl transition-colors cursor-pointer disabled:opacity-50"
+                                                        className="inline-flex items-center gap-1 text-xs font-bold text-[#8A5E00] bg-[#FFFDF2] hover:bg-[#FEF3C7] border border-[#EADBC1] px-2.5 py-1.5 rounded-xl transition-colors cursor-pointer disabled:opacity-50"
                                                         title="Convert into an ongoing treatment case and enable next-session booking"
                                                     >
                                                         <CalendarMonthOutlined sx={{ fontSize: 14 }} />
@@ -2272,7 +2272,7 @@ export default function PatientProfileView({
                                                         onClick={() =>
                                                             handleCaseClinicalStatus(entry.linkedPlan!.id, "IN_PROGRESS")
                                                         }
-                                                        className="inline-flex items-center gap-1 text-xs font-bold text-slate-700 bg-white hover:bg-slate-50 border border-slate-300 px-2.5 py-1.5 rounded-xl transition-colors cursor-pointer disabled:opacity-50"
+                                                        className="inline-flex items-center gap-1 text-xs font-bold text-[#404040] bg-white hover:bg-[#FAFAF9] border border-[#D6D0C4] px-2.5 py-1.5 rounded-xl transition-colors cursor-pointer disabled:opacity-50"
                                                     >
                                                         <ReplayOutlined sx={{ fontSize: 14 }} />
                                                         <span>Reopen Case</span>
@@ -2339,7 +2339,7 @@ export default function PatientProfileView({
                                                         <button
                                                             type="button"
                                                             onClick={() => handleOpenReceiptForAppointment(apt)}
-                                                            className="inline-flex items-center gap-1 text-xs font-bold text-slate-700 hover:text-slate-900 bg-slate-100 hover:bg-slate-200 px-3 py-1.5 rounded-xl border border-slate-200 transition-colors cursor-pointer"
+                                                            className="inline-flex items-center gap-1 text-xs font-bold text-[#404040] hover:text-[#111111] bg-[#F5F3EE] hover:bg-[#E7E2D8] px-3 py-1.5 rounded-xl border border-[#E7E2D8] transition-colors cursor-pointer"
                                                         >
                                                             <PrintOutlined sx={{ fontSize: 15 }} />
                                                             <span>Invoice</span>
@@ -2354,40 +2354,40 @@ export default function PatientProfileView({
                                                 {apt.clinicalNotes.map((note) => (
                                                     <div
                                                         key={note.id}
-                                                        className="rounded-2xl bg-slate-50/90 border border-slate-200/80 p-3.5 space-y-1.5 text-xs"
+                                                        className="rounded-2xl bg-[#FAFAF9]/90 border border-[#E7E2D8] p-3.5 space-y-1.5 text-xs"
                                                     >
                                                         <div className="flex flex-wrap items-center gap-x-4 gap-y-1">
                                                             {note.diagnosis && (
-                                                                <p className="text-slate-700">
-                                                                    <span className="font-bold text-slate-500 uppercase text-[10px] mr-1.5">
+                                                                <p className="text-[#404040]">
+                                                                    <span className="font-bold text-[#666666] uppercase text-[10px] mr-1.5">
                                                                         Diagnosis:
                                                                     </span>
-                                                                    <span className="font-semibold text-[#0B1528]">
+                                                                    <span className="font-semibold text-[#111111]">
                                                                         {note.diagnosis}
                                                                     </span>
                                                                 </p>
                                                             )}
                                                             {note.treatmentDone && (
-                                                                <p className="text-slate-700">
-                                                                    <span className="font-bold text-slate-500 uppercase text-[10px] mr-1.5">
+                                                                <p className="text-[#404040]">
+                                                                    <span className="font-bold text-[#666666] uppercase text-[10px] mr-1.5">
                                                                         Procedure:
                                                                     </span>
-                                                                    <span className="font-semibold text-[#0B1528]">
+                                                                    <span className="font-semibold text-[#111111]">
                                                                         {note.treatmentDone}
                                                                     </span>
                                                                 </p>
                                                             )}
                                                         </div>
                                                         {note.prescription && (
-                                                            <p className="text-slate-700">
-                                                                <span className="font-bold text-teal-700 uppercase text-[10px] mr-1.5">
+                                                            <p className="text-[#404040]">
+                                                                <span className="font-bold text-[#8A5E00] uppercase text-[10px] mr-1.5">
                                                                     Rx:
                                                                 </span>
                                                                 <span>{note.prescription}</span>
                                                             </p>
                                                         )}
                                                         {note.remarks && (
-                                                            <p className="text-slate-500">
+                                                            <p className="text-[#666666]">
                                                                 <span className="font-bold uppercase text-[10px] mr-1.5">
                                                                     Remarks:
                                                                 </span>
@@ -2398,7 +2398,7 @@ export default function PatientProfileView({
                                                 ))}
                                             </div>
                                         ) : isDoctorView ? (
-                                            <p className="text-xs text-slate-400 italic">
+                                            <p className="text-xs text-[#737373] italic">
                                                 No clinical note recorded for this visit yet.
                                             </p>
                                         ) : null}
@@ -2406,10 +2406,10 @@ export default function PatientProfileView({
                                         {!isDoctorView && (
                                             <div className="flex items-center gap-4 text-xs">
                                                 <div>
-                                                    <span className="text-slate-400 font-bold uppercase text-[10px] block">
+                                                    <span className="text-[#737373] font-bold uppercase text-[10px] block">
                                                         Procedure Fee
                                                     </span>
-                                                    <span className="font-bold text-[#0B1528]">
+                                                    <span className="font-bold text-[#111111]">
                                                         {formatPKR((apt.price ?? 0) + (apt.discount || 0))}
                                                     </span>
                                                 </div>
@@ -2424,7 +2424,7 @@ export default function PatientProfileView({
                                                     </div>
                                                 )}
                                                 <div>
-                                                    <span className="text-slate-400 font-bold uppercase text-[10px] block">
+                                                    <span className="text-[#737373] font-bold uppercase text-[10px] block">
                                                         Amount Settled
                                                     </span>
                                                     <span className="font-bold text-emerald-700">
@@ -2443,34 +2443,34 @@ export default function PatientProfileView({
                             {filteredAppointments.map((apt) => (
                                 <div
                                     key={apt.id}
-                                    className="bg-white rounded-3xl border border-slate-200/90 shadow-2xs p-5 sm:p-6 space-y-4"
+                                    className="bg-white rounded-3xl border border-[#E7E2D8] shadow-2xs p-5 sm:p-6 space-y-4"
                                 >
-                                    <div className="flex flex-col sm:flex-row sm:items-center justify-between gap-3 pb-3 border-b border-slate-100">
+                                    <div className="flex flex-col sm:flex-row sm:items-center justify-between gap-3 pb-3 border-b border-[#F0ECE3]">
                                         <div className="flex items-start gap-3">
-                                            <div className="size-10 rounded-2xl bg-teal-50 text-teal-700 border border-teal-200 flex items-center justify-center shrink-0">
+                                            <div className="size-10 rounded-2xl bg-[#FFFDF2] text-[#8A5E00] border border-[#EADBC1] flex items-center justify-center shrink-0">
                                                 <LocalHospitalOutlined sx={{ fontSize: 18 }} />
                                             </div>
                                             <div>
                                                 <div className="flex items-center gap-2 flex-wrap">
-                                                    <h3 className="text-base font-black text-[#0B1528]">
+                                                    <h3 className="text-base font-black text-[#111111]">
                                                         {apt.treatment.name}
                                                     </h3>
                                                     {apt.sessionLabel && apt.sessionLabel !== "Single Visit" && (
-                                                        <span className="text-[10px] font-bold px-2 py-0.5 rounded-full bg-teal-50 text-teal-800 border border-teal-200">
+                                                        <span className="text-[10px] font-bold px-2 py-0.5 rounded-full bg-[#FFFDF2] text-[#8A5E00] border border-[#EADBC1]">
                                                             {apt.sessionLabel}
                                                         </span>
                                                     )}
                                                     <StatusBadge status={apt.status} />
                                                     {apt.doctor?.name && (
-                                                        <span className="text-[10px] font-bold px-2 py-0.5 rounded-full bg-slate-100 text-slate-700 border border-slate-200">
+                                                        <span className="text-[10px] font-bold px-2 py-0.5 rounded-full bg-[#F5F3EE] text-[#404040] border border-[#E7E2D8]">
                                                             {apt.doctor.name}
                                                         </span>
                                                     )}
                                                 </div>
-                                                <p className="text-xs font-semibold text-slate-500 mt-0.5">
+                                                <p className="text-xs font-semibold text-[#666666] mt-0.5">
                                                     {formatDate(apt.startTime)} · {formatTime(apt.startTime)}
                                                     {apt.checkoutTime && (
-                                                        <span className="text-teal-700 font-bold ml-2">
+                                                        <span className="text-[#8A5E00] font-bold ml-2">
                                                             (Checked out {formatTime(apt.checkoutTime)})
                                                         </span>
                                                     )}
@@ -2508,7 +2508,7 @@ export default function PatientProfileView({
                                                                 type="button"
                                                                 disabled={busyStatusAptId === apt.id}
                                                                 onClick={() => handleDoctorVisitStatus(apt.id, "COMPLETED")}
-                                                                className="inline-flex items-center gap-1 text-xs font-bold text-white bg-teal-600 hover:bg-teal-700 px-2.5 py-1.5 rounded-xl transition-colors cursor-pointer disabled:opacity-50"
+                                                                className="inline-flex items-center gap-1 text-xs font-bold text-white bg-[#0A0A0A] hover:bg-black px-2.5 py-1.5 rounded-xl transition-colors cursor-pointer disabled:opacity-50"
                                                             >
                                                                 <CheckOutlined sx={{ fontSize: 15 }} />
                                                                 <span>Complete</span>
@@ -2558,7 +2558,7 @@ export default function PatientProfileView({
                                                     <button
                                                         type="button"
                                                         onClick={() => handleOpenReceiptForAppointment(apt)}
-                                                        className="inline-flex items-center gap-1 text-xs font-bold text-slate-700 hover:text-slate-900 bg-slate-100 hover:bg-slate-200 px-3 py-1.5 rounded-xl border border-slate-200 transition-colors cursor-pointer"
+                                                        className="inline-flex items-center gap-1 text-xs font-bold text-[#404040] hover:text-[#111111] bg-[#F5F3EE] hover:bg-[#E7E2D8] px-3 py-1.5 rounded-xl border border-[#E7E2D8] transition-colors cursor-pointer"
                                                     >
                                                         <PrintOutlined sx={{ fontSize: 15 }} />
                                                         <span>Invoice</span>
@@ -2573,30 +2573,30 @@ export default function PatientProfileView({
                                             {apt.clinicalNotes.map((note) => (
                                                 <div
                                                     key={note.id}
-                                                    className="rounded-2xl bg-slate-50/90 border border-slate-200/80 p-3.5 space-y-1.5 text-xs"
+                                                    className="rounded-2xl bg-[#FAFAF9]/90 border border-[#E7E2D8] p-3.5 space-y-1.5 text-xs"
                                                 >
                                                     <div className="flex flex-wrap items-center gap-x-4 gap-y-1">
                                                         {note.diagnosis && (
-                                                            <p className="text-slate-700">
-                                                                <span className="font-bold text-slate-500 uppercase text-[10px] mr-1.5">Diagnosis:</span>
-                                                                <span className="font-semibold text-[#0B1528]">{note.diagnosis}</span>
+                                                            <p className="text-[#404040]">
+                                                                <span className="font-bold text-[#666666] uppercase text-[10px] mr-1.5">Diagnosis:</span>
+                                                                <span className="font-semibold text-[#111111]">{note.diagnosis}</span>
                                                             </p>
                                                         )}
                                                         {note.treatmentDone && (
-                                                            <p className="text-slate-700">
-                                                                <span className="font-bold text-slate-500 uppercase text-[10px] mr-1.5">Procedure:</span>
-                                                                <span className="font-semibold text-[#0B1528]">{note.treatmentDone}</span>
+                                                            <p className="text-[#404040]">
+                                                                <span className="font-bold text-[#666666] uppercase text-[10px] mr-1.5">Procedure:</span>
+                                                                <span className="font-semibold text-[#111111]">{note.treatmentDone}</span>
                                                             </p>
                                                         )}
                                                     </div>
                                                     {note.prescription && (
-                                                        <p className="text-slate-700">
-                                                            <span className="font-bold text-teal-700 uppercase text-[10px] mr-1.5">Rx:</span>
+                                                        <p className="text-[#404040]">
+                                                            <span className="font-bold text-[#8A5E00] uppercase text-[10px] mr-1.5">Rx:</span>
                                                             <span>{note.prescription}</span>
                                                         </p>
                                                     )}
                                                     {note.remarks && (
-                                                        <p className="text-slate-500">
+                                                        <p className="text-[#666666]">
                                                             <span className="font-bold uppercase text-[10px] mr-1.5">Remarks:</span>
                                                             <span>{note.remarks}</span>
                                                         </p>
@@ -2605,7 +2605,7 @@ export default function PatientProfileView({
                                             ))}
                                         </div>
                                     ) : isDoctorView ? (
-                                        <p className="text-xs text-slate-400 italic">
+                                        <p className="text-xs text-[#737373] italic">
                                             No clinical note recorded for this visit yet.
                                         </p>
                                     ) : null}
@@ -2613,10 +2613,10 @@ export default function PatientProfileView({
                                     {!isDoctorView && (
                                         <div className="flex items-center gap-4 text-xs">
                                             <div>
-                                                <span className="text-slate-400 font-bold uppercase text-[10px] block">
+                                                <span className="text-[#737373] font-bold uppercase text-[10px] block">
                                                     Procedure Fee
                                                 </span>
-                                                <span className="font-bold text-[#0B1528]">
+                                                <span className="font-bold text-[#111111]">
                                                     {formatPKR((apt.price ?? 0) + (apt.discount || 0))}
                                                 </span>
                                             </div>
@@ -2631,7 +2631,7 @@ export default function PatientProfileView({
                                                 </div>
                                             )}
                                             <div>
-                                                <span className="text-slate-400 font-bold uppercase text-[10px] block">
+                                                <span className="text-[#737373] font-bold uppercase text-[10px] block">
                                                     Amount Settled
                                                 </span>
                                                 <span className="font-bold text-emerald-700">
@@ -2665,21 +2665,21 @@ export default function PatientProfileView({
                     />
 
                     {allLedgerPayments.length === 0 ? (
-                        <div className="bg-white rounded-3xl border border-slate-200/90 p-10 text-center shadow-2xs">
-                            <ReceiptLongOutlined sx={{ fontSize: 32 }} className="text-slate-400 mb-2" />
-                            <p className="text-sm font-bold text-slate-800">No payment records found.</p>
-                            <p className="text-xs text-slate-500 mt-0.5">
+                        <div className="bg-white rounded-3xl border border-[#E7E2D8] p-10 text-center shadow-2xs">
+                            <ReceiptLongOutlined sx={{ fontSize: 32 }} className="text-[#737373] mb-2" />
+                            <p className="text-sm font-bold text-[#262626]">No payment records found.</p>
+                            <p className="text-xs text-[#666666] mt-0.5">
                                 Payments logged at checkout or under treatment plans will appear here.
                             </p>
                         </div>
                     ) : (
-                        <div className="bg-white rounded-3xl border border-slate-200/90 overflow-hidden shadow-2xs">
-                            <div className="p-4 sm:p-5 border-b border-slate-100 flex items-center justify-between">
+                        <div className="bg-white rounded-3xl border border-[#E7E2D8] overflow-hidden shadow-2xs">
+                            <div className="p-4 sm:p-5 border-b border-[#F0ECE3] flex items-center justify-between">
                                 <div>
-                                    <h3 className="text-sm font-black text-[#0B1528] tracking-tight">
+                                    <h3 className="text-sm font-black text-[#111111] tracking-tight">
                                         Audit Trail of Patient Payments
                                     </h3>
-                                    <p className="text-xs text-slate-500 font-medium">
+                                    <p className="text-xs text-[#666666] font-medium">
                                         Reconciled transactions across clinical visits and installment packages
                                     </p>
                                 </div>
@@ -2690,7 +2690,7 @@ export default function PatientProfileView({
 
                             <div className="overflow-x-auto">
                                 <table className="w-full text-xs text-left">
-                                    <thead className="bg-slate-50/90 border-b border-slate-200/90 text-slate-500 uppercase text-[10px] font-bold tracking-wider">
+                                    <thead className="bg-[#FAFAF9]/90 border-b border-[#E7E2D8] text-[#666666] uppercase text-[10px] font-bold tracking-wider">
                                         <tr>
                                             <th className="px-5 py-3">Date</th>
                                             <th className="px-5 py-3">Procedure / Package</th>
@@ -2700,20 +2700,20 @@ export default function PatientProfileView({
                                             <th className="px-5 py-3 text-right">Invoice</th>
                                         </tr>
                                     </thead>
-                                    <tbody className="divide-y divide-slate-100 font-medium">
+                                    <tbody className="divide-y divide-[#F0ECE3] font-medium">
                                         {allLedgerPayments.map((p) => {
                                             const isRefund = p.type === "REFUND";
                                             const isRealPayment = !isRefund && !String(p.id).startsWith("apt-");
                                             return (
-                                                <tr key={p.id} className="hover:bg-slate-50/70 transition-colors">
-                                                    <td className="px-5 py-3.5 font-bold text-slate-900 whitespace-nowrap">
+                                                <tr key={p.id} className="hover:bg-[#FAFAF9]/70 transition-colors">
+                                                    <td className="px-5 py-3.5 font-bold text-[#111111] whitespace-nowrap">
                                                         {formatDate(p.date)}
                                                     </td>
-                                                    <td className="px-5 py-3.5 font-bold text-[#0B1528]">
+                                                    <td className="px-5 py-3.5 font-bold text-[#111111]">
                                                         {p.treatmentName}
                                                     </td>
                                                     <td className="px-5 py-3.5">
-                                                        <span className="px-2.5 py-0.5 rounded-md bg-slate-100 text-slate-700 font-bold text-[10px] border border-slate-200">
+                                                        <span className="px-2.5 py-0.5 rounded-md bg-[#F5F3EE] text-[#404040] font-bold text-[10px] border border-[#E7E2D8]">
                                                             {getPaymentMethodLabel(p.method)}
                                                         </span>
                                                         {isRefund && (
@@ -2722,7 +2722,7 @@ export default function PatientProfileView({
                                                             </span>
                                                         )}
                                                     </td>
-                                                    <td className="px-5 py-3.5 text-slate-500 max-w-[200px] truncate">
+                                                    <td className="px-5 py-3.5 text-[#666666] max-w-[200px] truncate">
                                                         {p.notes || "—"}
                                                     </td>
                                                     <td className={`px-5 py-3.5 text-right font-black text-sm whitespace-nowrap ${isRefund ? "text-rose-700" : "text-emerald-700"}`}>
@@ -2741,7 +2741,7 @@ export default function PatientProfileView({
                                                         <button
                                                             type="button"
                                                             onClick={() => handleOpenReceiptForPayment(p)}
-                                                            className="inline-flex items-center gap-1 text-xs font-bold text-teal-800 hover:text-teal-900 bg-teal-50 hover:bg-teal-100 px-3 py-1 rounded-xl border border-teal-200 transition-colors cursor-pointer"
+                                                            className="inline-flex items-center gap-1 text-xs font-bold text-[#8A5E00] hover:text-[#8A5E00] bg-[#FFFDF2] hover:bg-[#FEF3C7] px-3 py-1 rounded-xl border border-[#EADBC1] transition-colors cursor-pointer"
                                                         >
                                                             <PrintOutlined sx={{ fontSize: 13 }} />
                                                             <span>Official Receipt</span>

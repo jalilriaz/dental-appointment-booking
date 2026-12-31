@@ -23,7 +23,7 @@ export default function SearchInput({
         <div className={cn("relative min-w-0", className)}>
             <SearchOutlined
                 sx={{ fontSize: 16 }}
-                className="absolute left-3 top-1/2 -translate-y-1/2 text-slate-400 pointer-events-none"
+                className="absolute left-3 top-1/2 -translate-y-1/2 text-[#737373] pointer-events-none"
             />
             <input
                 type="text"
@@ -31,14 +31,14 @@ export default function SearchInput({
                 onChange={(e) => onChange(e.target.value)}
                 placeholder={placeholder}
                 aria-label={ariaLabel}
-                className="w-full pl-9 pr-8 py-1.5 text-xs sm:text-sm bg-slate-50 border border-slate-200 rounded-xl text-slate-800 placeholder-slate-400 focus:bg-white focus:border-teal-600 focus:ring-2 focus:ring-teal-500/20 outline-none font-medium transition-colors"
+                className="w-full pl-9 pr-8 py-1.5 text-xs sm:text-sm bg-[#FAFAF9] border border-[#E7E2D8] rounded-xl text-[#262626] placeholder-[#737373] focus:bg-white focus:border-[#CA8A04] focus:ring-2 focus:ring-[#CA8A04]/20 outline-none font-medium transition-colors"
             />
             {value && (
                 <button
                     type="button"
                     onClick={() => onChange("")}
                     aria-label="Clear search"
-                    className="absolute right-2.5 top-1/2 -translate-y-1/2 p-0.5 rounded-md text-slate-400 hover:text-slate-700 focus-visible:ring-2 focus-visible:ring-teal-500 cursor-pointer"
+                    className="absolute right-2.5 top-1/2 -translate-y-1/2 p-0.5 rounded-md text-[#737373] hover:text-[#404040] focus-visible:ring-2 focus-visible:ring-[#CA8A04] cursor-pointer"
                 >
                     <CloseOutlined sx={{ fontSize: 14 }} />
                 </button>

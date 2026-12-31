@@ -26,10 +26,10 @@ export default function ServicesTable({
     onRequestRemove,
 }: ServicesTableProps) {
     return (
-        <div className="bg-white rounded-2xl border border-slate-200/80 overflow-hidden">
+        <div className="bg-white rounded-2xl border border-[#E7E2D8] overflow-hidden">
             <div className="overflow-x-auto">
                 <table className="w-full text-left text-xs">
-                    <thead className="bg-slate-50/90 border-b border-slate-200/80 text-slate-500 font-semibold">
+                    <thead className="bg-[#FAFAF9]/90 border-b border-[#E7E2D8] text-[#666666] font-semibold">
                         <tr>
                             <th className="px-4 py-3">Service</th>
                             <th className="px-4 py-3">Category</th>
@@ -40,10 +40,10 @@ export default function ServicesTable({
                             <th className="px-4 py-3 text-right">Actions</th>
                         </tr>
                     </thead>
-                    <tbody className="divide-y divide-slate-100">
+                    <tbody className="divide-y divide-[#F0ECE3]">
                         {services.length === 0 ? (
                             <tr>
-                                <td colSpan={7} className="py-10 text-center text-slate-500">
+                                <td colSpan={7} className="py-10 text-center text-[#666666]">
                                     No services match the current filters.
                                 </td>
                             </tr>
@@ -51,36 +51,36 @@ export default function ServicesTable({
                             const refs = totalRefs(s);
                             const busy = busyId === s.id;
                             return (
-                                <tr key={s.id} className="hover:bg-slate-50/60 transition-colors">
+                                <tr key={s.id} className="hover:bg-[#FAFAF9] transition-colors">
                                     <td className="px-4 py-3">
                                         <div className="flex items-center gap-2.5">
                                             {s.imageUrl ? (
-                                                <img src={s.imageUrl} alt={s.name} className="size-9 rounded-lg object-cover border border-slate-200 shrink-0" />
+                                                <img src={s.imageUrl} alt={s.name} className="size-9 rounded-lg object-cover border border-[#E7E2D8] shrink-0" />
                                             ) : (
-                                                <div className="size-9 rounded-lg bg-teal-50 border border-teal-200/70 text-teal-800 font-bold flex items-center justify-center shrink-0">
+                                                <div className="size-9 rounded-lg bg-[#FFFDF2] border border-[#EADBC1]/70 text-[#8A5E00] font-bold flex items-center justify-center shrink-0">
                                                     {s.name.charAt(0).toUpperCase()}
                                                 </div>
                                             )}
                                             <div className="min-w-0">
-                                                <p className="font-semibold text-slate-900 truncate">{s.name}</p>
+                                                <p className="font-semibold text-[#111111] truncate">{s.name}</p>
                                                 {s.isMultiSession && (
-                                                    <span className="text-[10px] font-medium text-teal-700">
+                                                    <span className="text-[10px] font-medium text-[#8A5E00]">
                                                         Multi-session ({s.defaultSessions} visits)
                                                     </span>
                                                 )}
                                             </div>
                                         </div>
                                     </td>
-                                    <td className="px-4 py-3 text-slate-600">{s.category}</td>
-                                    <td className="px-4 py-3 text-slate-700 whitespace-nowrap">{s.durationMin} min</td>
+                                    <td className="px-4 py-3 text-[#525252]">{s.category}</td>
+                                    <td className="px-4 py-3 text-[#404040] whitespace-nowrap">{s.durationMin} min</td>
                                     <td className="px-4 py-3 whitespace-nowrap">
                                         {s.discountedPrice && s.discountedPrice < s.price ? (
                                             <div className="flex items-center gap-1.5">
-                                                <span className="font-bold text-slate-900">{formatPKR(s.discountedPrice)}</span>
-                                                <span className="line-through text-slate-400">{formatPKR(s.price)}</span>
+                                                <span className="font-bold text-[#111111]">{formatPKR(s.discountedPrice)}</span>
+                                                <span className="line-through text-[#737373]">{formatPKR(s.price)}</span>
                                             </div>
                                         ) : (
-                                            <span className="font-bold text-slate-900">{formatPKR(s.price)}</span>
+                                            <span className="font-bold text-[#111111]">{formatPKR(s.price)}</span>
                                         )}
                                     </td>
                                     <td className="px-4 py-3">
@@ -89,7 +89,7 @@ export default function ServicesTable({
                                                 type="button"
                                                 disabled={busy}
                                                 onClick={() => onToggleActive(s)}
-                                                className={`px-2 py-0.5 rounded-full text-[10px] font-semibold border cursor-pointer ${s.isActive ? "bg-teal-50 text-teal-800 border-teal-200" : "bg-slate-100 text-slate-600 border-slate-200"}`}
+                                                className={`px-2 py-0.5 rounded-full text-[10px] font-semibold border cursor-pointer ${s.isActive ? "bg-[#FFFDF2] text-[#8A5E00] border-[#EADBC1]" : "bg-[#F5F3EE] text-[#525252] border-[#E7E2D8]"}`}
                                             >
                                                 {s.isActive ? "Active" : "Inactive"}
                                             </button>
@@ -105,10 +105,10 @@ export default function ServicesTable({
                                             </button>
                                         </div>
                                     </td>
-                                    <td className="px-4 py-3 text-slate-700 font-semibold">{s._count?.appointments || 0}</td>
+                                    <td className="px-4 py-3 text-[#404040] font-semibold">{s._count?.appointments || 0}</td>
                                     <td className="px-4 py-3 text-right whitespace-nowrap">
                                         <div className="inline-flex items-center gap-1">
-                                            <button type="button" onClick={() => onEdit(s)} aria-label={`Edit ${s.name}`} className="p-1.5 rounded-lg border border-slate-200 text-slate-600 hover:bg-slate-100 cursor-pointer">
+                                            <button type="button" onClick={() => onEdit(s)} aria-label={`Edit ${s.name}`} className="p-1.5 rounded-lg border border-[#E7E2D8] text-[#525252] hover:bg-[#F5F3EE] cursor-pointer">
                                                 <EditOutlined sx={{ fontSize: 15 }} />
                                             </button>
                                             <button
