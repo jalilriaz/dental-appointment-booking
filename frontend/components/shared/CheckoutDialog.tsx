@@ -184,11 +184,13 @@ export default function CheckoutDialog({
             if (initialFlat > 0 && initialPrice > 0) {
                 initialPct = Math.min(100, Math.round((initialFlat / initialPrice) * 100));
             }
-            setDiscountMode("PERCENT");
+            // A booked rupee discount that is not a whole percent must stay in rupees
+            const isWholePercent = Math.round((initialPrice * initialPct) / 100) === initialFlat;
+            setDiscountMode(isWholePercent ? "PERCENT" : "AMOUNT");
             setDiscountPercent(String(initialPct));
             setFlatDiscountAmount(String(initialFlat));
 
-            const initialDiscountAmount = Math.round((initialPrice * initialPct) / 100);
+            const initialDiscountAmount = Math.min(initialPrice, initialFlat);
             const initialNet = Math.max(0, initialPrice - initialDiscountAmount);
 
             const defaultOngoing =
@@ -230,7 +232,9 @@ export default function CheckoutDialog({
         billedPrice > 0 ? Math.min(100, Math.round((discountAmount / billedPrice) * 100)) : 0;
     const netTotal = Math.max(0, billedPrice - discountAmount);
 
-    const enteredPaid = amountValue !== "" ? Number(amountValue) : (isLinkedPlan ? 0 : netTotal);
+    // On a plan, an empty box means nothing was collected, never the whole fee
+    const blankPaid = isMultiSession ? 0 : netTotal;
+    const enteredPaid = amountValue !== "" ? Number(amountValue) : blankPaid;
     const remainingBalanceDue = isLinkedPlan
         ? Math.max(0, remainingBalance - enteredPaid)
         : Math.max(0, netTotal - enteredPaid);
@@ -271,7 +275,7 @@ export default function CheckoutDialog({
     };
 
     const handleConfirm = (printReceipt = false) => {
-        const paid = Number(amountValue !== "" ? amountValue : (isLinkedPlan ? 0 : netTotal));
+        const paid = enteredPaid;
 
         onConfirm(paid, billedPrice, discountAmount, {
             paymentMethod,
@@ -513,7 +517,7 @@ export default function CheckoutDialog({
                                 value={amountValue}
                                 onChange={(e) => setAmountValue(e.target.value)}
                                 min={0}
-                                placeholder={isLinkedPlan ? "Enter installment amount..." : String(netTotal)}
+                                placeholder={isMultiSession ? "Enter installment amount..." : String(netTotal)}
                                 className="bg-white border-[#D6D0C4] pl-8 h-10 text-sm text-[#111111] font-semibold focus:border-[#CA8A04] focus:ring-2 focus:ring-[#CA8A04]/20"
                                 autoFocus
                             />
