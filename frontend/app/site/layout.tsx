@@ -3,6 +3,7 @@ import type { Metadata } from "next";
 import { Cinzel, Cormorant_Garamond, Poppins } from "next/font/google";
 import SiteHeader from "@/components/elite-site/SiteHeader";
 import SiteFooter from "@/components/elite-site/SiteFooter";
+import SiteNoticeBanner from "@/components/elite-site/SiteNoticeBanner";
 import WhatsAppFloat from "@/components/elite-site/WhatsAppFloat";
 import "./elite-site.css";
 
@@ -43,6 +44,7 @@ export default function EliteSiteLayout({
     <div
       className={`elite-site-root ${cinzel.variable} ${cormorant.variable} ${poppins.variable}`}
     >
+      <SiteNoticeBanner />
       <SiteHeader />
       <main>{children}</main>
       <SiteFooter />

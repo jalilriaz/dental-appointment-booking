@@ -27,6 +27,12 @@ export const ELITE_CLINIC = {
   instagramUrl: "https://instagram.com/elitedental_aestheticscentre/",
   mapsUrl:
     "https://www.google.com/maps/search/?api=1&query=Elite+Dental+Centre+Doctors+Plaza+G-8+Markaz+Islamabad",
+  mapsDirectionsUrl:
+    "https://www.google.com/maps/dir/?api=1&destination=Elite+Dental+%26+Aesthetic+Centre+G-8+Markaz+Islamabad",
+  mapsEmbedUrl:
+    "https://maps.google.com/maps?q=Elite+Dental+%26+Aesthetic+Centre,+G-8+Markaz,+Islamabad&t=&z=16&ie=UTF8&iwloc=&output=embed",
+  hoursWeekdays: "12:00 PM – 8:00 PM (Mon – Sat)",
+  hoursSunday: "Sunday: Closed",
   googleSearchUrl:
     "https://www.google.com/search?q=elite+dental+%26+aesthetic+centre+islamabad",
   address:

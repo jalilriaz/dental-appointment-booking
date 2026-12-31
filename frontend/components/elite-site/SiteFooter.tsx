@@ -78,6 +78,9 @@ export default function SiteFooter() {
             <li>
               <Link href={siteAnchor("reviews")}>Reviews</Link>
             </li>
+            <li>
+              <Link href="/login">Staff / Doctor Login</Link>
+            </li>
           </ul>
         </div>
 

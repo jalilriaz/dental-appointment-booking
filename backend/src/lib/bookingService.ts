@@ -6,7 +6,6 @@ import { isSundayInKarachi, parseKarachiDateTime } from "./timezone";
 import { generateRandomPatientPasswordHash } from "./security";
 import { ALL_TREATMENTS } from "./treatmentsData";
 import { sendAppointmentConfirmationEmail } from "./email";
-import { dispatchN8nBookingWebhook } from "./n8n";
 import {
     checkDoctorAvailability,
     getEligibleDoctorsForBooking,
@@ -620,66 +619,10 @@ export async function createAppointment(input: CreateAppointmentInput): Promise<
             }
         })();
 
-        // Dispatch WhatsApp confirmation via n8n webhook and log in NotificationLog
-        let whatsappConfirmation: { sent: boolean; error?: string } = {
+        const whatsappConfirmation: { sent: boolean; error?: string } = {
             sent: false,
-            error: "No phone number available for WhatsApp confirmation",
+            error: "Automated WhatsApp bot/n8n disabled",
         };
-        try {
-            const recipientPhone = canonicalPhone || user.phone || guestPhone || phone;
-            const previewText = `${treatment.name} visit on ${formatDate(startTime)} at ${formatTime(startTime)}`.slice(0, 140);
-            if (recipientPhone) {
-                const n8nResult = await dispatchN8nBookingWebhook({
-                    phone: recipientPhone,
-                    patientName: user.name || patientName || guestName || "Valued Patient",
-                    treatmentName: treatment.name,
-                    doctorName: appointment.doctor?.name || "Attending Dentist",
-                    date: formatDate(startTime),
-                    time: formatTime(startTime),
-                    appointmentId: appointment.id,
-                    patientCode,
-                    bookedBy,
-                    sessionLabel: assignedSessionLabel,
-                    isMultiSession: Boolean(targetPtId),
-                });
-                whatsappConfirmation = {
-                    sent: n8nResult.success,
-                    error: n8nResult.error,
-                };
-                await prisma.notificationLog.create({
-                    data: {
-                        patientId: user.id,
-                        appointmentId: appointment.id,
-                        channel: "WHATSAPP",
-                        recipient: recipientPhone,
-                        templateKey: "booking_confirmation",
-                        messagePreview: previewText,
-                        status: n8nResult.success ? "SENT" : "FAILED",
-                        errorMessage: n8nResult.error || null,
-                        sentAt: n8nResult.success ? new Date() : null,
-                    },
-                }).catch(() => {});
-            } else {
-                await prisma.notificationLog.create({
-                    data: {
-                        patientId: user.id,
-                        appointmentId: appointment.id,
-                        channel: "WHATSAPP",
-                        recipient: "missing",
-                        templateKey: "booking_confirmation",
-                        messagePreview: previewText,
-                        status: "SKIPPED",
-                        errorMessage: "No phone number on file",
-                    },
-                }).catch(() => {});
-            }
-        } catch (n8nErr: any) {
-            console.error("[BookingService] n8n WhatsApp notification non-fatal error:", n8nErr);
-            whatsappConfirmation = {
-                sent: false,
-                error: n8nErr?.message || "Failed to dispatch WhatsApp confirmation",
-            };
-        }
 
         // 5. Revalidate views
         revalidatePath("/admin");

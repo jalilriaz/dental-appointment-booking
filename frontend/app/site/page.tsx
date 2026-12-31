@@ -6,6 +6,7 @@ import ServicesSection from "@/components/elite-site/ServicesSection";
 import CasesSection from "@/components/elite-site/CasesSection";
 import WhyChooseUsSection from "@/components/elite-site/WhyChooseUsSection";
 import ReviewsCarousel from "@/components/elite-site/ReviewsCarousel";
+import LocationHoursSection from "@/components/elite-site/LocationHoursSection";
 
 export const metadata: Metadata = {
   title: "Elite Dental Centre | Dental Clinic in Islamabad",
@@ -22,6 +23,7 @@ export default function EliteSiteHomePage() {
       <CasesSection />
       <WhyChooseUsSection />
       <ReviewsCarousel />
+      <LocationHoursSection />
     </>
   );
 }

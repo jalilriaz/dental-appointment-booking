@@ -1,11 +1,69 @@
 "use client";
 
-import React, { useRef, useState } from "react";
-import { PATIENT_REVIEWS } from "@/lib/elite-site/data";
+import React, { useEffect, useRef, useState } from "react";
+import { fetchApi } from "@/lib/api-client";
+import { PATIENT_REVIEWS, type ReviewItem } from "@/lib/elite-site/data";
+import FeedbackModal from "./FeedbackModal";
+
+interface ApiReview {
+  id?: string;
+  name?: string;
+  patientName?: string;
+  rating?: number;
+  treatmentName?: string;
+  comment?: string;
+}
 
 export default function ReviewsCarousel() {
   const trackRef = useRef<HTMLDivElement | null>(null);
   const [activeIndex, setActiveIndex] = useState(0);
+  const [reviews, setReviews] = useState<ReviewItem[]>(PATIENT_REVIEWS);
+  const [modalOpen, setModalOpen] = useState(false);
+
+  useEffect(() => {
+    let isMounted = true;
+
+    async function loadApprovedReviews() {
+      try {
+        const res = await fetchApi("/api/feedback", { credentials: "include" });
+        if (!res.ok) return;
+        const data = await res.json();
+        if (!isMounted || !Array.isArray(data?.reviews) || data.reviews.length === 0) {
+          return;
+        }
+
+        const approvedFromDb: ReviewItem[] = (data.reviews as ApiReview[])
+          .filter((r) => (r.comment || "").trim().length > 0)
+          .map((r) => {
+            const displayName = (r.name || r.patientName || "Patient").trim();
+            const starsCount = Math.max(1, Math.min(5, Number(r.rating) || 5));
+            return {
+              initial: displayName.charAt(0).toUpperCase() || "P",
+              name: displayName,
+              role: r.treatmentName || "Verified Patient",
+              text: r.comment!.trim(),
+              source: `${"★".repeat(starsCount)} · Verified Review`,
+            };
+          });
+
+        const seen = new Set(
+          approvedFromDb.map((r) => `${r.name.toLowerCase()}::${r.text.toLowerCase()}`)
+        );
+        const fallback = PATIENT_REVIEWS.filter(
+          (r) => !seen.has(`${r.name.toLowerCase()}::${r.text.toLowerCase()}`)
+        );
+
+        setReviews([...approvedFromDb, ...fallback]);
+      } catch {
+        // Keep static reviews if backend is unavailable
+      }
+    }
+
+    loadApprovedReviews();
+    return () => {
+      isMounted = false;
+    };
+  }, []);
 
   const getStep = () => {
     const track = trackRef.current;
@@ -58,17 +116,26 @@ export default function ReviewsCarousel() {
 
           <div className="rating-box">
             <div className="rating-stars">★★★★★</div>
-            <div className="rating-text">Google Reviews</div>
+            <div className="rating-text">Google &amp; Verified Reviews</div>
           </div>
 
-          <a
-            href="https://www.google.com/search?q=Elite+Dental+%26+Aesthetic+Centre+Islamabad+reviews"
-            target="_blank"
-            rel="noopener noreferrer"
-            className="write-review-btn"
-          >
-            Write a Review
-          </a>
+          <div className="reviews-summary-actions">
+            <button
+              type="button"
+              className="write-review-btn"
+              onClick={() => setModalOpen(true)}
+            >
+              Share Feedback
+            </button>
+            <a
+              href="https://www.google.com/search?q=Elite+Dental+%26+Aesthetic+Centre+Islamabad+reviews"
+              target="_blank"
+              rel="noopener noreferrer"
+              className="write-review-btn write-review-btn-outline"
+            >
+              Write Google Review
+            </a>
+          </div>
         </div>
 
         <div className="reviews-wrapper">
@@ -87,8 +154,8 @@ export default function ReviewsCarousel() {
             ref={trackRef}
             onScroll={handleScroll}
           >
-            {PATIENT_REVIEWS.map((review) => (
-              <article className="review-card" key={review.name}>
+            {reviews.map((review, idx) => (
+              <article className="review-card" key={`${review.name}-${idx}`}>
                 <div className="review-top">
                   <div className="review-avatar">{review.initial}</div>
                   <div className="review-user">
@@ -116,9 +183,9 @@ export default function ReviewsCarousel() {
         </div>
 
         <div className="review-dots" id="reviewDots">
-          {PATIENT_REVIEWS.map((review, index) => (
+          {reviews.map((review, index) => (
             <button
-              key={review.name}
+              key={`${review.name}-dot-${index}`}
               type="button"
               className={activeIndex === index ? "active" : ""}
               aria-label={`Review ${index + 1}`}
@@ -127,6 +194,8 @@ export default function ReviewsCarousel() {
           ))}
         </div>
       </div>
+
+      <FeedbackModal isOpen={modalOpen} onClose={() => setModalOpen(false)} />
     </section>
   );
 }

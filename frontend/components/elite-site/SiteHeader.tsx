@@ -11,6 +11,7 @@ import {
   GlobeIcon,
   HomeIcon,
   ImagesIcon,
+  PortalIcon,
   StarIcon,
   ToothIcon,
   UserIcon,
@@ -46,6 +47,11 @@ const MENU_ITEMS = [
     label: "Reviews",
     href: siteAnchor("reviews"),
     icon: StarIcon,
+  },
+  {
+    label: "Portal",
+    href: "/login",
+    icon: PortalIcon,
   },
 ];
 

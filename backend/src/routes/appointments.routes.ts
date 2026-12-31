@@ -27,7 +27,6 @@ import {
     getPrecautionsForTreatment,
     formatPrecautionsMessage,
     generateWhatsAppDeepLink,
-    dispatchN8nPrecautionsWebhook,
 } from '../lib/precautions';
 import { ALL_TREATMENTS } from '../lib/treatmentsData';
 
@@ -1387,7 +1386,6 @@ router.get('/:id/send-precautions', requireAuth, requireRole('ADMIN', 'STAFF'), 
             precautions: precautionsList,
             message,
             whatsappUrl,
-            n8nConfigured: Boolean(process.env.N8N_WEBHOOK_URL),
         });
     } catch (error) {
         console.error('Failed to load precautions preview:', error);
@@ -1429,20 +1427,12 @@ router.post('/:id/send-precautions', requireAuth, requireRole('ADMIN', 'STAFF'),
             doctorName: 'Attending Dentist',
         });
 
-        const result = await dispatchN8nPrecautionsWebhook({
-            patientName,
-            phone: patientPhone,
-            treatmentName: appointment.treatment.name,
-            precautions: precautionsList,
-            message,
-            appointmentId: appointment.id,
-        });
+        const whatsappUrl = generateWhatsAppDeepLink(patientPhone, message);
 
         return res.json({
             success: true,
-            n8nDispatched: result.success,
-            n8nError: result.error,
-            dispatched: result,
+            whatsappUrl,
+            message,
             patientPhone,
         });
     } catch (error) {

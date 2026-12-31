@@ -2117,3 +2117,377 @@
   .elite-site-root .gallery-item img { height: 170px; }
   .elite-site-root .gallery-footer h2 { font-size: 24px; }
 }
+
+
+/* =========================================
+   CLINIC NOTICE BANNER
+========================================= */
+.elite-site-root .elite-notice-banner {
+  width: 100%;
+  background: linear-gradient(90deg, #0a0a0a 0%, #1c1704 50%, #0a0a0a 100%);
+  color: #ffffff;
+  border-bottom: 1px solid rgba(255, 215, 0, 0.35);
+  padding: 9px 18px;
+  font-size: 13px;
+  line-height: 1.5;
+}
+
+.elite-site-root .elite-notice-inner {
+  max-width: 1200px;
+  margin: 0 auto;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  gap: 10px;
+  flex-wrap: wrap;
+  text-align: center;
+}
+
+.elite-site-root .elite-notice-badge {
+  display: inline-block;
+  padding: 2px 9px;
+  border-radius: 999px;
+  background: #FFD700;
+  color: #000000;
+  font-size: 10px;
+  font-weight: 700;
+  letter-spacing: 1px;
+  text-transform: uppercase;
+}
+
+.elite-site-root .elite-notice-text {
+  margin: 0;
+  color: #f3f3f3;
+}
+
+.elite-site-root .elite-notice-text strong {
+  color: #FFD700;
+}
+
+.elite-site-root .elite-notice-sep {
+  color: #FFD700;
+  margin: 0 4px;
+}
+
+
+/* =========================================
+   CLINIC LOCATION & WORKING HOURS
+========================================= */
+.elite-site-root .elite-location-section {
+  width: 100%;
+  background: #000000;
+  color: #ffffff;
+  padding: 75px 25px;
+  border-top: 1px solid #222222;
+}
+
+.elite-site-root .elite-location-container {
+  max-width: 1200px;
+  margin: 0 auto;
+}
+
+.elite-site-root .elite-location-grid {
+  display: grid;
+  grid-template-columns: 1fr 1.25fr;
+  gap: 45px;
+  align-items: center;
+}
+
+.elite-site-root .elite-location-eyebrow {
+  display: block;
+  color: #FFD700;
+  font-size: 13px;
+  font-weight: 700;
+  letter-spacing: 2px;
+  margin-bottom: 12px;
+}
+
+.elite-site-root .elite-location-info h2 {
+  font-size: 36px;
+  line-height: 1.2;
+  color: #ffffff;
+  margin: 0 0 16px;
+  font-weight: 700;
+}
+
+.elite-site-root .elite-location-lead {
+  color: #bbbbbb;
+  font-size: 15px;
+  line-height: 1.7;
+  margin: 0 0 24px;
+}
+
+.elite-site-root .elite-hours-card {
+  background: #101010;
+  border: 1px solid #292929;
+  border-radius: 16px;
+  padding: 22px 24px;
+  margin-bottom: 24px;
+}
+
+.elite-site-root .elite-hours-card h3 {
+  color: #FFD700;
+  font-size: 15px;
+  text-transform: uppercase;
+  letter-spacing: 1.5px;
+  margin: 0 0 14px;
+}
+
+.elite-site-root .elite-hours-row {
+  display: flex;
+  justify-content: space-between;
+  align-items: center;
+  gap: 12px;
+  padding: 8px 0;
+  font-size: 14px;
+  color: #dddddd;
+  border-bottom: 1px solid #222222;
+}
+
+.elite-site-root .elite-hours-row:last-child {
+  border-bottom: none;
+  padding-bottom: 0;
+}
+
+.elite-site-root .elite-hours-row strong {
+  color: #ffffff;
+}
+
+.elite-site-root .elite-hours-closed strong {
+  color: #FFD700;
+}
+
+.elite-site-root .elite-map-btn {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  padding: 13px 24px;
+  background: #FFD700;
+  color: #000000;
+  border-radius: 6px;
+  text-decoration: none;
+  font-size: 14px;
+  font-weight: 700;
+  transition: 0.3s ease;
+}
+
+.elite-site-root .elite-map-btn:hover {
+  background: #ffffff;
+  color: #000000;
+  transform: translateY(-2px);
+}
+
+.elite-site-root .elite-map-frame {
+  width: 100%;
+  height: 390px;
+  border-radius: 22px;
+  overflow: hidden;
+  border: 1px solid rgba(255, 215, 0, 0.35);
+  background: #111111;
+  box-shadow: 0 15px 40px rgba(0, 0, 0, 0.45);
+}
+
+@media (max-width: 900px) {
+  .elite-site-root .elite-location-grid {
+    grid-template-columns: 1fr;
+    gap: 30px;
+  }
+  .elite-site-root .elite-map-frame {
+    height: 320px;
+  }
+}
+
+@media (max-width: 600px) {
+  .elite-site-root .elite-location-section {
+    padding: 55px 16px;
+  }
+  .elite-site-root .elite-location-info h2 {
+    font-size: 28px;
+  }
+  .elite-site-root .elite-map-btn {
+    width: 100%;
+  }
+  .elite-site-root .elite-map-frame {
+    height: 280px;
+    border-radius: 16px;
+  }
+}
+
+
+/* =========================================
+   FEEDBACK MODAL & SUMMARY ACTIONS
+========================================= */
+.elite-site-root .reviews-summary-actions {
+  display: flex;
+  align-items: center;
+  gap: 10px;
+  flex-wrap: wrap;
+  justify-content: center;
+}
+
+.elite-site-root .write-review-btn {
+  border: none;
+  cursor: pointer;
+}
+
+.elite-site-root .write-review-btn-outline {
+  background: transparent;
+  color: #FFD700;
+  border: 1px solid #FFD700;
+}
+
+.elite-site-root .write-review-btn-outline:hover {
+  background: #FFD700;
+  color: #000000;
+}
+
+.elite-site-root .elite-modal-backdrop {
+  position: fixed;
+  inset: 0;
+  z-index: 99999;
+  background: rgba(0, 0, 0, 0.8);
+  backdrop-filter: blur(4px);
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  padding: 18px;
+}
+
+.elite-site-root .elite-modal-card {
+  width: 100%;
+  max-width: 500px;
+  background: #0d0d0d;
+  color: #ffffff;
+  border: 1px solid rgba(255, 215, 0, 0.45);
+  border-radius: 20px;
+  padding: 28px;
+  box-shadow: 0 25px 60px rgba(0, 0, 0, 0.65);
+}
+
+.elite-site-root .elite-modal-header {
+  display: flex;
+  justify-content: space-between;
+  align-items: flex-start;
+  gap: 16px;
+  margin-bottom: 20px;
+}
+
+.elite-site-root .elite-modal-eyebrow {
+  display: block;
+  font-size: 11px;
+  font-weight: 700;
+  letter-spacing: 2px;
+  color: #FFD700;
+  margin-bottom: 6px;
+}
+
+.elite-site-root .elite-modal-header h3 {
+  margin: 0;
+  font-size: 24px;
+  color: #ffffff;
+}
+
+.elite-site-root .elite-modal-close {
+  width: 36px;
+  height: 36px;
+  border-radius: 50%;
+  border: 1px solid #333333;
+  background: #1a1a1a;
+  color: #FFD700;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  cursor: pointer;
+}
+
+.elite-site-root .elite-modal-close:hover {
+  background: #FFD700;
+  color: #000000;
+}
+
+.elite-site-root .elite-modal-form {
+  display: flex;
+  flex-direction: column;
+  gap: 14px;
+}
+
+.elite-site-root .elite-field label {
+  display: block;
+  font-size: 12px;
+  font-weight: 600;
+  color: #cccccc;
+  margin-bottom: 6px;
+}
+
+.elite-site-root .elite-field input,
+.elite-site-root .elite-field select,
+.elite-site-root .elite-field textarea {
+  width: 100%;
+  background: #161616;
+  color: #ffffff;
+  border: 1px solid #333333;
+  border-radius: 10px;
+  padding: 10px 13px;
+  font-size: 14px;
+  font-family: inherit;
+  outline: none;
+}
+
+.elite-site-root .elite-field input:focus,
+.elite-site-root .elite-field select:focus,
+.elite-site-root .elite-field textarea:focus {
+  border-color: #FFD700;
+}
+
+.elite-site-root .elite-rating-picker {
+  display: flex;
+  gap: 6px;
+}
+
+.elite-site-root .elite-rating-picker button {
+  background: transparent;
+  border: none;
+  color: #444444;
+  cursor: pointer;
+  padding: 2px;
+  transition: color 0.15s ease;
+}
+
+.elite-site-root .elite-rating-picker button.active {
+  color: #FFD700;
+}
+
+.elite-site-root .elite-modal-error {
+  margin: 0;
+  color: #f87171;
+  font-size: 13px;
+}
+
+.elite-site-root .elite-modal-success p {
+  color: #e5e5e5;
+  font-size: 15px;
+  line-height: 1.7;
+  margin: 0 0 20px;
+}
+
+.elite-site-root .elite-modal-submit {
+  width: 100%;
+  padding: 13px 20px;
+  border: none;
+  border-radius: 10px;
+  background: #FFD700;
+  color: #000000;
+  font-size: 14px;
+  font-weight: 700;
+  cursor: pointer;
+  transition: 0.2s ease;
+}
+
+.elite-site-root .elite-modal-submit:hover:not(:disabled) {
+  background: #ffffff;
+}
+
+.elite-site-root .elite-modal-submit:disabled {
+  opacity: 0.6;
+  cursor: not-allowed;
+}

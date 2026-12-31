@@ -12,11 +12,6 @@ import { getKarachiDateKey } from "@/lib/format";
 import { getKarachiBoundsForDateKey } from "@/lib/karachi-date";
 import { calculatePlanFinancialState } from "@/lib/services/moneyMath";
 import type { PaymentMethodValue } from "@/lib/constants/payment-methods";
-import {
-    getPrecautionsForTreatment,
-    formatPrecautionsMessage,
-    dispatchN8nPrecautionsWebhook
-} from "@/lib/precautions";
 
 export interface CheckoutOptions {
     appointmentId: string;
@@ -356,37 +351,7 @@ export async function checkoutAppointment(
             }
         }
 
-        // 7. Dispatch Care Precautions Webhook
-        const patientPhone = appointment.guestPhone || appointment.patient?.phone;
-        const patientName = appointment.guestName || appointment.patient?.name || "Valued Patient";
-        if (patientPhone) {
-            (async () => {
-                try {
-                    const precautions = getPrecautionsForTreatment(
-                        appointment.treatment.name,
-                        appointment.treatment.instructions
-                    );
-                    const message = formatPrecautionsMessage({
-                        patientName,
-                        treatmentName: appointment.treatment.name,
-                        precautions,
-                        doctorName: checkedOutDoctor?.name || "Attending Dentist",
-                    });
-                    await dispatchN8nPrecautionsWebhook({
-                        phone: patientPhone,
-                        patientName,
-                        treatmentName: appointment.treatment.name,
-                        precautions,
-                        message,
-                        appointmentId: appointment.id,
-                    });
-                } catch (dispatchErr) {
-                    console.error("Auto precaution dispatch failed:", dispatchErr);
-                }
-            })();
-        }
-
-        // 8. Audit checkout & payment collection
+        // 7. Audit checkout & payment collection
         await logFrontendAudit({
             userId: auth.user.id,
             action: "CHECKOUT_PAYMENT",
