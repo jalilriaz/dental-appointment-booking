@@ -2,7 +2,7 @@ import prisma from "@/lib/prisma";
 import { getKarachiDateKey } from "@/lib/format";
 import { getKarachiBoundsForDateKey, shiftDateKey } from "@/lib/karachi-date";
 import { ALL_PAYMENT_METHODS } from "@/lib/constants/payment-methods";
-import { calculateCashBasisProfit } from "@/lib/services/moneyMath";
+import { calculateCashBasisProfit, splitByWeight } from "@/lib/services/moneyMath";
 import { buildPaginatedResult, normalizePageParams, paginateArray } from "@/lib/data/pagination";
 
 export { getAgingReport } from "@/lib/data/agingReport";
@@ -49,8 +49,17 @@ function buildDoctorFilterForPayment(doctorId?: string) {
             { appointment: { doctorId } },
             { appointment: { doctorId: null, checkedOutByDoctorId: doctorId } },
             { appointmentId: null, patientTreatment: { patient: { primaryDoctorId: doctorId } } },
+            { invoice: { items: { some: { performedByDoctorId: doctorId } } } },
         ],
     };
+}
+
+function paymentDoctorNames(
+    items: { performedByDoctor: { name: string } | null }[] | undefined,
+    fallback: string | null
+) {
+    const names = new Set((items ?? []).map((i) => i.performedByDoctor?.name ?? fallback).filter(Boolean));
+    return names.size ? Array.from(names).join(", ") : fallback;
 }
 
 function buildDoctorFilterForLabOrder(doctorId?: string) {
@@ -80,6 +89,18 @@ export async function getProfitReport(startDateKey: string, endDateKey: string, 
                     select: {
                         doctor: { select: { id: true, name: true, specialty: true } },
                         checkedOutByDoctor: { select: { id: true, name: true, specialty: true } },
+                    },
+                },
+                invoice: {
+                    select: {
+                        items: {
+                            select: {
+                                amount: true,
+                                description: true,
+                                treatment: { select: { name: true } },
+                                performedByDoctor: { select: { id: true, name: true, specialty: true } },
+                            },
+                        },
                     },
                 },
                 patientTreatment: {
@@ -311,47 +332,61 @@ export async function getProfitReport(startDateKey: string, endDateKey: string, 
     const byTreatment = new Map<string, { revenue: number; patientIds: Set<string>; paymentsCount: number }>();
 
     for (const p of payments) {
-        const cur = byMethod.get(p.method) || { payments: 0, refunds: 0 };
-        const doc =
+        const fallbackDoc =
             p.appointment?.doctor ??
             p.appointment?.checkedOutByDoctor ??
             p.patientTreatment.patient.primaryDoctor ??
             null;
-        const docAcc = ensureDoctor({
-            id: doc?.id ?? null,
-            name: doc?.name ?? "Unassigned",
-            specialty: doc?.specialty ?? "No doctor linked",
-        });
+        const planProcedure = p.patientTreatment.treatment.name;
+        // An invoice payment belongs to whoever performed each item, not to the plan that holds it
+        const items = p.invoice?.items ?? [];
+        const amounts = splitByWeight(p.amount, items.map((i) => i.amount));
+        const shares = items.length
+            ? items.map((i, idx) => ({
+                  amount: amounts[idx],
+                  doc: i.performedByDoctor ?? fallbackDoc,
+                  procName: i.treatment?.name ?? i.description,
+              }))
+            : [{ amount: p.amount, doc: fallbackDoc, procName: planProcedure }];
 
-        const pt = p.patientTreatment.patient;
-        const procName = p.patientTreatment.treatment.name;
-        const treatCur = byTreatment.get(procName) ?? { revenue: 0, patientIds: new Set(), paymentsCount: 0 };
-        const ptDetail = ensureDoctorPatient(docAcc, pt, p.date.toISOString());
-        ptDetail.procedureSet.add(procName);
+        for (const { amount, doc, procName } of shares) {
+            if (cleanDoctorId && doc?.id !== cleanDoctorId) continue;
+            const cur = byMethod.get(p.method) || { payments: 0, refunds: 0 };
+            const docAcc = ensureDoctor({
+                id: doc?.id ?? null,
+                name: doc?.name ?? "Unassigned",
+                specialty: doc?.specialty ?? "No doctor linked",
+            });
 
-        const dayKey = getKarachiDateKey(p.date);
-        const dayPoint = dailyMap.get(dayKey);
+            const pt = p.patientTreatment.patient;
+            const treatCur = byTreatment.get(procName) ?? { revenue: 0, patientIds: new Set(), paymentsCount: 0 };
+            const ptDetail = ensureDoctorPatient(docAcc, pt, p.date.toISOString());
+            ptDetail.procedureSet.add(procName);
 
-        if (p.type === "REFUND") {
-            refundsTotal += p.amount;
-            cur.refunds += p.amount;
-            docAcc.refunds += p.amount;
-            treatCur.revenue -= p.amount;
-            ptDetail.totalPaid -= p.amount;
-            if (dayPoint) dayPoint.refunds += p.amount;
-        } else {
-            paymentsTotal += p.amount;
-            cur.payments += p.amount;
-            docAcc.payments += p.amount;
-            docAcc.patientIds.add(pt.id);
-            treatCur.revenue += p.amount;
-            treatCur.patientIds.add(pt.id);
-            treatCur.paymentsCount += 1;
-            ptDetail.totalPaid += p.amount;
-            if (dayPoint) dayPoint.payments += p.amount;
+            const dayKey = getKarachiDateKey(p.date);
+            const dayPoint = dailyMap.get(dayKey);
+
+            if (p.type === "REFUND") {
+                refundsTotal += amount;
+                cur.refunds += amount;
+                docAcc.refunds += amount;
+                treatCur.revenue -= amount;
+                ptDetail.totalPaid -= amount;
+                if (dayPoint) dayPoint.refunds += amount;
+            } else {
+                paymentsTotal += amount;
+                cur.payments += amount;
+                docAcc.payments += amount;
+                docAcc.patientIds.add(pt.id);
+                treatCur.revenue += amount;
+                treatCur.patientIds.add(pt.id);
+                treatCur.paymentsCount += 1;
+                ptDetail.totalPaid += amount;
+                if (dayPoint) dayPoint.payments += amount;
+            }
+            byMethod.set(p.method, cur);
+            byTreatment.set(procName, treatCur);
         }
-        byMethod.set(p.method, cur);
-        byTreatment.set(procName, treatCur);
     }
 
     let labCostsTotal = 0;
@@ -535,7 +570,7 @@ export async function getProfitReport(startDateKey: string, endDateKey: string, 
             patientId: p.patientTreatment.patient.id,
             patientName: p.patientTreatment.patient.name,
             treatmentName: p.patientTreatment.treatment.name,
-            doctorName: doc?.name ?? null,
+            doctorName: paymentDoctorNames(p.invoice?.items, doc?.name ?? null),
             refundedPaymentId: p.refundedPaymentId,
             priorRefunded: p.refunds.reduce((s, r) => s + r.amount, 0),
         };
@@ -626,6 +661,7 @@ export async function getPaginatedProfitPayments(params: {
                         treatment: { select: { name: true } },
                     },
                 },
+                invoice: { select: { items: { select: { performedByDoctor: { select: { name: true } } } } } },
                 refunds: { where: { type: "REFUND" }, select: { amount: true } },
             },
             orderBy: { date: "desc" },
@@ -650,7 +686,7 @@ export async function getPaginatedProfitPayments(params: {
             patientId: p.patientTreatment.patient.id,
             patientName: p.patientTreatment.patient.name,
             treatmentName: p.patientTreatment.treatment.name,
-            doctorName: doc?.name ?? null,
+            doctorName: paymentDoctorNames(p.invoice?.items, doc?.name ?? null),
             refundedPaymentId: p.refundedPaymentId,
             priorRefunded: p.refunds.reduce((s, r) => s + r.amount, 0),
         };

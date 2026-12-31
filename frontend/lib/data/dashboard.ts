@@ -88,7 +88,7 @@ export async function getDashboardData(role: AppRole): Promise<ClinicDashboardDa
             outstandingBalance,
         },
         chartData,
-        queueAppointments: mapQueueAppointments(raw.queueAppts, canViewFinance),
+        queueAppointments: mapQueueAppointments(raw.queueAppts, raw.canSeeFees),
         upcomingAppointments: mapUpcomingAppointments(raw.upcomingAppts),
         statusDistribution: statusCounts,
         popularTreatments,

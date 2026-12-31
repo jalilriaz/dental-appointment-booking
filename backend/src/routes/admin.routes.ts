@@ -29,6 +29,7 @@ const walkInSchema = z.object({
     medicalAlerts: z.string().max(1000).optional(),
     doctorId: z.string().optional(),
     isEmergency: z.boolean().optional(),
+    plannedFee: z.number().int().min(0).optional(),
 }).superRefine((data, ctx) => {
     if (!data.patientId) {
         if (!data.phone) ctx.addIssue({ code: z.ZodIssueCode.custom, message: 'Phone is required for new patients', path: ['phone'] });
@@ -310,7 +311,7 @@ router.post('/walk-in', requireAuth, requireRole('ADMIN', 'STAFF'), async (req: 
             });
         }
 
-        const { patientId, phone, fullName, age, date, time, durationMin, treatmentId, patientTreatmentId, skipActivePlan, notes, medicalAlerts, doctorId, isEmergency } = validationResult.data;
+        const { patientId, phone, fullName, age, date, time, durationMin, treatmentId, patientTreatmentId, skipActivePlan, notes, medicalAlerts, doctorId, isEmergency, plannedFee } = validationResult.data;
 
         const bookingResult = await createAppointment({
             patientId,
@@ -320,6 +321,7 @@ router.post('/walk-in', requireAuth, requireRole('ADMIN', 'STAFF'), async (req: 
             medicalAlerts,
             treatmentId,
             doctorId,
+            plannedFee,
             date,
             time,
             durationMin,

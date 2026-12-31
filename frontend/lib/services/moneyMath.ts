@@ -121,3 +121,17 @@ export function computeAgingBuckets(
     }
     return out;
 }
+
+/** Splits an amount in proportion to the weights, in whole rupees that add up to the amount. */
+export function splitByWeight(amount: number, weights: number[]): number[] {
+    const total = weights.reduce((s, w) => s + w, 0);
+    if (total <= 0) return weights.map((_, i) => (i === 0 ? amount : 0));
+    let running = 0;
+    let given = 0;
+    return weights.map((w) => {
+        running += w;
+        const share = Math.round((amount * running) / total) - given;
+        given += share;
+        return share;
+    });
+}

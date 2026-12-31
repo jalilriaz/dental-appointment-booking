@@ -123,7 +123,9 @@ export default function ReceivablesQueue({ initialData }: { initialData: AgingRe
                                         <td className="px-4 py-3 text-right font-bold text-rose-700">{formatPKR(r.balance)}</td>
                                         <td className="px-4 py-3 text-right">
                                             <Link
-                                                href={`/staff/patients/${r.patientId}`}
+                                                href={r.kind === "Visit"
+                                                    ? `/staff/appointments?q=${r.id}`
+                                                    : `/staff/patients/${r.patientId}`}
                                                 className="inline-flex items-center px-2.5 py-1 rounded-lg bg-[#FFFDF2] text-[#8A5E00] border border-[#EADBC1] hover:bg-[#FEF3C7] font-semibold"
                                             >
                                                 Collect

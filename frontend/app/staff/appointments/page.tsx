@@ -16,14 +16,14 @@ export const dynamic = "force-dynamic";
 export default async function StaffAppointmentsPage({
     searchParams,
 }: {
-    searchParams: Promise<{ status?: string; filter?: string }>;
+    searchParams: Promise<{ status?: string; filter?: string; q?: string }>;
 }) {
     const session = await requireRole(["ADMIN", "STAFF"], { callbackUrl: "/staff/appointments" });
 
     // Auto catch-up: expire any past unattended appointments before rendering table
     await expirePastAppointments();
 
-    const { status, filter } = await searchParams;
+    const { status, filter, q } = await searchParams;
     const where: any = {};
 
     if (status) {
@@ -55,7 +55,7 @@ export default async function StaffAppointmentsPage({
         where,
         include: {
             patient: { select: { id: true, name: true, email: true, phone: true, patientCode: true, medicalAlerts: true } },
-            treatment: { select: { id: true, name: true, price: true, durationMin: true } },
+            treatment: { select: { id: true, name: true, price: true, durationMin: true, isMultiSession: true, defaultSessions: true } },
             doctor: { select: { id: true, name: true, role: true, operatory: true, isLead: true } },
             patientTreatment: {
                 select: {
@@ -118,6 +118,7 @@ export default async function StaffAppointmentsPage({
                 <AppointmentsTable
                     appointments={serialized}
                     userRole={session.role}
+                    initialSearch={q}
                 />
             </Suspense>
         </div>

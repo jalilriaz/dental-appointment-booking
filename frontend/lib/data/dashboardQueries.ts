@@ -6,6 +6,8 @@ import { getKarachiDayBounds, getKarachiMonthBounds } from "@/lib/format";
 
 export async function fetchDashboardRawData(role: AppRole) {
     const canViewFinance = can(role, "revenue:read");
+    // Checkout needs the booked fee, even for staff who cannot see revenue
+    const canSeeFees = can(role, "appointments:checkout");
     const today = getKarachiDayBounds(0);
     const tomorrow = getKarachiDayBounds(1);
     const futureLimit = getKarachiDayBounds(14);
@@ -42,7 +44,7 @@ export async function fetchDashboardRawData(role: AppRole) {
             where: { startTime: { gte: queuePastLimit.startUtc, lte: futureLimit.endUtc } },
             select: {
                 id: true, startTime: true, endTime: true, status: true, isEmergency: true, notes: true,
-                ...(canViewFinance ? { price: true, discount: true, amountPaid: true } : {}),
+                ...(canSeeFees ? { price: true, discount: true, amountPaid: true } : {}),
                 patient: {
                     select: {
                         id: true, name: true, phone: true, patientCode: true,
@@ -89,7 +91,7 @@ export async function fetchDashboardRawData(role: AppRole) {
         : null;
 
     return {
-        canViewFinance, clinic, todayAppts, tomorrowCount, totalPatients,
+        canViewFinance, canSeeFees, clinic, todayAppts, tomorrowCount, totalPatients,
         newPatientsThisMonth, queueAppts, upcomingAppts, apptsSinceLastYear,
         statusGroups, treatmentsList, finance,
     };

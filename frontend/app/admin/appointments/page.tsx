@@ -50,7 +50,7 @@ export default async function AdminAppointmentsPage({
     include: {
       patient: { select: { id: true, name: true, email: true, phone: true, patientCode: true, gender: true, dateOfBirth: true, medicalAlerts: true } },
       treatment: {
-        select: { id: true, name: true, price: true, durationMin: true },
+        select: { id: true, name: true, price: true, durationMin: true, isMultiSession: true, defaultSessions: true },
       },
       doctor: {
         select: { id: true, name: true, role: true, operatory: true, isLead: true },

@@ -1,6 +1,7 @@
 import prisma from "@/lib/prisma";
 import { logFrontendAudit } from "@/lib/audit";
 import { getKarachiBoundsForDateKey } from "@/lib/karachi-date";
+import { getKarachiDateKey } from "@/lib/format";
 import { computeDayLedger } from "@/lib/services/closingLedger";
 import { calculateExpectedCash } from "@/lib/services/moneyMath";
 
@@ -33,6 +34,16 @@ export async function getDailyClosingPreview(dateKey: string) {
     };
 }
 
+function assertNotFutureDay(dateKey: string) {
+    if (dateKey > getKarachiDateKey(new Date())) throw new Error("A future day cannot be closed.");
+}
+
+function assertOpeningNote(openingCash: number, defaultOpeningCash: number, note?: string | null) {
+    if (openingCash !== defaultOpeningCash && !note?.trim()) {
+        throw new Error("Please enter an opening cash adjustment note when changing opening cash from previous close.");
+    }
+}
+
 export async function submitDailyClosingCount(params: {
     dateKey: string; openingCash: number; openingNote?: string | null;
     actualCash: number; notes?: string | null; userId: string;
@@ -41,9 +52,8 @@ export async function submitDailyClosingCount(params: {
     if (ledger.existing?.status === "APPROVED") {
         throw new Error(`Day ${params.dateKey} is already approved and locked.`);
     }
-    if (params.openingCash !== ledger.defaultOpeningCash && !params.openingNote?.trim()) {
-        throw new Error("Please enter an opening cash adjustment note when changing opening cash from previous close.");
-    }
+    assertNotFutureDay(params.dateKey);
+    assertOpeningNote(params.openingCash, ledger.defaultOpeningCash, params.openingNote);
     const expectedCash = calculateExpectedCash({
         openingCash: params.openingCash,
         cashCollected: ledger.totals.cashCollected,
@@ -79,6 +89,9 @@ export async function approveDailyClosing(params: {
     actualCash: number; notes?: string | null; adminUserId: string;
 }) {
     const ledger = await computeDayLedger(params.dateKey);
+    assertNotFutureDay(params.dateKey);
+    // A submitted count already carries its note
+    assertOpeningNote(params.openingCash, ledger.defaultOpeningCash, params.openingNote || ledger.existing?.openingNote);
     const expectedCash = calculateExpectedCash({
         openingCash: params.openingCash,
         cashCollected: ledger.totals.cashCollected,

@@ -9,7 +9,7 @@ type RawData = Awaited<ReturnType<typeof fetchDashboardRawData>>;
 
 export function mapQueueAppointments(
     queueAppts: RawData["queueAppts"],
-    canViewFinance: boolean
+    canSeeFees: boolean
 ): DashboardQueueAppointment[] {
     return queueAppts.map((apt) => {
         const fin = apt as { price?: number; discount?: number | null; amountPaid?: number | null };
@@ -21,7 +21,7 @@ export function mapQueueAppointments(
             status: apt.status,
             isEmergency: apt.isEmergency,
             notes: apt.notes,
-            ...(canViewFinance
+            ...(canSeeFees
                 ? { price: fin.price, discount: fin.discount ?? undefined, amountPaid: fin.amountPaid ?? 0 }
                 : {}),
             patient: apt.patient
