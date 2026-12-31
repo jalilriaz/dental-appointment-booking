@@ -650,6 +650,11 @@ router.patch('/:id/status', requireAuth, requireRole('ADMIN', 'STAFF'), async (r
         const { id } = req.params;
         const { status, amountPaid, price, discount } = req.body;
 
+        // Money is only ever written by checkout, invoicing and plan payments, which keep a ledger.
+        if (amountPaid !== undefined || price !== undefined || discount !== undefined) {
+            return res.status(400).json({ error: 'Status changes cannot set prices or payments. Use checkout or invoicing.' });
+        }
+
         const validStatuses = ['SCHEDULED', 'ARRIVED', 'IN_PROGRESS', 'COMPLETED', 'CANCELLED', 'Not_Visited', 'RESCHEDULED'];
         if (!status || !validStatuses.includes(status)) {
             return res.status(400).json({
@@ -682,12 +687,7 @@ router.patch('/:id/status', requireAuth, requireRole('ADMIN', 'STAFF'), async (r
             });
         }
 
-        let updateData: any = {
-            status,
-            amountPaid: status === 'COMPLETED' ? (amountPaid ?? 0) : 0,
-            price: price !== undefined ? price : undefined,
-            discount: discount !== undefined ? discount : undefined,
-        };
+        const updateData: any = { status };
 
         if (status === 'COMPLETED') {
             const todayEnd = new Date();
@@ -763,9 +763,7 @@ router.patch('/:id/status', requireAuth, requireRole('ADMIN', 'STAFF'), async (r
         return res.json({
             success: true,
             appointment,
-            message: status === 'COMPLETED'
-                ? `Patient checked out — Rs. ${(appointment.amountPaid ?? 0).toLocaleString('en-PK')} recorded`
-                : `Appointment marked as ${status}`,
+            message: `Appointment marked as ${status}`,
         });
     } catch (error) {
         console.error('Update appointment status error:', error);

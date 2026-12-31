@@ -66,7 +66,7 @@ export async function getDashboardData(role: AppRole): Promise<ClinicDashboardDa
 
     const outstandingBalance =
         canViewFinance && finance
-            ? computeOutstanding(finance.unpaidPlans, finance.unpaidAppts)
+            ? computeOutstanding(finance.unpaidPlans, finance.unpaidAppts, finance.unpaidInvoices)
             : null;
 
     const revThis = finance ? finance.revenueThisMonth : null;

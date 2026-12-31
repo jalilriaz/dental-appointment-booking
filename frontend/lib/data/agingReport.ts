@@ -2,10 +2,11 @@ import prisma from "@/lib/prisma";
 import { diffDaysInKarachi } from "@/lib/karachi-date";
 import { computeAgingBuckets } from "@/lib/services/moneyMath";
 import { paginateArray } from "@/lib/data/pagination";
+import { invoiceOnlyDue, standaloneVisitDue } from "@/lib/data/receivableFilters";
 
 export interface AgingRow {
     id: string;
-    kind: "Care plan" | "Visit";
+    kind: "Care plan" | "Visit" | "Invoice";
     patientId: string;
     patientName: string;
     patientPhone: string | null;
@@ -19,7 +20,7 @@ export interface AgingRow {
 
 export async function getAgingReport() {
     const now = new Date();
-    const [plans, standaloneAppts] = await Promise.all([
+    const [plans, standaloneAppts, invoices] = await Promise.all([
         prisma.patientTreatment.findMany({
             where: { financialStatus: { in: ["UNPAID", "PARTIALLY_PAID"] } },
             select: {
@@ -33,7 +34,7 @@ export async function getAgingReport() {
             orderBy: { startDate: "asc" },
         }),
         prisma.appointment.findMany({
-            where: { status: "COMPLETED", patientTreatmentId: null },
+            where: standaloneVisitDue,
             select: {
                 id: true,
                 price: true,
@@ -44,6 +45,20 @@ export async function getAgingReport() {
                 treatment: { select: { name: true } },
             },
             orderBy: { startTime: "asc" },
+        }),
+        prisma.invoice.findMany({
+            where: invoiceOnlyDue,
+            select: {
+                id: true,
+                invoiceNumber: true,
+                grandTotal: true,
+                paidAmount: true,
+                dueAmount: true,
+                createdAt: true,
+                patient: { select: { id: true, name: true, phone: true } },
+                items: { select: { description: true }, take: 1 },
+            },
+            orderBy: { createdAt: "asc" },
         }),
     ]);
 
@@ -71,6 +86,15 @@ export async function getAgingReport() {
             patientPhone: a.patient.phone, treatmentName: a.treatment.name,
             referenceDate: a.startTime.toISOString(), ageDays: diffDaysInKarachi(a.startTime, now),
             totalCost: netBill, paid: a.amountPaid || 0, balance,
+        });
+    }
+
+    for (const inv of invoices) {
+        rows.push({
+            id: inv.id, kind: "Invoice", patientId: inv.patient.id, patientName: inv.patient.name,
+            patientPhone: inv.patient.phone, treatmentName: inv.items[0]?.description || `Invoice #${inv.invoiceNumber}`,
+            referenceDate: inv.createdAt.toISOString(), ageDays: diffDaysInKarachi(inv.createdAt, now),
+            totalCost: inv.grandTotal, paid: inv.paidAmount, balance: inv.dueAmount,
         });
     }
 

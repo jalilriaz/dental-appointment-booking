@@ -355,28 +355,17 @@ export default function AppointmentsTable({
         }
     }
 
-    async function handleStatusChange(aptId: string, status: string, amountPaid?: number, discount?: number) {
+    async function handleStatusChange(aptId: string, status: string) {
         setCheckingOutId(aptId);
         try {
             const res = await fetchApi(`/api/appointments/${aptId}/status`, {
                 method: "PATCH",
-                body: JSON.stringify({
-                    status,
-                    amountPaid: status === "COMPLETED" ? (amountPaid ?? 0) : undefined,
-                    discount: status === "COMPLETED" ? (discount ?? 0) : undefined,
-                }),
+                body: JSON.stringify({ status }),
             });
             if (res.ok) {
                 setAppointments((prev) =>
-                    prev.map((a) => a.id === aptId ? {
-                        ...a,
-                        status,
-                        amountPaid: status === "COMPLETED" ? (amountPaid || 0) : a.amountPaid
-                    } : a)
+                    prev.map((a) => a.id === aptId ? { ...a, status } : a)
                 );
-                if (status === "COMPLETED") {
-                    toast.success("Checked Out", { description: `Rs. ${(amountPaid || 0).toLocaleString()} recorded for visit.` });
-                }
             } else {
                 const errData = await res.json().catch(() => ({}));
                 toast.error("Update Failed", { description: errData?.error || "Failed to update appointment status." });

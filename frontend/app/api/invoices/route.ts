@@ -5,6 +5,12 @@ import { requireActionRole } from "@/lib/auth/permissions";
 import { logFrontendAudit } from "@/lib/audit";
 import { assertDayNotClosed } from "@/lib/services/closingLock";
 import { calculateInvoiceTotals } from "@/lib/services/invoiceMath";
+import {
+    assertWithinStaffDiscountCap,
+    DUPLICATE_WINDOW_MS,
+    lockPatientMoney,
+    MoneyRuleError,
+} from "@/lib/services/moneyGuards";
 
 const PAYMENT_METHOD_ENUM = z.enum([
     "CASH",
@@ -154,6 +160,66 @@ export async function POST(req: Request) {
         }
 
         const created = await prisma.$transaction(async (tx) => {
+            await lockPatientMoney(tx, patient.id);
+
+            const duplicate = await tx.invoice.findFirst({
+                where: {
+                    patientId: patient.id,
+                    createdById: auth.user.id,
+                    grandTotal: totals.grandTotal,
+                    paidAmount: totals.paidAmount,
+                    createdAt: { gt: new Date(Date.now() - DUPLICATE_WINDOW_MS) },
+                },
+                select: { invoiceNumber: true },
+            });
+            if (duplicate) {
+                throw new MoneyRuleError(`Invoice #${duplicate.invoiceNumber} was just created with these amounts. Check it before adding another.`, 409);
+            }
+
+            // A visit can be billed once, by its own patient
+            const visit = data.appointmentId
+                ? await tx.appointment.findFirst({
+                      where: { id: data.appointmentId, patientId: patient.id },
+                      select: {
+                          status: true,
+                          price: true,
+                          treatmentId: true,
+                          patientTreatmentId: true,
+                          invoices: { select: { invoiceNumber: true }, take: 1 },
+                          payments: { select: { id: true }, take: 1 },
+                          patientTreatment: {
+                              select: { _count: { select: { appointments: true, payments: true } } },
+                          },
+                      },
+                  })
+                : null;
+            if (data.appointmentId) {
+                if (!visit) throw new MoneyRuleError("That visit does not belong to this patient.", 404);
+                if (visit.status === "CANCELLED") throw new MoneyRuleError("A cancelled visit cannot be invoiced.");
+                if (visit.invoices.length > 0) {
+                    throw new MoneyRuleError(`This visit is already on invoice #${visit.invoices[0].invoiceNumber}. Add payments there.`, 409);
+                }
+                if (visit.payments.length > 0) {
+                    throw new MoneyRuleError("Money was already collected for this visit at checkout. It cannot be billed again.", 409);
+                }
+                const counts = visit.patientTreatment?._count;
+                if (counts && (counts.payments > 0 || counts.appointments > 1)) {
+                    throw new MoneyRuleError("This visit belongs to a treatment plan. Record payments on the plan instead.", 409);
+                }
+            }
+
+            // Staff cap, measured against list price so a lowered rate counts as a discount
+            const listed = await tx.treatment.findMany({
+                where: { id: { in: data.items.flatMap((i) => (i.treatmentId ? [i.treatmentId] : [])) } },
+                select: { id: true, price: true },
+            });
+            const listPrice = totals.items.reduce((sum, item) => {
+                let unit = listed.find((t) => t.id === item.treatmentId)?.price ?? item.rate;
+                if (visit && visit.price > 0 && visit.treatmentId === item.treatmentId) unit = Math.min(unit, visit.price);
+                return sum + Math.max(unit, item.rate) * item.quantity;
+            }, 0);
+            await assertWithinStaffDiscountCap(tx, { role: auth.user.role, listPrice, agreedTotal: totals.grandTotal });
+
             const invoice = await tx.invoice.create({
                 data: {
                     patientId: patient.id,
@@ -188,14 +254,7 @@ export async function POST(req: Request) {
 
             if (data.payments.length > 0 && ledgerTreatmentId) {
                 // Attach to appointment's PatientTreatment if present, otherwise create one linked ledger record
-                let patientTreatmentId: string | null = null;
-                if (data.appointmentId) {
-                    const apt = await tx.appointment.findUnique({
-                        where: { id: data.appointmentId },
-                        select: { patientTreatmentId: true },
-                    });
-                    patientTreatmentId = apt?.patientTreatmentId || null;
-                }
+                let patientTreatmentId: string | null = visit?.patientTreatmentId || null;
 
                 if (!patientTreatmentId) {
                     const pt = await tx.patientTreatment.create({
@@ -216,6 +275,13 @@ export async function POST(req: Request) {
                         select: { id: true },
                     });
                     patientTreatmentId = pt.id;
+                    // Link the visit so its balance is counted once, through this plan
+                    if (data.appointmentId) {
+                        await tx.appointment.update({
+                            where: { id: data.appointmentId },
+                            data: { patientTreatmentId: pt.id, sessionNumber: 1, sessionLabel: "Single Visit" },
+                        });
+                    }
                 }
 
                 for (const p of data.payments) {
@@ -233,6 +299,19 @@ export async function POST(req: Request) {
                         },
                     });
                 }
+            }
+
+            // The visit's existing single-visit plan takes the invoiced total
+            if (visit?.patientTreatmentId) {
+                const settled = totals.dueAmount === 0;
+                await tx.patientTreatment.update({
+                    where: { id: visit.patientTreatmentId },
+                    data: {
+                        totalCost: totals.grandTotal,
+                        financialStatus: settled ? "FULLY_PAID" : totals.paidAmount > 0 ? "PARTIALLY_PAID" : "UNPAID",
+                        status: settled ? "FULLY_PAID" : "COMPLETED",
+                    },
+                });
             }
 
             if (data.appointmentId) {
@@ -301,7 +380,7 @@ export async function POST(req: Request) {
     } catch (err) {
         return NextResponse.json(
             { error: err instanceof Error ? err.message : "Failed to create invoice." },
-            { status: 500 }
+            { status: err instanceof MoneyRuleError ? err.status : 500 }
         );
     }
 }

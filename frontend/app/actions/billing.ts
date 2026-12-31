@@ -11,6 +11,7 @@ import { assertDayNotClosed } from "@/lib/services/closingLock";
 import { getKarachiDateKey } from "@/lib/format";
 import { getKarachiBoundsForDateKey } from "@/lib/karachi-date";
 import { calculatePlanFinancialState } from "@/lib/services/moneyMath";
+import { assertWithinStaffDiscountCap, lockPatientMoney, MoneyRuleError } from "@/lib/services/moneyGuards";
 import type { PaymentMethodValue } from "@/lib/constants/payment-methods";
 
 export interface CheckoutOptions {
@@ -33,7 +34,7 @@ export interface CheckoutOptions {
 
 const checkoutSchema = z.object({
     appointmentId: z.string().min(1, "Appointment ID is required"),
-    amountCollected: z.number().min(0, "Amount cannot be negative"),
+    amountCollected: z.number().int("Amount must be in whole rupees").min(0, "Amount cannot be negative"),
     notes: z.string().optional(),
     billedPrice: z.number().min(0, "Billed price cannot be negative").optional(),
     discount: z.number().min(0, "Discount cannot be negative").optional(),
@@ -137,6 +138,33 @@ export async function checkoutAppointment(
 
         // Run all billing & clinical status writes atomically inside a transaction
         const { patientTreatmentId } = await prisma.$transaction(async (tx) => {
+            // 1a. Lock this patient's money and re-read, so a double submit sees the first one's result
+            await lockPatientMoney(tx, appointment.patientId);
+            const fresh = await tx.appointment.findUniqueOrThrow({
+                where: { id: validData.appointmentId },
+                include: { treatment: true, patientTreatment: true, patient: true, payments: true },
+            });
+            Object.assign(appointment, fresh);
+
+            if (fresh.status === "CANCELLED") {
+                throw new MoneyRuleError("This visit was cancelled and cannot be checked out.");
+            }
+            const paidOnVisit = fresh.payments.reduce((sum, p) => sum + (p.type === "REFUND" ? -p.amount : p.amount), 0);
+            if (fresh.checkoutTime && (paidOnVisit > 0 || validData.amountCollected === 0)) {
+                throw new MoneyRuleError("This visit is already checked out. Record further payments on the patient's treatment plan.", 409);
+            }
+
+            const isFollowUp = Boolean(fresh.patientTreatmentId && (fresh.sessionNumber ?? 1) > 1);
+            if (!isFollowUp) {
+                const listPrice = fresh.price > 0 ? fresh.price : fresh.treatment.price;
+                const approvedDiscount = fresh.discount || 0;
+                const agreedTotal =
+                    !fresh.patientTreatmentId && validData.packageCost !== undefined
+                        ? validData.packageCost
+                        : (validData.billedPrice ?? listPrice) - (validData.discount ?? approvedDiscount);
+                await assertWithinStaffDiscountCap(tx, { role: auth.user.role, listPrice, agreedTotal, approvedDiscount });
+            }
+
             // 1b. Update Appointment Price if provided (keep follow-up visits on an already-linked plan at price = 0 so package cost isn't duplicated)
             const isLinkedFollowUp = Boolean(appointment.patientTreatmentId && (appointment.sessionNumber ?? 1) > 1);
             if (!isLinkedFollowUp && validData.billedPrice !== undefined && validData.billedPrice !== null) {
@@ -206,7 +234,7 @@ export async function checkoutAppointment(
                 } else {
                     const totalCost =
                         validData.packageCost ??
-                        (appointment.price || appointment.treatment.price) - (validData.discount || 0);
+                        Math.max(0, (appointment.price || appointment.treatment.price) - (validData.discount ?? appointment.discount ?? 0));
                     const totalSessions = isOngoingEpisode ? Math.max(1, validData.totalSessions || 1) : 1;
 
                     const newPT = await tx.patientTreatment.create({
@@ -245,6 +273,18 @@ export async function checkoutAppointment(
 
             // 3. Create Payment Record (only if collected > 0)
             if (validData.amountCollected > 0 && resolvedPtId) {
+                const plan = await tx.patientTreatment.findUniqueOrThrow({
+                    where: { id: resolvedPtId },
+                    select: { totalCost: true, payments: { select: { amount: true, type: true } } },
+                });
+                const { remainingBalance } = calculatePlanFinancialState(
+                    plan.totalCost,
+                    plan.payments.map((p) => ({ amount: p.amount, type: p.type as "PAYMENT" | "REFUND" }))
+                );
+                if (validData.amountCollected > remainingBalance) {
+                    throw new MoneyRuleError(`Only Rs. ${remainingBalance.toLocaleString("en-PK")} is still due. Lower the amount collected.`);
+                }
+
                 await tx.payment.create({
                     data: {
                         amount: validData.amountCollected,

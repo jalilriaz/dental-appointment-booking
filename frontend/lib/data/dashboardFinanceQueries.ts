@@ -1,4 +1,5 @@
 import prisma from "@/lib/prisma";
+import { invoiceOnlyDue, standaloneVisitDue } from "@/lib/data/receivableFilters";
 
 export async function fetchAdminFinanceData(
     currMonth: { startUtc: Date; endUtc: Date },
@@ -13,6 +14,7 @@ export async function fetchAdminFinanceData(
         yearPayments,
         unpaidPlans,
         unpaidAppts,
+        unpaidInvoices,
     ] = await Promise.all([
         prisma.payment.aggregate({
             where: {
@@ -60,7 +62,7 @@ export async function fetchAdminFinanceData(
             },
         }),
         prisma.appointment.findMany({
-            where: { status: "COMPLETED", patientTreatmentId: null },
+            where: standaloneVisitDue,
             select: {
                 price: true,
                 discount: true,
@@ -68,6 +70,7 @@ export async function fetchAdminFinanceData(
             },
             orderBy: { startTime: "desc" },
         }),
+        prisma.invoice.findMany({ where: invoiceOnlyDue, select: { dueAmount: true } }),
     ]);
 
     return {
@@ -76,5 +79,6 @@ export async function fetchAdminFinanceData(
         yearPayments,
         unpaidPlans,
         unpaidAppts,
+        unpaidInvoices,
     };
 }

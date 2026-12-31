@@ -64,9 +64,10 @@ export function computeOutstanding(
         price: number;
         discount: number;
         amountPaid: number | null;
-    }>
+    }>,
+    invoices: Array<{ dueAmount: number }> = []
 ): number {
-    let total = 0;
+    let total = invoices.reduce((sum, inv) => sum + Math.max(0, inv.dueAmount), 0);
 
     for (const pt of plans) {
         const paid = Math.max(

@@ -49,7 +49,7 @@ export interface CheckoutAppointment {
         totalSessions: number;
         clinicalStatus: string;
         financialStatus: string;
-        payments?: { amount: number }[];
+        payments?: { amount: number; type?: string }[];
     } | null;
     sessionNumber?: number | null;
     sessionLabel?: string | null;
@@ -145,7 +145,10 @@ export default function CheckoutDialog({
 
     // Calculate existing plan balance if linked
     const existingTotalCost = apt?.patientTreatment?.totalCost || 0;
-    const existingPaid = (apt?.patientTreatment?.payments || []).reduce((sum, p) => sum + p.amount, 0);
+    const existingPaid = (apt?.patientTreatment?.payments || []).reduce(
+        (sum, p) => sum + (p.type === "REFUND" ? -p.amount : p.amount),
+        0
+    );
     const remainingBalance = Math.max(0, existingTotalCost - existingPaid);
     const currentSessionNumber = apt?.sessionNumber || (isLinkedPlan ? 2 : 1);
 

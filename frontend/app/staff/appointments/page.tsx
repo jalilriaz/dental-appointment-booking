@@ -65,7 +65,7 @@ export default async function StaffAppointmentsPage({
                     clinicalStatus: true,
                     financialStatus: true,
                     payments: {
-                        select: { id: true, amount: true, method: true, date: true },
+                        select: { id: true, amount: true, method: true, type: true, date: true },
                         orderBy: { date: "asc" },
                     },
                 },

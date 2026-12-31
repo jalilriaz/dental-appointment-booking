@@ -54,7 +54,10 @@ export async function fetchDashboardRawData(role: AppRole) {
                 },
                 doctor: { select: { id: true, name: true, role: true, operatory: true } },
                 patientTreatment: {
-                    select: { id: true, totalCost: true, totalSessions: true, clinicalStatus: true, financialStatus: true },
+                    select: {
+                        id: true, totalCost: true, totalSessions: true, clinicalStatus: true, financialStatus: true,
+                        payments: { select: { amount: true, type: true } },
+                    },
                 },
             },
             orderBy: { startTime: "asc" },

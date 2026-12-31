@@ -68,6 +68,7 @@ export default async function AdminAppointmentsPage({
               id: true,
               amount: true,
               method: true,
+              type: true,
               date: true,
               notes: true,
             },

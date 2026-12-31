@@ -105,6 +105,7 @@ export default function ClinicDashboard({ data }: { data: ClinicDashboardData })
                 apt={actions.checkoutApt}
                 onClose={() => actions.setCheckoutApt(null)}
                 onConfirm={actions.confirmCheckout}
+                submitting={actions.submittingCheckout}
                 amountValue={actions.checkoutAmount}
                 setAmountValue={actions.setCheckoutAmount}
             />

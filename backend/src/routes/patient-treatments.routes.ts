@@ -2,64 +2,115 @@ import { Router, Request, Response } from 'express';
 import prisma from '../lib/prisma';
 import { requireAuth, requireRole } from '../middleware/auth.middleware';
 import { logAudit } from '../lib/audit';
+import { z } from 'zod';
+import { getKarachiTodayStr } from '../lib/timezone';
+import { assertWithinStaffDiscountCap, DUPLICATE_WINDOW_MS, lockPatientMoney, MoneyRuleError } from '../lib/moneyRules';
 
 const router = Router();
 
-// POST /api/patient-treatments - Create new patient treatment plan
-// GET /api/patient-treatments/:id - Fetch treatment plan with all payments and appointments
-router.post('/', requireAuth, requireRole('ADMIN', 'STAFF', 'DOCTOR'), async (req: Request, res: Response) => {
+const paymentMethod = z.enum(['CASH', 'CARD', 'ONLINE', 'BANK_TRANSFER', 'JAZZCASH', 'EASYPAISA']);
+
+const createPlanSchema = z.object({
+    patientId: z.string().min(1),
+    treatmentId: z.string().min(1),
+    totalCost: z.number().int().min(0).max(50_000_000),
+    initialPayment: z.number().int().min(0).max(50_000_000).default(0),
+    method: paymentMethod.default('CASH'),
+    notes: z.string().max(240).optional().nullable(),
+    totalSessions: z.coerce.number().int().min(1).max(100).default(1),
+});
+
+const installmentSchema = z.object({
+    amount: z.number().int().min(1).max(50_000_000),
+    method: paymentMethod.default('CASH'),
+    notes: z.string().max(240).optional().nullable(),
+    appointmentId: z.string().optional().nullable(),
+});
+
+async function assertTodayIsOpen() {
+    // DailyClosing.closingDate is the Karachi calendar date stored at UTC midnight
+    const closingDateUtc = new Date(`${getKarachiTodayStr()}T00:00:00.000Z`);
+    const closing = await prisma.dailyClosing.findUnique({ where: { closingDate: closingDateUtc }, select: { status: true } });
+    if (closing?.status === 'APPROVED') {
+        throw new MoneyRuleError('Today is closed and locked. Reopen Daily Closing before recording payments.', 409);
+    }
+}
+
+const sendMoneyError = (res: Response, error: unknown, fallback: string) => {
+    if (error instanceof MoneyRuleError) {
+        return res.status(error.status).json({ error: error.message });
+    }
+    console.error(fallback, error);
+    return res.status(500).json({ error: fallback });
+};
+
+// POST /api/patient-treatments - Create new patient treatment plan (ADMIN/STAFF only: it sets prices and takes money)
+router.post('/', requireAuth, requireRole('ADMIN', 'STAFF'), async (req: Request, res: Response) => {
     try {
-        const { patientId, treatmentId, totalCost, initialPayment, method, notes, totalSessions } = req.body;
-
-        if (!patientId || !treatmentId || totalCost === undefined) {
-            return res.status(400).json({ error: 'Missing required fields' });
+        const parsed = createPlanSchema.safeParse(req.body);
+        if (!parsed.success) {
+            return res.status(400).json({ error: 'Enter a valid patient, treatment and whole-rupee amounts.' });
         }
+        const { patientId, treatmentId, totalCost, initialPayment, method, notes, totalSessions } = parsed.data;
+        if (initialPayment > totalCost) {
+            return res.status(400).json({ error: 'The down payment cannot be more than the total cost.' });
+        }
+        if (initialPayment > 0) await assertTodayIsOpen();
 
-        if (req.user?.role === 'DOCTOR') {
-            if (!req.user.doctorId) return res.status(403).json({ error: 'Forbidden' });
-            const owns = await prisma.user.findFirst({
-                where: {
-                    id: patientId,
-                    OR: [
-                        { primaryDoctorId: req.user.doctorId },
-                        { appointments: { some: { doctorId: req.user.doctorId } } },
-                    ],
-                },
+        const isFullyPaid = totalCost > 0 && initialPayment >= totalCost;
+
+        const patientTreatment = await prisma.$transaction(async (tx) => {
+            await lockPatientMoney(tx, patientId);
+
+            const patient = await tx.user.findFirst({ where: { id: patientId, role: 'PATIENT', deletedAt: null }, select: { id: true } });
+            if (!patient) throw new MoneyRuleError('Patient not found.', 404);
+            const treatment = await tx.treatment.findUnique({ where: { id: treatmentId }, select: { price: true } });
+            if (!treatment) throw new MoneyRuleError('Treatment not found.', 404);
+            await assertWithinStaffDiscountCap(tx, req.user!.role, treatment.price, totalCost);
+
+            const duplicate = await tx.patientTreatment.findFirst({
+                where: { patientId, treatmentId, totalCost, startDate: { gt: new Date(Date.now() - DUPLICATE_WINDOW_MS) } },
                 select: { id: true },
             });
-            if (!owns) return res.status(403).json({ error: 'Forbidden: Not your patient' });
-        }
+            if (duplicate) throw new MoneyRuleError('This plan was just created. Refresh the page before adding another.', 409);
 
-        const isFullyPaid = (initialPayment || 0) >= totalCost;
-        const isPartiallyPaid = (initialPayment || 0) > 0 && !isFullyPaid;
+            return tx.patientTreatment.create({
+                data: {
+                    patientId,
+                    treatmentId,
+                    totalCost,
+                    totalSessions,
+                    clinicalStatus: 'IN_PROGRESS',
+                    financialStatus: isFullyPaid ? 'FULLY_PAID' : initialPayment > 0 ? 'PARTIALLY_PAID' : 'UNPAID',
+                    status: isFullyPaid ? 'FULLY_PAID' : 'ONGOING',
+                    payments: initialPayment > 0 ? {
+                        create: {
+                            amount: initialPayment,
+                            method,
+                            notes: notes || 'Initial downpayment',
+                            recordedById: req.user!.id,
+                        },
+                    } : undefined,
+                },
+                include: {
+                    treatment: true,
+                    payments: { orderBy: { date: 'asc' } },
+                },
+            });
+        });
 
-        const patientTreatment = await prisma.patientTreatment.create({
-            data: {
-                patientId,
-                treatmentId,
-                totalCost,
-                totalSessions: totalSessions ? Math.max(1, parseInt(totalSessions, 10)) : 1,
-                clinicalStatus: 'IN_PROGRESS',
-                financialStatus: isFullyPaid ? 'FULLY_PAID' : isPartiallyPaid ? 'PARTIALLY_PAID' : 'UNPAID',
-                status: isFullyPaid ? 'FULLY_PAID' : 'ONGOING',
-                payments: initialPayment > 0 ? {
-                    create: {
-                        amount: initialPayment,
-                        method: method || 'CASH',
-                        notes: notes || 'Initial downpayment',
-                    },
-                } : undefined,
-            },
-            include: {
-                treatment: true,
-                payments: { orderBy: { date: 'asc' } },
-            },
+        await logAudit({
+            userId: req.user!.id,
+            action: 'CREATE_TREATMENT_PLAN',
+            entity: 'PatientTreatment',
+            entityId: patientTreatment.id,
+            details: { patientId, totalCost, initialPayment, method },
+            ipAddress: req.ip,
         });
 
         return res.status(201).json(patientTreatment);
     } catch (error) {
-        console.error('Error creating patient treatment:', error);
-        return res.status(500).json({ error: 'Failed to create patient treatment' });
+        return sendMoneyError(res, error, 'Failed to create patient treatment');
     }
 });
 
@@ -136,73 +187,74 @@ router.get('/:id', requireAuth, requireRole('ADMIN', 'STAFF', 'DOCTOR'), async (
 router.post('/:id/payments', requireAuth, requireRole('ADMIN', 'STAFF'), async (req: Request, res: Response) => {
     try {
         const { id } = req.params;
-        const { amount, method, notes, appointmentId } = req.body;
-
-        if (!amount || amount <= 0) {
-            return res.status(400).json({ error: 'Invalid payment amount' });
+        const parsed = installmentSchema.safeParse(req.body);
+        if (!parsed.success) {
+            return res.status(400).json({ error: 'Invalid payment amount or method' });
         }
+        const { amount, method, notes, appointmentId } = parsed.data;
+        await assertTodayIsOpen();
 
-        const patientTreatment = await prisma.patientTreatment.findUnique({
-            where: { id },
-            include: { payments: true },
-        });
-
-        if (!patientTreatment) {
+        const plan = await prisma.patientTreatment.findUnique({ where: { id }, select: { patientId: true } });
+        if (!plan) {
             return res.status(404).json({ error: 'Treatment plan not found' });
         }
 
-        const shiftNow = new Date(Date.now() + 5 * 3600 * 1000);
-        const closingDateUtc = new Date(Date.UTC(shiftNow.getUTCFullYear(), shiftNow.getUTCMonth(), shiftNow.getUTCDate()));
-        const closingLock = await prisma.dailyClosing.findUnique({ where: { closingDate: closingDateUtc }, select: { status: true } });
-        if (closingLock?.status === 'APPROVED') {
-            return res.status(409).json({ error: 'Today is closed and locked. Reopen Daily Closing before recording payments.' });
-        }
+        const result = await prisma.$transaction(async (tx) => {
+            await lockPatientMoney(tx, plan.patientId);
+            await tx.$executeRaw`SELECT 1 FROM "PatientTreatment" WHERE id = ${id} FOR UPDATE`;
 
-        const newPayment = await prisma.payment.create({
-            data: {
-                patientTreatmentId: id,
-                amount,
-                method: method || 'CASH',
-                notes: notes || null,
-                appointmentId: appointmentId || null,
-                recordedById: req.user?.id || null,
-            },
-        });
+            const current = await tx.patientTreatment.findUniqueOrThrow({ where: { id }, include: { payments: true } });
+            const paid = current.payments.reduce((sum, p) => sum + (p.type === 'REFUND' ? -p.amount : p.amount), 0);
+            const remaining = Math.max(0, current.totalCost - Math.max(0, paid));
+            if (amount > remaining) {
+                throw new MoneyRuleError(`Only Rs. ${remaining.toLocaleString('en-PK')} is still due on this plan.`);
+            }
+            const duplicate = current.payments.some(
+                (p) => p.type === 'PAYMENT' && p.amount === amount && p.method === method && p.date.getTime() > Date.now() - DUPLICATE_WINDOW_MS
+            );
+            if (duplicate) throw new MoneyRuleError('This payment was just recorded. Refresh the page to see it.', 409);
 
-        if (req.user) {
-            await logAudit({
-                userId: req.user.id,
-                action: 'RECORD_PAYMENT',
-                entity: 'Payment',
-                entityId: newPayment.id,
-                details: { patientTreatmentId: id, appointmentId: appointmentId || null, amount, method: method || 'CASH' },
-                ipAddress: (req.headers['x-forwarded-for'] as string | undefined)?.split(',')[0]?.trim() || req.ip,
+            if (appointmentId) {
+                const appointment = await tx.appointment.findFirst({ where: { id: appointmentId, patientId: current.patientId }, select: { id: true } });
+                if (!appointment) throw new MoneyRuleError('That visit does not belong to this patient.');
+            }
+
+            const payment = await tx.payment.create({
+                data: {
+                    patientTreatmentId: id,
+                    amount,
+                    method,
+                    notes: notes || null,
+                    appointmentId: appointmentId || null,
+                    recordedById: req.user?.id || null,
+                },
             });
-        }
 
-        const netPaid = Math.max(
-            0,
-            patientTreatment.payments.reduce((sum, p) => sum + (p.type === 'REFUND' ? -p.amount : p.amount), 0) + amount
-        );
-        const isFullyPaid = netPaid >= patientTreatment.totalCost;
+            const totalPaid = Math.max(0, paid) + amount;
+            const isFullyPaid = totalPaid >= current.totalCost;
+            await tx.patientTreatment.update({
+                where: { id },
+                data: {
+                    financialStatus: isFullyPaid ? 'FULLY_PAID' : 'PARTIALLY_PAID',
+                    status: isFullyPaid ? 'FULLY_PAID' : 'ONGOING',
+                },
+            });
 
-        await prisma.patientTreatment.update({
-            where: { id },
-            data: {
-                financialStatus: isFullyPaid ? 'FULLY_PAID' : 'PARTIALLY_PAID',
-                status: isFullyPaid ? 'FULLY_PAID' : 'ONGOING',
-            },
+            return { payment, totalPaid, remainingDue: Math.max(0, current.totalCost - totalPaid), isFullyPaid };
         });
 
-        return res.status(201).json({
-            payment: newPayment,
-            totalPaid: netPaid,
-            remainingDue: Math.max(0, patientTreatment.totalCost - netPaid),
-            isFullyPaid,
+        await logAudit({
+            userId: req.user!.id,
+            action: 'RECORD_PAYMENT',
+            entity: 'Payment',
+            entityId: result.payment.id,
+            details: { patientTreatmentId: id, appointmentId: appointmentId || null, amount, method },
+            ipAddress: req.ip,
         });
+
+        return res.status(201).json(result);
     } catch (error) {
-        console.error('Error adding payment:', error);
-        return res.status(500).json({ error: 'Failed to add payment' });
+        return sendMoneyError(res, error, 'Failed to add payment');
     }
 });
 

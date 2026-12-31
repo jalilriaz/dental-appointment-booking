@@ -4,6 +4,7 @@ import prisma from "@/lib/prisma";
 import { requireActionRole } from "@/lib/auth/permissions";
 import { logFrontendAudit } from "@/lib/audit";
 import { assertDayNotClosed } from "@/lib/services/closingLock";
+import { DUPLICATE_WINDOW_MS, lockPatientMoney, MoneyRuleError } from "@/lib/services/moneyGuards";
 
 const addPaymentSchema = z.object({
     payments: z
@@ -80,53 +81,75 @@ export async function POST(req: Request, { params }: { params: Promise<{ id: str
         );
     }
 
-    const existing = await prisma.invoice.findUnique({
-        where: { id },
-        include: {
-            items: { select: { treatmentId: true }, take: 1 },
-            payments: { select: { patientTreatmentId: true }, take: 1 },
-        },
-    });
-
-    if (!existing) {
+    const target = await prisma.invoice.findUnique({ where: { id }, select: { patientId: true } });
+    if (!target) {
         return NextResponse.json({ error: "Invoice not found." }, { status: 404 });
     }
 
     const addedTotal = parsed.data.payments.reduce((s, p) => s + p.amount, 0);
-    const nextPaid = existing.paidAmount + addedTotal;
-    const nextDue = Math.max(0, existing.grandTotal - nextPaid);
-    const nextAdvance = Math.max(0, nextPaid - existing.grandTotal);
-    const nextStatus = nextDue === 0 ? "PAID" : nextPaid > 0 ? "PARTIAL" : "UNPAID";
 
-    let targetPtId = existing.payments[0]?.patientTreatmentId || null;
-    if (!targetPtId) {
-        const treatmentId =
-            existing.items[0]?.treatmentId ||
-            (
-                await prisma.treatment.findFirst({
-                    where: { isActive: true, deletedAt: null },
-                    select: { id: true },
-                })
-            )?.id;
-        if (!treatmentId) {
-            return NextResponse.json({ error: "No active treatment configured for ledger." }, { status: 400 });
-        }
-        const pt = await prisma.patientTreatment.create({
-            data: {
-                patientId: existing.patientId,
-                treatmentId,
-                totalCost: existing.grandTotal,
-                totalSessions: 1,
-                clinicalStatus: "COMPLETED",
-                financialStatus: nextDue === 0 ? "FULLY_PAID" : "PARTIALLY_PAID",
-                status: nextDue === 0 ? "FULLY_PAID" : "COMPLETED",
+    // Balance, ledger plan and payments are all read and written under one lock
+    const run = () => prisma.$transaction(async (tx) => {
+        await lockPatientMoney(tx, target.patientId);
+        const existing = await tx.invoice.findUniqueOrThrow({
+            where: { id },
+            include: {
+                items: { select: { treatmentId: true }, take: 1 },
+                payments: { select: { patientTreatmentId: true, amount: true, method: true, type: true, date: true } },
+                appointment: { select: { patientTreatmentId: true } },
             },
-            select: { id: true },
         });
-        targetPtId = pt.id;
-    }
 
-    const updated = await prisma.$transaction(async (tx) => {
+        if (addedTotal > existing.dueAmount) {
+            throw new MoneyRuleError(`Only Rs. ${existing.dueAmount.toLocaleString("en-PK")} is still due on this invoice.`);
+        }
+        const since = now.getTime() - DUPLICATE_WINDOW_MS;
+        const repeated = parsed.data.payments.some((p) =>
+            existing.payments.some((e) => e.type === "PAYMENT" && e.amount === p.amount && e.method === p.method && e.date.getTime() > since)
+        );
+        if (repeated) throw new MoneyRuleError("This payment was just recorded. Refresh to see it.", 409);
+
+        const nextPaid = existing.paidAmount + addedTotal;
+        const nextDue = Math.max(0, existing.grandTotal - nextPaid);
+        const nextAdvance = Math.max(0, nextPaid - existing.grandTotal);
+        const nextStatus = nextDue === 0 ? "PAID" : nextPaid > 0 ? "PARTIAL" : "UNPAID";
+        const planState = {
+            financialStatus: nextDue === 0 ? ("FULLY_PAID" as const) : ("PARTIALLY_PAID" as const),
+            status: nextDue === 0 ? ("FULLY_PAID" as const) : ("COMPLETED" as const),
+        };
+
+        let targetPtId = existing.payments[0]?.patientTreatmentId || existing.appointment?.patientTreatmentId || null;
+        if (!targetPtId) {
+            const treatmentId =
+                existing.items[0]?.treatmentId ||
+                (await tx.treatment.findFirst({ where: { isActive: true, deletedAt: null }, select: { id: true } }))?.id;
+            if (!treatmentId) throw new MoneyRuleError("No active treatment configured for ledger.");
+            const pt = await tx.patientTreatment.create({
+                data: {
+                    patientId: existing.patientId,
+                    treatmentId,
+                    totalCost: existing.grandTotal,
+                    totalSessions: 1,
+                    clinicalStatus: "COMPLETED",
+                    ...planState,
+                },
+                select: { id: true },
+            });
+            targetPtId = pt.id;
+            if (existing.appointmentId) {
+                await tx.appointment.update({
+                    where: { id: existing.appointmentId },
+                    data: { patientTreatmentId: pt.id, sessionNumber: 1, sessionLabel: "Single Visit" },
+                });
+            }
+        } else {
+            await tx.patientTreatment.update({ where: { id: targetPtId }, data: planState });
+        }
+
+        if (existing.appointmentId) {
+            await tx.appointment.update({ where: { id: existing.appointmentId }, data: { amountPaid: { increment: addedTotal } } });
+        }
+
         for (const p of parsed.data.payments) {
             await tx.payment.create({
                 data: {
@@ -136,7 +159,7 @@ export async function POST(req: Request, { params }: { params: Promise<{ id: str
                     date: now,
                     notes: p.notes?.trim() || `Balance payment for Invoice #${existing.invoiceNumber}`,
                     recordedById: auth.user.id,
-                    patientTreatmentId: targetPtId!,
+                    patientTreatmentId: targetPtId,
                     appointmentId: existing.appointmentId || null,
                     invoiceId: existing.id,
                 },
@@ -153,7 +176,7 @@ export async function POST(req: Request, { params }: { params: Promise<{ id: str
             },
         });
 
-        return tx.invoice.findUnique({
+        const invoice = await tx.invoice.findUnique({
             where: { id: existing.id },
             include: {
                 patient: {
@@ -177,7 +200,18 @@ export async function POST(req: Request, { params }: { params: Promise<{ id: str
                 },
             },
         });
+        return { invoice, existing, nextPaid, nextDue, nextStatus };
     });
+
+    let result: Awaited<ReturnType<typeof run>>;
+    try {
+        result = await run();
+    } catch (err) {
+        if (err instanceof MoneyRuleError) return NextResponse.json({ error: err.message }, { status: err.status });
+        console.error("Invoice payment failed:", err);
+        return NextResponse.json({ error: "Failed to record payment." }, { status: 500 });
+    }
+    const { invoice: updated, existing, nextPaid, nextDue, nextStatus } = result;
 
     await logFrontendAudit({
         userId: auth.user.id,

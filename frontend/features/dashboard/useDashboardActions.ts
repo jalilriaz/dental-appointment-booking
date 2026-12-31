@@ -1,6 +1,6 @@
 "use client";
 
-import { useState } from "react";
+import { useRef, useState } from "react";
 import { useRouter } from "next/navigation";
 import { toast } from "sonner";
 import { changeAppointmentStatusAction } from "@/app/actions/appointments";
@@ -12,6 +12,9 @@ import type { DashboardQueueAppointment } from "./types";
 export function useDashboardActions() {
     const router = useRouter();
     const [busyId, setBusyId] = useState<string | null>(null);
+    const [submittingCheckout, setSubmittingCheckout] = useState(false);
+    // A ref as well as state: a second tap can arrive before the buttons re-render disabled
+    const checkoutInFlight = useRef(false);
     const [checkoutApt, setCheckoutApt] = useState<CheckoutAppointment | null>(null);
     const [checkoutAmount, setCheckoutAmount] = useState("");
     const [rescheduleApt, setRescheduleApt] = useState<Appointment | null>(null);
@@ -60,21 +63,28 @@ export function useDashboardActions() {
         discount: number,
         options?: Record<string, unknown>
     ) => {
-        if (!checkoutApt?.id) return;
-        const result = await checkoutAppointment({
-            appointmentId: checkoutApt.id,
-            amountCollected: amountPaid,
-            billedPrice,
-            discount,
-            ...(options as object),
-        });
-        if (!result.success) {
-            toast.error("Checkout failed", { description: result.error });
-            return;
+        if (!checkoutApt?.id || checkoutInFlight.current) return;
+        checkoutInFlight.current = true;
+        setSubmittingCheckout(true);
+        try {
+            const result = await checkoutAppointment({
+                appointmentId: checkoutApt.id,
+                amountCollected: amountPaid,
+                billedPrice,
+                discount,
+                ...(options as object),
+            });
+            if (!result.success) {
+                toast.error("Checkout failed", { description: result.error });
+                return;
+            }
+            toast.success("Visit checked out", { description: result.message });
+            setCheckoutApt(null);
+            router.refresh();
+        } finally {
+            checkoutInFlight.current = false;
+            setSubmittingCheckout(false);
         }
-        toast.success("Visit checked out", { description: result.message });
-        setCheckoutApt(null);
-        router.refresh();
     };
 
     const openReschedule = (apt: DashboardQueueAppointment) => {
@@ -90,6 +100,7 @@ export function useDashboardActions() {
 
     return {
         busyId,
+        submittingCheckout,
         checkoutApt,
         setCheckoutApt,
         checkoutAmount,
