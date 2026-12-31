@@ -9,6 +9,10 @@ export async function updatePatientProfile(
     input: PatientEditInput,
     actorUserId: string
 ) {
+    // Without this, patient edit could change a staff or admin account's email and take it over.
+    const target = await prisma.user.findFirst({ where: { id: patientId, role: "PATIENT" }, select: { id: true } });
+    if (!target) throw new Error("Patient record not found.");
+
     const canonicalPhone = normalizePhone(input.phone);
     if (!isValidPakistaniPhone(canonicalPhone)) {
         throw new Error("Please enter a valid Pakistani mobile number.");

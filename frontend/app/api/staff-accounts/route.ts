@@ -25,8 +25,7 @@ export async function POST(req: Request) {
                 { status: 400 }
             );
         }
-        const origin = req.headers.get("origin") || undefined;
-        const result = await createStaffAccount(parsed.data, auth.user.id, origin);
+        const result = await createStaffAccount(parsed.data, auth.user.id);
         return NextResponse.json(result, { status: 201 });
     } catch (err) {
         const msg = err instanceof Error ? err.message : "Failed to create staff account";

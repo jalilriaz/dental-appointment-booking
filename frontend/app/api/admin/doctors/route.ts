@@ -185,7 +185,7 @@ export async function POST(req: Request) {
             ip: getIp(req),
         });
 
-        const appUrl = (process.env.NEXT_PUBLIC_APP_URL || req.headers.get("origin") || "http://localhost:3000").replace(/\/+$/, "");
+        const appUrl = (process.env.NEXT_PUBLIC_APP_URL || "http://localhost:3000").replace(/\/+$/, "");
         const inviteLink = `${appUrl}/setup-password?token=${rawToken}`;
 
         const mail = buildPasswordInviteEmail({

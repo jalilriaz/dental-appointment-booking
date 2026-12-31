@@ -3,6 +3,7 @@ import prisma from '../lib/prisma';
 import { requireAuth, requireRole } from '../middleware/auth.middleware';
 import { z } from 'zod';
 import { logger } from '../lib/logger';
+import { safeUserSelect } from '../lib/userSelect';
 
 const router = Router();
 
@@ -14,9 +15,10 @@ const updatePatientSchema = z.object({
 router.get('/:id', requireAuth, requireRole('ADMIN', 'STAFF'), async (req: Request, res: Response) => {
     try {
         const { id } = req.params;
-        const patient = await prisma.user.findUnique({
-            where: { id },
-            include: {
+        const patient = await prisma.user.findFirst({
+            where: { id, role: 'PATIENT' },
+            select: {
+                ...safeUserSelect,
                 appointments: {
                     include: {
                         treatment: { select: { name: true, price: true, durationMin: true } },
@@ -49,6 +51,11 @@ router.patch('/:id', requireAuth, requireRole('ADMIN'), async (req: Request, res
 
         const { medicalAlerts } = parseResult.data;
 
+        const target = await prisma.user.findFirst({ where: { id, role: 'PATIENT' }, select: { id: true } });
+        if (!target) {
+            return res.status(404).json({ error: 'Patient not found' });
+        }
+
         const patient = await prisma.user.update({
             where: { id },
             data: {
@@ -70,8 +77,8 @@ router.get('/:id/history', requireAuth, requireRole('ADMIN', 'STAFF'), async (re
     try {
         const { id } = req.params;
 
-        const patient = await prisma.user.findUnique({
-            where: { id },
+        const patient = await prisma.user.findFirst({
+            where: { id, role: 'PATIENT' },
             select: {
                 id: true,
                 name: true,

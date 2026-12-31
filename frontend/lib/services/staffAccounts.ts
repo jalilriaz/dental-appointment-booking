@@ -30,8 +30,7 @@ export async function listStaffAccounts() {
 
 export async function createStaffAccount(
     input: { name: string; email: string; phone?: string | null },
-    actorUserId: string,
-    appUrl?: string
+    actorUserId: string
 ) {
     const email = input.email.toLowerCase().trim();
     const exists = await prisma.user.findUnique({ where: { email } });
@@ -86,7 +85,7 @@ export async function createStaffAccount(
         select: { clinicName: true },
     });
     const clinicName = settings?.clinicName || "Elite Dental Centre";
-    const baseUrl = (appUrl || process.env.NEXT_PUBLIC_APP_URL || "http://localhost:3000").replace(/\/+$/, "");
+    const baseUrl = (process.env.NEXT_PUBLIC_APP_URL || "http://localhost:3000").replace(/\/+$/, "");
     const inviteLink = `${baseUrl}/setup-password?token=${rawToken}`;
 
     const mail = buildPasswordInviteEmail({
@@ -180,8 +179,7 @@ export async function updateStaffAccount(
 
 export async function resetStaffPasswordByAdmin(
     targetId: string,
-    actorUserId: string,
-    appUrl?: string
+    actorUserId: string
 ) {
     const target = await prisma.user.findFirst({
         where: { id: targetId, role: { in: ["ADMIN", "STAFF"] } },
@@ -215,7 +213,7 @@ export async function resetStaffPasswordByAdmin(
         select: { clinicName: true },
     });
     const clinicName = settings?.clinicName || "Elite Dental Centre";
-    const baseUrl = (appUrl || process.env.NEXT_PUBLIC_APP_URL || "http://localhost:3000").replace(/\/+$/, "");
+    const baseUrl = (process.env.NEXT_PUBLIC_APP_URL || "http://localhost:3000").replace(/\/+$/, "");
     const inviteLink = `${baseUrl}/setup-password?token=${rawToken}`;
 
     const mail = buildPasswordInviteEmail({

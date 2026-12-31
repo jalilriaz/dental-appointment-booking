@@ -18,6 +18,7 @@ import {
     violatesAdvanceNotice,
 } from "./bookingRules";
 import { formatTime, formatDate } from "./utils";
+import { safeUserSelect } from './userSelect';
 
 const revalidatePath = (..._args: any[]) => {};
 
@@ -527,7 +528,7 @@ export async function createAppointment(input: CreateAppointmentInput): Promise<
                 include: {
                     treatment: true,
                     doctor: true,
-                    patient: true,
+                    patient: { select: safeUserSelect },
                     patientTreatment: true,
                 },
             });

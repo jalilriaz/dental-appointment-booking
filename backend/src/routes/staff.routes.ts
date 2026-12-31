@@ -209,13 +209,17 @@ router.post('/', requireAuth, requireRole('ADMIN'), async (req: Request, res: Re
             return res.status(400).json({ error: 'User with this email already exists' });
         }
 
-        const hashedPassword = await bcrypt.hash(password || 'Staff123!', 10);
+        if (!password) {
+            return res.status(400).json({ error: 'A temporary password of at least 8 characters is required' });
+        }
+        const hashedPassword = await bcrypt.hash(password, 10);
 
         const staff = await prisma.user.create({
             data: {
                 name,
                 email,
                 password: hashedPassword,
+                mustChangePassword: true,
                 role: (role as any) || 'STAFF',
                 phone: phone || null,
             },
@@ -232,8 +236,9 @@ router.post('/', requireAuth, requireRole('ADMIN'), async (req: Request, res: Re
             });
         }
 
-        const { password: _, ...staffWithoutPassword } = staff;
-        return res.status(201).json({ staff: staffWithoutPassword });
+        return res.status(201).json({
+            staff: { id: staff.id, name: staff.name, email: staff.email, phone: staff.phone, role: staff.role },
+        });
     } catch (error) {
         console.error('Create staff error:', error);
         return res.status(500).json({ error: 'Failed to create staff' });
@@ -258,6 +263,8 @@ router.put('/:id', requireAuth, requireRole('ADMIN'), async (req: Request, res: 
 
         if (password && password.trim() !== '') {
             updateData.password = await bcrypt.hash(password, 10);
+            updateData.tokenVersion = { increment: 1 };
+            updateData.mustChangePassword = id !== req.user!.id;
         }
 
         const existingStaff = await prisma.user.findUnique({

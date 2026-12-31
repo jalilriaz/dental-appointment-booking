@@ -14,7 +14,7 @@ export async function GET(req: Request, { params }: { params: Promise<{ id: stri
         const isPubliclyVisible = photo.hasConsent && photo.showOnWeb;
         if (!isPubliclyVisible) {
             const user = await getServerUser();
-            if (!user) return NextResponse.json({ error: "Unauthorized" }, { status: 401 });
+            if (!user || user.mustChangePassword) return NextResponse.json({ error: "Unauthorized" }, { status: 401 });
             if (user.role !== "ADMIN") return NextResponse.json({ error: "Forbidden" }, { status: 403 });
         }
 

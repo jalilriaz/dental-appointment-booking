@@ -153,5 +153,8 @@ export async function requireActionRole(
     if (!allowedRoles.includes(user.role)) {
         return { ok: false, error: "Forbidden: Insufficient permissions for this action.", status: 403 };
     }
+    if (user.mustChangePassword) {
+        return { ok: false, error: "Forbidden: Change your temporary password to continue.", status: 403 };
+    }
     return { ok: true, user };
 }

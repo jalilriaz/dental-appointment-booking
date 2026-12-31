@@ -9,12 +9,11 @@ import {
     hashPassword,
     signAccessToken,
     signRefreshToken,
-    decrypt,
 } from '../lib/auth';
-import { sendPasswordResetEmail, sendAccountSetupEmail } from '../lib/email';
+import { sendPasswordResetEmail } from '../lib/email';
 import { logAudit } from '../lib/audit';
 import { checkLoginLockout, recordLoginFailure, clearLoginFailures } from '../lib/loginLockout';
-import { extractToken, requireAuth } from '../middleware/auth.middleware';
+import { requireAuth, requireRole } from '../middleware/auth.middleware';
 import { syncUpcomingAppointmentsToGoogleCalendar } from '../lib/googleCalendar';
 
 const router = Router();
@@ -24,8 +23,17 @@ const loginSchema = z.object({
     password: z.string().min(1).max(250),
 });
 
+// Reset and invite tokens are 32 random bytes in hex; only their SHA-256 hash is stored.
+const oneTimeToken = z.string().regex(/^[a-f0-9]{64}$/);
+const hashToken = (token: string) => crypto.createHash('sha256').update(token).digest('hex');
+
+const resetPasswordSchema = z.object({
+    token: oneTimeToken,
+    password: z.string().min(6).max(250),
+});
+
 const setupPasswordSchema = z.object({
-    token: z.string().min(1),
+    token: oneTimeToken,
     password: z.string().min(6),
     phone: z.string().optional().nullable(),
     dateOfBirth: z.string().optional().nullable(),
@@ -188,7 +196,6 @@ router.post('/login', async (req: Request, res: Response) => {
                 role: user.role,
                 mustChangePassword: user.mustChangePassword,
             },
-            token: accessToken,
         });
     } catch (error: any) {
         return res.status(500).json({ error: error?.message || 'Internal server error' });
@@ -298,7 +305,7 @@ router.post('/change-password', requireAuth, async (req: Request, res: Response)
 router.post('/forgot-password', async (req: Request, res: Response) => {
     try {
         const { email } = req.body;
-        if (!email) {
+        if (!email || typeof email !== 'string') {
             return res.status(400).json({ error: 'Email is required' });
         }
 
@@ -316,8 +323,8 @@ router.post('/forgot-password', async (req: Request, res: Response) => {
             },
         });
 
-        if (!user) {
-            return res.json({ success: true, message: 'If an account exists, a reset link has been sent.' });
+        if (!user || user.deletedAt) {
+            return res.json({ success: true, message: 'If an account exists, a reset link has been sent to the registered email address.' });
         }
 
         const resetToken = crypto.randomBytes(32).toString('hex');
@@ -325,7 +332,7 @@ router.post('/forgot-password', async (req: Request, res: Response) => {
 
         await prisma.user.update({
             where: { id: user.id },
-            data: { resetToken, resetTokenExpiry },
+            data: { resetToken: hashToken(resetToken), resetTokenExpiry },
         });
 
         const appUrl = process.env.FRONTEND_URL || process.env.NEXT_PUBLIC_APP_URL || 'http://localhost:3000';
@@ -349,7 +356,8 @@ router.post('/forgot-password', async (req: Request, res: Response) => {
         return res.json({
             success: true,
             message: 'If an account exists, a reset link has been sent to the registered email address.',
-            ...(isProd || hasSmtp ? {} : { resetLink, demoMode: true }),
+            // Returning the link lets anyone reset any account, so it needs an explicit local opt-in.
+            ...(!isProd && !hasSmtp && process.env.AUTH_DEMO_RESET_LINK === 'true' ? { resetLink, demoMode: true } : {}),
         });
     } catch (error) {
         return res.status(500).json({ error: 'Something went wrong' });
@@ -359,90 +367,48 @@ router.post('/forgot-password', async (req: Request, res: Response) => {
 // POST /api/auth/reset-password
 router.post('/reset-password', async (req: Request, res: Response) => {
     try {
-        const { token, password } = req.body;
-        if (!token || !password) {
-            return res.status(400).json({ error: 'Token and password are required' });
+        const parsed = resetPasswordSchema.safeParse(req.body);
+        if (!parsed.success) {
+            return res.status(400).json({ error: 'Invalid or expired token, or password shorter than 6 characters' });
         }
 
         const user = await prisma.user.findFirst({
             where: {
-                resetToken: token,
+                resetToken: hashToken(parsed.data.token),
                 resetTokenExpiry: { gt: new Date() },
+                deletedAt: null,
             },
+            select: { id: true, email: true },
         });
 
         if (!user) {
             return res.status(400).json({ error: 'Invalid or expired token' });
         }
 
-        const hashedPassword = await bcrypt.hash(password, 10);
         await prisma.user.update({
             where: { id: user.id },
             data: {
-                password: hashedPassword,
+                password: await hashPassword(parsed.data.password),
                 resetToken: null,
                 resetTokenExpiry: null,
+                mustChangePassword: false,
+                // Signs out every existing session for this account
+                tokenVersion: { increment: 1 },
             },
+        });
+
+        if (user.email) await clearLoginFailures(user.email);
+        await logAudit({
+            userId: user.id,
+            action: 'PASSWORD_RESET',
+            entity: 'Auth',
+            entityId: user.id,
+            ipAddress: req.ip,
         });
 
         return res.json({ success: true, message: 'Password reset successfully' });
     } catch (error) {
         return res.status(500).json({ error: 'Something went wrong' });
-    }
-});
-
-// POST /api/auth/register-request
-router.post('/register-request', async (req: Request, res: Response) => {
-    try {
-        const { name, email } = req.body;
-        if (!name || !email) {
-            return res.status(400).json({ error: 'Name and email are required' });
-        }
-
-        const existing = await prisma.user.findUnique({ where: { email } });
-        if (existing && existing.password) {
-            return res.status(409).json({ error: 'This email is already registered. Please login instead.' });
-        }
-
-        const setupToken = crypto.randomBytes(32).toString('hex');
-        const setupTokenExpiry = new Date(Date.now() + 24 * 3600000);
-
-        if (existing) {
-            await prisma.user.update({
-                where: { email },
-                data: {
-                    name,
-                    resetToken: setupToken,
-                    resetTokenExpiry: setupTokenExpiry,
-                },
-            });
-        } else {
-            await prisma.user.create({
-                data: {
-                    name,
-                    email,
-                    resetToken: setupToken,
-                    resetTokenExpiry: setupTokenExpiry,
-                    role: 'PATIENT' as any,
-                },
-            });
-        }
-
-        const appUrl = process.env.FRONTEND_URL || process.env.NEXT_PUBLIC_APP_URL || 'http://localhost:3000';
-        const setupLink = `${appUrl}/setup-password?token=${setupToken}`;
-
-        try {
-            await sendAccountSetupEmail(email, name, setupLink);
-        } catch (emailErr) {
-            console.error('[REGISTER REQUEST] Email send error:', emailErr);
-        }
-
-        return res.json({
-            success: true,
-            message: 'Registration request received. Please check your email to complete setup.',
-        });
-    } catch (error) {
-        return res.status(500).json({ error: 'Internal server error' });
     }
 });
 
@@ -455,12 +421,11 @@ router.post('/setup-password', async (req: Request, res: Response) => {
         }
 
         const { token, password, phone, dateOfBirth, gender, address } = parseResult.data;
-        const hashedToken = crypto.createHash('sha256').update(token).digest('hex');
-
         const user = await prisma.user.findFirst({
             where: {
-                OR: [{ resetToken: hashedToken }, { resetToken: token }],
+                resetToken: hashToken(token),
                 resetTokenExpiry: { gt: new Date() },
+                deletedAt: null,
             },
         });
 
@@ -482,6 +447,7 @@ router.post('/setup-password', async (req: Request, res: Response) => {
                 address: address || user.address,
                 resetToken: null,
                 resetTokenExpiry: null,
+                tokenVersion: { increment: 1 },
             },
         });
 
@@ -490,10 +456,12 @@ router.post('/setup-password', async (req: Request, res: Response) => {
             email: updatedUser.email,
             name: updatedUser.name,
             role: updatedUser.role,
+            tokenVersion: updatedUser.tokenVersion,
         });
 
         const refreshToken = await signRefreshToken({
             id: updatedUser.id,
+            tokenVersion: updatedUser.tokenVersion,
         });
 
         const isProduction = process.env.NODE_ENV === 'production';
@@ -527,8 +495,27 @@ router.post('/setup-password', async (req: Request, res: Response) => {
     }
 });
 
-// GET /api/auth/google
-router.get('/google', (_req: Request, res: Response) => {
+// OAuth state is signed and tied to the admin who started the flow, so a callback cannot be forged.
+const signOAuthState = (userId: string, expiresAt: number) =>
+    crypto.createHmac('sha256', process.env.JWT_SECRET_KEY || '').update(`google-oauth:${userId}:${expiresAt}`).digest('hex');
+
+const createOAuthState = (userId: string) => {
+    const expiresAt = Date.now() + 10 * 60 * 1000;
+    return `${expiresAt}.${signOAuthState(userId, expiresAt)}`;
+};
+
+const isValidOAuthState = (state: unknown, userId: string) => {
+    if (typeof state !== 'string') return false;
+    const [expiry, signature] = state.split('.');
+    const expiresAt = Number(expiry);
+    if (!signature || !expiresAt || expiresAt < Date.now()) return false;
+    const expected = Buffer.from(signOAuthState(userId, expiresAt));
+    const received = Buffer.from(signature);
+    return expected.length === received.length && crypto.timingSafeEqual(expected, received);
+};
+
+// GET /api/auth/google (ADMIN only)
+router.get('/google', requireAuth, requireRole('ADMIN'), (req: Request, res: Response) => {
     const oauth2Client = new google.auth.OAuth2(
         process.env.GOOGLE_CLIENT_ID,
         process.env.GOOGLE_CLIENT_SECRET,
@@ -544,17 +531,21 @@ router.get('/google', (_req: Request, res: Response) => {
         access_type: 'offline',
         scope: scopes,
         prompt: 'consent',
+        state: createOAuthState(req.user!.id),
     });
 
     return res.redirect(url);
 });
 
-// GET /api/auth/google/callback
-router.get('/google/callback', async (req: Request, res: Response) => {
+// GET /api/auth/google/callback (ADMIN only)
+router.get('/google/callback', requireAuth, requireRole('ADMIN'), async (req: Request, res: Response) => {
     try {
         const code = req.query.code as string;
         if (!code) {
             return res.status(400).json({ error: 'Missing authorization code' });
+        }
+        if (!isValidOAuthState(req.query.state, req.user!.id)) {
+            return res.status(400).json({ error: 'Invalid or expired request. Start the connection again from Settings.' });
         }
 
         const oauth2Client = new google.auth.OAuth2(
@@ -566,37 +557,8 @@ router.get('/google/callback', async (req: Request, res: Response) => {
         const { tokens } = await oauth2Client.getToken(code);
         oauth2Client.setCredentials(tokens);
 
-        const token = extractToken(req);
-        let userId: string | null = null;
-        let role = 'ADMIN';
-
-        if (token) {
-            try {
-                const session = await decrypt(token);
-                userId = session.id as string;
-                role = session.role as string;
-            } catch (err) {
-                console.warn('Session decrypt in google callback failed, using admin fallback:', err);
-            }
-        }
-
-        if (!userId) {
-            const adminUser = await prisma.user.findFirst({
-                where: { role: 'ADMIN' },
-                orderBy: { createdAt: 'asc' },
-            });
-            if (adminUser) {
-                userId = adminUser.id;
-                role = adminUser.role;
-            }
-        }
-
-        if (!userId) {
-            return res.status(401).json({ error: 'Unauthorized: No admin account found to bind Google Calendar' });
-        }
-
         await prisma.user.update({
-            where: { id: userId },
+            where: { id: req.user!.id },
             data: {
                 googleCalendarToken: JSON.stringify(tokens),
                 googleCalendarRefreshToken: tokens.refresh_token || undefined,
@@ -610,14 +572,7 @@ router.get('/google/callback', async (req: Request, res: Response) => {
         });
 
         const appUrl = process.env.FRONTEND_URL || process.env.NEXT_PUBLIC_APP_URL || 'http://localhost:3000';
-        if (role === 'ADMIN') {
-            return res.redirect(`${appUrl}/admin/settings`);
-        } else if (role === 'STAFF') {
-            return res.redirect(`${appUrl}/staff`);
-        } else if (role === 'DOCTOR') {
-            return res.redirect(`${appUrl}/doctor`);
-        }
-        return res.redirect(`${appUrl}/`);
+        return res.redirect(`${appUrl}/admin/settings`);
     } catch (error) {
         console.error('Google Auth Callback Error:', error);
         return res.status(500).json({ error: 'Failed to authenticate with Google' });
@@ -625,4 +580,3 @@ router.get('/google/callback', async (req: Request, res: Response) => {
 });
 
 export default router;
-

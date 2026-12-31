@@ -9,8 +9,7 @@ export async function POST(req: Request, { params }: { params: Promise<{ id: str
 
     try {
         const { id } = await params;
-        const origin = req.headers.get("origin") || undefined;
-        const result = await resetStaffPasswordByAdmin(id, auth.user.id, origin);
+        const result = await resetStaffPasswordByAdmin(id, auth.user.id);
         return NextResponse.json(result);
     } catch (err) {
         const msg = err instanceof Error ? err.message : "Password reset failed";

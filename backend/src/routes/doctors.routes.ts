@@ -46,10 +46,26 @@ router.get('/', async (_req: Request, res: Response) => {
         const doctors = await prisma.doctor.findMany({
             where: { isActive: true },
             orderBy: [{ isLead: 'desc' }, { name: 'asc' }],
-            include: {
-                _count: {
-                    select: { appointments: true },
-                },
+            // Public endpoint: no linked user id, leave details or workload figures
+            select: {
+                id: true,
+                name: true,
+                role: true,
+                pmdcReg: true,
+                qualifications: true,
+                experience: true,
+                specialty: true,
+                operatory: true,
+                schedule: true,
+                consultationFee: true,
+                image: true,
+                isLead: true,
+                isActive: true,
+                workingDays: true,
+                workStart: true,
+                workEnd: true,
+                breakStart: true,
+                breakEnd: true,
             },
         });
         return res.json({ success: true, doctors });

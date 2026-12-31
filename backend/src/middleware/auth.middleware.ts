@@ -51,6 +51,11 @@ export async function requireAuth(req: Request, res: Response, next: NextFunctio
         if (!user) {
             return res.status(401).json({ error: 'Unauthorized: Invalid or expired session' });
         }
+        // A temporary password only unlocks what is needed to replace it.
+        const isPasswordChangeRoute = req.baseUrl === '/api/auth' && ['/me', '/change-password'].includes(req.path);
+        if (user.mustChangePassword && !isPasswordChangeRoute) {
+            return res.status(403).json({ error: 'Change your temporary password to continue.', code: 'PASSWORD_CHANGE_REQUIRED' });
+        }
         req.user = user as AuthenticatedUser;
         next();
     } catch (error) {

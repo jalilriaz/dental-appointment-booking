@@ -1,0 +1,22 @@
+// The only User columns that may leave the server. Never add password, reset token,
+// Google token or tokenVersion fields, and never return a User row without a select.
+export const safeUserSelect = {
+    id: true,
+    name: true,
+    email: true,
+    phone: true,
+    role: true,
+    patientCode: true,
+    noShowCount: true,
+    isActive: true,
+    deletedAt: true,
+    createdAt: true,
+    dateOfBirth: true,
+    gender: true,
+    address: true,
+    medicalAlerts: true,
+    allergies: true,
+    medications: true,
+    recallOptOut: true,
+    primaryDoctorId: true,
+} as const;

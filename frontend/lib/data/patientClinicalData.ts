@@ -23,9 +23,28 @@ export async function loadPatientProfileBundle(patientId: string, role: AppRole)
     const isDoctor = role === "DOCTOR";
     const canViewMedia = role === "ADMIN" || isDoctor;
     const [patient, treatments, clinic, filesRaw, consentsRaw, photosRaw, rxRaw] = await Promise.all([
-        prisma.user.findUnique({
-            where: { id: patientId },
-            include: {
+        // The result reaches client components: select columns, never the whole User row.
+        prisma.user.findFirst({
+            where: { id: patientId, role: "PATIENT" },
+            select: {
+                id: true,
+                name: true,
+                email: true,
+                phone: true,
+                role: true,
+                patientCode: true,
+                noShowCount: true,
+                isActive: true,
+                deletedAt: true,
+                createdAt: true,
+                dateOfBirth: true,
+                gender: true,
+                address: true,
+                medicalAlerts: true,
+                allergies: true,
+                medications: true,
+                recallOptOut: true,
+                primaryDoctorId: true,
                 appointments: {
                     include: {
                         treatment: {

@@ -23,7 +23,9 @@ function LoginForm() {
   const [loading, setLoading] = useState(false);
   const router = useRouter();
   const searchParams = useSearchParams();
-  const callbackUrl = searchParams.get("callbackUrl");
+  // Only same-site paths: an absolute or protocol-relative URL would send the user elsewhere after sign-in.
+  const rawCallbackUrl = searchParams.get("callbackUrl");
+  const callbackUrl = rawCallbackUrl && /^\/(?![\/\\])[^\t\r\n]*$/.test(rawCallbackUrl) ? rawCallbackUrl : null;
 
   // Prevent browser back button from showing cached authenticated pages after logout
   useEffect(() => {
