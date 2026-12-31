@@ -38,8 +38,12 @@ export interface ReceiptSourceAppointment {
  */
 export function buildAppointmentReceiptData(apt: ReceiptSourceAppointment): ReceiptData {
   const effectivePrice = apt.price ?? apt.treatment.price;
-  const treatmentPrice = apt.patientTreatment?.totalCost || effectivePrice;
-  const discount = apt.discount || 0;
+  const visitDiscount = apt.discount || 0;
+  const planTotal = apt.patientTreatment?.totalCost || 0;
+  // A plan total is what is owed. Show the visit's discount only when it explains that total,
+  // and add it back to the rate so the receipt does not take it off twice.
+  const discount = !planTotal || planTotal === effectivePrice - visitDiscount ? visitDiscount : 0;
+  const treatmentPrice = planTotal ? planTotal + discount : effectivePrice;
   const amountPaid = apt.amountPaid || 0;
 
   const planPayments = apt.patientTreatment?.payments || [];
@@ -53,7 +57,7 @@ export function buildAppointmentReceiptData(apt: ReceiptSourceAppointment): Rece
 
   const remainingBalance = apt.patientTreatment
     ? Math.max(0, apt.patientTreatment.totalCost - totalPaidForPlan)
-    : Math.max(0, effectivePrice - discount - amountPaid);
+    : Math.max(0, effectivePrice - visitDiscount - amountPaid);
 
   const payments =
     planPayments.length > 0
