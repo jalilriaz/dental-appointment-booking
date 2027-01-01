@@ -1,3 +1,4 @@
+import { safeMessage } from "@/lib/safeError";
 import { NextResponse } from "next/server";
 import { revalidatePath } from "next/cache";
 import { z } from "zod";
@@ -48,7 +49,7 @@ export async function POST(req: Request) {
 
         return NextResponse.json({ success: true, expense }, { status: 201 });
     } catch (err) {
-        const msg = err instanceof Error ? err.message : "Failed to record petty cash outlay";
+        const msg = safeMessage(err, "Failed to record petty cash outlay");
         return NextResponse.json({ error: msg }, { status: msg.includes("closed and locked") ? 409 : 500 });
     }
 }

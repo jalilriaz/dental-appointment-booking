@@ -10,6 +10,7 @@ import { FilterBar, PageHeader, Pagination, SearchInput, StatCard, StatusBadge }
 import { Select, SelectContent, SelectItem, SelectTrigger, SelectValue } from "@/components/ui/select";
 import { formatKarachiDate, formatKarachiTime } from "@/lib/format";
 import type { NotificationLogRow } from "./types";
+import { generateWhatsAppDeepLink } from "@/lib/precautions";
 
 interface NotificationCounts {
     all: number;
@@ -99,7 +100,7 @@ export default function NotificationLogPanel({
         <div className="space-y-6">
             <PageHeader
                 title="Notification log"
-                subtitle="Delivery ledger for WhatsApp and email dispatches. Note: current n8n webhook sends free-form text; configure Meta Cloud templates in n8n for sends past 24 hours."
+                subtitle="Record of email and past WhatsApp messages. WhatsApp is not sent automatically; open a chat to message a patient."
             />
 
             <div className="grid grid-cols-1 sm:grid-cols-3 gap-4">
@@ -168,7 +169,12 @@ export default function NotificationLogPanel({
                                     </td>
                                     <td className="px-4 py-3"><StatusBadge status={l.status} /></td>
                                     <td className="px-4 py-3 text-right">
-                                        {(l.status === "FAILED" || l.status === "SKIPPED") && (
+                                        {l.channel === "WHATSAPP" && l.status !== "SENT" && l.recipient.replace(/\D/g, "").length >= 10 && (
+                                            <a href={generateWhatsAppDeepLink(l.recipient, "")} target="_blank" rel="noopener noreferrer" className="inline-flex items-center gap-1 px-2.5 py-1 rounded-lg border border-[#EADBC1] text-[#8A5E00] hover:bg-[#FFFDF2] font-semibold">
+                                                Open chat
+                                            </a>
+                                        )}
+                                        {l.channel === "EMAIL" && ["booking_confirmation", "appointment_reminder", "doctor_leave", "recall_6_month"].includes(l.templateKey) && (l.status === "FAILED" || l.status === "SKIPPED") && (
                                             <button type="button" disabled={retryingId === l.id} onClick={() => handleRetry(l.id)} className="inline-flex items-center gap-1 px-2.5 py-1 rounded-lg border border-[#EADBC1] text-[#8A5E00] hover:bg-[#FFFDF2] font-semibold cursor-pointer disabled:opacity-50">
                                                 <ReplayOutlined sx={{ fontSize: 14 }} /> {retryingId === l.id ? "..." : "Retry"}
                                             </button>

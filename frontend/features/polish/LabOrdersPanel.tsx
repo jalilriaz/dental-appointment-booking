@@ -18,7 +18,7 @@ import { Dialog, DialogContent, DialogHeader, DialogTitle, DialogFooter } from "
 import { Input } from "@/components/ui/input";
 import { Label } from "@/components/ui/label";
 import { Textarea } from "@/components/ui/textarea";
-import { formatKarachiDate, formatPKR } from "@/lib/format";
+import { formatKarachiDate, formatPKR, getKarachiDateKey } from "@/lib/format";
 import ServerPaginationBar from "@/features/reports/ServerPaginationBar";
 import LabOrderDialog from "./LabOrderDialog";
 import type { LabOrderRow, LabPatientOption } from "./types";
@@ -28,9 +28,7 @@ const UNASSIGNED_LAB = "To be assigned by desk";
 function isOrderOverdue(order: LabOrderRow): boolean {
     if (!order.expectedDate) return false;
     if (order.status === "DELIVERED" || order.status === "CANCELLED") return false;
-    const dueEnd = new Date(order.expectedDate);
-    dueEnd.setHours(23, 59, 59, 999);
-    return dueEnd.getTime() < Date.now();
+    return getKarachiDateKey(order.expectedDate) < getKarachiDateKey();
 }
 
 function getStageIndex(status: string): number {
@@ -187,6 +185,7 @@ export default function LabOrdersPanel({
                         : o
                 )
             );
+            if (serverRows !== null) void fetchLabPage(safePage);
             toast.success(
                 customToast ||
                     (status === "DELIVERED"
@@ -309,6 +308,7 @@ export default function LabOrdersPanel({
                         : o
                 )
             );
+            if (serverRows !== null) void fetchLabPage(safePage);
             toast.success("Lab price updated");
             setCostTarget(null);
         } catch (err) {

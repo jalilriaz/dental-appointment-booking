@@ -19,11 +19,12 @@ export async function updatePatientProfile(
     }
 
     const phoneConflict = await prisma.user.findFirst({
-        where: { phone: canonicalPhone, id: { not: patientId } },
+        // Relatives may share a number; two records with one name and number are a duplicate
+        where: { phone: canonicalPhone, role: "PATIENT", id: { not: patientId }, name: { equals: input.name.trim(), mode: "insensitive" } },
         select: { id: true, name: true, deletedAt: true },
     });
     if (phoneConflict) {
-        throw new Error(`Phone number already belongs to ${phoneConflict.name}${phoneConflict.deletedAt ? " (archived)" : ""}.`);
+        throw new Error(`This name and phone number are already registered: ${phoneConflict.name}${phoneConflict.deletedAt ? " (archived)" : ""}.`);
     }
 
     const cleanEmail = input.email?.trim().toLowerCase() || null;
@@ -43,6 +44,8 @@ export async function updatePatientProfile(
         data: {
             name: input.name.trim(),
             phone: canonicalPhone,
+            // Left alone when the form does not show it
+            ...(input.cnic !== undefined ? { cnic: input.cnic.replace(/\D/g, "") || null } : {}),
             email: cleanEmail,
             gender: input.gender?.trim() || null,
             dateOfBirth: parsedDob,
@@ -52,7 +55,7 @@ export async function updatePatientProfile(
             medications,
         },
         select: {
-            id: true, name: true, phone: true, email: true, gender: true,
+            id: true, name: true, phone: true, cnic: true, email: true, gender: true,
             dateOfBirth: true, address: true, medicalAlerts: true, allergies: true, medications: true,
         },
     });

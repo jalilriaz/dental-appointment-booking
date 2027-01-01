@@ -228,6 +228,7 @@ export default function StaffDoctorsClient({
 
       <UnifiedBookingModal
         open={bookModalOpen}
+        doctorId={bookingDoctorId}
         onOpenChange={(next) => {
           setBookModalOpen(next);
           if (!next) loadDoctors();

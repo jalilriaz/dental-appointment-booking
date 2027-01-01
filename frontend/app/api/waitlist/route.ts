@@ -1,3 +1,4 @@
+import { safeMessage } from "@/lib/safeError";
 import { NextResponse } from "next/server";
 import { requireActionRole } from "@/lib/auth/permissions";
 import { waitlistCreateSchema } from "@/lib/validations/polish";
@@ -26,6 +27,6 @@ export async function POST(req: Request) {
         const entry = await createWaitlistEntry(parsed.data, auth.user.id);
         return NextResponse.json({ entry }, { status: 201 });
     } catch (err) {
-        return NextResponse.json({ error: err instanceof Error ? err.message : "Failed to add waitlist entry" }, { status: 400 });
+        return NextResponse.json({ error: safeMessage(err, "Failed to add waitlist entry") }, { status: 400 });
     }
 }

@@ -11,12 +11,14 @@ interface UnifiedBookingModalProps {
     open: boolean;
     onOpenChange: (open: boolean) => void;
     treatments?: TreatmentOption[];
+    doctorId?: string;
 }
 
 export default function UnifiedBookingModal({
     open,
     onOpenChange,
     treatments: initialTreatments,
+    doctorId,
 }: UnifiedBookingModalProps) {
     const router = useRouter();
     const [treatments, setTreatments] = useState<TreatmentOption[]>(initialTreatments || []);
@@ -26,7 +28,7 @@ export default function UnifiedBookingModal({
         if (!open || treatments.length > 0) return;
         let cancelled = false;
         setLoading(true);
-        fetchApi("/api/treatments")
+        fetchApi("/api/treatments?scope=desk")
             .then((r) => (r.ok ? r.json() : null))
             .then((data) => {
                 if (!cancelled && data?.treatments) {
@@ -68,7 +70,7 @@ export default function UnifiedBookingModal({
                 {loading && treatments.length === 0 ? (
                     <div className="py-12 text-center text-xs text-[#666666]">Loading procedures...</div>
                 ) : (
-                    <WalkInRegistration treatments={treatments} />
+                    <WalkInRegistration treatments={treatments} defaultDoctorId={doctorId} />
                 )}
             </DialogContent>
         </Dialog>

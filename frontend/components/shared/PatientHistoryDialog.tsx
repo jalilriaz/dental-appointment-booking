@@ -1,8 +1,8 @@
 "use client";
 import { fetchApi } from "@/lib/api-client";
+import { formatKarachiDate, formatKarachiTime } from "@/lib/format";
 
 import { useState, useEffect, useCallback } from "react";
-import { format } from "date-fns";
 
 import AutorenewOutlinedIcon from "@mui/icons-material/AutorenewOutlined";
 import HistoryOutlinedIcon from "@mui/icons-material/HistoryOutlined";
@@ -340,7 +340,7 @@ export default function PatientHistoryDialog({
                                                                 </Badge>
                                                             </div>
                                                             <p className="text-xs text-[#666666] mt-0.5">
-                                                                Started on {format(new Date(plan.startDate), "MMM d, yyyy")}
+                                                                Started on {formatKarachiDate(plan.startDate, "medium")}
                                                             </p>
                                                         </div>
 
@@ -402,7 +402,7 @@ export default function PatientHistoryDialog({
                                                                         </span>
                                                                         <div className="flex items-center gap-2">
                                                                             <span className="text-[#666666]">
-                                                                                {format(new Date(apt.startTime), "MMM d, yyyy h:mm a")}
+                                                                                {formatKarachiDate(apt.startTime, "medium")} · {formatKarachiTime(apt.startTime)}
                                                                             </span>
                                                                             <Badge variant="outline" className={`text-[9px] uppercase px-1.5 py-0 font-bold rounded ${apt.status === "COMPLETED" ? "bg-emerald-50 text-emerald-700 border-emerald-200" :
                                                                                 apt.status === "SCHEDULED" ? "bg-blue-50 text-blue-700 border-blue-200" :
@@ -474,7 +474,7 @@ export default function PatientHistoryDialog({
                                                             </div>
                                                             <p className="text-xs text-[#666666] flex items-center gap-2">
                                                                 <AccessTimeOutlinedIcon className="size-3 text-[#737373]" />
-                                                                {format(new Date(apt.startTime), "EEEE, MMM d, yyyy · h:mm a")}
+                                                                {formatKarachiDate(apt.startTime, "long")} · {formatKarachiTime(apt.startTime)}
                                                             </p>
                                                         </div>
                                                     </div>
@@ -513,7 +513,7 @@ export default function PatientHistoryDialog({
                                                                 )}
                                                             </div>
                                                             <p className="text-[11px] text-[#666666] mt-0.5">
-                                                                {format(new Date(payment.date), "MMM d, yyyy · h:mm a")} · <span className="uppercase font-semibold text-[#404040]">{payment.method}</span>
+                                                                {formatKarachiDate(payment.date, "medium")} · {formatKarachiTime(payment.date)} · <span className="uppercase font-semibold text-[#404040]">{payment.method}</span>
                                                             </p>
                                                         </div>
                                                     </div>

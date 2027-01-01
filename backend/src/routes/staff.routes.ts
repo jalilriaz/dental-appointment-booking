@@ -1,4 +1,5 @@
 import { Router, Request, Response } from 'express';
+import { getKarachiDayBoundaries, getKarachiTodayStr } from "../lib/timezone";
 import prisma from '../lib/prisma';
 import bcrypt from 'bcryptjs';
 import { requireAuth, requireRole } from '../middleware/auth.middleware';
@@ -27,7 +28,7 @@ const updateStaffSchema = z.object({
 router.get('/dashboard', requireAuth, requireRole('ADMIN', 'STAFF'), async (_req: Request, res: Response) => {
     try {
         const now = new Date();
-        const todayStart = new Date(now.getFullYear(), now.getMonth(), now.getDate());
+        const todayStart = getKarachiDayBoundaries(getKarachiTodayStr()).startOfDay;
         const todayEnd = new Date(todayStart.getTime() + 86400000);
         const tomorrowStart = new Date(todayEnd);
         const tomorrowEnd = new Date(tomorrowStart.getTime() + 86400000);
@@ -113,14 +114,16 @@ router.get('/dashboard', requireAuth, requireRole('ADMIN', 'STAFF'), async (_req
         // 7-day trend curve
         const daysMap: Record<string, { count: number; completed: number }> = {};
         const days = ['Sun', 'Mon', 'Tue', 'Wed', 'Thu', 'Fri', 'Sat'];
+        // Pakistan has no daylight saving, so clinic time is always UTC+5
+        const inKarachi = (value: Date) => new Date(value.getTime() + 5 * 60 * 60 * 1000);
         for (let i = 6; i >= 0; i--) {
             const d = new Date(now.getTime() - i * 86400000);
-            const label = days[d.getDay()];
+            const label = days[inKarachi(d).getUTCDay()];
             daysMap[label] = { count: 0, completed: 0 };
         }
 
         for (const apt of pastWeekAppointments) {
-            const label = days[new Date(apt.startTime).getDay()];
+            const label = days[inKarachi(apt.startTime).getUTCDay()];
             if (daysMap[label]) {
                 daysMap[label].count += 1;
                 if (apt.status === 'COMPLETED') daysMap[label].completed += 1;
@@ -140,7 +143,7 @@ router.get('/dashboard', requireAuth, requireRole('ADMIN', 'STAFF'), async (_req
         };
 
         for (const apt of todayAppointments) {
-            const h = new Date(apt.startTime).getHours();
+            const h = inKarachi(apt.startTime).getUTCHours();
             if (h >= 12 && h <= 19) {
                 const label = h === 12 ? '12 PM' : `${h - 12} PM`;
                 if (hourlyMap[label] !== undefined) hourlyMap[label] += 1;

@@ -33,6 +33,7 @@ export const beforeAfterToggleSchema = z.object({
 export const patientEditSchema = z.object({
     name: z.string().trim().min(2, "Patient name is required").max(120),
     phone: z.string().trim().min(7, "Valid phone number is required").max(30),
+    cnic: z.string().trim().refine((v) => !v || v.replace(/\D/g, "").length === 13, "CNIC must be 13 digits").optional(),
     email: z.string().trim().email("Invalid email").optional().or(z.literal("")).nullable(),
     gender: z.string().trim().max(30).optional().nullable(),
     dateOfBirth: z.string().optional().nullable(),

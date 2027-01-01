@@ -113,7 +113,7 @@ function ScheduleGroup({ label, items }: { label: string; items: UpcomingSchedul
                                 )}
                             </div>
                             <p className="text-[11px] text-[#666666] truncate mt-0.5">
-                                {item.treatment.name} · {item.treatment.durationMin}m
+                                {item.treatment.name} · {Math.round((new Date(item.endTime).getTime() - new Date(item.startTime).getTime()) / 60000)}m
                             </p>
                         </div>
                         <span className="text-xs font-semibold text-[#8A5E00] whitespace-nowrap">

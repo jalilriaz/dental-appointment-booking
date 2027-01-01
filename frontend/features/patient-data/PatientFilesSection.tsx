@@ -15,10 +15,11 @@ import type { PatientFileRow } from "./types";
 interface Props {
     patientId: string;
     isAdmin: boolean;
+    canDelete: boolean;
     initialFiles: PatientFileRow[];
 }
 
-export default function PatientFilesSection({ patientId, isAdmin, initialFiles }: Props) {
+export default function PatientFilesSection({ patientId, isAdmin, canDelete, initialFiles }: Props) {
     const [files, setFiles] = useState<PatientFileRow[]>(initialFiles);
     const [title, setTitle] = useState("");
     const [fileType, setFileType] = useState<"XRAY" | "PHOTO" | "REPORT" | "DOCUMENT">("XRAY");
@@ -123,9 +124,11 @@ export default function PatientFilesSection({ patientId, isAdmin, initialFiles }
                                 <a href={`/api/patient-files/${f.id}/download?download=1`} className="inline-flex items-center gap-1 px-2.5 py-1 rounded-lg border border-[#EADBC1] bg-[#FFFDF2] text-[#8A5E00] font-semibold">
                                     <DownloadOutlined sx={{ fontSize: 14 }} /> Download
                                 </a>
+                                {canDelete && (
                                 <button type="button" onClick={() => setDeleteTarget(f)} aria-label={`Delete ${f.title}`} className="p-1.5 rounded-lg border border-rose-200 text-rose-600 hover:bg-rose-50 cursor-pointer">
                                     <DeleteOutlineOutlined sx={{ fontSize: 14 }} />
                                 </button>
+                                )}
                             </div>
                         </div>
                     ))}

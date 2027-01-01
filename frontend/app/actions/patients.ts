@@ -1,5 +1,6 @@
 "use server";
 
+import { safeMessage } from "@/lib/safeError";
 import prisma from "@/lib/prisma";
 import { requireActionRole } from "@/lib/auth/permissions";
 import { logFrontendAudit } from "@/lib/audit";
@@ -44,9 +45,12 @@ export async function registerNewPatient(input: RegisterPatientInput) {
         }
 
         // Check if phone already registered
-        const existingByPhone = await prisma.user.findUnique({
-            where: { phone: canonicalPhone },
+        // A family may share a number; the same name on it is the same person
+        const onNumber = await prisma.user.findMany({
+            where: { role: "PATIENT", phone: canonicalPhone },
+            orderBy: { deletedAt: { sort: "asc", nulls: "first" } },
         });
+        const existingByPhone = onNumber.find((u) => u.name.trim().toLowerCase() === name.toLowerCase());
 
         if (existingByPhone) {
             if (existingByPhone.deletedAt) {
@@ -121,6 +125,7 @@ export async function registerNewPatient(input: RegisterPatientInput) {
 
         return {
             success: true,
+            sharedPhoneWith: onNumber.filter((u) => !u.deletedAt).map((u) => u.name),
             patient: {
                 id: newPatient.id,
                 name: newPatient.name,
@@ -141,7 +146,7 @@ export async function registerNewPatient(input: RegisterPatientInput) {
         console.error("Failed to register patient:", error);
         return {
             success: false,
-            error: error?.message || "Failed to register new patient. Please check database connectivity.",
+            error: safeMessage(error, "Failed to register new patient. Please check database connectivity."),
         };
     }
 }

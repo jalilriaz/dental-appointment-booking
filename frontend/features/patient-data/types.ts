@@ -56,6 +56,7 @@ export interface PatientEditableFields {
     id: string;
     name: string | null;
     phone: string | null;
+    cnic?: string | null;
     email: string | null;
     gender: string | null;
     dateOfBirth: string | null;

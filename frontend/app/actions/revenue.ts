@@ -1,8 +1,9 @@
 "use server"
 
 import prisma from "@/lib/prisma";
+import { getKarachiDateKey, getKarachiDayBoundsFromKey, getKarachiMonthBounds, formatKarachiDate } from "@/lib/format";
 import { requireActionRole } from "@/lib/auth/permissions";
-import { format, startOfDay, endOfDay, startOfYear, subMonths } from "date-fns";
+import { subMonths } from "date-fns";
 
 export async function getRevenueData(dateRange: string, customStartStr?: string, customEndStr?: string) {
   const auth = await requireActionRole(["ADMIN"]);
@@ -12,17 +13,18 @@ export async function getRevenueData(dateRange: string, customStartStr?: string,
 
   const today = new Date();
   let startDate: Date | undefined;
-  let endDate = endOfDay(today);
+  const todayKey = getKarachiDateKey(today);
+  let endDate = getKarachiDayBoundsFromKey(todayKey).endUtc;
 
   if (dateRange === "thisMonth") {
-    startDate = new Date(today.getFullYear(), today.getMonth(), 1);
+    startDate = getKarachiMonthBounds(0).startUtc;
   } else if (dateRange === "last12Months") {
     startDate = subMonths(today, 12);
   } else if (dateRange === "thisYear") {
-    startDate = startOfYear(today);
+    startDate = getKarachiDayBoundsFromKey(`${todayKey.slice(0, 4)}-01-01`).startUtc;
   } else if (dateRange === "custom" && customStartStr && customEndStr) {
-    startDate = startOfDay(new Date(customStartStr));
-    endDate = endOfDay(new Date(customEndStr));
+    startDate = getKarachiDayBoundsFromKey(customStartStr.slice(0, 10)).startUtc;
+    endDate = getKarachiDayBoundsFromKey(customEndStr.slice(0, 10)).endUtc;
   } else if (dateRange === "allTime") {
     startDate = undefined; // Null start date fetches everything up to endDate
   } else {
@@ -99,7 +101,7 @@ export async function getRevenueData(dateRange: string, customStartStr?: string,
     activeServices.add(serviceName);
     
     // Monthly Stacked Bar
-    const monthKey = format(apt.startTime, "MMM yyyy");
+    const monthKey = formatKarachiDate(apt.startTime, "month-year");
     if (!monthlyDataMap[monthKey]) {
       monthlyDataMap[monthKey] = {
         name: monthKey,
@@ -114,7 +116,7 @@ export async function getRevenueData(dateRange: string, customStartStr?: string,
     monthlyDataMap[monthKey].servicesBreakdown[serviceName] = (monthlyDataMap[monthKey].servicesBreakdown[serviceName] || 0) + amount;
 
     // Busiest Days
-    const dayName = daysOfWeek[apt.startTime.getDay()];
+    const dayName = daysOfWeek[new Date(apt.startTime.getTime() + 5 * 60 * 60 * 1000).getUTCDay()];
     busiestDaysMap[dayName] += amount;
 
     // Service Breakdown
@@ -130,7 +132,7 @@ export async function getRevenueData(dateRange: string, customStartStr?: string,
     const serviceName = payment.patientTreatment.treatment.name;
     activeServices.add(serviceName);
     
-    const monthKey = format(payment.date, "MMM yyyy");
+    const monthKey = formatKarachiDate(payment.date, "month-year");
     if (!monthlyDataMap[monthKey]) {
       monthlyDataMap[monthKey] = {
         name: monthKey,
@@ -143,7 +145,7 @@ export async function getRevenueData(dateRange: string, customStartStr?: string,
     monthlyDataMap[monthKey].total += amount;
     monthlyDataMap[monthKey].servicesBreakdown[serviceName] = (monthlyDataMap[monthKey].servicesBreakdown[serviceName] || 0) + amount;
 
-    const dayName = daysOfWeek[payment.date.getDay()];
+    const dayName = daysOfWeek[new Date(payment.date.getTime() + 5 * 60 * 60 * 1000).getUTCDay()];
     busiestDaysMap[dayName] += amount;
 
     const serviceExisting = serviceMap.get(serviceName) || { revenue: 0, count: 0 };
@@ -167,7 +169,7 @@ export async function getRevenueData(dateRange: string, customStartStr?: string,
     .sort((a, b) => b.revenue - a.revenue);
 
   const rawDataForExport = appointments.map(apt => ({
-    Date: format(apt.startTime, "yyyy-MM-dd HH:mm"),
+    Date: new Date(apt.startTime.getTime() + 5 * 60 * 60 * 1000).toISOString().slice(0, 16).replace("T", " "),
     Patient: apt.patient?.name || "Unknown",
     Service: apt.treatment.name,
     Category: apt.treatment.category || "General",

@@ -1,44 +1,57 @@
 import prisma from "@/lib/prisma";
 import { logFrontendAudit } from "@/lib/audit";
-import { formatKarachiDate, formatKarachiTime, getKarachiDayBounds } from "@/lib/format";
+import { formatKarachiDate, formatKarachiTime } from "@/lib/format";
 import { dispatchClinicNotification } from "@/lib/services/notifications";
 
 function toDateOnly(dt: Date | null): string {
-    return dt ? dt.toISOString().slice(0, 10) : "";
+    // Leave starts at Karachi midnight, which is still the previous day in UTC
+    return dt ? dt.toLocaleDateString("en-CA", { timeZone: "Asia/Karachi" }) : "";
 }
 
-export async function getDoctorAvailabilityWithAffected() {
-    const doctor = await prisma.doctor.findFirst({
-        orderBy: [{ isLead: "desc" }, { createdAt: "asc" }],
-    });
+const leadFirst = [{ isLead: "desc" as const }, { createdAt: "asc" as const }];
+
+export async function getDoctorAvailabilityWithAffected(doctorId?: string | null) {
+    const now = new Date();
+    const [doctors, doctor] = await Promise.all([
+        prisma.doctor.findMany({ select: { id: true, name: true }, orderBy: leadFirst }),
+        prisma.doctor.findFirst({
+            where: doctorId ? { id: doctorId } : {},
+            orderBy: leadFirst,
+            include: {
+                leaveRequests: { where: { status: "APPROVED", endDate: { gte: now } }, orderBy: { startDate: "asc" } },
+            },
+        }),
+    ]);
     if (!doctor) return { doctor: null, affectedAppointments: [] };
 
-    const now = new Date();
-    const whereAppts: Record<string, unknown> = {
-        status: { in: ["SCHEDULED", "RESCHEDULED"] },
-        startTime: { gte: now },
-    };
-    if (doctor.isActive && doctor.unavailableFrom && doctor.unavailableTo) {
-        whereAppts.startTime = {
-            gte: doctor.unavailableFrom > now ? doctor.unavailableFrom : now,
-            lte: doctor.unavailableTo,
-        };
-    } else if (doctor.isActive) {
-        return {
-            doctor: {
-                id: doctor.id,
-                name: doctor.name,
-                isActive: doctor.isActive,
-                unavailableFrom: toDateOnly(doctor.unavailableFrom),
-                unavailableTo: toDateOnly(doctor.unavailableTo),
-                unavailableReason: doctor.unavailableReason || "",
-            },
-            affectedAppointments: [],
-        };
+    const ranges = doctor.leaveRequests.map((l) => ({ from: l.startDate, to: l.endDate }));
+    if (doctor.unavailableFrom && doctor.unavailableTo) {
+        ranges.push({ from: doctor.unavailableFrom, to: doctor.unavailableTo });
     }
 
+    const summary = {
+        id: doctor.id,
+        name: doctor.name,
+        isActive: doctor.isActive,
+        unavailableFrom: toDateOnly(doctor.unavailableFrom),
+        unavailableTo: toDateOnly(doctor.unavailableTo),
+        unavailableReason: doctor.unavailableReason || "",
+        approvedLeave: doctor.leaveRequests.map((l) => ({
+            from: toDateOnly(l.startDate),
+            to: toDateOnly(l.endDate),
+        })),
+        doctors,
+    };
+    if (doctor.isActive && ranges.length === 0) return { doctor: summary, affectedAppointments: [] };
+
     const affected = await prisma.appointment.findMany({
-        where: whereAppts,
+        where: {
+            doctorId: doctor.id,
+            status: { in: ["SCHEDULED", "RESCHEDULED"] },
+            startTime: { gte: now },
+            // An inactive doctor affects every upcoming visit
+            ...(doctor.isActive ? { OR: ranges.map((r) => ({ startTime: { gte: r.from, lte: r.to } })) } : {}),
+        },
         include: {
             patient: { select: { id: true, name: true, phone: true, email: true } },
             treatment: { select: { name: true } },
@@ -48,14 +61,7 @@ export async function getDoctorAvailabilityWithAffected() {
     });
 
     return {
-        doctor: {
-            id: doctor.id,
-            name: doctor.name,
-            isActive: doctor.isActive,
-            unavailableFrom: toDateOnly(doctor.unavailableFrom),
-            unavailableTo: toDateOnly(doctor.unavailableTo),
-            unavailableReason: doctor.unavailableReason || "",
-        },
+        doctor: summary,
         affectedAppointments: affected.map((a) => ({
             id: a.id,
             startTime: a.startTime.toISOString(),
@@ -68,16 +74,15 @@ export async function getDoctorAvailabilityWithAffected() {
 }
 
 export async function updateDoctorLeave(
-    input: { isActive: boolean; unavailableFrom?: string | null; unavailableTo?: string | null; unavailableReason?: string | null },
+    input: { doctorId?: string | null; isActive: boolean; unavailableFrom?: string | null; unavailableTo?: string | null; unavailableReason?: string | null },
     actorUserId: string
 ) {
     const doctor = await prisma.doctor.findFirst({
-        orderBy: [{ isLead: "desc" }, { createdAt: "asc" }],
+        where: input.doctorId ? { id: input.doctorId } : {},
+        orderBy: leadFirst,
     });
     if (!doctor) throw new Error("Doctor profile not found.");
 
-    const fromBounds = input.unavailableFrom ? getKarachiDayBounds(0) : null;
-    void fromBounds;
     const fromDate = input.unavailableFrom ? new Date(`${input.unavailableFrom}T00:00:00+05:00`) : null;
     const toDate = input.unavailableTo ? new Date(`${input.unavailableTo}T23:59:59+05:00`) : null;
 
@@ -107,11 +112,11 @@ export async function updateDoctorLeave(
         },
     });
 
-    return getDoctorAvailabilityWithAffected();
+    return getDoctorAvailabilityWithAffected(doctor.id);
 }
 
-export async function notifyAffectedLeavePatients(actorUserId: string) {
-    const data = await getDoctorAvailabilityWithAffected();
+export async function notifyAffectedLeavePatients(actorUserId: string, doctorId?: string | null) {
+    const data = await getDoctorAvailabilityWithAffected(doctorId);
     let sent = 0;
     let failed = 0;
     let skipped = 0;

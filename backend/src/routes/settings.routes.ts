@@ -1,4 +1,5 @@
 import { Router, Request, Response } from 'express';
+import { getKarachiDayBoundaries, getKarachiTodayStr } from "../lib/timezone";
 import prisma from '../lib/prisma';
 import { requireAuth, requireRole, optionalAuth } from '../middleware/auth.middleware';
 import { logAudit } from '../lib/audit';
@@ -90,8 +91,7 @@ const holidaySchema = z.object({
 // GET /api/settings/public - Publicly accessible settings & active holidays for website/booking
 router.get('/public', async (_req: Request, res: Response) => {
     try {
-        const todayStart = new Date();
-        todayStart.setHours(0, 0, 0, 0);
+        const todayStart = getKarachiDayBoundaries(getKarachiTodayStr()).startOfDay;
 
         const [settings, activeHolidays, leadDoctor] = await Promise.all([
             prisma.systemSettings.findUnique({ where: { id: 'settings' } }),
@@ -135,8 +135,7 @@ router.get('/', optionalAuth, async (req: Request, res: Response) => {
         });
 
         if (!isClinicStaff) {
-            const todayStart = new Date();
-            todayStart.setHours(0, 0, 0, 0);
+            const todayStart = getKarachiDayBoundaries(getKarachiTodayStr()).startOfDay;
 
             const publicHolidays = await prisma.clinicHoliday.findMany({
                 where: {
@@ -244,8 +243,8 @@ router.post('/holidays', requireAuth, requireRole('ADMIN'), async (req: Request,
         const { title, startDate, endDate, reason, showOnWeb, isActive } = parseResult.data;
 
         const start = new Date(startDate);
-        const end = new Date(endDate);
-        end.setHours(23, 59, 59, 999);
+        // The holiday runs to the end of the clinic's day, wherever the server is
+        const end = getKarachiDayBoundaries(endDate.slice(0, 10)).endOfDay;
 
         if (isNaN(start.getTime()) || isNaN(end.getTime())) {
             return res.status(400).json({ error: 'Invalid start or end date format' });
@@ -306,8 +305,7 @@ router.patch('/holidays/:id', requireAuth, requireRole('ADMIN'), async (req: Req
             if (!isNaN(start.getTime())) updateData.startDate = start;
         }
         if (endDate) {
-            const end = new Date(endDate);
-            end.setHours(23, 59, 59, 999);
+            const end = getKarachiDayBoundaries(String(endDate).slice(0, 10)).endOfDay;
             if (!isNaN(end.getTime())) updateData.endDate = end;
         }
 

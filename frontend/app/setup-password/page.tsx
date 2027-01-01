@@ -1,5 +1,6 @@
 "use client";
 import { fetchApi } from "@/lib/api-client";
+import { getKarachiDateKey } from "@/lib/format";
 
 import { useState, useEffect, Suspense } from "react";
 import { useRouter, useSearchParams } from "next/navigation";
@@ -172,7 +173,7 @@ function SetupPasswordForm() {
                         <DatePicker
                             value={dob}
                             onChange={setDob}
-                            max={new Date().toISOString().split("T")[0]}
+                            max={getKarachiDateKey()}
                             captionLayout="dropdown"
                             placeholder="Select date of birth"
                         />

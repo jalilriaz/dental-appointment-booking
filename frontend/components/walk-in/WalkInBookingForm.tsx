@@ -1,6 +1,7 @@
 "use client";
 
 import React, { FormEvent } from "react";
+import { getKarachiDateKey } from "@/lib/format";
 import EventAvailableOutlinedIcon from "@mui/icons-material/EventAvailableOutlined";
 import CalendarTodayOutlinedIcon from "@mui/icons-material/CalendarTodayOutlined";
 import MedicalServicesOutlinedIcon from "@mui/icons-material/MedicalServicesOutlined";
@@ -40,7 +41,7 @@ export default function WalkInBookingForm({
     sundayWarningRenderer,
     isSundayChecker,
 }: WalkInBookingFormProps) {
-    const today = new Date().toISOString().split("T")[0];
+    const today = getKarachiDateKey();
     const selectedTreatment = treatments.find((t) => t.id === bookingForm.treatmentId);
 
     return (
@@ -53,7 +54,7 @@ export default function WalkInBookingForm({
                             New Booking for {patientName}
                         </h3>
                         <p className="text-[11px] text-[#666666] font-medium">
-                            This visit will append directly to this patient&apos;s records and sync across Website, WhatsApp, and Google Calendar.
+                            This visit will be added to this patient&apos;s records.
                         </p>
                     </div>
                 </div>
@@ -184,7 +185,7 @@ export default function WalkInBookingForm({
                 {/* Submit Action */}
                 <button
                     type="submit"
-                    disabled={booking || !bookingForm.date || !bookingForm.time || (Boolean(bookingForm.date) && isSundayChecker(bookingForm.date))}
+                    disabled={booking || !bookingForm.treatmentId || !bookingForm.date || !bookingForm.time || (Boolean(bookingForm.date) && isSundayChecker(bookingForm.date))}
                     className="w-full py-3.5 rounded-2xl bg-[#0A0A0A] hover:bg-[#111111] text-[#FFD700] font-extrabold text-xs sm:text-sm transition-all shadow-md shadow-black/15 disabled:opacity-40 disabled:cursor-not-allowed flex items-center justify-center gap-2 cursor-pointer active:scale-[0.99]"
                 >
                     {booking ? (

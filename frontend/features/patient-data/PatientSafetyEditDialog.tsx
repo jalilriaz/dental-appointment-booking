@@ -23,6 +23,7 @@ export default function PatientSafetyEditDialog({ open, onOpenChange, patient, i
     const router = useRouter();
     const [name, setName] = useState(patient.name || "");
     const [phone, setPhone] = useState(patient.phone || "");
+    const [cnic, setCnic] = useState(patient.cnic || "");
     const [email, setEmail] = useState(patient.email || "");
     const [gender, setGender] = useState(patient.gender || "");
     const [dob, setDob] = useState(patient.dateOfBirth ? patient.dateOfBirth.slice(0, 10) : "");
@@ -48,7 +49,7 @@ export default function PatientSafetyEditDialog({ open, onOpenChange, patient, i
             const res = await fetch(`/api/patient-records/${patient.id}`, {
                 method: "PATCH",
                 headers: { "Content-Type": "application/json" },
-                body: JSON.stringify({ name, phone, email, gender, dateOfBirth: dob, address, medicalAlerts: alerts, allergies, medications: meds }),
+                body: JSON.stringify({ name, phone, cnic: patient.cnic === undefined ? undefined : cnic, email, gender, dateOfBirth: dob, address, medicalAlerts: alerts, allergies, medications: meds }),
             });
             const data = await res.json();
             if (!res.ok) throw new Error(data.error || "Update failed");
@@ -89,6 +90,7 @@ export default function PatientSafetyEditDialog({ open, onOpenChange, patient, i
                         <div className="grid grid-cols-1 sm:grid-cols-2 gap-3">
                             <div><Label>Full name</Label><Input required value={name} onChange={(e) => setName(e.target.value)} /></div>
                             <div><Label>Phone</Label><Input required value={phone} onChange={(e) => setPhone(e.target.value)} /></div>
+                            {patient.cnic !== undefined && <div><Label>CNIC</Label><Input value={cnic} onChange={(e) => setCnic(e.target.value)} placeholder="13 digits" inputMode="numeric" /></div>}
                             <div><Label>Email</Label><Input type="email" value={email} onChange={(e) => setEmail(e.target.value)} /></div>
                             <div><Label>Gender</Label><Input value={gender} onChange={(e) => setGender(e.target.value)} placeholder="Male / Female" /></div>
                             <div className="space-y-1"><Label>Date of birth</Label><DatePicker value={dob} onChange={setDob} compact captionLayout="dropdown" placeholder="Select birth date" headerLabel="Date of birth" className="w-full" /></div>

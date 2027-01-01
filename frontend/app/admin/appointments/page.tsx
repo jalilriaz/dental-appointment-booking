@@ -1,4 +1,5 @@
 import prisma from "@/lib/prisma"
+import { getKarachiDayBounds } from "@/lib/format";
 import { requireRole } from "@/lib/auth/permissions"
 import { Suspense } from "react"
 import AppointmentsTable from "@/components/appointments/AppointmentsTable"
@@ -6,7 +7,6 @@ import { AppointmentsSkeleton } from "@/components/LoadingSpinner"
 import Link from "next/link"
 import EventAvailableOutlinedIcon from "@mui/icons-material/EventAvailableOutlined"
 
-import { startOfDay, endOfDay } from "date-fns"
 import { expirePastAppointments } from "@/lib/appointment-status"
 import LiveAppointmentsSync from "@/components/shared/LiveAppointmentsSync"
 
@@ -32,17 +32,14 @@ export default async function AdminAppointmentsPage({
     where.status = status
     if (status === "SCHEDULED") {
       where.startTime = {
-        gte: startOfDay(new Date()),
+        gte: getKarachiDayBounds(0).startUtc,
       }
     }
   }
 
   if (filter === "today") {
-    const today = new Date()
-    where.startTime = {
-      gte: startOfDay(today),
-      lte: endOfDay(today),
-    }
+    const today = getKarachiDayBounds(0);
+    where.startTime = { gte: today.startUtc, lte: today.endUtc };
   }
 
   const appointments = await prisma.appointment.findMany({

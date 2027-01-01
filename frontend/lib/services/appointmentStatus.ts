@@ -1,4 +1,5 @@
 import prisma from "@/lib/prisma";
+import { getKarachiDayBounds } from "@/lib/format";
 import { ApptStatus } from "@/src/generated/client";
 import { canTransitionStatus } from "@/lib/constants/status";
 import { logFrontendAudit } from "@/lib/audit";
@@ -33,8 +34,7 @@ export async function transitionAppointmentStatus({
     }
 
     if (nextStatus === "COMPLETED") {
-        const todayEnd = new Date();
-        todayEnd.setHours(23, 59, 59, 999);
+        const todayEnd = getKarachiDayBounds(0).endUtc;
         if (existing.startTime > todayEnd) {
             return {
                 success: false,

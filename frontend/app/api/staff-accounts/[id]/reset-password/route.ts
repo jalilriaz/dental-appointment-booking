@@ -1,3 +1,4 @@
+import { safeMessage } from "@/lib/safeError";
 import { NextResponse } from "next/server";
 import { requireActionRole } from "@/lib/auth/permissions";
 import { resetStaffPasswordByAdmin } from "@/lib/services/staffAccounts";
@@ -12,7 +13,7 @@ export async function POST(req: Request, { params }: { params: Promise<{ id: str
         const result = await resetStaffPasswordByAdmin(id, auth.user.id);
         return NextResponse.json(result);
     } catch (err) {
-        const msg = err instanceof Error ? err.message : "Password reset failed";
+        const msg = safeMessage(err, "Password reset failed");
         return NextResponse.json({ error: msg }, { status: 400 });
     }
 }

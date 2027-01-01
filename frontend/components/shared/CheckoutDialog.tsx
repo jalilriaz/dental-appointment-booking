@@ -1,6 +1,7 @@
 "use client";
 
 import { useState, useEffect } from "react";
+import { getKarachiDateKey } from "@/lib/format";
 import CheckCircleOutlineOutlinedIcon from "@mui/icons-material/CheckCircleOutlineOutlined";
 import PrintOutlinedIcon from "@mui/icons-material/PrintOutlined";
 import AutoAwesomeOutlinedIcon from "@mui/icons-material/AutoAwesomeOutlined";
@@ -240,6 +241,20 @@ export default function CheckoutDialog({
         ? Math.max(0, remainingBalance - enteredPaid)
         : Math.max(0, netTotal - enteredPaid);
 
+    // Money left on a long case: closing it does not end the plan's use for later visits
+    const owedOnClose = isNewMultiSession
+        ? Math.max(0, (Number(packageCost) || netTotal) - enteredPaid)
+        : remainingBalanceDue;
+    const warnOwedOnClose =
+        caseOutcome === "COMPLETED" &&
+        !scheduleNextSession &&
+        owedOnClose > 0 &&
+        Boolean(
+            apt?.treatment?.isMultiSession ||
+            (apt?.patientTreatment?.totalSessions ?? 0) > 1 ||
+            (apt?.sessionNumber ?? 0) > 1
+        );
+
     const handlePriceChange = (newPrice: string) => {
         setPriceValue(newPrice);
         if (!isLinkedPlan && !isNewMultiSession) {
@@ -292,7 +307,7 @@ export default function CheckoutDialog({
         });
     };
 
-    const todayStr = new Date().toISOString().split("T")[0];
+    const todayStr = getKarachiDateKey();
 
     return (
         <Dialog open={!!apt} onOpenChange={(open) => !open && !submitting && onClose()}>
@@ -610,6 +625,12 @@ export default function CheckoutDialog({
                                 </button>
                             </div>
                         </div>
+
+                        {warnOwedOnClose && (
+                            <p role="alert" className="rounded-xl border border-amber-200 bg-amber-50 px-3 py-2 text-[11px] font-semibold text-amber-900">
+                                {formatPKR(owedOnClose)} is still owed. Later {apt?.treatment?.name} visits will stay on this plan until it is paid, with no new charge.
+                            </p>
+                        )}
 
                         <div className="flex items-center justify-between">
                             <label className="text-xs font-bold text-[#262626] flex items-center gap-2 cursor-pointer">

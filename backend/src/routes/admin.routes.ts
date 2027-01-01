@@ -7,7 +7,7 @@ import { logger } from '../lib/logger';
 import { generatePatientCode } from '../lib/patientCode';
 import { sendAppointmentConfirmationEmail } from '../lib/email';
 import { normalizePhone } from '../lib/phone';
-import { isSundayInKarachi, parseKarachiDateTime, getKarachiDayBoundaries } from '../lib/timezone';
+import { isSundayInKarachi, parseKarachiDateTime, getKarachiDayBoundaries, getKarachiTodayStr } from "../lib/timezone";
 import { generateRandomPatientPasswordHash } from '../lib/security';
 import { createAppointment } from '../lib/bookingService';
 
@@ -16,7 +16,7 @@ const router = Router();
 const walkInSchema = z.object({
     patientId: z.string().optional(),
     phone: z.string().min(10, 'Phone number must be at least 10 digits').optional(),
-    cnic: z.string().optional().default(''),
+    cnic: z.string().optional().default('').refine((v) => !v || v.replace(/\D/g, '').length === 13, 'CNIC must be 13 digits'),
     fullName: z.string().optional(),
     age: z.number().int().min(1).max(150).optional(),
     date: z.string().regex(/^\d{4}-\d{2}-\d{2}$/, 'Invalid date format (YYYY-MM-DD)'),
@@ -42,9 +42,10 @@ const walkInSchema = z.object({
 router.get('/dashboard', requireAuth, requireRole('ADMIN'), async (_req: Request, res: Response) => {
     try {
         const now = new Date();
-        const todayStart = new Date(now.getFullYear(), now.getMonth(), now.getDate());
+        const today = getKarachiTodayStr();
+        const todayStart = getKarachiDayBoundaries(today).startOfDay;
         const todayEnd = new Date(todayStart.getTime() + 86400000);
-        const monthStart = new Date(now.getFullYear(), now.getMonth(), 1);
+        const monthStart = getKarachiDayBoundaries(`${today.slice(0, 7)}-01`).startOfDay;
 
         const [
             totalPatients,
@@ -185,7 +186,7 @@ router.get('/search', requireAuth, requireRole('ADMIN'), async (req: Request, re
             ...appointments.map((a) => ({
                 id: a.id,
                 title: `Apt: ${a.patient?.name || 'Unknown'}`,
-                subtitle: `${a.treatment.name} • ${new Date(a.startTime).toLocaleDateString()}`,
+                subtitle: `${a.treatment.name} • ${new Date(a.startTime).toLocaleDateString('en-GB', { timeZone: 'Asia/Karachi' })}`,
                 type: 'appointment',
                 url: `/admin/appointments`,
             })),
@@ -221,6 +222,10 @@ router.get('/walk-in/search', requireAuth, requireRole('ADMIN', 'STAFF'), async 
                 { phone: { contains: query, mode: 'insensitive' } },
                 { email: { contains: query, mode: 'insensitive' } },
             ];
+
+            if (query.replace(/\D/g, '').length === 13) {
+                conditions.push({ cnic: query.replace(/\D/g, '') });
+            }
 
             // Normalize phone query: if user entered digits e.g. 03xx or +92xx, also search by bare local digits
             const digitsOnly = query.replace(/\D/g, '');
@@ -311,13 +316,14 @@ router.post('/walk-in', requireAuth, requireRole('ADMIN', 'STAFF'), async (req: 
             });
         }
 
-        const { patientId, phone, fullName, age, date, time, durationMin, treatmentId, patientTreatmentId, skipActivePlan, notes, medicalAlerts, doctorId, isEmergency, plannedFee } = validationResult.data;
+        const { patientId, phone, cnic, fullName, age, date, time, durationMin, treatmentId, patientTreatmentId, skipActivePlan, notes, medicalAlerts, doctorId, isEmergency, plannedFee } = validationResult.data;
 
         const bookingResult = await createAppointment({
             patientId,
             patientName: fullName,
             phone,
             age,
+            cnic,
             medicalAlerts,
             treatmentId,
             doctorId,
@@ -343,6 +349,7 @@ router.post('/walk-in', requireAuth, requireRole('ADMIN', 'STAFF'), async (req: 
             success: true,
             appointment: bookingResult.appointment,
             patientCode: bookingResult.patientCode,
+            sharedPhoneWith: bookingResult.sharedPhoneWith,
             isMultiSession: bookingResult.isMultiSession,
             sessionNumber: bookingResult.sessionNumber,
             sessionLabel: bookingResult.sessionLabel,

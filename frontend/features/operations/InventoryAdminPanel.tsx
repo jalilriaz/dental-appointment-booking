@@ -3,7 +3,7 @@
 import { useState } from "react";
 import { toast } from "sonner";
 import { fetchApi } from "@/lib/api-client";
-import { PageHeader } from "@/components/admin/shared";
+import { ConfirmDialog, PageHeader } from "@/components/admin/shared";
 import { ALL_PAYMENT_METHODS } from "@/lib/constants/payment-methods";
 import { Dialog, DialogContent, DialogFooter, DialogHeader, DialogTitle } from "@/components/ui/dialog";
 
@@ -27,6 +27,7 @@ export default function InventoryAdminPanel({ initialItems }: { initialItems: In
     const [saving, setSaving] = useState(false);
 
     // Restock modal state
+    const [deleteTarget, setDeleteTarget] = useState<InventoryRow | null>(null);
     const [restockTarget, setRestockTarget] = useState<InventoryRow | null>(null);
     const [restockQty, setRestockQty] = useState("10");
     const [restockRecordExpense, setRestockRecordExpense] = useState(true);
@@ -78,11 +79,10 @@ export default function InventoryAdminPanel({ initialItems }: { initialItems: In
     }
 
     async function adjustQty(item: InventoryRow, delta: number) {
-        const nextQty = Math.max(0, item.quantity + delta);
         try {
             const res = await fetchApi(`/api/inventory/${item.id}`, {
                 method: "PATCH",
-                body: JSON.stringify({ quantity: nextQty }),
+                body: JSON.stringify({ adjustBy: delta }),
             });
             const data = await res.json();
             if (!res.ok) throw new Error(data.error || "Update failed");
@@ -322,7 +322,7 @@ export default function InventoryAdminPanel({ initialItems }: { initialItems: In
                                             </button>
                                             <button
                                                 type="button"
-                                                onClick={() => handleDelete(item)}
+                                                onClick={() => setDeleteTarget(item)}
                                                 className="px-2.5 py-1 rounded-lg bg-rose-50 text-rose-700 border border-rose-200 font-semibold hover:bg-rose-100 cursor-pointer"
                                             >
                                                 Delete
@@ -427,6 +427,18 @@ export default function InventoryAdminPanel({ initialItems }: { initialItems: In
                     </form>
                 </DialogContent>
             </Dialog>
+            <ConfirmDialog
+                open={Boolean(deleteTarget)}
+                onOpenChange={(open) => !open && setDeleteTarget(null)}
+                title="Delete inventory item?"
+                description={`"${deleteTarget?.itemName || ""}" and its stock count (${deleteTarget?.quantity ?? 0}) will be removed. This cannot be undone.`}
+                confirmLabel="Delete item"
+                variant="danger"
+                onConfirm={() => {
+                    if (deleteTarget) void handleDelete(deleteTarget);
+                    setDeleteTarget(null);
+                }}
+            />
         </div>
     );
 }

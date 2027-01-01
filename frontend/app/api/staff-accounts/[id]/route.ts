@@ -1,3 +1,4 @@
+import { safeMessage } from "@/lib/safeError";
 import { NextResponse } from "next/server";
 import { requireActionRole } from "@/lib/auth/permissions";
 import { staffUpdateSchema } from "@/lib/validations/operations";
@@ -22,7 +23,7 @@ export async function PATCH(req: Request, { params }: { params: Promise<{ id: st
         if (!res.ok) return NextResponse.json({ error: res.error }, { status: res.status });
         return NextResponse.json({ staff: res.staff });
     } catch (err) {
-        const msg = err instanceof Error ? err.message : "Failed to update staff account";
+        const msg = safeMessage(err, "Failed to update staff account");
         return NextResponse.json({ error: msg }, { status: 400 });
     }
 }

@@ -1,6 +1,7 @@
 "use client";
 
 import React, { useEffect, useState } from "react";
+import { getKarachiDateKey } from "@/lib/format";
 import { CampaignOutlined } from "@mui/icons-material";
 
 export interface ActiveHoliday {
@@ -30,7 +31,7 @@ export default function NoticeBanner() {
                 }
 
                 if (data.activeHolidays && data.activeHolidays.length > 0) {
-                    const todayStr = new Date().toISOString().split("T")[0];
+                    const todayStr = getKarachiDateKey();
                     // Find the nearest active holiday with showOnWeb = true
                     const active = data.activeHolidays.find((h: any) => {
                         const endStr = typeof h.endDate === "string" ? h.endDate.split("T")[0] : "";

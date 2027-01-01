@@ -1,3 +1,4 @@
+import { safeMessage } from "@/lib/safeError";
 import { NextResponse } from "next/server";
 import { requireActionRole } from "@/lib/auth/permissions";
 import { expenseSchema } from "@/lib/validations/billing";
@@ -53,7 +54,7 @@ export async function POST(req: Request) {
         const expense = await createExpense(parsed.data, auth.user.id);
         return NextResponse.json({ expense }, { status: 201 });
     } catch (err) {
-        const msg = err instanceof Error ? err.message : "Failed to create expense";
+        const msg = safeMessage(err, "Failed to create expense");
         return NextResponse.json({ error: msg }, { status: msg.includes("closed and locked") ? 409 : 500 });
     }
 }

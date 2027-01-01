@@ -38,7 +38,7 @@ export async function createStaffAccount(
 
     const normalizedPhone = input.phone?.trim() || null;
     if (normalizedPhone) {
-        const phoneExists = await prisma.user.findUnique({ where: { phone: normalizedPhone } });
+        const phoneExists = await prisma.user.findFirst({ where: { phone: normalizedPhone } });
         if (phoneExists) throw new Error("An account with this phone number already exists.");
     }
 

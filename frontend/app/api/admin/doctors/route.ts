@@ -1,3 +1,4 @@
+import { safeMessage } from "@/lib/safeError";
 import crypto from "node:crypto";
 import { NextResponse } from "next/server";
 import bcrypt from "bcryptjs";
@@ -101,7 +102,7 @@ export async function POST(req: Request) {
 
         const normalizedPhone = data.phone?.trim() || null;
         if (normalizedPhone) {
-            const existingPhone = await prisma.user.findUnique({ where: { phone: normalizedPhone } });
+            const existingPhone = await prisma.user.findFirst({ where: { phone: normalizedPhone } });
             if (existingPhone) {
                 return NextResponse.json({ error: "An account with this phone number already exists." }, { status: 409 });
             }
@@ -217,7 +218,7 @@ export async function POST(req: Request) {
             { status: 201 }
         );
     } catch (err) {
-        const msg = err instanceof Error ? err.message : "Failed to create doctor.";
+        const msg = safeMessage(err, "Failed to create doctor.");
         return NextResponse.json({ error: msg }, { status: 500 });
     }
 }

@@ -1,4 +1,5 @@
 import prisma from "@/lib/prisma";
+import { findOpenPlan } from "@/lib/services/openPlan";
 
 export type CaseOutcome = "ONGOING" | "COMPLETED";
 
@@ -32,14 +33,7 @@ export async function applyAppointmentCaseOutcome(
             let plan = appt.patientTreatment;
 
             if (!plan) {
-                plan = await tx.patientTreatment.findFirst({
-                    where: {
-                        patientId: appt.patientId,
-                        treatmentId: appt.treatmentId,
-                        clinicalStatus: "IN_PROGRESS",
-                    },
-                    orderBy: { startDate: "desc" },
-                });
+                plan = await findOpenPlan(tx, appt.patientId, appt.treatmentId);
             }
 
             if (plan) {

@@ -1,6 +1,7 @@
 "use client";
 
 import { useState } from "react";
+import { formatKarachiTime, formatKarachiDate } from "@/lib/format";
 import Link from "next/link";
 import { useRouter } from "next/navigation";
 import { toast } from "sonner";
@@ -50,7 +51,7 @@ interface DoctorAppointmentRow {
         allergies?: string[] | null;
         medications?: string[] | null;
     };
-    treatment: { id: string; name: string; durationMin: number };
+    treatment: { id: string; name: string; durationMin: number; isMultiSession: boolean };
     patientTreatment?: { id: string; clinicalStatus: string } | null;
     latestNote: SerializedClinicalNote | null;
 }
@@ -65,11 +66,11 @@ const STATUS_BADGE: Record<string, string> = {
 };
 
 function formatTimeShort(iso: string) {
-    return new Date(iso).toLocaleTimeString([], { hour: "2-digit", minute: "2-digit" });
+    return formatKarachiTime(iso);
 }
 
 function formatDateShort(iso: string) {
-    return new Date(iso).toLocaleDateString("en-GB", { day: "2-digit", month: "short", year: "numeric" });
+    return formatKarachiDate(iso, "medium");
 }
 
 export default function DoctorDashboardClient({
@@ -357,7 +358,11 @@ export default function DoctorDashboardClient({
                                             medications={apt.patient.medications}
                                             useDoctorEndpoint={true}
                                             initialCaseOutcome={
-                                                apt.patientTreatment?.clinicalStatus === "IN_PROGRESS" ? "ONGOING" : "COMPLETED"
+                                                (apt.patientTreatment
+                                                    ? apt.patientTreatment.clinicalStatus === "IN_PROGRESS"
+                                                    : apt.treatment.isMultiSession)
+                                                    ? "ONGOING"
+                                                    : "COMPLETED"
                                             }
                                             existingNote={
                                                 apt.latestNote

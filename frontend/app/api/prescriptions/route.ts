@@ -1,3 +1,4 @@
+import { safeMessage } from "@/lib/safeError";
 import { NextResponse } from "next/server";
 import prisma from "@/lib/prisma";
 import { requireActionRole } from "@/lib/auth/permissions";
@@ -64,7 +65,7 @@ export async function POST(req: Request) {
         }
         return NextResponse.json(res, { status: 201 });
     } catch (err) {
-        const msg = err instanceof Error ? err.message : "Failed to create prescription";
+        const msg = safeMessage(err, "Failed to create prescription");
         return NextResponse.json({ error: msg }, { status: 400 });
     }
 }

@@ -159,7 +159,7 @@ export default function AuditLogsPanel({
                             logs.map((log) => (
                                 <tr key={log.id} className="hover:bg-[#FAFAF9]/70 align-top">
                                     <td className="px-4 py-3 whitespace-nowrap text-[#525252]">
-                                        {new Date(log.createdAt).toLocaleString()}
+                                        {new Date(log.createdAt).toLocaleString("en-GB", { timeZone: "Asia/Karachi" })}
                                     </td>
                                     <td className="px-4 py-3">
                                         <div className="font-bold text-[#111111]">{log.user?.name || "System"}</div>

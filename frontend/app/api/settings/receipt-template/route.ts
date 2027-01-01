@@ -1,3 +1,4 @@
+import { safeMessage } from "@/lib/safeError";
 import { NextResponse } from "next/server";
 import prisma from "@/lib/prisma";
 import { requireActionRole } from "@/lib/auth/permissions";
@@ -75,7 +76,7 @@ export async function PUT(req: Request) {
         return NextResponse.json({ success: true, template: parsed.data });
     } catch (err) {
         return NextResponse.json(
-            { error: err instanceof Error ? err.message : "Failed to save receipt template." },
+            { error: safeMessage(err, "Failed to save receipt template.") },
             { status: 500 }
         );
     }

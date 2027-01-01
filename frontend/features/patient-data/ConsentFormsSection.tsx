@@ -18,10 +18,12 @@ export default function ConsentFormsSection({
     patientId,
     patientName,
     initialConsents,
+    canSign,
 }: {
     patientId: string;
     patientName: string;
     initialConsents: ConsentFormRow[];
+    canSign: boolean;
 }) {
     const [consents, setConsents] = useState<ConsentFormRow[]>(initialConsents);
     const [open, setOpen] = useState(false);
@@ -80,9 +82,11 @@ export default function ConsentFormsSection({
         <div className="space-y-4">
             <div className="flex items-center justify-between">
                 <p className="text-xs text-[#666666]">Signed consents are immutable; updates create a superseding version.</p>
+                {canSign && (
                 <button type="button" onClick={() => openSignModal()} className="inline-flex items-center gap-1.5 px-3 py-1.5 rounded-xl bg-[#0A0A0A] hover:bg-[#111111] text-[#FFD700] text-xs font-semibold cursor-pointer">
                     <DrawOutlined sx={{ fontSize: 15 }} /> Sign new consent
                 </button>
+                )}
             </div>
 
             {consents.length === 0 ? (
@@ -98,7 +102,7 @@ export default function ConsentFormsSection({
                                     {c.supersededById && <span className="ml-1.5 px-2 py-0.5 rounded-full text-[10px] font-semibold bg-[#F5F3EE] text-[#666666]">Superseded</span>}
                                     <p className="text-[11px] text-[#666666] mt-0.5">Signed by {c.signedByName} on {formatKarachiDate(c.signedAt, "medium")}{c.createdBy?.name ? ` · Captured by ${c.createdBy.name}` : ""}</p>
                                 </div>
-                                {!c.supersededById && (
+                                {!c.supersededById && canSign && (
                                     <button type="button" onClick={() => openSignModal(c)} className="inline-flex items-center gap-1 px-2.5 py-1 rounded-lg border border-[#E7E2D8] hover:bg-[#FAFAF9] font-semibold text-[#404040] cursor-pointer">
                                         <HistoryEduOutlined sx={{ fontSize: 14 }} /> Supersede (v{c.version + 1})
                                     </button>

@@ -1,6 +1,7 @@
 "use client";
 
 import { useState, useEffect, useMemo } from "react";
+import { getKarachiDateKey, getKarachiDayBounds } from "@/lib/format";
 import { toast } from "sonner";
 import { Button } from "@/components/ui/button";
 import { Label } from "@/components/ui/label";
@@ -55,10 +56,8 @@ export default function RescheduleDialog({
     const [submitting, setSubmitting] = useState(false);
     const [error, setError] = useState("");
 
-    const today = new Date().toISOString().split("T")[0];
-    const maxDate = new Date();
-    maxDate.setDate(maxDate.getDate() + 90);
-    const maxDateStr = maxDate.toISOString().split("T")[0];
+    const today = getKarachiDateKey();
+    const maxDateStr = getKarachiDayBounds(90).dateKey;
 
     // Reset state when dialog opens
     useEffect(() => {
@@ -101,7 +100,7 @@ export default function RescheduleDialog({
                     time: selectedTime,
                     durationMin,
                     isEmergency,
-                    ...(selectedDoctorId && selectedDoctorId !== "any" ? { doctorId: selectedDoctorId } : {}),
+                    doctorId: selectedDoctorId,
                 }),
             });
             const data = await res.json();

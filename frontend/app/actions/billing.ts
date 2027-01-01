@@ -1,5 +1,6 @@
 "use server";
 
+import { safeMessage } from "@/lib/safeError";
 import prisma from "@/lib/prisma";
 import { revalidatePath } from "next/cache";
 import { cookies } from "next/headers";
@@ -13,6 +14,7 @@ import { getKarachiBoundsForDateKey } from "@/lib/karachi-date";
 import { calculatePlanFinancialState } from "@/lib/services/moneyMath";
 import { assertWithinStaffDiscountCap, lockPatientMoney, MoneyRuleError } from "@/lib/services/moneyGuards";
 import type { PaymentMethodValue } from "@/lib/constants/payment-methods";
+import { findOpenPlan } from "@/lib/services/openPlan";
 
 export interface CheckoutOptions {
     appointmentId: string;
@@ -203,13 +205,7 @@ export async function checkoutAppointment(
                     Boolean(validData.totalSessions && validData.totalSessions > 1));
 
             if (!resolvedPtId) {
-                const existingPT = await tx.patientTreatment.findFirst({
-                    where: {
-                        patientId: appointment.patientId,
-                        treatmentId: appointment.treatmentId,
-                        clinicalStatus: "IN_PROGRESS",
-                    },
-                });
+                const existingPT = await findOpenPlan(tx, appointment.patientId, appointment.treatmentId);
 
                 if (existingPT) {
                     resolvedPtId = existingPT.id;
@@ -390,7 +386,7 @@ export async function checkoutAppointment(
                     console.warn('[Billing] Next session booking failed:', nextSessionError);
                 }
             } catch (err: any) {
-                nextSessionError = err.message || 'Could not connect to booking server';
+                nextSessionError = safeMessage(err, 'Could not connect to booking server');
                 console.warn('[Billing] Next session network error:', nextSessionError);
             }
         }
@@ -454,7 +450,7 @@ export async function checkoutAppointment(
         };
     } catch (error) {
         console.error("Checkout Error:", error);
-        const message = error instanceof Error && error.message ? error.message : "Failed to process checkout";
+        const message = safeMessage(error, "Failed to process checkout");
         return { success: false, error: message };
     }
 }

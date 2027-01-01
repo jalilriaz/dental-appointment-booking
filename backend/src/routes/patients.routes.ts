@@ -4,6 +4,7 @@ import { requireAuth, requireRole } from '../middleware/auth.middleware';
 import { z } from 'zod';
 import { logger } from '../lib/logger';
 import { safeUserSelect } from '../lib/userSelect';
+import { takesFurtherVisits } from '../lib/openPlan';
 
 const router = Router();
 
@@ -122,6 +123,7 @@ router.get('/:id/history', requireAuth, requireRole('ADMIN', 'STAFF'), async (re
 
             return {
                 ...pt,
+                takesFurtherVisits: takesFurtherVisits(pt),
                 totalPaid,
                 remainingBalance,
                 completedSessions,

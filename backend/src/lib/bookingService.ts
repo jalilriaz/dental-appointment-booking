@@ -1,3 +1,6 @@
+import { getKarachiTodayStr } from './timezone';
+import { isPastStartTime } from "./pastTime";
+import { safeMessage } from './safeError';
 import prisma from "./prisma";
 import { createCalendarEvent } from "./googleCalendar";
 import { generatePatientCode } from "./patientCode";
@@ -19,6 +22,7 @@ import {
 } from "./bookingRules";
 import { formatTime, formatDate } from "./utils";
 import { safeUserSelect } from './userSelect';
+import { findOpenPlan } from './openPlan';
 
 const revalidatePath = (..._args: any[]) => {};
 
@@ -28,6 +32,7 @@ export interface CreateAppointmentInput {
     patientName?: string;
     phone?: string;
     age?: number | string;
+    cnic?: string;
     email?: string;
     dateOfBirth?: string | Date;
     medicalAlerts?: string;
@@ -61,6 +66,7 @@ export interface BookingResponse {
     message?: string;
     appointment?: any;
     patientCode?: number | null;
+    sharedPhoneWith?: string[];
     isMultiSession?: boolean;
     sessionNumber?: number | null;
     sessionLabel?: string | null;
@@ -83,6 +89,7 @@ export async function createAppointment(input: CreateAppointmentInput): Promise<
             patientName,
             phone,
             age,
+            cnic,
             email,
             dateOfBirth,
             medicalAlerts,
@@ -124,6 +131,10 @@ export async function createAppointment(input: CreateAppointmentInput): Promise<
                 error: "The clinic is closed on Sundays. Please select a day from Monday to Saturday.",
                 status: 400,
             };
+        }
+
+        if (!isEmergency && isPastStartTime(parseKarachiDateTime(date, time))) {
+            return { success: false, error: "That time has already passed. Pick a later time.", status: 400 };
         }
 
         const docCheck = await checkDoctorAvailability(date, doctorId);
@@ -259,6 +270,7 @@ export async function createAppointment(input: CreateAppointmentInput): Promise<
             let user = null;
             let canonicalPhone: string | null = null;
             let patientCode: number | null = null;
+            let sharedPhoneWith: string[] = [];
             const hasMedicalInput = medicalAlerts !== undefined;
             const cleanMedicalAlerts = typeof medicalAlerts === "string" ? medicalAlerts.trim().slice(0, 1000) : "";
             const isInternalBooker = bookedBy === "WALK_IN" || bookedBy === "ADMIN" || bookedBy === "STAFF" || bookedBy === "RECEPTIONIST";
@@ -307,82 +319,61 @@ export async function createAppointment(input: CreateAppointmentInput): Promise<
                 }
             } else {
                 canonicalPhone = normalizePhone(rawPhone!);
-                user = await tx.user.findFirst({
-                    where: { phone: canonicalPhone },
+                // Two desks registering on one number at once must not create the patient twice
+                await tx.$executeRaw`SELECT pg_advisory_xact_lock(hashtext(${canonicalPhone}))`;
+
+                // A family may share a number, so the name decides which of them this is
+                const onNumber = await tx.user.findMany({
+                    where: {
+                        role: "PATIENT",
+                        OR: [{ phone: canonicalPhone }, { appointments: { some: { guestPhone: canonicalPhone } } }],
+                    },
+                    orderBy: { createdAt: "asc" },
                 });
-                if (user && user.deletedAt) {
+                const typedName = rawName?.trim();
+                const wanted = typedName?.toLowerCase();
+                const sameName = (u: { name: string }) => u.name.trim().toLowerCase() === wanted;
+                const active = onNumber.filter((u) => !u.deletedAt);
+                user = (wanted ? active.find(sameName) : active.find((u) => u.phone === canonicalPhone)) ?? null;
+                if (!user && onNumber.some((u) => u.deletedAt && (!wanted || sameName(u)))) {
                     throw new Error("PATIENT_ARCHIVED");
                 }
 
-                const nameToUse = rawName?.trim() || "Valued Patient";
                 const emailToUse = email || guestEmail || undefined;
-                const dobToUse = guestDob || dateOfBirth ? new Date((guestDob || dateOfBirth)!) : undefined;
+                const cnicDigits = cnic?.replace(/\D/g, "") || undefined;
+                let dobToUse = guestDob || dateOfBirth ? new Date((guestDob || dateOfBirth)!) : undefined;
+                // Only the age is asked at the desk, so the birth year is kept as 1 January of it
+                if (!dobToUse && Number(age) > 0) {
+                    dobToUse = new Date(Date.UTC(Number(getKarachiTodayStr().slice(0, 4)) - Number(age), 0, 1));
+                }
 
                 if (!user) {
+                    sharedPhoneWith = active.map((u) => u.name);
                     patientCode = await generatePatientCode();
                     const initialPasswordHash = await generateRandomPatientPasswordHash();
                     user = await tx.user.create({
                         data: {
-                            name: nameToUse,
+                            name: typedName || "Valued Patient",
                             phone: canonicalPhone,
-                            email: emailToUse,
+                            // An email belongs to one account, which may be a relative's
+                            email: emailToUse && !(await tx.user.findUnique({ where: { email: emailToUse } })) ? emailToUse : undefined,
                             role: "PATIENT",
                             password: initialPasswordHash,
                             patientCode,
+                            cnic: cnicDigits,
                             dateOfBirth: dobToUse,
                             primaryDoctorId: targetDoctorId,
                             ...(hasMedicalInput && cleanMedicalAlerts ? { medicalAlerts: cleanMedicalAlerts } : {}),
                         },
                     });
-                } else if (
-                    nameToUse !== "Valued Patient" &&
-                    nameToUse.toLowerCase() !== user.name.trim().toLowerCase()
-                ) {
-                    // Same WhatsApp/contact phone booking for a different patient (e.g., family member)
-                    const existingFamilyMember = await tx.user.findFirst({
-                        where: {
-                            deletedAt: null,
-                            role: "PATIENT",
-                            name: { equals: nameToUse, mode: "insensitive" },
-                            OR: [
-                                { phone: canonicalPhone },
-                                { appointments: { some: { guestPhone: canonicalPhone } } },
-                            ],
-                        },
-                    });
-
-                    if (existingFamilyMember) {
-                        patientCode = existingFamilyMember.patientCode || (await generatePatientCode());
-                        user = await tx.user.update({
-                            where: { id: existingFamilyMember.id },
-                            data: {
-                                ...(!existingFamilyMember.primaryDoctorId && targetDoctorId ? { primaryDoctorId: targetDoctorId } : {}),
-                                ...(hasMedicalInput ? { medicalAlerts: mergeMedicalAlerts(existingFamilyMember.medicalAlerts, cleanMedicalAlerts) } : {}),
-                                patientCode,
-                            },
-                        });
-                    } else {
-                        patientCode = await generatePatientCode();
-                        const initialPasswordHash = await generateRandomPatientPasswordHash();
-                        user = await tx.user.create({
-                            data: {
-                                name: nameToUse,
-                                phone: null,
-                                email: emailToUse,
-                                role: "PATIENT",
-                                password: initialPasswordHash,
-                                patientCode,
-                                dateOfBirth: dobToUse,
-                                primaryDoctorId: targetDoctorId,
-                                ...(hasMedicalInput && cleanMedicalAlerts ? { medicalAlerts: cleanMedicalAlerts } : {}),
-                            },
-                        });
-                    }
                 } else {
                     patientCode = user.patientCode || (await generatePatientCode());
                     user = await tx.user.update({
                         where: { id: user.id },
                         data: {
+                            ...(!user.phone ? { phone: canonicalPhone } : {}),
+                            ...(!user.cnic && cnicDigits ? { cnic: cnicDigits } : {}),
+                            ...(!user.dateOfBirth && dobToUse ? { dateOfBirth: dobToUse } : {}),
                             ...(!user.primaryDoctorId && targetDoctorId ? { primaryDoctorId: targetDoctorId } : {}),
                             ...(hasMedicalInput ? { medicalAlerts: mergeMedicalAlerts(user.medicalAlerts, cleanMedicalAlerts) } : {}),
                             patientCode,
@@ -406,14 +397,7 @@ export async function createAppointment(input: CreateAppointmentInput): Promise<
             let assignedSessionLabel: string | null = explicitSessionLabel || null;
 
             if (!targetPtId && !skipActivePlan) {
-                const activePlan = await tx.patientTreatment.findFirst({
-                    where: {
-                        patientId: user.id,
-                        treatmentId: treatment.id,
-                        clinicalStatus: "IN_PROGRESS",
-                    },
-                    orderBy: { startDate: "desc" },
-                });
+                const activePlan = await findOpenPlan(tx, user.id, treatment.id);
 
                 if (activePlan) {
                     targetPtId = activePlan.id;
@@ -558,6 +542,7 @@ export async function createAppointment(input: CreateAppointmentInput): Promise<
                 endTime,
                 duration,
                 canonicalPhone,
+                sharedPhoneWith,
             };
         });
 
@@ -574,6 +559,7 @@ export async function createAppointment(input: CreateAppointmentInput): Promise<
             endTime,
             duration,
             canonicalPhone,
+            sharedPhoneWith,
         } = txResult;
 
         (async () => {
@@ -649,6 +635,7 @@ export async function createAppointment(input: CreateAppointmentInput): Promise<
             message: "Appointment booked successfully.",
             appointment,
             patientCode,
+            sharedPhoneWith,
             isMultiSession: Boolean(targetPtId),
             sessionNumber: assignedSessionNumber,
             sessionLabel: assignedSessionLabel,
@@ -659,7 +646,7 @@ export async function createAppointment(input: CreateAppointmentInput): Promise<
             error?.message === "DOUBLE_BOOKING" ||
             error?.code === "23P01" ||
             error?.meta?.code === "23P01" ||
-            String(error?.message || "").includes("Appointment_no_overlap_active");
+            String(safeMessage(error, "")).includes("Appointment_no_overlap_active");
         if (isOverlapExclusion) {
             return {
                 success: false,
@@ -720,7 +707,7 @@ export async function createAppointment(input: CreateAppointmentInput): Promise<
         console.error("[BookingService] createAppointment error:", error);
         return {
             success: false,
-            error: error.message || "Failed to book appointment.",
+            error: safeMessage(error, "Failed to book appointment."),
             status: 500,
         };
     }

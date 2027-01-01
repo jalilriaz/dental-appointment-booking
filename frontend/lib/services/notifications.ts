@@ -1,4 +1,5 @@
 import prisma from "@/lib/prisma";
+import { formatKarachiDate, formatKarachiTime } from "@/lib/format";
 import { logFrontendAudit } from "@/lib/audit";
 import { getClinicProfile } from "@/lib/data/clinic";
 import { mergeSavedTemplates, renderMessageTemplate, SAMPLE_TEMPLATE_DATA } from "@/lib/services/messageTemplates";
@@ -72,19 +73,29 @@ export async function retryNotificationLogEntry(logId: string, actorUserId: stri
     });
     if (!entry) throw new Error("Notification log entry not found.");
 
-    const templateKey = (["booking_confirmation", "appointment_reminder", "doctor_leave", "recall_6_month"].includes(entry.templateKey)
-        ? entry.templateKey
-        : "booking_confirmation") as TemplateKey;
+    if (entry.channel !== "EMAIL") {
+        throw new Error("WhatsApp messages are no longer sent automatically. Message the patient from their chat.");
+    }
+    // Only these can be rebuilt; resending anything else would send a different message
+    if (!["booking_confirmation", "appointment_reminder", "doctor_leave", "recall_6_month"].includes(entry.templateKey)) {
+        throw new Error("This message cannot be sent again from the log.");
+    }
+    const templateKey = entry.templateKey as TemplateKey;
+    if (!entry.appointment) {
+        throw new Error("The visit for this message is not on record, so it cannot be rebuilt.");
+    }
 
     const newLog = await dispatchClinicNotification({
         patientId: entry.patientId,
         appointmentId: entry.appointmentId,
-        channel: entry.channel === "EMAIL" ? "EMAIL" : "WHATSAPP",
-        recipient: entry.recipient === "missing" ? (entry.channel === "EMAIL" ? entry.patient?.email : entry.patient?.phone) : entry.recipient,
+        channel: "EMAIL",
+        recipient: entry.recipient === "missing" ? entry.patient?.email : entry.recipient,
         templateKey,
         vars: {
             patient_name: entry.patient?.name || "Valued Patient",
-            treatment: entry.appointment?.treatment?.name || "Dental Visit",
+            treatment: entry.appointment.treatment?.name || "Dental Visit",
+            date: formatKarachiDate(entry.appointment.startTime, "short"),
+            time: formatKarachiTime(entry.appointment.startTime),
         },
     });
 

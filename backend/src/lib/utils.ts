@@ -71,13 +71,13 @@ export function formatDate(
     long: { weekday: "long", month: "long", day: "numeric", year: "numeric" },
     "month-year": { month: "short", year: "numeric" },
   };
-  return d.toLocaleDateString("en-PK", opts[style]);
+  return d.toLocaleDateString("en-PK", { timeZone: "Asia/Karachi", ...opts[style] });
 }
 
 /** Format a date string/Date to a human-readable time (e.g. "2:30 PM"). */
 export function formatTime(date: string | Date): string {
   const d = typeof date === "string" ? new Date(date) : date;
-  return d.toLocaleTimeString("en-PK", { hour: "numeric", minute: "2-digit", hour12: true });
+  return d.toLocaleTimeString("en-PK", { timeZone: "Asia/Karachi", hour: "numeric", minute: "2-digit", hour12: true });
 }
 
 /** Format a date string/Date to "Mar 9, 2026, 2:30 PM". */

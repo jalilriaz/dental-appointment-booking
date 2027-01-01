@@ -2,6 +2,7 @@ import { withoutMoney } from "@/lib/withoutMoney";
 import { NextResponse } from "next/server";
 import { z } from "zod";
 import prisma from "@/lib/prisma";
+import { getKarachiDayBoundaries, getKarachiTodayStr } from "@/lib/timezone";
 import { requireDoctorContext } from "@/lib/auth/doctorScope";
 import { logFrontendAudit } from "@/lib/audit";
 import { applyAppointmentCaseOutcome } from "@/lib/services/treatmentEpisodes";
@@ -32,6 +33,7 @@ export async function PATCH(req: Request, { params }: { params: Promise<{ id: st
                 id: true,
                 doctorId: true,
                 status: true,
+                startTime: true,
                 patientTreatmentId: true,
                 treatment: { select: { isMultiSession: true } },
                 patientTreatment: { select: { clinicalStatus: true } },
@@ -57,6 +59,13 @@ export async function PATCH(req: Request, { params }: { params: Promise<{ id: st
         if (!allowedFrom[existing.status]?.includes(parsed.data.status)) {
             return NextResponse.json(
                 { error: `Cannot transition appointment from ${existing.status} to ${parsed.data.status}.` },
+                { status: 400 }
+            );
+        }
+
+        if (existing.startTime > getKarachiDayBoundaries(getKarachiTodayStr()).endOfDay) {
+            return NextResponse.json(
+                { error: "This visit is booked for a later day and cannot be started or completed yet." },
                 { status: 400 }
             );
         }

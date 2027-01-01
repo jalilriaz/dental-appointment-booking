@@ -16,6 +16,7 @@ interface PatientQueueRowProps {
     onStatusChange: (aptId: string, nextStatus: string) => void;
     onCheckout: (apt: DashboardQueueAppointment) => void;
     onReschedule: (apt: DashboardQueueAppointment) => void;
+    onExtend: (apt: DashboardQueueAppointment) => void;
     onRequestCancel: (apt: DashboardQueueAppointment) => void;
 }
 
@@ -26,6 +27,7 @@ export default function PatientQueueRow({
     onStatusChange,
     onCheckout,
     onReschedule,
+    onExtend,
     onRequestCancel,
 }: PatientQueueRowProps) {
     const pName = apt.patient?.name || "Patient";
@@ -121,6 +123,7 @@ export default function PatientQueueRow({
                                 </DropdownMenuTrigger>
                                 <DropdownMenuContent align="end" className="bg-white border-[#E7E2D8]">
                                     <DropdownMenuItem onClick={() => onCheckout(apt)}>Check out &amp; collect payment</DropdownMenuItem>
+                                    <DropdownMenuItem onClick={() => onExtend(apt)}>Extend visit</DropdownMenuItem>
                                     <DropdownMenuItem onClick={() => onReschedule(apt)}>Reschedule</DropdownMenuItem>
                                     <DropdownMenuItem onClick={() => onStatusChange(apt.id, "Not_Visited")}>Mark missed</DropdownMenuItem>
                                     <DropdownMenuItem onClick={() => onRequestCancel(apt)} className="text-rose-600 focus:text-rose-600">Cancel appointment</DropdownMenuItem>

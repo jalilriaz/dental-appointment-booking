@@ -36,7 +36,7 @@ export default async function DoctorDashboardPage() {
                         medications: true,
                     },
                 },
-                treatment: { select: { id: true, name: true, durationMin: true } },
+                treatment: { select: { id: true, name: true, durationMin: true, isMultiSession: true } },
                 clinicalNotes: {
                     orderBy: { createdAt: "desc" },
                     take: 1,

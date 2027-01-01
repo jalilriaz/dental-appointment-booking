@@ -1,3 +1,4 @@
+import { safeMessage } from '../lib/safeError';
 import { Router, Request, Response } from 'express';
 import { z } from 'zod';
 import prisma from '../lib/prisma';
@@ -41,7 +42,7 @@ router.get('/', async (_req: Request, res: Response) => {
 
         const averageRating = rows.length > 0 ? Number((ratingSum / rows.length).toFixed(1)) : null;
 
-        const formatD = (d: Date) => d.toLocaleDateString('en-US', { month: 'long', day: 'numeric', year: 'numeric' });
+        const formatD = (d: Date) => d.toLocaleDateString('en-US', { timeZone: 'Asia/Karachi', month: 'long', day: 'numeric', year: 'numeric' });
         const reviews = rows.map((r) => ({
             id: r.id,
             name: r.patientName,
@@ -133,12 +134,12 @@ router.post('/', async (req: Request, res: Response) => {
                 comment: created.comment,
                 treatmentName: created.treatmentName,
                 status: created.status,
-                date: created.createdAt.toLocaleDateString('en-US', { month: 'long', day: 'numeric', year: 'numeric' }),
+                date: created.createdAt.toLocaleDateString('en-US', { timeZone: 'Asia/Karachi', month: 'long', day: 'numeric', year: 'numeric' }),
                 source: created.source === 'VERIFIED_PATIENT' ? 'Verified Patient' : 'Website',
             },
         });
     } catch (err: unknown) {
-        const msg = err instanceof Error ? err.message : 'Internal Server Error';
+        const msg = safeMessage(err, 'Internal Server Error');
         return res.status(500).json({ success: false, error: msg });
     }
 });

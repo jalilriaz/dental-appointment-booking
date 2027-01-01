@@ -1,3 +1,4 @@
+import { safeMessage } from "@/lib/safeError";
 import { NextResponse } from "next/server";
 import { requireActionRole } from "@/lib/auth/permissions";
 import { getKarachiDateKey } from "@/lib/format";
@@ -31,7 +32,7 @@ export async function POST(req: Request) {
         const closing = await submitDailyClosingCount({ ...parsed.data, userId: auth.user.id });
         return NextResponse.json({ closing });
     } catch (err) {
-        const msg = err instanceof Error ? err.message : "Failed to submit cash count";
+        const msg = safeMessage(err, "Failed to submit cash count");
         const status = msg.includes("already approved") ? 409 : 400;
         return NextResponse.json({ error: msg }, { status });
     }

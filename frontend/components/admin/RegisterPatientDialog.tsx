@@ -1,6 +1,7 @@
 "use client";
 
 import { useState } from "react";
+import { getKarachiDateKey } from "@/lib/format";
 import {
     PersonAddOutlined,
     PersonOutlineOutlined,
@@ -108,7 +109,8 @@ export default function RegisterPatientDialog({
                 return;
             }
 
-            setSuccessFeedback(`Patient registered successfully with MRN #${res.patient.patientCode}!`);
+            const shared = "sharedPhoneWith" in res && res.sharedPhoneWith?.length ? ` This number is also on ${res.sharedPhoneWith.join(", ")}.` : "";
+            setSuccessFeedback(`Patient registered successfully with MRN #${res.patient.patientCode}!${shared}`);
 
             if (onSuccess) {
                 onSuccess(res.patient as PatientRow);
@@ -116,7 +118,7 @@ export default function RegisterPatientDialog({
 
             setTimeout(() => {
                 handleDialogClose(false);
-            }, 800);
+            }, shared ? 3000 : 800);
         } catch (err: any) {
             setErrorMessage(err?.message || "An unexpected error occurred.");
         } finally {
@@ -272,7 +274,7 @@ export default function RegisterPatientDialog({
                                 <DatePicker
                                     value={dateOfBirth}
                                     onChange={setDateOfBirth}
-                                    max={new Date().toISOString().split("T")[0]}
+                                    max={getKarachiDateKey()}
                                     placeholder="Select date of birth"
                                     disabled={isSubmitting}
                                     compact

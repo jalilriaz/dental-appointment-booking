@@ -1,7 +1,8 @@
+import { generateWhatsAppDeepLink } from "@/lib/precautions";
+import { getClinicProfile } from "@/lib/data/clinic";
 import prisma from "@/lib/prisma";
 import { logFrontendAudit } from "@/lib/audit";
 import { formatKarachiDate, getKarachiDateKey } from "@/lib/format";
-import { dispatchClinicNotification } from "@/lib/services/notifications";
 import type { WaitlistStatus } from "@/src/generated/client";
 
 export async function listWaitlistEntries(statusFilter?: string) {
@@ -76,19 +77,14 @@ export async function notifyWaitlistCandidate(entryId: string, actorUserId: stri
     });
     if (!entry) throw new Error("Waitlist entry not found.");
 
-    const log = await dispatchClinicNotification({
-        patientId: entry.patientId,
-        channel: "WHATSAPP",
-        recipient: entry.patientPhone,
-        templateKey: "appointment_reminder",
-        vars: {
-            patient_name: entry.patientName,
-            date: formatKarachiDate(entry.preferredDate, "short"),
-            time: entry.preferredTimeSlot || "opened slot",
-            treatment: entry.treatment?.name || "Dental visit",
-        },
-        n8nEvent: "WAITLIST_BACKFILL_OFFER",
-    });
+    // Nothing sends WhatsApp automatically: the desk sends this message from the chat we open
+    if (entry.patientPhone.replace(/\D/g, "").length < 10) {
+        throw new Error("This entry has no valid phone number.");
+    }
+    const clinic = await getClinicProfile();
+    const slot = entry.preferredTimeSlot ? ` (${entry.preferredTimeSlot})` : "";
+    const message = `Hello ${entry.patientName}, a slot has opened at ${clinic.clinicName} on ${formatKarachiDate(entry.preferredDate, "short")}${slot} for ${entry.treatment?.name || "your dental visit"}. Reply here if you would like it.`;
+    const whatsappUrl = generateWhatsAppDeepLink(entry.patientPhone, message);
 
     const updated = await prisma.waitlistEntry.update({
         where: { id: entryId },
@@ -101,9 +97,9 @@ export async function notifyWaitlistCandidate(entryId: string, actorUserId: stri
         action: "NOTIFY_WAITLIST_CANDIDATE",
         entity: "WaitlistEntry",
         entityId: entryId,
-        details: { deliveryStatus: log.status },
+        details: { method: "WHATSAPP_CHAT" },
     });
-    return { entry: updated, deliveryStatus: log.status };
+    return { entry: updated, whatsappUrl };
 }
 
 export async function updateWaitlistStatus(

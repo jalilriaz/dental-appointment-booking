@@ -11,6 +11,7 @@ interface ActivePlanBannerProps {
         totalCost: number;
         totalSessions: number;
         clinicalStatus: string;
+        takesFurtherVisits?: boolean;
         financialStatus: string;
         totalPaid: number;
         remainingBalance: number;
@@ -20,7 +21,7 @@ interface ActivePlanBannerProps {
 }
 
 export default function ActivePlanBanner({ plans }: ActivePlanBannerProps) {
-    const activePlans = (plans || []).filter((p) => p.clinicalStatus === "IN_PROGRESS");
+    const activePlans = (plans || []).filter((p) => p.takesFurtherVisits);
     if (activePlans.length === 0) return null;
 
     return (

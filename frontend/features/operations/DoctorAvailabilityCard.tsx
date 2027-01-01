@@ -19,6 +19,9 @@ export default function DoctorAvailabilityCard({
     initialDoctor: DoctorAvailabilityState;
     initialAffected: AffectedAppointmentRow[];
 }) {
+    const [doctorId, setDoctorId] = useState(initialDoctor.id);
+    const [doctors] = useState(initialDoctor.doctors);
+    const [approvedLeave, setApprovedLeave] = useState(initialDoctor.approvedLeave);
     const [isActive, setIsActive] = useState(initialDoctor.isActive);
     const [fromDate, setFromDate] = useState(initialDoctor.unavailableFrom);
     const [toDate, setToDate] = useState(initialDoctor.unavailableTo);
@@ -28,6 +31,26 @@ export default function DoctorAvailabilityCard({
     const [notifying, setNotifying] = useState(false);
     const [confirmNotify, setConfirmNotify] = useState(false);
 
+    const handleDoctorChange = async (id: string) => {
+        setSaving(true);
+        try {
+            const res = await fetch(`/api/doctor-availability?doctorId=${encodeURIComponent(id)}`);
+            const data = await res.json();
+            if (!res.ok || !data.doctor) throw new Error(data.error || "Failed to load availability");
+            setDoctorId(id);
+            setIsActive(data.doctor.isActive);
+            setFromDate(data.doctor.unavailableFrom);
+            setToDate(data.doctor.unavailableTo);
+            setReason(data.doctor.unavailableReason);
+            setApprovedLeave(data.doctor.approvedLeave);
+            setAffected(data.affectedAppointments || []);
+        } catch (err) {
+            toast.error(err instanceof Error ? err.message : "Failed to load availability");
+        } finally {
+            setSaving(false);
+        }
+    };
+
     const handleSave = async (e: React.FormEvent) => {
         e.preventDefault();
         setSaving(true);
@@ -36,6 +59,7 @@ export default function DoctorAvailabilityCard({
                 method: "PATCH",
                 headers: { "Content-Type": "application/json" },
                 body: JSON.stringify({
+                    doctorId,
                     isActive,
                     unavailableFrom: fromDate || null,
                     unavailableTo: toDate || null,
@@ -56,7 +80,7 @@ export default function DoctorAvailabilityCard({
     const handleNotifyAll = async () => {
         setNotifying(true);
         try {
-            const res = await fetch("/api/doctor-availability", { method: "POST" });
+            const res = await fetch(`/api/doctor-availability?doctorId=${encodeURIComponent(doctorId)}`, { method: "POST" });
             const data = await res.json();
             if (!res.ok) throw new Error(data.error || "Notification dispatch failed");
             toast.success(`Processed ${data.total} notice(s): ${data.sent} sent, ${data.failed} failed, ${data.skipped} skipped`);
@@ -87,6 +111,29 @@ export default function DoctorAvailabilityCard({
                     <span>{isActive ? "Accepting appointments" : "Doctor marked inactive (all slots blocked)"}</span>
                 </label>
             </div>
+
+            {doctors.length > 1 && (
+                <label className="block space-y-1 text-xs max-w-xs">
+                    <span className="font-semibold text-[#404040]">Doctor</span>
+                    <select
+                        value={doctorId}
+                        onChange={(e) => handleDoctorChange(e.target.value)}
+                        disabled={saving}
+                        className="w-full h-9 px-2.5 rounded-lg border border-[#E7E2D8] bg-white text-[#111111]"
+                    >
+                        {doctors.map((d) => (
+                            <option key={d.id} value={d.id}>{d.name}</option>
+                        ))}
+                    </select>
+                </label>
+            )}
+
+            {approvedLeave.length > 0 && (
+                <p className="text-xs text-[#525252]">
+                    <span className="font-semibold">Approved leave requests:</span>{" "}
+                    {approvedLeave.map((l) => `${formatKarachiDate(`${l.from}T12:00:00+05:00`, "medium")} to ${formatKarachiDate(`${l.to}T12:00:00+05:00`, "medium")}`).join(", ")}
+                </p>
+            )}
 
             <form onSubmit={handleSave} className="grid grid-cols-1 sm:grid-cols-12 gap-3 items-end text-xs">
                 <div className="sm:col-span-3 space-y-1">

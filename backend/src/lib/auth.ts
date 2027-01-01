@@ -1,6 +1,7 @@
 import { SignJWT, jwtVerify } from "jose";
 import bcrypt from "bcryptjs";
 import prisma from "./prisma";
+import { sessionExpiresAt } from "./sessionExpiry";
 
 function resolveSecretKey(): Uint8Array {
   const secretKey = process.env.JWT_SECRET_KEY || process.env.JWT_SECRET;
@@ -19,7 +20,7 @@ export async function signAccessToken(payload: Record<string, unknown>) {
   return await new SignJWT(payload)
     .setProtectedHeader({ alg: "HS256" })
     .setIssuedAt()
-    .setExpirationTime("1h")
+    .setExpirationTime(sessionExpiresAt())
     .sign(key);
 }
 

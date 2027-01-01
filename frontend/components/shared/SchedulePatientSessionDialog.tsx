@@ -1,7 +1,7 @@
 "use client";
 
 import React, { useState, useEffect } from "react";
-import { format } from "date-fns";
+import { getKarachiDateKey } from "@/lib/format";
 import {
     CalendarMonthOutlined,
     AccessTimeOutlined,
@@ -36,7 +36,7 @@ import { TimeSlotSelector } from "@/components/ui/time-slot-selector";
 import { DoctorSelector } from "@/components/ui/doctor-selector";
 import { fetchApi } from "@/lib/api-client";
 import { toast } from "sonner";
-import { formatPKR } from "@/lib/utils";
+import { formatPKR, isSunday } from "@/lib/utils";
 
 export interface PlanBookingContext {
     id: string;
@@ -89,7 +89,7 @@ export default function SchedulePatientSessionDialog({
     lockedDoctorName,
     onSuccess,
 }: SchedulePatientSessionDialogProps) {
-    const todayStr = format(new Date(), "yyyy-MM-dd");
+    const todayStr = getKarachiDateKey();
     const isDoctorScoped = Boolean(lockedDoctorId);
 
     const [treatments, setTreatments] = useState(initialTreatments || []);
@@ -103,35 +103,34 @@ export default function SchedulePatientSessionDialog({
     const [notes, setNotes] = useState("");
     const [isSubmitting, setIsSubmitting] = useState(false);
 
+    // Only a plan or the caller picks a procedure; otherwise staff must choose.
+    // Kept apart from the treatment list, so a background refresh cannot wipe the choice.
+    useEffect(() => {
+        if (!open) return;
+        setSkipActivePlan(false);
+        setSelectedTreatmentId(plan?.treatmentId || defaultTreatmentId || "");
+    }, [open, plan?.treatmentId, defaultTreatmentId]);
+
     // Fetch active treatments if not provided
     useEffect(() => {
         if (!open) return;
-
-        setSkipActivePlan(false);
-        if (plan) {
-            setSelectedTreatmentId(plan.treatmentId);
-        } else if (defaultTreatmentId) {
-            setSelectedTreatmentId(defaultTreatmentId);
-        }
 
         if (!initialTreatments || initialTreatments.length === 0) {
             fetchApi("/api/treatments?scope=desk")
                 .then((res) => res.json())
                 .then((data) => {
-                    if (data.treatments) {
-                        setTreatments(data.treatments);
-                        if (!plan && !defaultTreatmentId && data.treatments.length > 0 && !selectedTreatmentId) {
-                            setSelectedTreatmentId(data.treatments[0].id);
-                        }
-                    }
+                    if (data.treatments) setTreatments(data.treatments);
                 })
                 .catch(() => {});
-        } else if (!plan && !defaultTreatmentId && !selectedTreatmentId && initialTreatments.length > 0) {
-            setSelectedTreatmentId(initialTreatments[0].id);
         }
-    }, [open, plan, defaultTreatmentId, initialTreatments]);
+    }, [open, initialTreatments]);
 
     const activeTreatment = treatments.find((t) => t.id === selectedTreatmentId);
+    const procedureLength = activeTreatment?.durationMin;
+    useEffect(() => {
+        if (open && procedureLength) setDurationMin(procedureLength);
+    }, [open, selectedTreatmentId, procedureLength]);
+
     const matchingOngoingPlan = !plan
         ? activeOngoingPlans.find((p) => p.treatmentId === selectedTreatmentId) || null
         : null;
@@ -144,7 +143,7 @@ export default function SchedulePatientSessionDialog({
             return;
         }
 
-        if (new Date(date).getDay() === 0) {
+        if (isSunday(date)) {
             toast.error("Elite Dental Centre is closed on Sundays. Please select Monday through Saturday.");
             return;
         }
@@ -299,7 +298,7 @@ export default function SchedulePatientSessionDialog({
                                     <SelectContent className="max-h-64 bg-white border-[#E7E2D8] shadow-xl rounded-xl">
                                         {treatments.map((t) => (
                                             <SelectItem key={t.id} value={t.id} className="text-xs sm:text-sm font-medium">
-                                                {t.name} — {formatPKR(t.price)} ({t.durationMin} min)
+                                                {t.name}{isDoctorScoped ? "" : ` — ${formatPKR(t.price)}`} ({t.durationMin} min)
                                             </SelectItem>
                                         ))}
                                     </SelectContent>

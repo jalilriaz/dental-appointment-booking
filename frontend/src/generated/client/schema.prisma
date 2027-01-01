@@ -52,7 +52,8 @@ enum BookingSource {
 model User {
   id                 String    @id @default(uuid())
   email              String?   @unique
-  phone              String?   @unique // Primary ID for n8n bot
+  phone              String? // Family members may share a number
+  cnic               String? // National ID, 13 digits
   password           String?
   name               String
   role               Role      @default(PATIENT)

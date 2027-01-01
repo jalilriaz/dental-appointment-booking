@@ -74,7 +74,7 @@ Express issues a JWT in the `session` cookie; both apps verify it with the share
 There is no shared package.
 
 - `backend/prisma/schema.prisma` and `frontend/prisma/schema.prisma` are identical copies; change both. The backend one generates clients into `backend/src/generated/client`, `frontend/src/generated/client` and `frontend/node_modules/.prisma/client`.
-- Add migrations only in `backend/prisma/migrations`; the frontend migration folder is stale.
+- Add migrations only in `backend/prisma/migrations`; the frontend migration folder is stale. The history starts at `20270101000000_baseline`; the no-overlap constraint at the end of it is hand-written SQL that `schema.prisma` cannot express. A database created before the baseline has to adopt it (`docs/MIGRATIONS-baseline.md`) before `migrate dev` or `migrate deploy` is run on it.
 - Generated clients are committed. Frontend code imports enums and types from `@/src/generated/client`.
 - Many files in `frontend/lib/` have a twin in `backend/src/lib/`. Some are identical (e.g. `timezone.ts`, `validation.ts`, `time-slots.ts`), others have diverged (e.g. `auth.ts`, `booking-utils.ts`). Check the twin when changing one.
 - Zod is v4 in the frontend and v3 in the backend.

@@ -1,3 +1,4 @@
+import { safeMessage } from "@/lib/safeError";
 import { NextResponse } from "next/server";
 import prisma from "@/lib/prisma";
 import { requireActionRole } from "@/lib/auth/permissions";
@@ -117,7 +118,7 @@ export async function PATCH(req: Request, { params }: { params: Promise<{ id: st
         const order = await updateLabOrder(id, parsed.data, auth.user.id);
         return NextResponse.json({ order });
     } catch (err) {
-        return NextResponse.json({ error: err instanceof Error ? err.message : "Update failed" }, { status: 400 });
+        return NextResponse.json({ error: safeMessage(err, "Update failed") }, { status: 400 });
     }
 }
 

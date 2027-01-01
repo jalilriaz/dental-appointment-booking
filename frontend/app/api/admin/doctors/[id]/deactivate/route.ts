@@ -1,3 +1,4 @@
+import { safeMessage } from "@/lib/safeError";
 import { NextResponse } from "next/server";
 import prisma from "@/lib/prisma";
 import { requireActionRole } from "@/lib/auth/permissions";
@@ -118,7 +119,7 @@ export async function POST(req: Request, { params }: { params: Promise<{ id: str
 
         return NextResponse.json({ success: true, isActive: true });
     } catch (err) {
-        const msg = err instanceof Error ? err.message : "Failed to update doctor status.";
+        const msg = safeMessage(err, "Failed to update doctor status.");
         return NextResponse.json({ error: msg }, { status: 500 });
     }
 }

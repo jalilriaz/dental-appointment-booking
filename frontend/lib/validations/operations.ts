@@ -22,6 +22,7 @@ export const changePasswordSchema = z.object({
 });
 
 export const doctorAvailabilitySchema = z.object({
+    doctorId: z.string().optional().nullable(),
     isActive: z.boolean(),
     unavailableFrom: z.string().optional().nullable(),
     unavailableTo: z.string().optional().nullable(),

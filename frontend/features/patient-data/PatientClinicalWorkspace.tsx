@@ -26,6 +26,9 @@ interface Props {
     patientPhone: string | null;
     allergies: string[];
     isAdmin: boolean;
+    /** Deleting files and publishing photos are admin only */
+    isStrictAdmin: boolean;
+    canSignConsents: boolean;
     clinicInfo: ClinicHeaderInfo;
     files: PatientFileRow[];
     consents: ConsentFormRow[];
@@ -73,13 +76,13 @@ export default function PatientClinicalWorkspace(props: Props) {
             </div>
 
             {tab === "files" && (
-                <PatientFilesSection patientId={props.patientId} isAdmin={props.isAdmin} initialFiles={props.files} />
+                <PatientFilesSection patientId={props.patientId} isAdmin={props.isAdmin} canDelete={props.isStrictAdmin} initialFiles={props.files} />
             )}
             {tab === "consents" && (
-                <ConsentFormsSection patientId={props.patientId} patientName={props.patientName} initialConsents={props.consents} />
+                <ConsentFormsSection patientId={props.patientId} patientName={props.patientName} initialConsents={props.consents} canSign={props.canSignConsents} />
             )}
             {tab === "beforeAfter" && (
-                <BeforeAfterSection patientId={props.patientId} isAdmin={props.isAdmin} initialPhotos={props.beforeAfterPhotos} />
+                <BeforeAfterSection patientId={props.patientId} isAdmin={props.isAdmin} canPublish={props.isStrictAdmin} initialPhotos={props.beforeAfterPhotos} />
             )}
             {tab === "prescriptions" && (
                 <PrescriptionsSection

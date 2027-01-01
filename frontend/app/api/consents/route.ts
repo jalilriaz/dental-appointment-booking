@@ -1,3 +1,4 @@
+import { safeMessage } from "@/lib/safeError";
 import { NextResponse } from "next/server";
 import prisma from "@/lib/prisma";
 import { requireActionRole } from "@/lib/auth/permissions";
@@ -36,7 +37,7 @@ export async function POST(req: Request) {
         const consent = await createConsentForm(parsed.data, auth.user.id);
         return NextResponse.json({ consent }, { status: 201 });
     } catch (err) {
-        const msg = err instanceof Error ? err.message : "Failed to save consent";
+        const msg = safeMessage(err, "Failed to save consent");
         return NextResponse.json({ error: msg }, { status: 400 });
     }
 }

@@ -14,11 +14,20 @@ interface ApiReview {
   comment?: string;
 }
 
-export default function ReviewsCarousel() {
+export default function ReviewsCarousel({ hiddenMessage }: { hiddenMessage?: string }) {
   const trackRef = useRef<HTMLDivElement | null>(null);
   const [activeIndex, setActiveIndex] = useState(0);
   const [reviews, setReviews] = useState<ReviewItem[]>(PATIENT_REVIEWS);
   const [modalOpen, setModalOpen] = useState(false);
+  const [hidden, setHidden] = useState(false);
+
+  // Admin can switch reviews off in Settings
+  useEffect(() => {
+    fetch("/api/settings/public")
+      .then((res) => (res.ok ? res.json() : null))
+      .then((data) => setHidden(data?.settings?.publicContent?.showReviewsOnWeb === false))
+      .catch(() => {});
+  }, []);
 
   useEffect(() => {
     let isMounted = true;
@@ -93,6 +102,10 @@ export default function ReviewsCarousel() {
     track.scrollTo({ left: index * getStep(), behavior: "smooth" });
     setActiveIndex(index);
   };
+
+  if (hidden) {
+    return hiddenMessage ? <p style={{ padding: "6rem 1.5rem", textAlign: "center" }}>{hiddenMessage}</p> : null;
+  }
 
   return (
     <section id="reviews" className="reviews-section">

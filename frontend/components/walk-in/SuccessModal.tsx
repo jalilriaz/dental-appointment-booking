@@ -136,6 +136,12 @@ export default function SuccessModal({
                         </div>
                     )}
 
+                    {success.sharedPhoneWith?.length ? (
+                        <p className="mx-6 mt-2 p-3 rounded-xl bg-amber-50 border border-amber-200/80 text-[11px] font-semibold text-amber-900">
+                            This number is also on {success.sharedPhoneWith.join(", ")}. A new record was made for {patientName}.
+                        </p>
+                    ) : null}
+
                     {/* Visit Summary Card */}
                     <div className="px-6 py-4">
                         <div className="bg-[#FAFAF9] border border-[#E7E2D8] rounded-2xl p-4 space-y-2.5 text-xs">

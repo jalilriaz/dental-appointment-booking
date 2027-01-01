@@ -1,3 +1,4 @@
+import { safeMessage } from "@/lib/safeError";
 import { NextResponse } from "next/server";
 import prisma from "@/lib/prisma";
 import { logFrontendAudit } from "@/lib/audit";
@@ -71,7 +72,7 @@ export async function PUT(req: Request) {
 
         return NextResponse.json({ templates: merged });
     } catch (err) {
-        const msg = err instanceof Error ? err.message : "Failed to save template";
+        const msg = safeMessage(err, "Failed to save template");
         return NextResponse.json({ error: msg }, { status: 400 });
     }
 }

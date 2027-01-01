@@ -1,5 +1,5 @@
 require('dotenv').config({ path: __dirname + '/../.env' });
-const { PrismaClient } = require('@prisma/client');
+const { PrismaClient } = require('../src/generated/client');
 const bcrypt = require('bcryptjs');
 const crypto = require('crypto');
 

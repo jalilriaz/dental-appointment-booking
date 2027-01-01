@@ -8,7 +8,7 @@ export default function BackupExportCard() {
             <div className="space-y-1">
                 <h2 className="text-base font-bold text-[#111111]">Clinic backup &amp; full data export</h2>
                 <p className="text-xs text-[#666666]">
-                    Download a structured JSON backup of patients, appointments, treatments, payments, expenses, closings, lab orders, and waitlist (credentials excluded; logged in AuditLog).
+                    Download all clinic records as JSON: patients, visits, plans, invoices, payments, clinical records, inventory and logs. Passwords are left out. Uploaded X-rays, photos and documents are not in this file; back up the server's upload folder too.
                 </p>
             </div>
             <a

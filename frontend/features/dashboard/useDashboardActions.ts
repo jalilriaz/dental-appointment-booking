@@ -5,6 +5,9 @@ import { useRouter } from "next/navigation";
 import { toast } from "sonner";
 import { changeAppointmentStatusAction } from "@/app/actions/appointments";
 import { checkoutAppointment } from "@/app/actions/billing";
+import { getVisitReceiptSource } from "@/app/actions/receipt";
+import { buildAppointmentReceiptData } from "@/lib/receipt";
+import type { ReceiptData } from "@/components/admin/ReceiptDialog";
 import type { CheckoutAppointment } from "@/components/shared/CheckoutDialog";
 import type { Appointment } from "@/lib/types";
 import type { DashboardQueueAppointment } from "./types";
@@ -15,10 +18,12 @@ export function useDashboardActions() {
     const [submittingCheckout, setSubmittingCheckout] = useState(false);
     // A ref as well as state: a second tap can arrive before the buttons re-render disabled
     const checkoutInFlight = useRef(false);
+    const [receipt, setReceipt] = useState<ReceiptData | null>(null);
     const [checkoutApt, setCheckoutApt] = useState<CheckoutAppointment | null>(null);
     const [checkoutAmount, setCheckoutAmount] = useState("");
     const [rescheduleApt, setRescheduleApt] = useState<Appointment | null>(null);
     const [cancelTarget, setCancelTarget] = useState<DashboardQueueAppointment | null>(null);
+    const [extendApt, setExtendApt] = useState<DashboardQueueAppointment | null>(null);
 
     const handleStatusChange = async (aptId: string, nextStatus: string) => {
         try {
@@ -82,6 +87,11 @@ export function useDashboardActions() {
             toast.success("Visit checked out", { description: result.message });
             setCheckoutApt(null);
             router.refresh();
+            if (options?.printReceipt) {
+                const source = await getVisitReceiptSource(checkoutApt.id);
+                if (source) setReceipt(buildAppointmentReceiptData(source));
+                else toast.error("Saved, but the receipt could not be loaded. Print it from Appointments.");
+            }
         } finally {
             checkoutInFlight.current = false;
             setSubmittingCheckout(false);
@@ -101,6 +111,8 @@ export function useDashboardActions() {
 
     return {
         busyId,
+        receipt,
+        setReceipt,
         submittingCheckout,
         checkoutApt,
         setCheckoutApt,
@@ -114,5 +126,7 @@ export function useDashboardActions() {
         openCheckout,
         confirmCheckout,
         openReschedule,
+        extendApt,
+        setExtendApt,
     };
 }

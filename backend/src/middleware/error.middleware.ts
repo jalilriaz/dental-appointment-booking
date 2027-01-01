@@ -24,7 +24,8 @@ export function errorHandler(
     }
 
     const status = typeof err?.status === 'number' ? err.status : 500;
-    const message = err?.message || 'Internal Server Error';
+    // Server faults are logged above; their text can name tables and paths, so it stays here
+    const message = status < 500 && err?.message ? err.message : 'Something went wrong. Please try again.';
 
     return res.status(status).json({
         error: message,

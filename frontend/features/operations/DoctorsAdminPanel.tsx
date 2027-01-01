@@ -4,6 +4,7 @@ import { useState } from "react";
 import Link from "next/link";
 import { toast } from "sonner";
 import { PageHeader } from "@/components/admin/shared";
+import { formatKarachiDate } from "@/lib/format";
 
 interface DoctorRow {
     id: string;
@@ -349,7 +350,7 @@ export default function DoctorsAdminPanel({
                             <div key={lr.id} className="p-4 flex flex-wrap items-center justify-between gap-3 text-xs">
                                 <div>
                                     <div className="font-bold text-[#111111]">
-                                        {lr.doctorName} · {new Date(lr.startDate).toLocaleDateString()} – {new Date(lr.endDate).toLocaleDateString()}
+                                        {lr.doctorName} · {formatKarachiDate(lr.startDate, "medium")} – {formatKarachiDate(lr.endDate, "medium")}
                                     </div>
                                     <div className="text-[#666666]">{lr.reason}</div>
                                 </div>
@@ -375,6 +376,15 @@ export default function DoctorsAdminPanel({
                                         <span className={`px-2.5 py-0.5 rounded-full text-[10px] font-bold ${lr.status === "APPROVED" ? "bg-emerald-50 text-emerald-700" : "bg-rose-50 text-rose-700"}`}>
                                             {lr.status}
                                         </span>
+                                    )}
+                                    {lr.status === "APPROVED" && (
+                                        <button
+                                            type="button"
+                                            onClick={() => handleLeaveDecision(lr.id, "REJECTED")}
+                                            className="px-3 py-1.5 rounded-lg border border-[#E7E2D8] text-[#525252] hover:bg-[#FAFAF9] font-bold cursor-pointer"
+                                        >
+                                            Cancel leave
+                                        </button>
                                     )}
                                 </div>
                             </div>

@@ -1,3 +1,4 @@
+import { safeMessage } from "@/lib/safeError";
 import { NextResponse } from "next/server";
 import prisma from "@/lib/prisma";
 import { requireActionRole } from "@/lib/auth/permissions";
@@ -72,7 +73,7 @@ export async function POST(req: Request) {
         });
         return NextResponse.json({ photo }, { status: 201 });
     } catch (err) {
-        const msg = err instanceof Error ? err.message : "Failed to save before/after photos";
+        const msg = safeMessage(err, "Failed to save before/after photos");
         return NextResponse.json({ error: msg }, { status: 400 });
     }
 }
@@ -91,7 +92,7 @@ export async function PATCH(req: Request) {
         const photo = await updateBeforeAfterVisibility({ ...parsed.data, actorUserId: auth.user.id });
         return NextResponse.json({ photo });
     } catch (err) {
-        const msg = err instanceof Error ? err.message : "Update failed";
+        const msg = safeMessage(err, "Update failed");
         return NextResponse.json({ error: msg }, { status: 400 });
     }
 }

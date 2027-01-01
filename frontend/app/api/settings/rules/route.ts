@@ -1,3 +1,4 @@
+import { safeMessage } from "@/lib/safeError";
 import { NextResponse } from "next/server";
 import prisma from "@/lib/prisma";
 import { logFrontendAudit } from "@/lib/audit";
@@ -80,6 +81,6 @@ export async function PUT(req: Request) {
         }
         return NextResponse.json({ success: true });
     } catch (err) {
-        return NextResponse.json({ error: err instanceof Error ? err.message : "Failed to save settings" }, { status: 400 });
+        return NextResponse.json({ error: safeMessage(err, "Failed to save settings") }, { status: 400 });
     }
 }

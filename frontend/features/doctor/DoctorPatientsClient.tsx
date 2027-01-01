@@ -1,6 +1,7 @@
 "use client";
 
 import { useMemo, useState } from "react";
+import { formatKarachiDate } from "@/lib/format";
 import Link from "next/link";
 import { useRouter } from "next/navigation";
 import { PageHeader } from "@/components/admin/shared";
@@ -108,7 +109,7 @@ export default function DoctorPatientsClient({
                                     </td>
                                     <td className="px-4 py-3 font-semibold text-[#404040]">{p.appointmentCount}</td>
                                     <td className="px-4 py-3 text-[#666666]">
-                                        {p.lastVisit ? new Date(p.lastVisit).toLocaleDateString() : "—"}
+                                        {p.lastVisit ? formatKarachiDate(p.lastVisit, "medium") : "—"}
                                     </td>
                                     <td className="px-4 py-3 text-right">
                                         <div className="inline-flex items-center gap-1.5">

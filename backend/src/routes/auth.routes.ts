@@ -1,3 +1,4 @@
+import { safeMessage } from '../lib/safeError';
 import { Router, Request, Response } from 'express';
 import prisma from '../lib/prisma';
 import bcrypt from 'bcryptjs';
@@ -10,6 +11,7 @@ import {
     signAccessToken,
     signRefreshToken,
 } from '../lib/auth';
+import { sessionExpiresAt } from '../lib/sessionExpiry';
 import { sendPasswordResetEmail } from '../lib/email';
 import { logAudit } from '../lib/audit';
 import { checkLoginLockout, recordLoginFailure, clearLoginFailures } from '../lib/loginLockout';
@@ -162,7 +164,7 @@ router.post('/login', async (req: Request, res: Response) => {
         const isProduction = process.env.NODE_ENV === 'production';
 
         res.cookie('session', accessToken, {
-            expires: new Date(Date.now() + 60 * 60 * 1000), // 1 hour
+            expires: sessionExpiresAt(),
             httpOnly: true,
             secure: isProduction,
             sameSite: isProduction ? 'none' : 'lax',
@@ -198,7 +200,7 @@ router.post('/login', async (req: Request, res: Response) => {
             },
         });
     } catch (error: any) {
-        return res.status(500).json({ error: error?.message || 'Internal server error' });
+        return res.status(500).json({ error: safeMessage(error, 'Internal server error') });
     }
 });
 
@@ -280,7 +282,7 @@ router.post('/change-password', requireAuth, async (req: Request, res: Response)
         });
         const isProduction = process.env.NODE_ENV === 'production';
         res.cookie('session', freshToken, {
-            expires: new Date(Date.now() + 60 * 60 * 1000),
+            expires: sessionExpiresAt(),
             httpOnly: true,
             secure: isProduction,
             sameSite: isProduction ? 'none' : 'lax',
@@ -474,7 +476,7 @@ router.post('/setup-password', async (req: Request, res: Response) => {
 
         const isProduction = process.env.NODE_ENV === 'production';
         res.cookie('session', accessToken, {
-            expires: new Date(Date.now() + 60 * 60 * 1000),
+            expires: sessionExpiresAt(),
             httpOnly: true,
             secure: isProduction,
             sameSite: isProduction ? 'none' : 'lax',

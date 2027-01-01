@@ -1,3 +1,4 @@
+import { assertVisitBelongsTo } from "@/lib/services/visitOwnership";
 import prisma from "@/lib/prisma";
 import { logFrontendAudit } from "@/lib/audit";
 import { getClinicProfile } from "@/lib/data/clinic";
@@ -18,6 +19,8 @@ export async function createPrescription(input: PrescriptionInput, actorUserId: 
         getClinicProfile(),
     ]);
     if (!patient || patient.deletedAt) throw new Error("Patient not found or archived.");
+
+    await assertVisitBelongsTo(input.patientId, input.appointmentId);
 
     const structured = normalizeStringList(patient.allergies);
     const alertFallback = patient.medicalAlerts ? [patient.medicalAlerts] : [];

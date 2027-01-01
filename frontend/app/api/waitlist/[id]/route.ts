@@ -1,3 +1,4 @@
+import { safeMessage } from "@/lib/safeError";
 import { NextResponse } from "next/server";
 import { requireActionRole } from "@/lib/auth/permissions";
 import { waitlistUpdateSchema } from "@/lib/validations/polish";
@@ -27,6 +28,6 @@ export async function POST(_req: Request, { params }: { params: Promise<{ id: st
         const result = await notifyWaitlistCandidate(id, auth.user.id);
         return NextResponse.json(result);
     } catch (err) {
-        return NextResponse.json({ error: err instanceof Error ? err.message : "Failed to notify candidate" }, { status: 400 });
+        return NextResponse.json({ error: safeMessage(err, "Failed to notify candidate") }, { status: 400 });
     }
 }

@@ -182,6 +182,7 @@ export default function Header({
     const now = new Date();
     setCurrentDateStr(
       now.toLocaleDateString("en-US", {
+        timeZone: "Asia/Karachi",
         weekday: "short",
         month: "short",
         day: "numeric",
@@ -262,6 +263,8 @@ export default function Header({
     e.preventDefault();
     const trimmed = searchQuery.trim();
     if (!trimmed) return;
+    // The doctor calendar has no text filter, so the results list is the search
+    if (isDoctorMode) return;
     setSearchOpen(false);
     setPendingAppointmentSearch(trimmed);
     router.push(appointmentsBasePath);
@@ -373,7 +376,7 @@ export default function Header({
                                   ) : null}
                                 </p>
                                 <p className="text-[11px] text-neutral-500 truncate">
-                                  {p.phone || "No phone"}
+                                  {isDoctorMode ? "Your patient" : p.phone || "No phone"}
                                 </p>
                               </div>
                             </div>
@@ -393,6 +396,7 @@ export default function Header({
                         {searchResults.appointments.map((apt) => {
                           const patientName = apt.patient?.name || apt.guestName || "Patient";
                           const dateStr = new Date(apt.startTime).toLocaleDateString("en-US", {
+                            timeZone: "Asia/Karachi",
                             month: "short",
                             day: "numeric",
                           });
@@ -404,6 +408,10 @@ export default function Header({
                               type="button"
                               onClick={() => {
                                 setSearchOpen(false);
+                                if (isDoctorMode) {
+                                  router.push(apt.patient?.id ? `${patientsBasePath}/${apt.patient.id}` : appointmentsBasePath);
+                                  return;
+                                }
                                 setPendingAppointmentSearch(filterTerm);
                                 router.push(appointmentsBasePath);
                               }}
@@ -431,12 +439,14 @@ export default function Header({
                       </div>
                     )}
 
-                    <button
-                      type="submit"
-                      className="w-full px-4 py-2.5 text-left text-xs font-bold text-[#8A5E00] hover:bg-[#FFFDF2] transition-colors cursor-pointer"
-                    >
-                      View all matching appointments for &quot;{searchQuery.trim()}&quot; →
-                    </button>
+                    {!isDoctorMode && (
+                      <button
+                        type="submit"
+                        className="w-full px-4 py-2.5 text-left text-xs font-bold text-[#8A5E00] hover:bg-[#FFFDF2] transition-colors cursor-pointer"
+                      >
+                        View all matching appointments for &quot;{searchQuery.trim()}&quot; →
+                      </button>
+                    )}
                   </div>
                 )}
               </div>

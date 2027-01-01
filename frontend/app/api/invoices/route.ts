@@ -1,3 +1,4 @@
+import { safeMessage } from "@/lib/safeError";
 import { NextResponse } from "next/server";
 import { z } from "zod";
 import prisma from "@/lib/prisma";
@@ -141,7 +142,7 @@ export async function POST(req: Request) {
                 await assertDayNotClosed(now);
             } catch (lockErr) {
                 return NextResponse.json(
-                    { error: lockErr instanceof Error ? lockErr.message : "Day is closed and locked." },
+                    { error: safeMessage(lockErr, "Day is closed and locked.") },
                     { status: 409 }
                 );
             }
@@ -393,7 +394,7 @@ export async function POST(req: Request) {
         return NextResponse.json({ success: true, invoice: created }, { status: 201 });
     } catch (err) {
         return NextResponse.json(
-            { error: err instanceof Error ? err.message : "Failed to create invoice." },
+            { error: safeMessage(err, "Failed to create invoice.") },
             { status: err instanceof MoneyRuleError ? err.status : 500 }
         );
     }

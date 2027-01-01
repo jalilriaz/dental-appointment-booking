@@ -40,7 +40,7 @@ export default function PublicContentCard({ initialContent }: { initialContent: 
                     </div>
                     <div>
                         <h2 className="text-base font-bold text-[#111111]">Public website content settings</h2>
-                        <p className="text-xs text-[#666666]">Manage live top announcement bar, hero messaging, and review visibility.</p>
+                        <p className="text-xs text-[#666666]">The top announcement bar and whether patient reviews are shown.</p>
                     </div>
                 </div>
                 <label className="inline-flex items-center gap-2 text-xs font-semibold text-[#404040] cursor-pointer">
@@ -54,23 +54,7 @@ export default function PublicContentCard({ initialContent }: { initialContent: 
                     <Label>Public announcement banner text</Label>
                     <Input value={content.announcementText} onChange={(e) => setContent((p) => ({ ...p, announcementText: e.target.value }))} placeholder="e.g. Same-day emergency dental slots available Mon–Sat." />
                 </div>
-                <div>
-                    <Label>Hero headline</Label>
-                    <Input required value={content.heroHeadline} onChange={(e) => setContent((p) => ({ ...p, heroHeadline: e.target.value }))} />
-                </div>
-                <div>
-                    <Label>Reviews section heading</Label>
-                    <Input value={content.reviewsHeading} onChange={(e) => setContent((p) => ({ ...p, reviewsHeading: e.target.value }))} />
-                </div>
-                <div className="sm:col-span-2">
-                    <Label>Hero subheadline</Label>
-                    <Input value={content.heroSubheadline} onChange={(e) => setContent((p) => ({ ...p, heroSubheadline: e.target.value }))} />
-                </div>
-                <div>
-                    <Label>Google review link (optional)</Label>
-                    <Input value={content.googleReviewUrl} onChange={(e) => setContent((p) => ({ ...p, googleReviewUrl: e.target.value }))} placeholder="https://g.page/r/..." />
-                </div>
-                <div className="flex items-end justify-between gap-4">
+                <div className="sm:col-span-2 flex items-center justify-between gap-4">
                     <label className="inline-flex items-center gap-2 font-semibold text-[#404040] cursor-pointer pb-2">
                         <Switch checked={content.showReviewsOnWeb} onCheckedChange={(v) => setContent((p) => ({ ...p, showReviewsOnWeb: v }))} />
                         <span>Display published reviews</span>

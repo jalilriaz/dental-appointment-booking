@@ -1,3 +1,4 @@
+import { safeMessage } from "@/lib/safeError";
 import { NextResponse } from "next/server";
 import prisma from "@/lib/prisma";
 import { requireActionRole } from "@/lib/auth/permissions";
@@ -46,7 +47,7 @@ export async function POST(req: Request) {
         }
         return NextResponse.json(res, { status: 201 });
     } catch (err) {
-        const msg = err instanceof Error ? err.message : "Failed to issue refund";
+        const msg = safeMessage(err, "Failed to issue refund");
         const code = msg.includes("closed and locked") ? 409 : 500;
         return NextResponse.json({ error: msg }, { status: code });
     }

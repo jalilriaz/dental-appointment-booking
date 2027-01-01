@@ -1,4 +1,5 @@
 import { Router, Request, Response } from 'express';
+import { getKarachiDayBoundaries, getKarachiTodayStr } from "../lib/timezone";
 import prisma from '../lib/prisma';
 import { requireAuth, requireRole } from '../middleware/auth.middleware';
 import { formatTime } from '../lib/utils';
@@ -19,8 +20,7 @@ interface NotificationItem {
 router.get('/', requireAuth, requireRole('ADMIN', 'STAFF'), async (_req: Request, res: Response) => {
     try {
         const now = new Date();
-        const todayStart = new Date(now.getFullYear(), now.getMonth(), now.getDate(), 0, 0, 0, 0);
-        const todayEnd = new Date(now.getFullYear(), now.getMonth(), now.getDate(), 23, 59, 59, 999);
+        const { startOfDay: todayStart, endOfDay: todayEnd } = getKarachiDayBoundaries(getKarachiTodayStr());
         const last24h = new Date(now.getTime() - 24 * 60 * 60 * 1000);
 
         const recentAppointments = await prisma.appointment.findMany({

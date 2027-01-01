@@ -12,10 +12,12 @@ import type { BeforeAfterRow } from "./types";
 export default function BeforeAfterSection({
     patientId,
     isAdmin,
+    canPublish,
     initialPhotos,
 }: {
     patientId: string;
     isAdmin: boolean;
+    canPublish: boolean;
     initialPhotos: BeforeAfterRow[];
 }) {
     const [photos, setPhotos] = useState<BeforeAfterRow[]>(initialPhotos);
@@ -102,11 +104,11 @@ export default function BeforeAfterSection({
                             </div>
                             <div className="flex flex-wrap gap-4 pt-1">
                                 <label className="inline-flex items-center gap-1.5 cursor-pointer font-medium">
-                                    <input type="checkbox" checked={p.hasConsent} onChange={(e) => toggleFlag(p, { hasConsent: e.target.checked })} />
+                                    <input type="checkbox" checked={p.hasConsent} disabled={!canPublish} onChange={(e) => toggleFlag(p, { hasConsent: e.target.checked })} />
                                     Patient consent obtained
                                 </label>
                                 <label className="inline-flex items-center gap-1.5 cursor-pointer font-medium">
-                                    <input type="checkbox" disabled={!p.hasConsent} checked={p.showOnWeb} onChange={(e) => toggleFlag(p, { showOnWeb: e.target.checked })} />
+                                    <input type="checkbox" disabled={!canPublish || !p.hasConsent} checked={p.showOnWeb} onChange={(e) => toggleFlag(p, { showOnWeb: e.target.checked })} />
                                     Publish on website
                                 </label>
                             </div>

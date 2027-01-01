@@ -1,3 +1,4 @@
+import { safeMessage } from '../lib/safeError';
 import { Router, Request, Response } from 'express';
 import prisma from '../lib/prisma';
 import { z } from 'zod';
@@ -8,7 +9,8 @@ import { doctorCanAccessAppointment, doctorCanAccessPatient } from '../lib/docto
 import { createCalendarEvent, updateCalendarEvent, deleteCalendarEvent } from '../lib/googleCalendar';
 import { sendAppointmentConfirmationEmail, sendAppointmentRescheduleEmail } from '../lib/email';
 import { normalizePhone } from '../lib/phone';
-import { isSundayInKarachi, parseKarachiDateTime, getKarachiDayBoundaries } from '../lib/timezone';
+import { isSundayInKarachi, parseKarachiDateTime, getKarachiDayBoundaries, getKarachiTodayStr } from '../lib/timezone';
+import { isPastStartTime } from '../lib/pastTime';
 import { createAppointment } from '../lib/bookingService';
 import {
     checkDoctorAvailability,
@@ -50,6 +52,7 @@ async function resolveTreatment(treatmentId?: string, publicOnly = false) {
 }
 
 import { withoutMoney } from '../lib/withoutMoney';
+import { findOpenPlan } from '../lib/openPlan';
 const router = Router();
 
 function buildAppointmentSearchOr(rawQuery: string): any[] {
@@ -285,9 +288,7 @@ router.get('/availability', requireAuth, requireRole('ADMIN', 'STAFF', 'DOCTOR')
 // GET /api/appointments/today
 router.get('/today', requireAuth, requireRole('ADMIN', 'STAFF'), async (_req: Request, res: Response) => {
     try {
-        const now = new Date();
-        const todayStart = new Date(now.getFullYear(), now.getMonth(), now.getDate(), 0, 0, 0, 0);
-        const todayEnd = new Date(now.getFullYear(), now.getMonth(), now.getDate(), 23, 59, 59, 999);
+        const { startOfDay: todayStart, endOfDay: todayEnd } = getKarachiDayBoundaries(getKarachiTodayStr());
 
         const appointments = await prisma.appointment.findMany({
             where: {
@@ -379,11 +380,18 @@ router.get('/today', requireAuth, requireRole('ADMIN', 'STAFF'), async (_req: Re
 });
 
 // GET /api/appointments/search - Unified DB search for both Staff and Admin top search bar
-router.get('/search', requireAuth, requireRole('ADMIN', 'STAFF'), async (req: Request, res: Response) => {
+router.get('/search', requireAuth, requireRole('ADMIN', 'STAFF', 'DOCTOR'), async (req: Request, res: Response) => {
     try {
         const query = ((req.query.q as string) || '').trim();
         if (query.length < 2) {
             return res.json({ patients: [], appointments: [] });
+        }
+
+        // A doctor finds only their own patients and visits, and gets no phone numbers
+        const isDoctor = req.user!.role === 'DOCTOR';
+        const doctorId = req.user!.doctorId;
+        if (isDoctor && !doctorId) {
+            return res.status(403).json({ error: 'No doctor profile is linked to this account.' });
         }
 
         const patientOr: any[] = [
@@ -413,6 +421,12 @@ router.get('/search', requireAuth, requireRole('ADMIN', 'STAFF'), async (req: Re
                 where: {
                     role: 'PATIENT',
                     OR: patientOr,
+                    ...(isDoctor
+                        ? {
+                              deletedAt: null,
+                              AND: [{ OR: [{ primaryDoctorId: doctorId }, { appointments: { some: { doctorId: doctorId! } } }] }],
+                          }
+                        : {}),
                 },
                 select: {
                     id: true,
@@ -426,6 +440,7 @@ router.get('/search', requireAuth, requireRole('ADMIN', 'STAFF'), async (req: Re
             prisma.appointment.findMany({
                 where: {
                     OR: buildAppointmentSearchOr(query),
+                    ...(isDoctor ? { doctorId: doctorId! } : {}),
                 },
                 select: {
                     id: true,
@@ -449,6 +464,17 @@ router.get('/search', requireAuth, requireRole('ADMIN', 'STAFF'), async (req: Re
                 orderBy: { startTime: 'desc' },
             }),
         ]);
+
+        if (isDoctor) {
+            return res.json({
+                patients: patients.map((p) => ({ ...p, phone: null })),
+                appointments: appointments.map((a) => ({
+                    ...a,
+                    guestPhone: null,
+                    patient: a.patient ? { ...a.patient, phone: null } : null,
+                })),
+            });
+        }
 
         return res.json({ patients, appointments });
     } catch (error) {
@@ -474,8 +500,8 @@ router.get('/', requireAuth, requireRole('ADMIN', 'STAFF'), async (req: Request,
         }
         if (dateFrom || dateTo) {
             where.startTime = {};
-            if (dateFrom) where.startTime.gte = new Date(dateFrom);
-            if (dateTo) where.startTime.lte = new Date(dateTo + 'T23:59:59');
+            if (dateFrom) where.startTime.gte = getKarachiDayBoundaries(dateFrom).startOfDay;
+            if (dateTo) where.startTime.lte = getKarachiDayBoundaries(dateTo).endOfDay;
         }
 
         const appointments = await prisma.appointment.findMany({
@@ -675,6 +701,7 @@ router.patch('/:id/status', requireAuth, requireRole('ADMIN', 'STAFF'), async (r
         const allowedTransitions: Record<string, string[]> = {
             SCHEDULED: ['ARRIVED', 'IN_PROGRESS', 'COMPLETED', 'CANCELLED', 'Not_Visited', 'RESCHEDULED'],
             RESCHEDULED: ['ARRIVED', 'IN_PROGRESS', 'COMPLETED', 'CANCELLED', 'Not_Visited', 'RESCHEDULED'],
+            CONFIRMED: ['ARRIVED', 'IN_PROGRESS', 'COMPLETED', 'CANCELLED', 'Not_Visited', 'RESCHEDULED'],
             ARRIVED: ['IN_PROGRESS', 'COMPLETED', 'CANCELLED', 'Not_Visited', 'SCHEDULED'],
             IN_PROGRESS: ['COMPLETED', 'CANCELLED', 'Not_Visited'],
             COMPLETED: ['COMPLETED'],
@@ -690,13 +717,15 @@ router.patch('/:id/status', requireAuth, requireRole('ADMIN', 'STAFF'), async (r
 
         const updateData: any = { status };
 
-        if (status === 'COMPLETED') {
-            const todayEnd = new Date();
-            todayEnd.setHours(23, 59, 59, 999);
-            if (existingAppointment.startTime > todayEnd) {
+        if (status !== existingAppointment.status) {
+            const { endOfDay } = getKarachiDayBoundaries(getKarachiTodayStr());
+            if (['ARRIVED', 'IN_PROGRESS', 'COMPLETED'].includes(status) && existingAppointment.startTime > endOfDay) {
                 return res.status(400).json({
-                    error: 'Cannot check out a future appointment. Please book a new appointment for today instead.',
+                    error: 'This visit is booked for a later day. Reschedule it to today first.',
                 });
+            }
+            if (status === 'Not_Visited' && existingAppointment.startTime > new Date()) {
+                return res.status(400).json({ error: 'A visit cannot be marked missed before its time.' });
             }
         }
 
@@ -790,7 +819,15 @@ router.patch('/:id/reschedule', requireAuth, requireRole('ADMIN', 'STAFF'), asyn
             return res.status(404).json({ error: 'Appointment not found' });
         }
 
+        if (existingApt.status === 'COMPLETED') {
+            return res.status(400).json({ error: 'This visit is finished and cannot be cancelled or moved.' });
+        }
+
         if (cancel === true) {
+            if (existingApt.status === 'Not_Visited') {
+                return res.status(400).json({ error: 'A missed visit cannot be cancelled. Undo the missed mark first.' });
+            }
+
             const updatedApt = await prisma.appointment.update({
                 where: { id },
                 data: { status: 'CANCELLED' },
@@ -828,15 +865,11 @@ router.patch('/:id/reschedule', requireAuth, requireRole('ADMIN', 'STAFF'), asyn
             return res.status(400).json({ error: 'Date and time are required for rescheduling' });
         }
 
-        const selectedDate = new Date(date);
-        const todaySearch = new Date();
-        todaySearch.setHours(0, 0, 0, 0);
-
-        if (selectedDate < todaySearch) {
+        if (date < getKarachiTodayStr()) {
             return res.status(400).json({ error: 'Cannot reschedule to a past date' });
         }
 
-        if (selectedDate.getDay() === 0) {
+        if (isSundayInKarachi(date)) {
             return res.status(400).json({
                 error: 'Sunday is a clinic off day. Please select another date.',
             });
@@ -846,15 +879,19 @@ router.patch('/:id/reschedule', requireAuth, requireRole('ADMIN', 'STAFF'), asyn
             return res.status(400).json({ error: 'Cannot reschedule a cancelled appointment' });
         }
 
-        const targetDoctorId = doctorId && doctorId !== 'any' ? String(doctorId) : existingApt.doctorId;
+        const anyDoctor = doctorId === 'any' && !isEmergency;
+        let targetDoctorId = doctorId && doctorId !== 'any' ? String(doctorId) : existingApt.doctorId;
 
-        const docCheck = await checkDoctorAvailability(date, targetDoctorId);
+        const docCheck = await checkDoctorAvailability(date, anyDoctor ? 'any' : targetDoctorId);
         if (!docCheck.available) {
             return res.status(400).json({ error: docCheck.reason || 'Doctor is unavailable on this date' });
         }
 
         const emergencyOverride = Boolean(isEmergency);
         const newStartTime = parseKarachiDateTime(date, time);
+        if (!emergencyOverride && isPastStartTime(newStartTime)) {
+            return res.status(400).json({ error: 'That time has already passed. Pick a later time.' });
+        }
         const existingDurationMin = Math.max(
             5,
             Math.round((existingApt.endTime.getTime() - existingApt.startTime.getTime()) / 60000)
@@ -865,6 +902,45 @@ router.patch('/:id/reschedule', requireAuth, requireRole('ADMIN', 'STAFF'), asyn
                 ? Math.round(parsedRescheduleDur)
                 : existingDurationMin;
         const newEndTime = new Date(newStartTime.getTime() + resolvedDurationMin * 60000);
+
+        // Keep the current doctor if they are free, otherwise move to one who is
+        if (anyDoctor) {
+            const rules = await prisma.systemSettings.findUnique({ where: { id: 'settings' } });
+            const toMinutes = (value: string) => {
+                const [h, m] = value.split(':').map(Number);
+                return h * 60 + m;
+            };
+            const startMin = toMinutes(time);
+            const candidates = (await getEligibleDoctorsForBooking(existingApt.treatmentId))
+                .filter((d) => isDoctorWorkingOnDate(d.workingDays, date) && !isDoctorOnLeave(d, date))
+                .filter(
+                    (d) =>
+                        startMin >= toMinutes(d.workStart || rules?.workDayStart || '12:00') &&
+                        startMin + resolvedDurationMin <= toMinutes(d.workEnd || rules?.workDayEnd || '20:00') &&
+                        !isOverlappingBreak(
+                            startMin,
+                            startMin + resolvedDurationMin,
+                            d.breakStart ?? rules?.breakStart,
+                            d.breakEnd ?? rules?.breakEnd
+                        )
+                )
+                .sort((x, y) => Number(y.id === existingApt.doctorId) - Number(x.id === existingApt.doctorId));
+            const busy = await prisma.appointment.findMany({
+                where: {
+                    id: { not: id },
+                    doctorId: { in: candidates.map((d) => d.id) },
+                    status: { notIn: ['CANCELLED'] },
+                    startTime: { lt: newEndTime },
+                    endTime: { gt: newStartTime },
+                },
+                select: { doctorId: true },
+            });
+            const free = candidates.find((d) => !busy.some((b) => b.doctorId === d.id));
+            if (!free) {
+                return res.status(409).json({ error: 'No doctor is free at that time. Please select another time.', code: 'DOUBLE_BOOKING' });
+            }
+            targetDoctorId = free.id;
+        }
 
         if (!emergencyOverride) {
             const conflict = await prisma.appointment.findFirst({
@@ -937,11 +1013,13 @@ router.patch('/:id/reschedule', requireAuth, requireRole('ADMIN', 'STAFF'), asyn
         const emailToNotify = updatedApt.patient.email;
         if (emailToNotify) {
             const formattedDate = newStartTime.toLocaleDateString('en-US', {
+                timeZone: 'Asia/Karachi',
                 year: 'numeric',
                 month: 'long',
                 day: 'numeric',
             });
             const formattedTime = newStartTime.toLocaleTimeString('en-US', {
+                timeZone: 'Asia/Karachi',
                 hour: 'numeric',
                 minute: '2-digit',
                 hour12: true,
@@ -988,13 +1066,13 @@ router.patch('/:id/reschedule', requireAuth, requireRole('ADMIN', 'STAFF'), asyn
         return res.json({
             success: true,
             appointment: updatedApt,
-            message: `Appointment rescheduled to ${newStartTime.toLocaleDateString()} at ${newStartTime.toLocaleTimeString()}`,
+            message: `Appointment rescheduled to ${newStartTime.toLocaleDateString('en-GB', { timeZone: 'Asia/Karachi' })} at ${newStartTime.toLocaleTimeString('en-US', { timeZone: 'Asia/Karachi', hour: 'numeric', minute: '2-digit' })}`,
         });
     } catch (error: any) {
         const isOverlapExclusion =
             error?.code === '23P01' ||
             error?.meta?.code === '23P01' ||
-            String(error?.message || '').includes('Appointment_no_overlap_active');
+            String(safeMessage(error, '')).includes('Appointment_no_overlap_active');
         if (isOverlapExclusion) {
             return res.status(409).json({
                 error: 'This time slot is already booked. Please choose another time.',
@@ -1002,8 +1080,96 @@ router.patch('/:id/reschedule', requireAuth, requireRole('ADMIN', 'STAFF'), asyn
         }
         console.error('Reschedule appointment error:', error);
         return res.status(500).json({
-            error: error instanceof Error ? error.message : 'Failed to process appointment update',
+            error: safeMessage(error, 'Failed to process appointment update'),
         });
+    }
+});
+
+// PATCH /api/appointments/:id/duration - lengthen or shorten a booked visit without moving its start
+const durationSchema = z.object({
+    durationMin: z.coerce.number().int().min(5).max(240),
+    isEmergency: z.boolean().optional(),
+});
+
+router.patch('/:id/duration', requireAuth, requireRole('ADMIN', 'STAFF'), async (req: Request, res: Response) => {
+    const overlapMessage = 'The longer visit runs into another booking for this doctor.';
+    try {
+        const parsed = durationSchema.safeParse(req.body);
+        if (!parsed.success) {
+            return res.status(400).json({ error: 'Enter a length between 5 and 240 minutes.' });
+        }
+        const { durationMin, isEmergency } = parsed.data;
+
+        const existing = await prisma.appointment.findUnique({
+            where: { id: req.params.id },
+            include: { treatment: { select: { name: true } }, patient: { select: { name: true } } },
+        });
+        if (!existing) {
+            return res.status(404).json({ error: 'Appointment not found' });
+        }
+        if (['CANCELLED', 'COMPLETED', 'Not_Visited'].includes(existing.status)) {
+            return res.status(400).json({ error: 'Only an upcoming or ongoing visit can change length.' });
+        }
+
+        const endTime = new Date(existing.startTime.getTime() + durationMin * 60000);
+
+        // Shortening never creates a new clash
+        if (!isEmergency && existing.doctorId && endTime > existing.endTime) {
+            const clashes = await prisma.appointment.findMany({
+                where: {
+                    id: { not: existing.id },
+                    doctorId: existing.doctorId,
+                    status: { not: 'CANCELLED' },
+                    startTime: { lt: endTime },
+                    endTime: { gt: existing.startTime },
+                },
+                orderBy: { startTime: 'asc' },
+                select: { startTime: true, patient: { select: { name: true } } },
+            });
+            if (clashes.length > 0) {
+                return res.status(409).json({
+                    error: overlapMessage,
+                    code: 'DOUBLE_BOOKING',
+                    clashes: clashes.map((c) => ({ startTime: c.startTime, patientName: c.patient?.name || 'Patient' })),
+                });
+            }
+        }
+
+        const updated = await prisma.appointment.update({
+            where: { id: existing.id },
+            // The database refuses overlaps unless the visit is marked as an override
+            data: { endTime, ...(isEmergency ? { isEmergency: true } : {}) },
+        });
+
+        if (updated.googleEventId) {
+            updateCalendarEvent({
+                eventId: updated.googleEventId,
+                summary: `${existing.treatment.name} — ${existing.patient.name}`,
+                description: `Treatment: ${existing.treatment.name}\nDuration: ${durationMin} min`,
+                startTime: updated.startTime,
+                endTime,
+                patientName: existing.patient.name || 'Patient',
+            }).catch((err) => console.error('Google Calendar sync error:', err));
+        }
+
+        await logAudit({
+            userId: req.user!.id,
+            role: req.user!.role,
+            action: 'CHANGE_APPOINTMENT_LENGTH',
+            entity: 'Appointment',
+            entityId: existing.id,
+            oldValue: { endTime: existing.endTime.toISOString() },
+            newValue: { endTime: endTime.toISOString(), durationMin, isEmergency: updated.isEmergency },
+            ipAddress: req.ip,
+        });
+
+        return res.json({ success: true, appointment: updated });
+    } catch (error: any) {
+        if (String(safeMessage(error, '')).includes('Appointment_no_overlap') || error?.meta?.code === '23P01') {
+            return res.status(409).json({ error: overlapMessage, code: 'DOUBLE_BOOKING' });
+        }
+        logger.error({ err: error }, 'Failed to change appointment length');
+        return res.status(500).json({ error: 'Failed to change the visit length' });
     }
 });
 
@@ -1077,14 +1243,7 @@ router.post('/:id/notes', requireAuth, requireRole('ADMIN'), async (req: Request
             if (caseOutcome === 'ONGOING') {
                 let plan = appointment.patientTreatment;
                 if (!plan) {
-                    plan = await prisma.patientTreatment.findFirst({
-                        where: {
-                            patientId: appointment.patientId,
-                            treatmentId: appointment.treatmentId,
-                            clinicalStatus: 'IN_PROGRESS',
-                        },
-                        orderBy: { startDate: 'desc' },
-                    });
+                    plan = await findOpenPlan(prisma, appointment.patientId, appointment.treatmentId);
                 }
                 if (plan) {
                     const activeCount = await prisma.appointment.count({

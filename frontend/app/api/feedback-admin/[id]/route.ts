@@ -1,3 +1,4 @@
+import { safeMessage } from "@/lib/safeError";
 import { NextResponse } from "next/server";
 import { requireActionRole } from "@/lib/auth/permissions";
 import { feedbackAdminUpdateSchema } from "@/lib/validations/polish";
@@ -17,7 +18,7 @@ export async function PATCH(req: Request, { params }: { params: Promise<{ id: st
         return NextResponse.json({ feedback });
     } catch (err) {
         return NextResponse.json(
-            { error: err instanceof Error ? err.message : "Failed to update feedback." },
+            { error: safeMessage(err, "Failed to update feedback.") },
             { status: 404 }
         );
     }
@@ -34,7 +35,7 @@ export async function DELETE(_req: Request, { params }: { params: Promise<{ id: 
         return NextResponse.json({ success: true });
     } catch (err) {
         return NextResponse.json(
-            { error: err instanceof Error ? err.message : "Failed to delete feedback." },
+            { error: safeMessage(err, "Failed to delete feedback.") },
             { status: 404 }
         );
     }

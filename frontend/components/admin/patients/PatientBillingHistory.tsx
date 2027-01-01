@@ -1,7 +1,7 @@
 "use client";
 
 import { useState } from "react";
-import { format } from "date-fns";
+import { formatKarachiDate } from "@/lib/format";
 import CreditCardOutlinedIcon from "@mui/icons-material/CreditCardOutlined";
 import AttachMoneyOutlinedIcon from "@mui/icons-material/AttachMoneyOutlined";
 import CalendarTodayOutlinedIcon from "@mui/icons-material/CalendarTodayOutlined";
@@ -105,7 +105,7 @@ export default function PatientBillingHistory({ treatments }: PatientBillingHist
                                         </h3>
                                         <p className="text-sm text-[#666666] font-medium flex items-center gap-2 mt-1">
                                             <CalendarTodayOutlinedIcon className="size-3.5 text-[#8A5E00]" />
-                                            Started {format(new Date(pt.startDate), "MMMM d, yyyy")}
+                                            Started {formatKarachiDate(pt.startDate, "medium")}
                                         </p>
                                     </div>
                                 </div>
@@ -179,7 +179,7 @@ export default function PatientBillingHistory({ treatments }: PatientBillingHist
                                                     {pt.payments.map((payment) => (
                                                         <TableRow key={payment.id} className="border-[#F0ECE3] hover:bg-[#FAFAF9] transition-colors">
                                                             <TableCell className="text-[#262626] font-semibold text-sm">
-                                                                {format(new Date(payment.date), "MMM d, yyyy")}
+                                                                {formatKarachiDate(payment.date, "medium")}
                                                             </TableCell>
                                                             <TableCell className="text-emerald-700 font-bold text-sm">
                                                                 {formatPKR(payment.amount)}

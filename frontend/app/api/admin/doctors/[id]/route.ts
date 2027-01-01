@@ -1,3 +1,4 @@
+import { safeMessage } from "@/lib/safeError";
 import { NextResponse } from "next/server";
 import { z } from "zod";
 import prisma from "@/lib/prisma";
@@ -149,7 +150,7 @@ export async function PATCH(req: Request, { params }: { params: Promise<{ id: st
             },
         });
     } catch (err) {
-        const msg = err instanceof Error ? err.message : "Failed to update doctor.";
+        const msg = safeMessage(err, "Failed to update doctor.");
         return NextResponse.json({ error: msg }, { status: 500 });
     }
 }

@@ -1,44 +1,84 @@
-name: Next.js CI
+name: CI
 
 on:
   push:
-    branches: [ main, master ]
+    branches: [main]
   pull_request:
-    branches: [ main, master ]
+    branches: [main]
 
 jobs:
-  build-and-test:
-    runs-on: ubuntu-latest
-    
-    # Define environment variables if needed for build/test
+  check:
+    # Pinned: this image ships the PostgreSQL 16 tools the money test uses
+    runs-on: ubuntu-24.04
+
+    # Throwaway values for a database that only lives for this run
     env:
-      DATABASE_URL: "postgresql://postgres:postgres@localhost:5432/test_db?schema=public"
-      NEXT_PUBLIC_APP_URL: "http://localhost:3000"
+      DATABASE_URL: postgresql://postgres:postgres@localhost:5432/elitedental_ci
+      PGPASSWORD: postgres
+      JWT_SECRET_KEY: ci-only-throwaway-secret-not-used-anywhere
+      NEXT_PUBLIC_API_URL: http://localhost:4000
+      NEXT_PUBLIC_APP_URL: http://localhost:3000
+      FRONTEND_URL: http://localhost:3000
+
+    services:
+      postgres:
+        image: postgres:16
+        env:
+          POSTGRES_PASSWORD: postgres
+          POSTGRES_DB: elitedental_ci
+        ports:
+          - 5432:5432
+        options: >-
+          --health-cmd pg_isready
+          --health-interval 10s
+          --health-timeout 5s
+          --health-retries 5
 
     steps:
-    - uses: actions/checkout@v4
-    
-    - name: Setup Node.js
-      uses: actions/setup-node@v4
-      with:
-        node-version: '20' # Specify your Node.js version
-        cache: 'npm'
-        
-    - name: Install dependencies
-      run: npm ci
-      
-    - name: Generate Prisma Client
-      run: npx prisma generate
-      
-    - name: Run Linter
-      run: npm run lint
-      
-    - name: Run Type Check
-      run: npx tsc --noEmit
-      
-    - name: Build Next.js app
-      run: npm run build
-      
-    # Example snippet for running tests if you use Jest or Playwright later
-    # - name: Run tests
-    #   run: npm run test
+      - uses: actions/checkout@v4
+
+      # Reads the version from "packageManager" in package.json
+      - uses: pnpm/action-setup@v4
+
+      - uses: actions/setup-node@v4
+        with:
+          node-version: 22
+          cache: pnpm
+
+      - run: pnpm install --frozen-lockfile
+
+      - run: pnpm db:generate
+
+      - name: Create database from the migrations
+        run: pnpm --filter backend exec prisma migrate deploy
+
+      - name: Check the migrations match the schema
+        run: pnpm --filter backend exec prisma migrate diff --from-url "$DATABASE_URL" --to-schema-datamodel prisma/schema.prisma --exit-code
+
+      - name: Write env files
+        run: |
+          for app in backend frontend; do
+            env | grep -E '^(DATABASE_URL|JWT_SECRET_KEY|NEXT_PUBLIC_API_URL|NEXT_PUBLIC_APP_URL|FRONTEND_URL)=' > "$app/.env"
+          done
+
+      - name: Check the two schema copies match
+        run: cmp backend/prisma/schema.prisma frontend/prisma/schema.prisma
+
+      # No lint step: the frontend lint script has no ESLint config and checks nothing
+      - name: Type check
+        run: |
+          pnpm --filter backend exec tsc --noEmit
+          pnpm --filter frontend exec tsc --noEmit
+
+      - name: Route auth check
+        run: pnpm test:routes
+
+      - name: Money and access tests
+        run: pnpm test:money
+
+      # ongoingEpisodesAndLab.test.ts is left out: it expects demo records already in the database
+      - name: Unit tests
+        working-directory: frontend
+        run: pnpm exec tsx --test $(ls lib/services/__tests__/*.test.ts | grep -v ongoingEpisodesAndLab)
+
+      - run: pnpm build

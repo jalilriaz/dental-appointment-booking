@@ -1,3 +1,4 @@
+import { safeMessage } from "@/lib/safeError";
 import { NextResponse } from "next/server";
 import { requireActionRole } from "@/lib/auth/permissions";
 import { archivePatientFile } from "@/lib/services/secureFiles";
@@ -12,7 +13,7 @@ export async function DELETE(_req: Request, { params }: { params: Promise<{ id: 
         await archivePatientFile(id, auth.user.id);
         return NextResponse.json({ success: true });
     } catch (err) {
-        const msg = err instanceof Error ? err.message : "Delete failed";
+        const msg = safeMessage(err, "Delete failed");
         return NextResponse.json({ error: msg }, { status: msg.includes("not found") ? 404 : 500 });
     }
 }

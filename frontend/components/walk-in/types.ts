@@ -14,6 +14,7 @@ export interface PatientHistory {
         totalCost: number;
         totalSessions: number;
         clinicalStatus: string;
+        takesFurtherVisits?: boolean;
         financialStatus: string;
         totalPaid: number;
         remainingBalance: number;
@@ -71,6 +72,7 @@ export interface SuccessData {
     patientId?: number | null;
     patientCode?: number | null;
     patientName?: string;
+    sharedPhoneWith?: string[];
     appointment: any;
     message?: string;
 }

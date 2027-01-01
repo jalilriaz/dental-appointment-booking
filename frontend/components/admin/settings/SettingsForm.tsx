@@ -1,6 +1,7 @@
 "use client";
 
 import React, { useState, useRef } from "react";
+import { getKarachiDateKey } from "@/lib/format";
 import Image from "next/image";
 import { toast } from "sonner";
 import { useRouter } from "next/navigation";
@@ -1199,7 +1200,7 @@ export default function SettingsForm({
                                 </div>
                             ) : (
                                 holidays.map((h) => {
-                                    const todayStr = new Date().toISOString().split("T")[0];
+                                    const todayStr = getKarachiDateKey();
                                     const isOngoing = h.startDate <= todayStr && h.endDate >= todayStr;
                                     const isUpcoming = h.startDate > todayStr;
                                     const isPast = h.endDate < todayStr;

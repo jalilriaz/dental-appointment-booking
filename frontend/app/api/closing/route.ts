@@ -1,3 +1,4 @@
+import { safeMessage } from "@/lib/safeError";
 import { NextResponse } from "next/server";
 import { requireActionRole } from "@/lib/auth/permissions";
 import { dailyClosingSubmitSchema, reopenClosingSchema } from "@/lib/validations/billing";
@@ -47,7 +48,7 @@ export async function POST(req: Request) {
         const row = await approveDailyClosing({ ...parsed.data, adminUserId: auth.user.id });
         return NextResponse.json({ closing: row });
     } catch (err) {
-        const msg = err instanceof Error ? err.message : "Daily closing operation failed";
+        const msg = safeMessage(err, "Daily closing operation failed");
         return NextResponse.json({ error: msg }, { status: 400 });
     }
 }

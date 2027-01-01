@@ -33,14 +33,25 @@ export default function WaitlistPanel({
     }, [entries, filter, query]);
 
     const handleNotify = async (id: string) => {
+        // Opened before the request, or the browser blocks it as a pop-up
+        const chat = window.open("", "_blank");
         try {
             const res = await fetch(`/api/waitlist/${id}`, { method: "POST" });
             const data = await res.json();
-            if (!res.ok) throw new Error(data.error || "Notify failed");
+            if (!res.ok) throw new Error(data.error || "Could not prepare the message");
             setEntries((prev) => prev.map((e) => (e.id === id ? { ...e, status: data.entry.status, notifiedAt: data.entry.notifiedAt } : e)));
-            toast.success(`Candidate notified (${data.deliveryStatus})`);
+            if (chat) {
+                chat.opener = null;
+                chat.location.href = data.whatsappUrl;
+                toast.success("WhatsApp opened. Press send there to tell the patient.");
+            } else {
+                toast.warning("Your browser blocked WhatsApp", {
+                    action: { label: "Open chat", onClick: () => window.open(data.whatsappUrl, "_blank", "noopener") },
+                });
+            }
         } catch (err) {
-            toast.error(err instanceof Error ? err.message : "Failed to notify patient");
+            chat?.close();
+            toast.error(err instanceof Error ? err.message : "Could not prepare the message");
         }
     };
 
@@ -116,7 +127,7 @@ export default function WaitlistPanel({
                                 <td className="px-4 py-3"><StatusBadge status={e.status} /></td>
                                 <td className="px-4 py-3 text-right whitespace-nowrap space-x-1">
                                     {e.status === "WAITING" && (
-                                        <button type="button" onClick={() => handleNotify(e.id)} className="px-2.5 py-1 rounded-lg bg-[#0A0A0A] hover:bg-[#111111] text-[#FFD700] font-semibold cursor-pointer">Notify slot</button>
+                                        <button type="button" onClick={() => handleNotify(e.id)} className="px-2.5 py-1 rounded-lg bg-[#0A0A0A] hover:bg-[#111111] text-[#FFD700] font-semibold cursor-pointer">Message on WhatsApp</button>
                                     )}
                                     {(e.status === "WAITING" || e.status === "NOTIFIED") && (
                                         <>

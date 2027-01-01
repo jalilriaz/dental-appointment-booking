@@ -13,8 +13,10 @@ import type { TreatmentOption, SuccessData } from "@/components/walk-in/types";
 
 export default function WalkInRegistration({
     treatments,
+    defaultDoctorId,
 }: {
     treatments: TreatmentOption[];
+    defaultDoctorId?: string;
 }) {
     const [activeTab, setActiveTab] = useState<"registered" | "new">("registered");
     const [success, setSuccess] = useState<SuccessData | null>(null);
@@ -77,11 +79,13 @@ export default function WalkInRegistration({
             {activeTab === "registered" ? (
                 <RegisteredPatientWorkspace
                     treatments={treatments}
+                    defaultDoctorId={defaultDoctorId}
                     onSuccess={setSuccess}
                 />
             ) : (
                 <NewPatientIntake
                     treatments={treatments}
+                    defaultDoctorId={defaultDoctorId}
                     onSuccess={setSuccess}
                 />
             )}

@@ -13,6 +13,7 @@ function safeEqual(a: string, b: string): boolean {
     return bufA.length === bufB.length && crypto.timingSafeEqual(bufA, bufB);
 }
 
+// The secret is read from the Authorization header only: web addresses end up in server logs
 async function isCronAuthorized(req: Request): Promise<boolean> {
     const authHeader = req.headers.authorization;
     const configuredSecret = (process.env.N8N_SECRET_KEY || '').trim();
@@ -24,11 +25,6 @@ async function isCronAuthorized(req: Request): Promise<boolean> {
         if (validSecrets.some((sec) => safeEqual(token, sec))) {
             return true;
         }
-    }
-
-    const querySecret = typeof req.query.secret === 'string' ? req.query.secret.trim() : '';
-    if (querySecret && validSecrets.some((sec) => safeEqual(querySecret, sec))) {
-        return true;
     }
 
     try {

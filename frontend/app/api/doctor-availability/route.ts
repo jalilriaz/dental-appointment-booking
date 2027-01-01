@@ -1,3 +1,4 @@
+import { safeMessage } from "@/lib/safeError";
 import { NextResponse } from "next/server";
 import { requireActionRole } from "@/lib/auth/permissions";
 import { doctorAvailabilitySchema } from "@/lib/validations/operations";
@@ -8,10 +9,10 @@ import {
 } from "@/lib/services/doctorLeave";
 
 // Required role: ADMIN
-export async function GET() {
+export async function GET(req: Request) {
     const auth = await requireActionRole(["ADMIN"]);
     if (!auth.ok) return NextResponse.json({ error: auth.error }, { status: auth.status });
-    const data = await getDoctorAvailabilityWithAffected();
+    const data = await getDoctorAvailabilityWithAffected(new URL(req.url).searchParams.get("doctorId"));
     return NextResponse.json(data);
 }
 
@@ -32,21 +33,21 @@ export async function PATCH(req: Request) {
         const data = await updateDoctorLeave(parsed.data, auth.user.id);
         return NextResponse.json(data);
     } catch (err) {
-        const msg = err instanceof Error ? err.message : "Failed to update availability";
+        const msg = safeMessage(err, "Failed to update availability");
         return NextResponse.json({ error: msg }, { status: 400 });
     }
 }
 
 // Required role: ADMIN (one-click notification dispatch to affected upcoming appointments)
-export async function POST() {
+export async function POST(req: Request) {
     const auth = await requireActionRole(["ADMIN"]);
     if (!auth.ok) return NextResponse.json({ error: auth.error }, { status: auth.status });
 
     try {
-        const result = await notifyAffectedLeavePatients(auth.user.id);
+        const result = await notifyAffectedLeavePatients(auth.user.id, new URL(req.url).searchParams.get("doctorId"));
         return NextResponse.json(result);
     } catch (err) {
-        const msg = err instanceof Error ? err.message : "Failed to notify affected patients";
+        const msg = safeMessage(err, "Failed to notify affected patients");
         return NextResponse.json({ error: msg }, { status: 500 });
     }
 }

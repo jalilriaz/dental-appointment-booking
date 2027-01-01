@@ -40,27 +40,14 @@ export async function PATCH(req: Request) {
             return NextResponse.json({ error: "Leave request not found." }, { status: 404 });
         }
 
-        const updated = await prisma.$transaction(async (tx) => {
-            const reqRow = await tx.doctorLeaveRequest.update({
-                where: { id: parsed.data.id },
-                data: {
-                    status: parsed.data.status,
-                    reviewedById: auth.user.id,
-                    reviewedAt: new Date(),
-                },
-            });
-
-            if (parsed.data.status === "APPROVED") {
-                await tx.doctor.update({
-                    where: { id: existing.doctorId },
-                    data: {
-                        unavailableFrom: existing.startDate,
-                        unavailableTo: existing.endDate,
-                        unavailableReason: existing.reason,
-                    },
-                });
-            }
-            return reqRow;
+        // Booking reads approved requests directly, so one leave never overwrites another
+        const updated = await prisma.doctorLeaveRequest.update({
+            where: { id: parsed.data.id },
+            data: {
+                status: parsed.data.status,
+                reviewedById: auth.user.id,
+                reviewedAt: new Date(),
+            },
         });
 
         await logFrontendAudit({

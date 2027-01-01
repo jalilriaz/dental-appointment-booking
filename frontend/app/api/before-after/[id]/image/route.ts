@@ -1,9 +1,10 @@
 import { NextResponse } from "next/server";
 import prisma from "@/lib/prisma";
 import { getServerUser } from "@/lib/auth/permissions";
+import { doctorCanAccessPatient } from "@/lib/auth/doctorScope";
 import { readSecureBlob } from "@/lib/services/secureFiles";
 
-// Public only when hasConsent=true AND showOnWeb=true; otherwise requires ADMIN
+// Public only when hasConsent=true AND showOnWeb=true; otherwise ADMIN, or a DOCTOR for their own patient
 export async function GET(req: Request, { params }: { params: Promise<{ id: string }> }) {
     try {
         const { id } = await params;
@@ -15,7 +16,11 @@ export async function GET(req: Request, { params }: { params: Promise<{ id: stri
         if (!isPubliclyVisible) {
             const user = await getServerUser();
             if (!user || user.mustChangePassword) return NextResponse.json({ error: "Unauthorized" }, { status: 401 });
-            if (user.role !== "ADMIN") return NextResponse.json({ error: "Forbidden" }, { status: 403 });
+            const ownPatient =
+                user.role === "DOCTOR" &&
+                Boolean(user.doctorId) &&
+                (await doctorCanAccessPatient(user.doctorId!, photo.patientId));
+            if (user.role !== "ADMIN" && !ownPatient) return NextResponse.json({ error: "Forbidden" }, { status: 403 });
         }
 
         const storageName = side === "before" ? photo.beforeImagePath : photo.afterImagePath;

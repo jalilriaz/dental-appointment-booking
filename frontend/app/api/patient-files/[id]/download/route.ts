@@ -1,4 +1,5 @@
 import { NextResponse } from "next/server";
+import prisma from "@/lib/prisma";
 import { requireActionRole } from "@/lib/auth/permissions";
 import { doctorCanAccessPatient } from "@/lib/auth/doctorScope";
 import { fetchPatientFileWithAudit } from "@/lib/services/secureFiles";
@@ -12,6 +13,14 @@ export async function GET(req: Request, { params }: { params: Promise<{ id: stri
 
     try {
         const { id } = await params;
+        // Check ownership first, so a refused doctor is not logged as having viewed the file
+        if (auth.user.role === "DOCTOR") {
+            const target = await prisma.patientFile.findFirst({ where: { id, deletedAt: null }, select: { patientId: true } });
+            if (!target) return NextResponse.json({ error: "File not found." }, { status: 404 });
+            if (!auth.user.doctorId || !(await doctorCanAccessPatient(auth.user.doctorId, target.patientId))) {
+                return NextResponse.json({ error: "Forbidden: Not your patient." }, { status: 403 });
+            }
+        }
         const isDownload = new URL(req.url).searchParams.get("download") === "1";
         const result = await fetchPatientFileWithAudit(
             id,
@@ -21,12 +30,6 @@ export async function GET(req: Request, { params }: { params: Promise<{ id: stri
         if (!result) {
             return NextResponse.json({ error: "File not found." }, { status: 404 });
         }
-        if (auth.user.role === "DOCTOR") {
-            if (!auth.user.doctorId || !(await doctorCanAccessPatient(auth.user.doctorId, result.file.patientId))) {
-                return NextResponse.json({ error: "Forbidden: Not your patient." }, { status: 403 });
-            }
-        }
-
         const safeTitle = result.file.title.replace(/[^a-zA-Z0-9._-]/g, "_");
         const ext = result.file.mimeType === "application/pdf"
             ? "pdf"

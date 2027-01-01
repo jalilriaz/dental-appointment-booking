@@ -30,6 +30,7 @@ import type {
 interface RegisteredPatientWorkspaceProps {
     treatments: TreatmentOption[];
     onSuccess: (data: SuccessData) => void;
+    defaultDoctorId?: string;
 }
 
 export function getChannelBadge() {
@@ -53,6 +54,7 @@ function SundayWarning({ date }: { date: string }) {
 export default function RegisteredPatientWorkspace({
     treatments,
     onSuccess,
+    defaultDoctorId,
 }: RegisteredPatientWorkspaceProps) {
     const [searchQuery, setSearchQuery] = useState("");
     const [results, setResults] = useState<PatientResult[]>([]);
@@ -68,6 +70,7 @@ export default function RegisteredPatientWorkspace({
 
     // Booking State
     const [bookingForm, setBookingForm] = useState<BookingForm>({
+        doctorId: defaultDoctorId,
         date: "",
         time: "",
         treatmentId: "",
@@ -96,6 +99,12 @@ export default function RegisteredPatientWorkspace({
         }
     }, []);
 
+    // Each procedure starts at its own length; held here so it survives switching tabs
+    const procedureLength = treatments.find((t) => t.id === bookingForm.treatmentId)?.durationMin;
+    useEffect(() => {
+        if (procedureLength) setBookingForm((p) => ({ ...p, durationMin: procedureLength }));
+    }, [bookingForm.treatmentId, procedureLength]);
+
     useEffect(() => {
         const timeout = setTimeout(() => {
             fetchPatients(searchQuery, currentPage);
@@ -121,7 +130,7 @@ export default function RegisteredPatientWorkspace({
                 setHistory(data);
 
                 // Auto-fill active plan & existing medical alerts if available
-                const activePlan = data.plans?.find((p) => p.clinicalStatus === "IN_PROGRESS");
+                const activePlan = data.plans?.find((p) => p.takesFurtherVisits);
                 if (activePlan) {
                     setBookingForm((prev) => ({
                         ...prev,
@@ -132,7 +141,9 @@ export default function RegisteredPatientWorkspace({
                 } else {
                     setBookingForm((prev) => ({
                         ...prev,
-                        treatmentId: treatments[0]?.id || "",
+                        // Staff must choose, so a rushed booking cannot go in with the wrong procedure
+                        treatmentId: "",
+                        durationMin: undefined,
                         patientTreatmentId: undefined,
                         medicalAlerts: data.patient?.medicalAlerts || "",
                     }));
@@ -157,6 +168,7 @@ export default function RegisteredPatientWorkspace({
             treatmentId: "",
             notes: "",
             patientTreatmentId: undefined,
+            doctorId: defaultDoctorId,
         });
     };
 
@@ -199,7 +211,7 @@ export default function RegisteredPatientWorkspace({
                 treatmentId: "",
                 notes: "",
                 patientTreatmentId: undefined,
-                doctorId: undefined,
+                doctorId: defaultDoctorId,
                 isEmergency: false,
                 // Keep the alerts just reloaded from the record
                 medicalAlerts: prev.medicalAlerts,
@@ -248,7 +260,7 @@ export default function RegisteredPatientWorkspace({
             {!selectedPatientId ? (
                 <PatientDirectorySearch
                     searchQuery={searchQuery}
-                    setSearchQuery={setSearchQuery}
+                    setSearchQuery={(q) => { setSearchQuery(q); setCurrentPage(1); }}
                     results={results}
                     searching={searching}
                     totalPatients={totalPatients}

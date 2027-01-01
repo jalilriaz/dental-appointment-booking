@@ -1,6 +1,7 @@
 "use client";
 
-import { useState, FormEvent } from "react";
+import { useState, useEffect, FormEvent } from "react";
+import { getKarachiDateKey } from "@/lib/format";
 import { useRouter } from "next/navigation";
 import { fetchApi } from "@/lib/api-client";
 
@@ -52,18 +53,26 @@ const initialNew: NewPatientForm = {
 interface NewPatientIntakeProps {
     treatments: TreatmentOption[];
     onSuccess: (data: SuccessData) => void;
+    defaultDoctorId?: string;
 }
 
 export default function NewPatientIntake({
     treatments,
     onSuccess,
+    defaultDoctorId,
 }: NewPatientIntakeProps) {
-    const [formData, setFormData] = useState<NewPatientForm>(initialNew);
+    const [formData, setFormData] = useState<NewPatientForm>({ ...initialNew, doctorId: defaultDoctorId });
     const [loading, setLoading] = useState(false);
     const [error, setError] = useState<string | null>(null);
     const router = useRouter();
 
     const selectedTreatment = treatments.find((t) => t.id === formData.treatmentId);
+
+    // Each procedure starts at its own length; staff can still change it below
+    const procedureLength = selectedTreatment?.durationMin;
+    useEffect(() => {
+        if (procedureLength) setFormData((p) => ({ ...p, durationMin: procedureLength }));
+    }, [formData.treatmentId, procedureLength]);
 
     const handleChange = (
         e: React.ChangeEvent<HTMLInputElement | HTMLSelectElement | HTMLTextAreaElement>
@@ -85,8 +94,12 @@ export default function NewPatientIntake({
 
     const handleSubmit = async (e: FormEvent) => {
         e.preventDefault();
-        setLoading(true);
         setError(null);
+        if (formData.cnic && formData.cnic.replace(/\D/g, "").length !== 13) {
+            setError("CNIC must be 13 digits, or leave it empty.");
+            return;
+        }
+        setLoading(true);
 
         try {
             const res = await fetchApi("/api/admin/walk-in", {
@@ -112,7 +125,7 @@ export default function NewPatientIntake({
 
             onSuccess(data);
             router.refresh();
-            setFormData(initialNew);
+            setFormData({ ...initialNew, doctorId: defaultDoctorId });
         } catch (err) {
             setError(err instanceof Error ? err.message : "Registration failed. Check patient phone number.");
         } finally {
@@ -120,7 +133,7 @@ export default function NewPatientIntake({
         }
     };
 
-    const today = new Date().toISOString().split("T")[0];
+    const today = getKarachiDateKey();
 
     return (
         <div className="bg-white border border-[#E7E2D8] rounded-3xl overflow-hidden shadow-2xs">

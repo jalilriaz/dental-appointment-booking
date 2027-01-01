@@ -9,5 +9,5 @@ export const metadata: Metadata = {
 };
 
 export default function ReviewsPage() {
-  return <ReviewsCarousel />;
+  return <ReviewsCarousel hiddenMessage="Patient reviews are not being shown at the moment." />;
 }

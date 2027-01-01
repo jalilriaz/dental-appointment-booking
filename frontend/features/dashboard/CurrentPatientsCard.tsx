@@ -18,6 +18,7 @@ interface CurrentPatientsCardProps {
     onStatusChange: (aptId: string, nextStatus: string) => void;
     onCheckout: (apt: DashboardQueueAppointment) => void;
     onReschedule: (apt: DashboardQueueAppointment) => void;
+    onExtend: (apt: DashboardQueueAppointment) => void;
     onRequestCancel: (apt: DashboardQueueAppointment) => void;
     onAddPatientClick?: () => void;
 }
@@ -29,6 +30,7 @@ export default function CurrentPatientsCard({
     onStatusChange,
     onCheckout,
     onReschedule,
+    onExtend,
     onRequestCancel,
     onAddPatientClick,
 }: CurrentPatientsCardProps) {
@@ -133,6 +135,7 @@ export default function CurrentPatientsCard({
                 onStatusChange={onStatusChange}
                 onCheckout={onCheckout}
                 onReschedule={onReschedule}
+                onExtend={onExtend}
                 onRequestCancel={onRequestCancel}
             />
 

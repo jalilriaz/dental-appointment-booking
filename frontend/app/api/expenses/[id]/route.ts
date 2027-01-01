@@ -1,3 +1,4 @@
+import { safeMessage } from "@/lib/safeError";
 import { NextResponse } from "next/server";
 import { requireActionRole } from "@/lib/auth/permissions";
 import { expenseSchema } from "@/lib/validations/billing";
@@ -21,7 +22,7 @@ export async function PUT(req: Request, { params }: { params: Promise<{ id: stri
         const expense = await updateExpense(id, parsed.data, auth.user.id);
         return NextResponse.json({ expense });
     } catch (err) {
-        const msg = err instanceof Error ? err.message : "Failed to update expense";
+        const msg = safeMessage(err, "Failed to update expense");
         const status = msg.includes("not found") ? 404 : msg.includes("closed and locked") ? 409 : 500;
         return NextResponse.json({ error: msg }, { status });
     }
@@ -37,7 +38,7 @@ export async function DELETE(_req: Request, { params }: { params: Promise<{ id: 
         await deleteExpense(id, auth.user.id);
         return NextResponse.json({ success: true });
     } catch (err) {
-        const msg = err instanceof Error ? err.message : "Failed to delete expense";
+        const msg = safeMessage(err, "Failed to delete expense");
         const status = msg.includes("not found") ? 404 : msg.includes("closed and locked") ? 409 : 500;
         return NextResponse.json({ error: msg }, { status });
     }

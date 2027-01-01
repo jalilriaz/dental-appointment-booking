@@ -1,3 +1,4 @@
+import { safeMessage } from "@/lib/safeError";
 import { NextResponse } from "next/server";
 import { requireActionRole } from "@/lib/auth/permissions";
 import { retryNotificationLogEntry } from "@/lib/services/notifications";
@@ -12,7 +13,7 @@ export async function POST(_req: Request, { params }: { params: Promise<{ id: st
         const log = await retryNotificationLogEntry(id, auth.user.id);
         return NextResponse.json({ log });
     } catch (err) {
-        const msg = err instanceof Error ? err.message : "Retry failed";
+        const msg = safeMessage(err, "Retry failed");
         return NextResponse.json({ error: msg }, { status: 400 });
     }
 }

@@ -1,6 +1,7 @@
 "use client";
 
 import { useState, useMemo, useCallback, useEffect, Fragment } from "react";
+import { getKarachiDateKey, getKarachiDayBounds, getKarachiDayBoundsFromKey, formatKarachiDate } from "@/lib/format";
 import { checkoutAppointment } from "@/app/actions/billing";
 import { useRouter } from "next/navigation";
 import { toast } from "sonner";
@@ -42,7 +43,6 @@ import DirectionsWalkOutlinedIcon from "@mui/icons-material/DirectionsWalkOutlin
 import LanguageOutlinedIcon from "@mui/icons-material/LanguageOutlined";
 import ArrowForwardOutlinedIcon from "@mui/icons-material/ArrowForwardOutlined";
 import PhoneOutlinedIcon from "@mui/icons-material/PhoneOutlined";
-import { format } from "date-fns";
 import { DatePicker } from "@/components/ui/date-picker";
 import { PremiumLoader } from "@/components/ui/premium-loader";
 import { fetchApi } from "@/lib/api-client";
@@ -84,6 +84,10 @@ import type { Appointment, TimeSlot, DoctorOption } from "@/lib/types";
 
 
 import RescheduleDialog from "./RescheduleDialog";
+import ExtendVisitDialog from "./ExtendVisitDialog";
+import MoreTimeOutlinedIcon from "@mui/icons-material/MoreTimeOutlined";
+import HowToRegOutlinedIcon from "@mui/icons-material/HowToRegOutlined";
+import UndoOutlinedIcon from "@mui/icons-material/UndoOutlined";
 
 // ─── Main Table ─────────────────────────────────────────────
 
@@ -132,9 +136,11 @@ export default function AppointmentsTable({
     const [perPage, setPerPage] = useState(25);
     const [detailId, setDetailId] = useState<string | null>(null);
     const [rescheduleApt, setRescheduleApt] = useState<Appointment | null>(null);
+    const [extendApt, setExtendApt] = useState<Appointment | null>(null);
     const [cancellingId, setCancellingId] = useState<string | null>(null);
     const [checkingOutId, setCheckingOutId] = useState<string | null>(null);
     const [confirmCancelId, setConfirmCancelId] = useState<string | null>(null);
+    const [confirmMissedId, setConfirmMissedId] = useState<string | null>(null);
     const [checkoutApt, setCheckoutApt] = useState<Appointment | null>(null);
     const [checkoutError, setCheckoutError] = useState<string | null>(null);
     const [amountValue, setAmountValue] = useState<string>("");
@@ -149,17 +155,11 @@ export default function AppointmentsTable({
 
     // Helper to determine the bucket of an appointment based on today's local date
     const getAptBucket = useCallback((startTimeStr: string) => {
-        const aptDate = new Date(startTimeStr);
-        const now = new Date();
-        const startOfToday = new Date(now.getFullYear(), now.getMonth(), now.getDate()).getTime();
-        const startOfTomorrow = new Date(now.getFullYear(), now.getMonth(), now.getDate() + 1).getTime();
-        const startOfDayAfter = new Date(now.getFullYear(), now.getMonth(), now.getDate() + 2).getTime();
+        const aptKey = getKarachiDateKey(startTimeStr);
 
-        const aptDayStart = new Date(aptDate.getFullYear(), aptDate.getMonth(), aptDate.getDate()).getTime();
-
-        if (aptDayStart === startOfToday) return "today";
-        if (aptDayStart === startOfTomorrow) return "tomorrow";
-        if (aptDayStart >= startOfDayAfter) return "upcoming";
+        if (aptKey === getKarachiDayBounds(0).dateKey) return "today";
+        if (aptKey === getKarachiDayBounds(1).dateKey) return "tomorrow";
+        if (aptKey > getKarachiDayBounds(1).dateKey) return "upcoming";
         return "past";
     }, []);
 
@@ -252,8 +252,8 @@ export default function AppointmentsTable({
                 (a.patient?.patientCode !== undefined && a.patient?.patientCode !== null && String(a.patient.patientCode).includes(search.replace(/^#/, "").trim()));
             const matchStatus = statusFilter.length === 0 || statusFilter.includes(a.status);
             const aptDate = new Date(a.startTime);
-            const matchDateFrom = !dateFrom || aptDate >= new Date(dateFrom + "T00:00:00");
-            const matchDateTo = !dateTo || aptDate <= new Date(dateTo + "T23:59:59");
+            const matchDateFrom = !dateFrom || aptDate >= getKarachiDayBoundsFromKey(dateFrom).startUtc;
+            const matchDateTo = !dateTo || aptDate <= getKarachiDayBoundsFromKey(dateTo).endUtc;
             const matchTreatment = !treatmentFilter || a.treatment.name === treatmentFilter;
             const matchDoctor = !doctorFilter || a.doctor?.name === doctorFilter;
 
@@ -730,10 +730,10 @@ export default function AppointmentsTable({
                         ) : (
                             paged.map((apt, index) => {
                                 const start = new Date(apt.startTime);
-                                const isPastDate = new Date(apt.startTime).setHours(0, 0, 0, 0) < new Date().setHours(0, 0, 0, 0);
-                                const currentDateKey = format(start, "yyyy-MM-dd");
+                                const isPastDate = getKarachiDateKey(apt.startTime) < getKarachiDateKey();
+                                const currentDateKey = getKarachiDateKey(start);
                                 const prevApt = index > 0 ? paged[index - 1] : null;
-                                const prevDateKey = prevApt ? format(new Date(prevApt.startTime), "yyyy-MM-dd") : null;
+                                const prevDateKey = prevApt ? getKarachiDateKey(prevApt.startTime) : null;
                                 const isNewDayGroup = currentDateKey !== prevDateKey;
                                 const bucket = getAptBucket(apt.startTime);
                                 const assignedDoc = getDoctorForAppointment(apt);
@@ -768,7 +768,7 @@ export default function AppointmentsTable({
                                                         </span>
                                                     )}
                                                     <span className="text-xs font-black text-[#111111]">
-                                                        {format(start, "EEEE, d MMM yyyy")}
+                                                        {formatKarachiDate(start, "long")}
                                                     </span>
                                                 </div>
                                             </div>
@@ -847,7 +847,7 @@ export default function AppointmentsTable({
                                             >
                                                 <div className="flex items-center gap-1.5">
 
-                                                    {(apt.status === "SCHEDULED" || apt.status === "RESCHEDULED" || apt.status === "ARRIVED" || apt.status === "IN_PROGRESS") && (
+                                                    {["SCHEDULED", "CONFIRMED", "RESCHEDULED", "ARRIVED", "IN_PROGRESS"].includes(apt.status) && (
                                                         <>
                                                             {(!isPastDate || userRole === "ADMIN") && (
                                                                 <button
@@ -906,33 +906,71 @@ export default function AppointmentsTable({
                                                 </div>
 
                                                 <div className="flex items-center gap-1">
-                                                    {(apt.status === "SCHEDULED" || apt.status === "RESCHEDULED") && (
-                                                        <>
-                                                            <button
-                                                                onClick={() => setRescheduleApt(apt)}
-                                                                className="p-1.5 rounded-xl hover:bg-blue-50 text-blue-600 border border-blue-200 transition-colors cursor-pointer"
-                                                                title="Reschedule Appointment"
-                                                            >
-                                                                <RefreshOutlinedIcon sx={{ fontSize: 15 }} />
-                                                            </button>
-                                                            <button
-                                                                onClick={() => handleStatusChange(apt.id, "Not_Visited")}
-                                                                className="p-1.5 rounded-xl hover:bg-amber-50 text-amber-600 border border-amber-200 transition-colors cursor-pointer"
-                                                                title="Mark as Missed"
-                                                            >
-                                                                <PersonOffOutlinedIcon sx={{ fontSize: 15 }} />
-                                                            </button>
-                                                            <button
-                                                                onClick={() => setConfirmCancelId(apt.id)}
-                                                                className="p-1.5 rounded-xl hover:bg-red-50 text-red-600 border border-red-200 transition-colors cursor-pointer"
-                                                                title="Cancel Appointment"
-                                                                disabled={cancellingId === apt.id}
-                                                            >
-                                                                {cancellingId === apt.id ? <AutorenewOutlinedIcon sx={{ fontSize: 13 }} className="animate-spin" /> : <DeleteOutlineOutlinedIcon sx={{ fontSize: 15 }} />}
-                                                            </button>
-                                                        </>
+                                                    {!["CANCELLED", "COMPLETED", "Not_Visited"].includes(apt.status) && (
+                                                        <button
+                                                            onClick={() => setExtendApt(apt)}
+                                                            className="p-1.5 rounded-xl hover:bg-[#FFFDF2] text-[#8A5E00] border border-[#EADBC1] transition-colors cursor-pointer"
+                                                            title="Extend visit"
+                                                            aria-label="Extend visit"
+                                                        >
+                                                            <MoreTimeOutlinedIcon sx={{ fontSize: 15 }} />
+                                                        </button>
                                                     )}
-                                                </div>
+                                                    {["SCHEDULED", "CONFIRMED", "RESCHEDULED"].includes(apt.status) && getAptBucket(apt.startTime) === "today" && (
+                                                        <button
+                                                        onClick={() => handleStatusChange(apt.id, "ARRIVED")}
+                                                        className="p-1.5 rounded-xl border border-[#EADBC1] hover:bg-[#FFFDF2] text-[#8A5E00] transition-colors cursor-pointer disabled:opacity-50"
+                                                        title="Mark arrived"
+                                                        aria-label="Mark arrived"
+                                                        disabled={checkingOutId === apt.id || cancellingId === apt.id}
+                                                    >
+                                                        <HowToRegOutlinedIcon sx={{ fontSize: 15 }} />
+                                                    </button>
+                                                    )}
+                                                    {(["SCHEDULED", "CONFIRMED", "RESCHEDULED"].includes(apt.status) || apt.status === "ARRIVED") && (
+                                                        <button
+                                                        onClick={() => setRescheduleApt(apt)}
+                                                        className="p-1.5 rounded-xl border border-[#E7E2D8] hover:bg-[#F5F3EE] text-[#404040] transition-colors cursor-pointer disabled:opacity-50"
+                                                        title="Reschedule Appointment"
+                                                        aria-label="Reschedule Appointment"
+                                                        disabled={checkingOutId === apt.id || cancellingId === apt.id}
+                                                    >
+                                                        <RefreshOutlinedIcon sx={{ fontSize: 15 }} />
+                                                    </button>
+                                                    )}
+                                                    {(["SCHEDULED", "CONFIRMED", "RESCHEDULED"].includes(apt.status) || apt.status === "ARRIVED") && new Date(apt.startTime) <= new Date() && (
+                                                        <button
+                                                        onClick={() => setConfirmMissedId(apt.id)}
+                                                        className="p-1.5 rounded-xl border border-amber-200 hover:bg-amber-50 text-amber-600 transition-colors cursor-pointer disabled:opacity-50"
+                                                        title="Mark as Missed"
+                                                        aria-label="Mark as Missed"
+                                                        disabled={checkingOutId === apt.id || cancellingId === apt.id}
+                                                    >
+                                                        <PersonOffOutlinedIcon sx={{ fontSize: 15 }} />
+                                                    </button>
+                                                    )}
+                                                    {(["SCHEDULED", "CONFIRMED", "RESCHEDULED"].includes(apt.status) || apt.status === "ARRIVED" || apt.status === "IN_PROGRESS") && (
+                                                        <button
+                                                        onClick={() => setConfirmCancelId(apt.id)}
+                                                        className="p-1.5 rounded-xl border border-red-200 hover:bg-red-50 text-red-600 transition-colors cursor-pointer disabled:opacity-50"
+                                                        title="Cancel Appointment"
+                                                        aria-label="Cancel Appointment"
+                                                        disabled={checkingOutId === apt.id || cancellingId === apt.id}
+                                                    >
+                                                        <DeleteOutlineOutlinedIcon sx={{ fontSize: 15 }} />
+                                                    </button>
+                                                    )}
+                                                    {apt.status === "Not_Visited" && (
+                                                        <button
+                                                        onClick={() => handleStatusChange(apt.id, "SCHEDULED")}
+                                                        className="p-1.5 rounded-xl border border-[#EADBC1] hover:bg-[#FFFDF2] text-[#8A5E00] transition-colors cursor-pointer disabled:opacity-50"
+                                                        title="Undo missed"
+                                                        aria-label="Undo missed"
+                                                        disabled={checkingOutId === apt.id || cancellingId === apt.id}
+                                                    >
+                                                        <UndoOutlinedIcon sx={{ fontSize: 15 }} />
+                                                    </button>
+                                                    )}                                                </div>
                                             </div>
                                         </div>
                                     </Fragment>
@@ -958,10 +996,10 @@ export default function AppointmentsTable({
                             <tbody className="divide-y divide-[#F0ECE3]/90">
                                 {paged.map((apt, index) => {
                                     const start = new Date(apt.startTime);
-                                    const isPastDate = new Date(apt.startTime).setHours(0, 0, 0, 0) < new Date().setHours(0, 0, 0, 0);
-                                    const currentDateKey = format(start, "yyyy-MM-dd");
+                                    const isPastDate = getKarachiDateKey(apt.startTime) < getKarachiDateKey();
+                                    const currentDateKey = getKarachiDateKey(start);
                                     const prevApt = index > 0 ? paged[index - 1] : null;
-                                    const prevDateKey = prevApt ? format(new Date(prevApt.startTime), "yyyy-MM-dd") : null;
+                                    const prevDateKey = prevApt ? getKarachiDateKey(prevApt.startTime) : null;
                                     const isNewDayGroup = currentDateKey !== prevDateKey;
                                     const bucket = getAptBucket(apt.startTime);
                                     const patientInitial = (apt.patient?.name || "P").charAt(0).toUpperCase();
@@ -1000,7 +1038,7 @@ export default function AppointmentsTable({
                                                                     </span>
                                                                 )}
                                                                 <span className="text-sm font-black text-[#111111] tracking-tight">
-                                                                    {format(start, "EEEE, d MMMM yyyy")}
+                                                                    {formatKarachiDate(start, "long")}
                                                                 </span>
                                                             </div>
                                                             <span className="text-xs text-[#666666] font-bold uppercase tracking-wider">
@@ -1110,7 +1148,7 @@ export default function AppointmentsTable({
                                                         className="inline-flex items-center justify-end gap-1.5"
                                                     >
 
-                                                        {(apt.status === "SCHEDULED" || apt.status === "RESCHEDULED" || apt.status === "ARRIVED" || apt.status === "IN_PROGRESS") && (
+                                                        {["SCHEDULED", "CONFIRMED", "RESCHEDULED", "ARRIVED", "IN_PROGRESS"].includes(apt.status) && (
                                                             <>
                                                                 {(!isPastDate || userRole === "ADMIN") && (
                                                                     <button
@@ -1169,33 +1207,71 @@ export default function AppointmentsTable({
                                                             </>
                                                         )}
 
-                                                        {(apt.status === "SCHEDULED" || apt.status === "CONFIRMED" || apt.status === "RESCHEDULED") && (
-                                                            <>
-                                                                <button
-                                                                    onClick={() => setRescheduleApt(apt)}
-                                                                    className="p-1 rounded-lg hover:bg-blue-50 text-blue-600 transition-colors cursor-pointer"
-                                                                    title="Reschedule Appointment"
-                                                                >
-                                                                    <RefreshOutlinedIcon sx={{ fontSize: 15 }} />
-                                                                </button>
-                                                                <button
-                                                                    onClick={() => handleStatusChange(apt.id, "Not_Visited")}
-                                                                    className="p-1 rounded-lg hover:bg-amber-50 text-amber-600 transition-colors cursor-pointer"
-                                                                    title="Mark as Missed"
-                                                                >
-                                                                    <PersonOffOutlinedIcon sx={{ fontSize: 15 }} />
-                                                                </button>
-                                                                <button
-                                                                    onClick={() => setConfirmCancelId(apt.id)}
-                                                                    className="p-1 rounded-lg hover:bg-red-50 text-red-600 transition-colors cursor-pointer"
-                                                                    title="Cancel Appointment"
-                                                                    disabled={cancellingId === apt.id}
-                                                                >
-                                                                    {cancellingId === apt.id ? <AutorenewOutlinedIcon sx={{ fontSize: 13 }} className="animate-spin" /> : <DeleteOutlineOutlinedIcon sx={{ fontSize: 15 }} />}
-                                                                </button>
-                                                            </>
+                                                        {!["CANCELLED", "COMPLETED", "Not_Visited"].includes(apt.status) && (
+                                                            <button
+                                                                onClick={() => setExtendApt(apt)}
+                                                                className="p-1.5 rounded-xl hover:bg-[#FFFDF2] text-[#8A5E00] border border-[#EADBC1] transition-colors cursor-pointer"
+                                                                title="Extend visit"
+                                                                aria-label="Extend visit"
+                                                            >
+                                                                <MoreTimeOutlinedIcon sx={{ fontSize: 15 }} />
+                                                            </button>
                                                         )}
-                                                    </div>
+                                                        {["SCHEDULED", "CONFIRMED", "RESCHEDULED"].includes(apt.status) && getAptBucket(apt.startTime) === "today" && (
+                                                            <button
+                                                            onClick={() => handleStatusChange(apt.id, "ARRIVED")}
+                                                            className="p-1 rounded-lg border border-[#EADBC1] hover:bg-[#FFFDF2] text-[#8A5E00] transition-colors cursor-pointer disabled:opacity-50"
+                                                            title="Mark arrived"
+                                                            aria-label="Mark arrived"
+                                                            disabled={checkingOutId === apt.id || cancellingId === apt.id}
+                                                        >
+                                                            <HowToRegOutlinedIcon sx={{ fontSize: 15 }} />
+                                                        </button>
+                                                        )}
+                                                        {(["SCHEDULED", "CONFIRMED", "RESCHEDULED"].includes(apt.status) || apt.status === "ARRIVED") && (
+                                                            <button
+                                                            onClick={() => setRescheduleApt(apt)}
+                                                            className="p-1 rounded-lg border border-[#E7E2D8] hover:bg-[#F5F3EE] text-[#404040] transition-colors cursor-pointer disabled:opacity-50"
+                                                            title="Reschedule Appointment"
+                                                            aria-label="Reschedule Appointment"
+                                                            disabled={checkingOutId === apt.id || cancellingId === apt.id}
+                                                        >
+                                                            <RefreshOutlinedIcon sx={{ fontSize: 15 }} />
+                                                        </button>
+                                                        )}
+                                                        {(["SCHEDULED", "CONFIRMED", "RESCHEDULED"].includes(apt.status) || apt.status === "ARRIVED") && new Date(apt.startTime) <= new Date() && (
+                                                            <button
+                                                            onClick={() => setConfirmMissedId(apt.id)}
+                                                            className="p-1 rounded-lg border border-amber-200 hover:bg-amber-50 text-amber-600 transition-colors cursor-pointer disabled:opacity-50"
+                                                            title="Mark as Missed"
+                                                            aria-label="Mark as Missed"
+                                                            disabled={checkingOutId === apt.id || cancellingId === apt.id}
+                                                        >
+                                                            <PersonOffOutlinedIcon sx={{ fontSize: 15 }} />
+                                                        </button>
+                                                        )}
+                                                        {(["SCHEDULED", "CONFIRMED", "RESCHEDULED"].includes(apt.status) || apt.status === "ARRIVED" || apt.status === "IN_PROGRESS") && (
+                                                            <button
+                                                            onClick={() => setConfirmCancelId(apt.id)}
+                                                            className="p-1 rounded-lg border border-red-200 hover:bg-red-50 text-red-600 transition-colors cursor-pointer disabled:opacity-50"
+                                                            title="Cancel Appointment"
+                                                            aria-label="Cancel Appointment"
+                                                            disabled={checkingOutId === apt.id || cancellingId === apt.id}
+                                                        >
+                                                            <DeleteOutlineOutlinedIcon sx={{ fontSize: 15 }} />
+                                                        </button>
+                                                        )}
+                                                        {apt.status === "Not_Visited" && (
+                                                            <button
+                                                            onClick={() => handleStatusChange(apt.id, "SCHEDULED")}
+                                                            className="p-1 rounded-lg border border-[#EADBC1] hover:bg-[#FFFDF2] text-[#8A5E00] transition-colors cursor-pointer disabled:opacity-50"
+                                                            title="Undo missed"
+                                                            aria-label="Undo missed"
+                                                            disabled={checkingOutId === apt.id || cancellingId === apt.id}
+                                                        >
+                                                            <UndoOutlinedIcon sx={{ fontSize: 15 }} />
+                                                        </button>
+                                                        )}                                                    </div>
                                                 </td>
                                             </tr>
                                         </Fragment>
@@ -1319,6 +1395,33 @@ export default function AppointmentsTable({
                 </DialogContent>
             </Dialog>
 
+            {extendApt && (
+
+                <ExtendVisitDialog
+
+                    visit={{
+
+                        id: extendApt.id,
+
+                        startTime: extendApt.startTime,
+
+                        endTime: extendApt.endTime,
+
+                        patientName: extendApt.guestName || extendApt.patient?.name || "Patient",
+
+                        treatmentName: extendApt.treatment.name,
+
+                    }}
+
+                    onClose={() => setExtendApt(null)}
+
+                    onSaved={() => { setExtendApt(null); router.refresh(); }}
+
+                />
+
+            )}
+
+
             {/* Reschedule Dialog */}
             {rescheduleApt && (
                 <RescheduleDialog
@@ -1330,6 +1433,26 @@ export default function AppointmentsTable({
             )}
 
             {/* Cancel Confirmation Dialog */}
+            <AlertDialog open={!!confirmMissedId} onOpenChange={(open) => { if (!open) setConfirmMissedId(null); }}>
+                <AlertDialogContent className="rounded-2xl bg-white border-[#EADBC1] text-[#111111] shadow-2xl">
+                    <AlertDialogHeader>
+                        <AlertDialogTitle className="text-center text-[#111111]">Mark as missed?</AlertDialogTitle>
+                        <AlertDialogDescription className="text-center text-[#525252]">
+                            This counts as a no-show for the patient. You can undo it with the arrow button on the visit.
+                        </AlertDialogDescription>
+                    </AlertDialogHeader>
+                    <AlertDialogFooter className="sm:justify-center gap-3">
+                        <AlertDialogCancel className="border-[#D6D0C4] text-[#404040] hover:bg-[#F5F3EE]">Go Back</AlertDialogCancel>
+                        <AlertDialogAction
+                            onClick={() => confirmMissedId && handleStatusChange(confirmMissedId, "Not_Visited")}
+                            className="bg-[#0A0A0A] hover:bg-[#111111] text-[#FFD700] border-0 font-semibold"
+                        >
+                            Mark Missed
+                        </AlertDialogAction>
+                    </AlertDialogFooter>
+                </AlertDialogContent>
+            </AlertDialog>
+
             <AlertDialog open={!!confirmCancelId} onOpenChange={(open) => { if (!open) setConfirmCancelId(null); }}>
                 <AlertDialogContent className="bg-white border-[#E7E2D8] text-[#111111] shadow-2xl">
                     <AlertDialogHeader>

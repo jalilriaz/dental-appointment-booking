@@ -32,6 +32,7 @@ export async function loadPatientProfileBundle(patientId: string, role: AppRole)
                 name: true,
                 email: true,
                 phone: true,
+                cnic: true,
                 role: true,
                 patientCode: true,
                 noShowCount: true,
@@ -188,6 +189,7 @@ export async function loadPatientProfileBundle(patientId: string, role: AppRole)
     const fullPatient = {
         ...patient,
         phone: patient.phone || fallbackGuestPhone,
+        cnic: isDoctor ? undefined : patient.cnic,
         allergies: normalizeStringList(patient.allergies),
         medications: normalizeStringList(patient.medications),
     };

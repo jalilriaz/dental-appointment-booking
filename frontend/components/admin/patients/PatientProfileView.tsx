@@ -1,6 +1,7 @@
 "use client";
 
 import React, { useState, useMemo } from "react";
+import { getKarachiDateKey } from "@/lib/format";
 import Link from "next/link";
 import { useRouter } from "next/navigation";
 import {
@@ -70,6 +71,7 @@ export interface PatientProfileViewProps {
         name: string | null;
         email: string | null;
         phone: string | null;
+        cnic?: string | null;
         patientCode?: number | null;
         gender?: string | null;
         dateOfBirth?: Date | string | null;
@@ -176,6 +178,9 @@ export interface PatientProfileViewProps {
 
 type TabType = "PLANS" | "ENCOUNTERS" | "ODONTOGRAM" | "PAYMENTS" | "CLINICAL";
 
+/** Visits booked for a later day cannot be started or completed yet. */
+const isLaterDay = (startTime: string | Date) => getKarachiDateKey(startTime) > getKarachiDateKey();
+
 export default function PatientProfileView({
     patient,
     availableTreatments,
@@ -257,12 +262,19 @@ export default function PatientProfileView({
         };
     }, [patient.appointments, isDoctorView, lockedDoctorId]);
 
+    // Saving a note must not open or close a case by itself: keep whatever the visit's case already is
+    const noteOutcomeFor = (apt: { patientTreatmentId?: string | null; treatment: { isMultiSession?: boolean } }) => {
+        const plan = patient.patientTreatments.find((pt) => pt.id === apt.patientTreatmentId);
+        const ongoing = plan ? plan.clinicalStatus === "IN_PROGRESS" : apt.treatment.isMultiSession;
+        return ongoing ? ("ONGOING" as const) : ("COMPLETED" as const);
+    };
+
     const todayActiveDoctorApt = useMemo(() => {
         if (!isDoctorView) return null;
-        const todayStr = new Date().toDateString();
+        const todayStr = getKarachiDateKey();
         return (
             patient.appointments.find((apt) => {
-                const isToday = new Date(apt.startTime).toDateString() === todayStr;
+                const isToday = getKarachiDateKey(apt.startTime) === todayStr;
                 const isOwn = !lockedDoctorId || apt.doctor?.id === lockedDoctorId;
                 const isActive = ["SCHEDULED", "CONFIRMED", "RESCHEDULED", "ARRIVED", "IN_PROGRESS"].includes(
                     apt.status
@@ -373,10 +385,14 @@ export default function PatientProfileView({
     }, [patient]);
 
     // ─── Visits Telemetry ───
-    const lastVisit = patient.appointments[0];
-    const upcomingAppointment = patient.appointments.find(
-        (a) => new Date(a.startTime).getTime() > Date.now()
+    const startsAt = (a: { startTime: string | Date }) => new Date(a.startTime).getTime();
+    const attended = patient.appointments.filter(
+        (a) => startsAt(a) <= Date.now() && a.status !== "CANCELLED" && a.status !== "Not_Visited"
     );
+    const lastVisit = [...attended].sort((a, b) => startsAt(b) - startsAt(a))[0];
+    const upcomingAppointment = patient.appointments
+        .filter((a) => startsAt(a) > Date.now() && ["SCHEDULED", "CONFIRMED", "RESCHEDULED"].includes(a.status))
+        .sort((a, b) => startsAt(a) - startsAt(b))[0];
 
     // ─── WhatsApp Link Builder ───
     const cleanPhoneDigits = patient.phone ? patient.phone.replace(/\D/g, "") : "";
@@ -838,6 +854,11 @@ export default function PatientProfileView({
                             <span>WhatsApp Reach</span>
                         </a>
                     )}
+                    {!isDoctorView && patient.cnic && (
+                        <span className="inline-flex items-center h-9 px-3.5 rounded-xl border border-[#E7E2D8] bg-white text-[#404040] font-bold text-xs shadow-2xs">
+                            CNIC {patient.cnic.replace(/^(\d{5})(\d{7})(\d)$/, "$1-$2-$3")}
+                        </span>
+                    )}
                     {!isDoctorView && patient.phone && (
                         <a
                             href={`tel:${patient.phone}`}
@@ -1026,12 +1047,7 @@ export default function PatientProfileView({
                                     todayActiveDoctorApt.id,
                                     "COMPLETED",
                                     // A one-off visit must not open a case, or its repeat is booked at Rs 0
-                                    todayActiveDoctorApt.treatment.isMultiSession ||
-                                        patient.patientTreatments.some(
-                                            (pt) => pt.id === todayActiveDoctorApt.patientTreatmentId && pt.clinicalStatus === "IN_PROGRESS"
-                                        )
-                                        ? "ONGOING"
-                                        : "COMPLETED"
+                                    noteOutcomeFor(todayActiveDoctorApt)
                                 )
                             }
                             className="inline-flex items-center gap-1 text-xs font-bold text-white bg-[#0A0A0A] hover:bg-black px-3 py-1.5 rounded-xl transition-colors cursor-pointer disabled:opacity-50"
@@ -1057,7 +1073,7 @@ export default function PatientProfileView({
                             allergies={patient.allergies}
                             medications={patient.medications}
                             useDoctorEndpoint={true}
-                            initialCaseOutcome="COMPLETED"
+                            initialCaseOutcome={noteOutcomeFor(todayActiveDoctorApt)}
                             existingNote={
                                 todayActiveDoctorApt.clinicalNotes?.[0]
                                     ? {
@@ -1936,9 +1952,11 @@ export default function PatientProfileView({
                                                         const latestNote = apt.clinicalNotes?.[0];
                                                         const canStart =
                                                             isOwnDoctorVisit &&
+                                                            !isLaterDay(apt.startTime) &&
                                                             ["SCHEDULED", "RESCHEDULED", "ARRIVED"].includes(apt.status);
                                                         const canComplete =
                                                             isOwnDoctorVisit &&
+                                                            !isLaterDay(apt.startTime) &&
                                                             ["SCHEDULED", "RESCHEDULED", "ARRIVED", "IN_PROGRESS"].includes(
                                                                 apt.status
                                                             );
@@ -2017,11 +2035,11 @@ export default function PatientProfileView({
                                                                                         handleDoctorVisitStatus(
                                                                                             apt.id,
                                                                                             "COMPLETED",
-                                                                                            "ONGOING"
+                                                                                            noteOutcomeFor(apt)
                                                                                         )
                                                                                     }
                                                                                     className="inline-flex items-center gap-1 text-xs font-bold text-white bg-[#0A0A0A] hover:bg-black px-2.5 py-1.5 rounded-xl transition-colors cursor-pointer disabled:opacity-50"
-                                                                                    title="Mark this visit done while keeping the overall treatment ongoing"
+                                                                                    title="Mark this visit done"
                                                                                 >
                                                                                     <CheckOutlined sx={{ fontSize: 15 }} />
                                                                                     <span>Complete Visit</span>
@@ -2179,9 +2197,11 @@ export default function PatientProfileView({
                                 const latestNote = apt.clinicalNotes?.[0];
                                 const canStart =
                                     isOwnDoctorVisit &&
+                                    !isLaterDay(apt.startTime) &&
                                     ["SCHEDULED", "RESCHEDULED", "ARRIVED"].includes(apt.status);
                                 const canComplete =
                                     isOwnDoctorVisit &&
+                                    !isLaterDay(apt.startTime) &&
                                     ["SCHEDULED", "RESCHEDULED", "ARRIVED", "IN_PROGRESS"].includes(apt.status);
                                 const canPromoteToOngoing =
                                     isOwnDoctorVisit && apt.status === "COMPLETED" && !entry.linkedPlan;
@@ -2306,9 +2326,7 @@ export default function PatientProfileView({
                                                         allergies={patient.allergies}
                                                         medications={patient.medications}
                                                         useDoctorEndpoint={isDoctorView}
-                                                        initialCaseOutcome={
-                                                            apt.treatment.isMultiSession ? "ONGOING" : "COMPLETED"
-                                                        }
+                                                        initialCaseOutcome={noteOutcomeFor(apt)}
                                                         onRequestNextSession={() => {
                                                             setSelectedPlanForBooking(
                                                                 entry.linkedPlan
@@ -2504,9 +2522,11 @@ export default function PatientProfileView({
                                                 const latestNote = apt.clinicalNotes?.[0];
                                                 const canStart =
                                                     isOwnDoctorVisit &&
+                                                    !isLaterDay(apt.startTime) &&
                                                     ["SCHEDULED", "RESCHEDULED", "ARRIVED"].includes(apt.status);
                                                 const canComplete =
                                                     isOwnDoctorVisit &&
+                                                    !isLaterDay(apt.startTime) &&
                                                     ["SCHEDULED", "RESCHEDULED", "ARRIVED", "IN_PROGRESS"].includes(apt.status);
                                                 return (
                                                     <>
@@ -2542,6 +2562,7 @@ export default function PatientProfileView({
                                                                 allergies={patient.allergies}
                                                                 medications={patient.medications}
                                                                 useDoctorEndpoint={isDoctorView}
+                                                                initialCaseOutcome={noteOutcomeFor(apt)}
                                                                 existingNote={
                                                                     latestNote
                                                                         ? {
@@ -2795,6 +2816,8 @@ export default function PatientProfileView({
                     patientPhone={patient.phone ?? null}
                     allergies={patient.allergies || []}
                     isAdmin={canEditClinical}
+                    isStrictAdmin={isStrictAdmin}
+                    canSignConsents={!isDoctorView}
                     clinicInfo={clinicalBundle.clinicInfo}
                     files={clinicalBundle.files}
                     consents={clinicalBundle.consents}
@@ -2849,6 +2872,7 @@ export default function PatientProfileView({
                     id: patient.id,
                     name: patient.name,
                     phone: patient.phone,
+                    cnic: isDoctorView ? undefined : patient.cnic ?? null,
                     email: patient.email,
                     gender: patient.gender ?? null,
                     dateOfBirth: patient.dateOfBirth ? new Date(patient.dateOfBirth).toISOString().slice(0, 10) : null,

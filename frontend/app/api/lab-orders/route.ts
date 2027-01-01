@@ -1,3 +1,4 @@
+import { safeMessage } from "@/lib/safeError";
 import { NextResponse } from "next/server";
 import { requireActionRole } from "@/lib/auth/permissions";
 import { doctorCanAccessPatient, requireDoctorContext } from "@/lib/auth/doctorScope";
@@ -113,6 +114,6 @@ export async function POST(req: Request) {
 
         return NextResponse.json({ order }, { status: 201 });
     } catch (err) {
-        return NextResponse.json({ error: err instanceof Error ? err.message : "Failed to create lab order" }, { status: 400 });
+        return NextResponse.json({ error: safeMessage(err, "Failed to create lab order") }, { status: 400 });
     }
 }

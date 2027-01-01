@@ -1,3 +1,4 @@
+import { assertVisitBelongsTo } from "@/lib/services/visitOwnership";
 import prisma from "@/lib/prisma";
 import { logFrontendAudit } from "@/lib/audit";
 import { buildPaginatedResult, normalizePageParams } from "@/lib/data/pagination";
@@ -139,6 +140,7 @@ export async function createLabOrder(
     },
     actorUserId: string
 ) {
+    await assertVisitBelongsTo(input.patientId, input.appointmentId);
     const cleanLabName = input.labName.trim() || UNASSIGNED_LAB_LABEL;
     const order = await prisma.labOrder.create({
         data: {

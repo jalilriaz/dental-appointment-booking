@@ -12,27 +12,39 @@ export function isDoctorWorkingOnDate(workingDays: string | null | undefined, da
     return allowed.includes(dayName);
 }
 
+// Every approved leave request blocks its own dates, alongside the range set in Settings
+const withApprovedLeave = {
+    leaveRequests: { where: { status: "APPROVED" as const }, select: { startDate: true, endDate: true } },
+};
+
 export function isDoctorOnLeave(
-    doctor: { unavailableFrom: Date | null; unavailableTo: Date | null },
+    doctor: {
+        unavailableFrom: Date | null;
+        unavailableTo: Date | null;
+        leaveRequests?: { startDate: Date; endDate: Date }[];
+    },
     dateStr: string
 ): boolean {
-    if (!doctor.unavailableFrom || !doctor.unavailableTo) return false;
     const { startOfDay, endOfDay } = getKarachiDayBoundaries(dateStr);
-    return doctor.unavailableFrom <= endOfDay && doctor.unavailableTo >= startOfDay;
+    const covers = (from: Date, to: Date) => from <= endOfDay && to >= startOfDay;
+    if (doctor.unavailableFrom && doctor.unavailableTo && covers(doctor.unavailableFrom, doctor.unavailableTo)) {
+        return true;
+    }
+    return (doctor.leaveRequests || []).some((leave) => covers(leave.startDate, leave.endDate));
 }
 
 export async function getEligibleDoctorsForBooking(treatmentId?: string | null, doctorId?: string | null) {
     if (doctorId && doctorId !== "any") {
         const doc = await prisma.doctor.findUnique({
             where: { id: doctorId },
-            include: { assignedServices: { select: { treatmentId: true } } },
+            include: { assignedServices: { select: { treatmentId: true } }, ...withApprovedLeave },
         });
         return doc && doc.isActive ? [doc] : [];
     }
 
     const activeDoctors = await prisma.doctor.findMany({
         where: { isActive: true },
-        include: { assignedServices: { select: { treatmentId: true } } },
+        include: { assignedServices: { select: { treatmentId: true } }, ...withApprovedLeave },
         orderBy: [{ isLead: "desc" }, { createdAt: "asc" }],
     });
 
@@ -48,9 +60,19 @@ export async function checkDoctorAvailability(
     dateStr: string,
     doctorId?: string | null
 ): Promise<{ available: boolean; reason?: string }> {
+    // Holidays close the clinic for everyone, so booking and rescheduling check them too
+    const { startOfDay, endOfDay } = getKarachiDayBoundaries(dateStr);
+    const holiday = await prisma.clinicHoliday.findFirst({
+        where: { isActive: true, startDate: { lte: endOfDay }, endDate: { gte: startOfDay } },
+    });
+    if (holiday) {
+        return { available: false, reason: `The clinic is closed for ${holiday.title}` };
+    }
+
     if (!doctorId || doctorId === "any") {
         const activeDoctors = await prisma.doctor.findMany({
             where: { isActive: true },
+            include: withApprovedLeave,
             orderBy: [{ isLead: "desc" }, { createdAt: "asc" }],
         });
         if (activeDoctors.length === 0) {
@@ -65,7 +87,7 @@ export async function checkDoctorAvailability(
         return { available: true };
     }
 
-    const doctor = await prisma.doctor.findUnique({ where: { id: doctorId } });
+    const doctor = await prisma.doctor.findUnique({ where: { id: doctorId }, include: withApprovedLeave });
     if (!doctor || !doctor.isActive) {
         return {
             available: false,

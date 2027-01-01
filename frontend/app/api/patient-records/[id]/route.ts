@@ -1,3 +1,4 @@
+import { safeMessage } from "@/lib/safeError";
 import { NextResponse } from "next/server";
 import { requireActionRole } from "@/lib/auth/permissions";
 import { doctorCanAccessPatient } from "@/lib/auth/doctorScope";
@@ -31,7 +32,7 @@ export async function PATCH(req: Request, { params }: { params: Promise<{ id: st
         const patient = await updatePatientProfile(id, parsed.data, auth.user.id);
         return NextResponse.json({ patient });
     } catch (err) {
-        const msg = err instanceof Error ? err.message : "Failed to update patient";
+        const msg = safeMessage(err, "Failed to update patient");
         return NextResponse.json({ error: msg }, { status: 400 });
     }
 }
@@ -49,7 +50,7 @@ export async function DELETE(_req: Request, { params }: { params: Promise<{ id: 
         }
         return NextResponse.json({ success: true });
     } catch (err) {
-        const msg = err instanceof Error ? err.message : "Failed to archive patient";
+        const msg = safeMessage(err, "Failed to archive patient");
         return NextResponse.json({ error: msg }, { status: 500 });
     }
 }
@@ -64,7 +65,7 @@ export async function POST(_req: Request, { params }: { params: Promise<{ id: st
         const patient = await restorePatientAccount(id, auth.user.id);
         return NextResponse.json({ success: true, patient });
     } catch (err) {
-        const msg = err instanceof Error ? err.message : "Failed to restore patient";
+        const msg = safeMessage(err, "Failed to restore patient");
         return NextResponse.json({ error: msg }, { status: 400 });
     }
 }

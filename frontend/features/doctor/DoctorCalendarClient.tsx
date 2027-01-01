@@ -124,6 +124,7 @@ export default function DoctorCalendarClient({ items }: { items: DoctorCalendarI
                             <div className="px-5 py-3 bg-[#FAFAF9] border-b border-[#E7E2D8] flex items-center justify-between text-xs font-extrabold text-[#262626]">
                                 <span>
                                     {new Date(`${dateKey}T12:00:00+05:00`).toLocaleDateString("en-US", {
+                                        timeZone: "Asia/Karachi",
                                         weekday: "long",
                                         month: "short",
                                         day: "numeric",

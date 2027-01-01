@@ -7,7 +7,9 @@ import CalendarMonthOutlined from "@mui/icons-material/CalendarMonthOutlined";
 import PersonAddAlt1Outlined from "@mui/icons-material/PersonAddAlt1Outlined";
 import { ConfirmDialog, PageHeader } from "@/components/admin/shared";
 import CheckoutDialog from "@/components/shared/CheckoutDialog";
+import ReceiptDialog from "@/components/admin/ReceiptDialog";
 import RescheduleDialog from "@/components/appointments/RescheduleDialog";
+import ExtendVisitDialog from "@/components/appointments/ExtendVisitDialog";
 import UnifiedBookingModal from "@/components/staff/UnifiedBookingModal";
 import LiveAppointmentsSync from "@/components/shared/LiveAppointmentsSync";
 import { formatKarachiDate, getKarachiGreeting } from "@/lib/format";
@@ -89,6 +91,7 @@ export default function ClinicDashboard({ data }: { data: ClinicDashboardData })
                         onStatusChange={actions.handleStatusChange}
                         onCheckout={actions.openCheckout}
                         onReschedule={actions.openReschedule}
+                        onExtend={actions.setExtendApt}
                         onRequestCancel={actions.setCancelTarget}
                         onAddPatientClick={() => { setBookMode("new"); setBookModalOpen(true); }}
                     />
@@ -109,6 +112,25 @@ export default function ClinicDashboard({ data }: { data: ClinicDashboardData })
                 amountValue={actions.checkoutAmount}
                 setAmountValue={actions.setCheckoutAmount}
             />
+            <ReceiptDialog
+                open={!!actions.receipt}
+                onOpenChange={(open) => !open && actions.setReceipt(null)}
+                data={actions.receipt}
+                autoPrint
+            />
+            {actions.extendApt && (
+                <ExtendVisitDialog
+                    visit={{
+                        id: actions.extendApt.id,
+                        startTime: actions.extendApt.startTime,
+                        endTime: actions.extendApt.endTime,
+                        patientName: actions.extendApt.patient?.name || "Patient",
+                        treatmentName: actions.extendApt.treatment.name,
+                    }}
+                    onClose={() => actions.setExtendApt(null)}
+                    onSaved={() => { actions.setExtendApt(null); router.refresh(); }}
+                />
+            )}
             {actions.rescheduleApt && (
                 <RescheduleDialog
                     appointment={actions.rescheduleApt}

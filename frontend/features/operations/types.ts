@@ -19,6 +19,8 @@ export interface AffectedAppointmentRow {
 }
 
 export interface DoctorAvailabilityState {
+    approvedLeave: { from: string; to: string }[];
+    doctors: { id: string; name: string }[];
     id: string;
     name: string;
     isActive: boolean;

@@ -117,7 +117,7 @@ export default function AdminNotifications() {
                                                 {notification.message}
                                             </p>
                                             <p className="text-[10px] text-[#737373]">
-                                                {new Date(notification.createdAt).toLocaleString()}
+                                                {new Date(notification.createdAt).toLocaleString("en-GB", { timeZone: "Asia/Karachi" })}
                                             </p>
 
                                             {notification.link && (

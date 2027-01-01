@@ -38,7 +38,7 @@ export default function BookingRulesCard({ initialRules }: { initialRules: Booki
                 </div>
                 <div>
                     <h2 className="text-base font-bold text-[#111111]">Break windows, buffer &amp; booking rules</h2>
-                    <p className="text-xs text-[#666666]">Enforced live on slot availability, walk-in booking, and cancellations.</p>
+                    <p className="text-xs text-[#666666]">Enforced on slot availability and desk booking.</p>
                 </div>
             </div>
 
@@ -56,16 +56,8 @@ export default function BookingRulesCard({ initialRules }: { initialRules: Booki
                     <Input type="number" min={0} max={120} value={rules.bufferMin} onChange={(e) => setRules((p) => ({ ...p, bufferMin: Number(e.target.value) || 0 }))} />
                 </div>
                 <div>
-                    <Label>Online advance notice (minutes)</Label>
-                    <Input type="number" min={0} max={10080} value={rules.advanceNoticeMin} onChange={(e) => setRules((p) => ({ ...p, advanceNoticeMin: Number(e.target.value) || 0 }))} />
-                </div>
-                <div>
                     <Label>Max booking horizon (days)</Label>
                     <Input type="number" min={1} max={365} value={rules.maxBookingDaysAhead} onChange={(e) => setRules((p) => ({ ...p, maxBookingDaysAhead: Number(e.target.value) || 60 }))} />
-                </div>
-                <div>
-                    <Label>Self-cancel cutoff (hours before visit)</Label>
-                    <Input type="number" min={0} max={168} value={rules.cancellationCutoffHours} onChange={(e) => setRules((p) => ({ ...p, cancellationCutoffHours: Number(e.target.value) || 0 }))} />
                 </div>
                 <div>
                     <Label>Receptionist max invoice discount (%)</Label>

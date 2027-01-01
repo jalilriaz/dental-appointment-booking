@@ -1,3 +1,4 @@
+import { safeMessage } from "@/lib/safeError";
 import { NextResponse } from "next/server";
 import { requireActionRole } from "@/lib/auth/permissions";
 import { staffCreateSchema } from "@/lib/validations/operations";
@@ -28,7 +29,7 @@ export async function POST(req: Request) {
         const result = await createStaffAccount(parsed.data, auth.user.id);
         return NextResponse.json(result, { status: 201 });
     } catch (err) {
-        const msg = err instanceof Error ? err.message : "Failed to create staff account";
+        const msg = safeMessage(err, "Failed to create staff account");
         return NextResponse.json({ error: msg }, { status: 400 });
     }
 }

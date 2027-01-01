@@ -1,3 +1,4 @@
+import { safeMessage } from "@/lib/safeError";
 import { NextResponse } from "next/server";
 import prisma from "@/lib/prisma";
 import { requireActionRole } from "@/lib/auth/permissions";
@@ -77,7 +78,7 @@ export async function POST(req: Request) {
         });
         return NextResponse.json({ file: record }, { status: 201 });
     } catch (err) {
-        const msg = err instanceof Error ? err.message : "Upload failed";
+        const msg = safeMessage(err, "Upload failed");
         return NextResponse.json({ error: msg }, { status: 400 });
     }
 }

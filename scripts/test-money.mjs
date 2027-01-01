@@ -51,6 +51,7 @@ const testEnv = {
     SMTP_PASS: '',
     GOOGLE_CLIENT_ID: '',
     GOOGLE_CLIENT_SECRET: '',
+    CRON_SECRET: 'money-test-job-secret',
 };
 
 let server;

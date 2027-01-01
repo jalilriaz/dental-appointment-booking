@@ -1,7 +1,10 @@
+import { safeMessage } from '../lib/safeError';
 import { Router, Request, Response } from 'express';
-import { PaymentMethod } from '@prisma/client';
+import { PaymentMethod } from '../generated/client';
 import prisma from '../lib/prisma';
 import { requireAuth, requireRole } from '../middleware/auth.middleware';
+
+import { logAudit } from '../lib/audit';
 
 const router = Router();
 const VALID_METHODS = new Set<string>(['CASH', 'CARD', 'ONLINE', 'BANK_TRANSFER', 'JAZZCASH', 'EASYPAISA']);
@@ -108,7 +111,7 @@ router.post('/', requireAuth, requireRole('ADMIN'), async (req: Request, res: Re
 
         return res.status(201).json({ success: true, item, expenseRecorded: Boolean(expense) });
     } catch (error) {
-        const msg = error instanceof Error ? error.message : 'Failed to create item';
+        const msg = safeMessage(error, 'Failed to create item');
         console.error('Create inventory item error:', error);
         return res.status(msg.includes('closed and locked') ? 409 : 500).json({ error: msg });
     }
@@ -118,7 +121,7 @@ router.post('/', requireAuth, requireRole('ADMIN'), async (req: Request, res: Re
 router.patch('/:id', requireAuth, requireRole('ADMIN'), async (req: Request, res: Response) => {
     try {
         const { id } = req.params;
-        const { itemName, quantity, minThreshold, restockQty, purchaseCost, paymentMethod, vendor } = req.body;
+        const { itemName, quantity, adjustBy, minThreshold, restockQty, purchaseCost, paymentMethod, vendor } = req.body;
 
         const cleanCost = Math.max(0, Number(purchaseCost) || 0);
         const cleanRestock = Math.max(0, Number(restockQty) || 0);
@@ -129,10 +132,14 @@ router.patch('/:id', requireAuth, requireRole('ADMIN'), async (req: Request, res
                 throw new Error('Inventory item not found');
             }
 
+            // Added in the database, so two people changing stock at once do not overwrite each other
+            const step = Math.trunc(Number(adjustBy) || 0);
             const nextQty =
                 cleanRestock > 0
-                    ? existing.quantity + cleanRestock
-                    : quantity !== undefined
+                    ? { increment: cleanRestock }
+                    : step !== 0
+                      ? { increment: Math.max(step, -existing.quantity) }
+                      : quantity !== undefined
                       ? Math.max(0, Number(quantity))
                       : undefined;
 
@@ -159,7 +166,7 @@ router.patch('/:id', requireAuth, requireRole('ADMIN'), async (req: Request, res
 
         return res.json({ success: true, item, expenseRecorded: Boolean(expense) });
     } catch (error) {
-        const msg = error instanceof Error ? error.message : 'Failed to update item';
+        const msg = safeMessage(error, 'Failed to update item');
         console.error('Update inventory item error:', error);
         const status = msg.includes('closed and locked') ? 409 : msg.includes('not found') ? 404 : 500;
         return res.status(status).json({ error: msg });
@@ -170,7 +177,16 @@ router.patch('/:id', requireAuth, requireRole('ADMIN'), async (req: Request, res
 router.delete('/:id', requireAuth, requireRole('ADMIN'), async (req: Request, res: Response) => {
     try {
         const { id } = req.params;
-        await prisma.inventory.delete({ where: { id } });
+        const removed = await prisma.inventory.delete({ where: { id } });
+        await logAudit({
+            userId: req.user!.id,
+            role: req.user!.role,
+            action: 'DELETE_INVENTORY_ITEM',
+            entity: 'Inventory',
+            entityId: id,
+            oldValue: { itemName: removed.itemName, quantity: removed.quantity, minThreshold: removed.minThreshold },
+            ipAddress: req.ip,
+        });
         return res.json({ success: true });
     } catch (error) {
         console.error('Delete inventory item error:', error);
